@@ -94,7 +94,7 @@ for(const engine of [chromium,webkit]){
           await page.evaluate(()=>document.fonts.ready);
           const target=isCleric?apply:card.locator(".sheet-body");
           await (isCleric?apply:choice).scrollIntoViewIfNeeded();
-          const text=await target.evaluate(measure,isCleric?"восстановление":"продолжительного");
+          const text=await target.evaluate(measure,isCleric?"восстановление":"долгого");
           assert.ok(text&&text.size>=15&&text.scale===16,id+" "+JSON.stringify(text));
           const file=id+".png";
           await phoneFrame(page,{path:folder+"/"+file,animations:"disabled"});

@@ -1,0 +1,742 @@
+{
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "race-elf-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "high-elf",
+   "backgroundId": "hermit",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 12, "wis": 15, "cha": 10 },
+   "classes": [{"classId":"druid","level":11,"subclassId":"dreams","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "druid:4": { "kind": "feat", "featId": "fey-teleportation" },
+    "druid:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["animal-handling","survival"],
+   "choices": {
+    "optional:druid": ["druid-cantrip-versatility","wild-companion"],
+    "high-elf-cantrip": ["ray-of-frost"],
+    "hermit#0": ["deep-speech"],
+    "feat:fey-teleportation#0": ["int"]
+   },
+   "spells": {
+    "druid": ["druidcraft","primal-savagery","produce-flame","shillelagh","bones-of-the-earth","conjure-fey","druid-grove","primordial-ward","transport-via-plants","wall-of-thorns","wind-walk","antilife-shell","commune-with-nature","conjure-elemental","contagion","maelstrom","reincarnate","scrying"]
+   },
+   "inventory": [{"uid":"longsword","baseId":"longsword","magicId":"dragon-slayer","equipped":true,"twoHanded":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","magicId":"armor-3","equipped":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true}],
+   "hp": { "current": 75, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+2 · 14",
+    "int": "+2 · 14 = base 12 + high-elf 1 + feat:fey-teleportation 1",
+    "wis": "+3 · 17 = base 15 + asi-8 2",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 6 = int 2 + prof 4", "wis": "prof · 7 = wis 3 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 7 = wis 3 + prof 4",
+    "medicine": "prof · 7 = wis 3 + prof 4",
+    "perception": "prof · 7 = wis 3 + prof 4",
+    "religion": "prof · 6 = int 2 + prof 4",
+    "survival": "prof · 7 = wis 3 + prof 4"
+   },
+   "passive": "perception 17, insight 13, investigation 12",
+   "ac": "18 = armor-3 13 + dex 2 + armor-magic 3",
+   "initiative": "2 = dex 2",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "75 = druid-11d8 53 + con×11 22",
+   "hp": "75/75",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 36/120",
+   "features": ["spellcasting-druid","druidic","wild-shape-cr-1-4-or-below-no-flying-or-swim-speed","druid-circle","wild-shape-cr-1-2-or-below-no-flying-speed","druid-ability-score-improvement-1","druid-circle-improvement-1","wild-shape-cr-1-or-below","druid-ability-score-improvement-2","druid-circle-improvement-2","dreams-balm-of-the-summer-court","dreams-hearth-of-moonlight-and-shadow","dreams-hidden-paths","druid-cantrip-versatility","wild-companion"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","elf-weapon-training","high-elf-cantrip","extra-language"],
+   "feats": ["fey-teleportation"],
+   "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","longbows","longswords","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","shortbows","shortswords","sickles","skill-animal-handling","skill-medicine","skill-perception","skill-religion","skill-survival","slings","spears"],
+   "languages": ["common","deep-speech","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "wild-shape": "2/2 short",
+    "feat:fey-teleportation:misty-step": "1/1 long",
+    "dreams-balm-of-the-summer-court": "11/11 d6 long",
+    "dreams-hidden-paths": "3/3 long"
+   },
+   "attacks": {
+    "longsword": {
+     "hit": "4 = str -1 + prof 4 + weapon-magic 1",
+     "damage": "1d10 slashing = 1d10 longsword, -1 str, +1 weapon-magic",
+     "crit": "20: 2d10",
+     "at": "reach 5, str, magical",
+     "extra": ["3d6 slashing vs-dragon"]
+    },
+    "longbow": {
+     "hit": "7 = dex 2 + prof 4 + ammunition-1 1",
+     "damage": "1d8+3 piercing = 1d8 longbow, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +1"
+    },
+    "javelin-of-lightning": {
+     "hit": "3 = str -1 + prof 4",
+     "damage": "1d6-1 piercing = 1d6 javelin, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, range 30/120, str, magical"
+    },
+    "mace-of-disruption": {
+     "hit": "3 = str -1 + prof 4",
+     "damage": "1d6-1 bludgeoning = 1d6 mace, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "mace-of-smiting": {
+     "hit": "4 = str -1 + prof 4 + weapon-magic 1",
+     "damage": "1d6 bludgeoning = 1d6 mace, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "druidic#0": "passive; stats 15; says 15",
+    "wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 5; stats 1; says 1 0hp",
+    "dreams-balm-of-the-summer-court#0": "bonus; dreams-balm-of-the-summer-court 1; heal 1d6; range 120ft; stats 5, 11d6; says 1",
+    "dreams-hearth-of-moonlight-and-shadow#0": "none; area 30ft; stats +5; says +5; when short",
+    "dreams-hidden-paths#0": "bonus; dreams-hidden-paths 1; range 60ft",
+    "dreams-hidden-paths#1": "action; dreams-hidden-paths 1; range 30ft",
+    "druid-cantrip-versatility#0": "passive",
+    "wild-companion#0": "action; wild-shape 1; stats 5",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "trait:high-elf-cantrip#0": "passive",
+    "trait:extra-language#0": "passive",
+    "feat:fey-teleportation#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "druid": {
+      "ability": "wis",
+      "dc": "15 = base 8 + prof 4 + wis 3",
+      "attack": "7 = prof 4 + wis 3",
+      "limits": "cantrips 4, prepared 14 = wis 3 + class-level 11, up to 6"
+     },
+     "owner:feat:fey-teleportation": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "cantrips 0, up to 0" },
+     "race": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "druid": {
+      "druidcraft": "0",
+      "primal-savagery": "0; attack; 3d10 acid",
+      "produce-flame": "0; attack; later 3d8 fire",
+      "shillelagh": "0; rider 1d8+3 = 1d8, +3 wis",
+      "antilife-shell": "5 concentration",
+      "commune-with-nature": "5 ritual",
+      "conjure-elemental": "5 concentration",
+      "contagion": "5; attack; save con other",
+      "maelstrom": "5 concentration; save str none; 6d6 bludgeoning",
+      "reincarnate": "5",
+      "scrying": "5 concentration; save wis none",
+      "bones-of-the-earth": "6; save dex none; later 6d6 bludgeoning",
+      "conjure-fey": "6 concentration",
+      "druid-grove": "6",
+      "primordial-ward": "6 concentration",
+      "transport-via-plants": "6",
+      "wall-of-thorns": "6 concentration; save dex half; 7d8 piercing + later 7d8 slashing",
+      "wind-walk": "6"
+     },
+     "race": { "ray-of-frost": "0 always; attack; 3d8 cold" },
+     "owner:feat:fey-teleportation": { "misty-step (own use)": "2 always; uses feat:fey-teleportation:misty-step" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "75/75+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "14",
+    "attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","longbow base longbow","longbow ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["race:ray-of-frost ability int","druid:primal-savagery ability wis","druid:produce-flame ability wis","druid:contagion ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "wild-shape +2, feat:fey-teleportation:misty-step +1, dreams-balm-of-the-summer-court +11, dreams-hidden-paths +3, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/75 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "3/3 d8",
+    "hitDie": "d8 = 8 heals 0",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "feat:fey-teleportation:misty-step": "0/1", "dreams-balm-of-the-summer-court": "0/11", "dreams-hidden-paths": "0/3" },
+    "ended": ["antilife-shell","probe"]
+   },
+   "long": {
+    "time": "240min",
+    "hp": "75/75",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["antilife-shell","probe","form:ape","temp"]
+   }
+  },
+  "states": {
+   "form": {
+    "scores/str": "+4 · 19 = form:brown-bear 19",
+    "scores/dex": "+0 · 10 = form:brown-bear 10",
+    "scores/con": "+3 · 16 = form:brown-bear 16",
+    "ac": "11 = form:brown-bear 11",
+    "initiative": "0 = dex 0",
+    "speed": "40 = form:brown-bear 40",
+    "walk": 40,
+    "otherSpeeds": "climb 30",
+    "form": "brown-bear hp 34/34 ac 11 for 18000s",
+    "hitDice": "4d10",
+    "gear": "attuned 0, weight 36/120",
+    "attacks/form": ["multiattack reach 5 1× 1×","bite +5 reach 5 1d8+4 piercing","claws +5 reach 5 2d6+4 slashing"],
+    "blocked/in-form": ["wild-companion#0"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 3000 rounds"],
+    "table/mods": "str -1, dex 2, con 2",
+    "table/bare": "absent",
+    "table/checks": "str -1, dex 2, con 2",
+    "table/saves": "str -1, dex 2, con 2",
+    "table/skills": "acrobatics 2, athletics -1, sleight-of-hand 2, stealth 2",
+    "table/attacks": ["longsword new {\"id\":\"longsword\",\"toHit\":4,\"damage\":\"1d10\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"twoHanded\":true,\"reach\":5,\"damageType\":\"slashing\",\"base\":\"longsword\",\"ability\":\"str\",\"magical\":true}","longbow new {\"id\":\"longbow\",\"toHit\":7,\"damage\":\"1d8+3\",\"critFrom\":20,\"offHand\":false,\"twoHanded\":true,\"range\":{\"normal\":150,\"long\":600},\"damageType\":\"piercing\",\"base\":\"longbow\",\"ability\":\"dex\",\"magical\":true}","javelin-of-lightning new {\"id\":\"javelin-of-lightning\",\"toHit\":3,\"damage\":\"1d6-1\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"range\":{\"normal\":30,\"long\":120},\"damageType\":\"piercing\",\"base\":\"javelin\",\"ability\":\"str\",\"magical\":true}","mace-of-disruption new {\"id\":\"mace-of-disruption\",\"toHit\":3,\"damage\":\"1d6-1\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"bludgeoning\",\"base\":\"mace\",\"ability\":\"str\",\"magical\":true}","mace-of-smiting new {\"id\":\"mace-of-smiting\",\"toHit\":4,\"damage\":\"1d6\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"bludgeoning\",\"base\":\"mace\",\"ability\":\"str\",\"magical\":true}","unarmed ability str"],
+    "attacks/longsword": null,
+    "attacks/longbow": null,
+    "attacks/javelin-of-lightning": null,
+    "attacks/mace-of-disruption": null,
+    "attacks/mace-of-smiting": null
+   },
+   "form worn gear": {
+    "scores/str": "+3 · 17 = form:dire-wolf 17",
+    "scores/dex": "+2 · 15 = form:dire-wolf 15",
+    "scores/con": "+2 · 15 = form:dire-wolf 15",
+    "skills/stealth": "prof · 4 = form:dire-wolf 4",
+    "speed": "50 = form:dire-wolf 50",
+    "walk": 50,
+    "form": "dire-wolf hp 37/37 ac 14 for 18000s",
+    "hitDice": "5d10",
+    "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","longbows","longswords","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","shortbows","shortswords","sickles","skill-animal-handling","skill-medicine","skill-perception","skill-religion","skill-stealth","skill-survival","slings","spears"],
+    "attacks/form": ["bite +5 reach 5 2d6+3 piercing str 13"],
+    "blocked/in-form": ["wild-companion#0"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 3000 rounds"],
+    "table/mods": "str -1",
+    "table/checks": "str -1",
+    "table/saves": "str -1",
+    "table/skills": "athletics -1, stealth 2"
+   },
+   "cast concentration": {
+    "effects": ["antilife-shell slot 5 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": ["every action","druid:commune-with-nature","druid:conjure-elemental","druid:reincarnate","druid:scrying","druid:conjure-fey","druid:druid-grove","druid:wind-walk"],
+    "magic/blocked/one-spell-per-turn": ["druid:shillelagh","owner:feat:fey-teleportation:misty-step (own use)"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "table/concentration": "antilife-shell 5",
+    "table/effects": ["antilife-shell power 5 600 rounds","concentration antilife-shell power 5 600 rounds"]
+   },
+   "cast highest": {
+    "effects": ["transport-via-plants slot 6 other 6s"],
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["druid:druidcraft","druid:primal-savagery","druid:produce-flame","race:ray-of-frost","druid:antilife-shell","druid:commune-with-nature","druid:conjure-elemental","druid:contagion","druid:maelstrom","druid:reincarnate","druid:scrying"],
+    "magic/blocked/one-spell-per-turn": ["druid:shillelagh","owner:feat:fey-teleportation:misty-step (own use)"],
+    "magic/blocked/no-slot": ["druid:bones-of-the-earth","druid:conjure-fey","druid:druid-grove","druid:primordial-ward","druid:transport-via-plants","druid:wall-of-thorns","druid:wind-walk"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","druid:commune-with-nature","druid:conjure-elemental","druid:reincarnate","druid:scrying","druid:conjure-fey","druid:druid-grove","druid:wind-walk"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "longsword": ["row 20 +4 1d10 5ft 1d10","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 -1 +1 3d6","1d10 slashing","card 8 10 1d10 1d10 1d10","1d10 slashing + 3d6 slashing","card 8 10 5 6 23 15 1d10 3d6 1d10 3d6"]
+   },
+   "storm above": {
+    "spell:call-lightning": ["row 3d10 15","card 3d10 15 5ft 3d10","3d10 lightning says 12 note 15; turn.action","card 8 10 24 12 3d10 15 3d10 3d10"]
+   }
+  }
+ },
+ "11 #2": {
+  "hero": {
+   "v": 1,
+   "id": "race-elf-11-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "high-elf",
+   "backgroundId": "inheritor",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"arcane-archer","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "fey-teleportation" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "mobile" }
+   },
+   "skills": ["acrobatics","animal-handling"],
+   "choices": {
+    "high-elf-cantrip": ["shocking-grasp"],
+    "fighter-fighting-style": ["fighter-fighting-style-dueling"],
+    "arcane-archer-arcane-archer-lore": ["druidcraft"],
+    "arcane-archer-arcane-shot": ["arcane-shot-bursting-arrow","arcane-shot-enfeebling-arrow","arcane-shot-grasping-arrow","arcane-shot-piercing-arrow"],
+    "arcane-archer-arcane-archer-lore#0": ["nature"],
+    "inheritor#0": ["religion"],
+    "inheritor#1": ["drum"],
+    "inheritor#2": ["draconic"],
+    "feat:fey-teleportation#0": ["int"]
+   },
+   "inventory": [{"uid":"trident","baseId":"trident","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-2","baseId":"blowgun-needle","magicId":"ammunition-2","qty":20},{"uid":"plate-armor","baseId":"plate-armor"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate","equipped":true},{"uid":"mace-of-terror","magicId":"mace-of-terror","equipped":true,"attuned":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true}],
+   "hp": { "current": 92, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-6 2",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+2 · 14",
+    "int": "+2 · 14 = base 12 + high-elf 1 + feat:fey-teleportation 1",
+    "wis": "+0 · 10",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 7 = str 3 + prof 4", "con": "prof · 6 = con 2 + prof 4" },
+   "skills": {
+    "acrobatics": "prof · 6 = dex 2 + prof 4",
+    "animal-handling": "prof · 4 = wis 0 + prof 4",
+    "nature": "prof · 6 = int 2 + prof 4",
+    "perception": "prof · 4 = wis 0 + prof 4",
+    "religion": "prof · 6 = int 2 + prof 4",
+    "survival": "prof · 4 = wis 0 + prof 4"
+   },
+   "passive": "perception 14, insight 10, investigation 12",
+   "ac": "20 = dwarven-plate 18 + armor-magic 2",
+   "initiative": "2 = dex 2",
+   "speed": "40 = elf 30 + feat:mobile 10",
+   "walk": 40,
+   "hpMax": "92 = fighter-11d10 70 + con×11 22",
+   "hp": "92/92",
+   "hitDice": "11d10",
+   "fight": "attacks 3",
+   "gear": "attuned 2, weight 141.4/255",
+   "dcs": { "arcane-archer-arcane-shot": 14 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-dueling","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","arcane-archer-arcane-archer-lore","arcane-archer-arcane-shot","arcane-shot-bursting-arrow","arcane-shot-enfeebling-arrow","arcane-shot-grasping-arrow","arcane-shot-piercing-arrow","arcane-archer-magic-arrow","arcane-archer-curving-shot"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","elf-weapon-training","high-elf-cantrip","extra-language"],
+   "feats": ["fey-teleportation","mobile"],
+   "profs": ["all-armor","drum","longbows","longswords","martial-weapons","saving-throw-con","saving-throw-str","shields","shortbows","shortswords","simple-weapons","skill-acrobatics","skill-animal-handling","skill-nature","skill-perception","skill-religion","skill-survival"],
+   "languages": ["common","draconic","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "indomitable": "1/1 long",
+    "feat:fey-teleportation:misty-step": "1/1 long",
+    "arcane-archer-arcane-shot": "2/2 short"
+   },
+   "attacks": {
+    "trident": {
+     "hit": "7 = str 3 + prof 4",
+     "damage": "1d6+3 piercing = 1d6 trident, +3 str",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, range 20/60, str",
+     "payment": "attack-1-of-3"
+    },
+    "blowgun": {
+     "hit": "8 = dex 2 + prof 4 + ammunition-2 2",
+     "damage": "5 piercing = 1 blowgun, +2 dex, +2 ammunition-2",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +2",
+     "payment": "attack-1-of-3"
+    },
+    "mace-of-terror": { "hit": "7 = str 3 + prof 4", "damage": "1d6+3 bludgeoning = 1d6 mace, +3 str", "crit": "20: 2d6+3", "at": "reach 5, str, magical" },
+    "oathbow": { "hit": "6 = dex 2 + prof 4", "damage": "1d8+2 piercing = 1d8 longbow, +2 dex", "crit": "20: 2d8+2", "at": "range 150/600, dex, magical" },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "arcane-archer-arcane-archer-lore#0": "passive",
+    "arcane-archer-arcane-shot#0": "passive; stats 14, 4; says 18",
+    "arcane-shot-bursting-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 force; area 10ft; stats 2d6; when hit",
+    "arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 14; stats 14, 2d6; when hit",
+    "arcane-shot-grasping-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 poison; for 1min; stats 2d6, 14; says -10ft 1ft; when hit",
+    "arcane-shot-piercing-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 piercing; dex 14; for an attack; area 30 1ft; stats 14, 1d6; when free",
+    "arcane-archer-magic-arrow#0": "passive",
+    "arcane-archer-curving-shot#0": "bonus; says 60ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "trait:high-elf-cantrip#0": "passive",
+    "trait:extra-language#0": "passive",
+    "feat:fey-teleportation#0": "passive; says +1 20",
+    "feat:mobile#0": "passive; stats +10ft"
+   },
+   "blocked": { "after-ranged-miss": ["arcane-archer-curving-shot#0"] },
+   "magic": {
+    "casting": {
+     "owner:arcane-archer-arcane-archer-lore": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "cantrips 0, up to 0" },
+     "owner:feat:fey-teleportation": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "cantrips 0, up to 0" },
+     "race": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:arcane-archer-arcane-archer-lore": { "druidcraft": "0 always" },
+     "race": { "shocking-grasp": "0 always; attack; 3d8 lightning" },
+     "owner:feat:fey-teleportation": { "misty-step (own use)": "2 always; uses feat:fey-teleportation:misty-step" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "92/92+0",
+    "ac": 20,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 14,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "14",
+    "attacks": ["trident base trident","trident ability str","blowgun base blowgun","blowgun ability dex","mace-of-terror base mace","mace-of-terror ability str","oathbow marks [\"bow\"]","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": ["race:shocking-grasp ability int"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1, feat:fey-teleportation:misty-step +1, arcane-archer-arcane-shot +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/92 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/1", "feat:fey-teleportation:misty-step": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "92/92", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/trident/payment": "surge-attack-1-of-3", "attacks/blowgun/payment": "surge-attack-1-of-3" },
+   "cast highest": {
+    "resources/feat:fey-teleportation:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["second-wind#0","arcane-archer-curving-shot#0"],
+    "magic/blocked/empty": ["owner:feat:fey-teleportation:misty-step (own use)"],
+    "blocked/after-ranged-miss": null
+   },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/trident/payment": "attack-2-of-3",
+    "attacks/blowgun/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:arcane-archer-arcane-archer-lore:druidcraft","race:shocking-grasp"]
+   }
+  },
+  "ui": {}
+ },
+ "11 #3": {
+  "hero": {
+   "v": 1,
+   "id": "race-elf-11-3",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "high-elf",
+   "backgroundId": "knight-of-the-order",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":11,"subclassId":"astral-self","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "fey-teleportation" },
+    "monk:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    }
+   },
+   "skills": ["stealth","acrobatics"],
+   "choices": {
+    "optional:monk": ["dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+    "high-elf-cantrip": ["true-strike"],
+    "monk-starting-tools#0": ["carpenters-tools"],
+    "knight-of-the-order#0": ["nature"],
+    "knight-of-the-order#1": ["dulcimer"],
+    "knight-of-the-order#2": ["dwarvish"],
+    "feat:fey-teleportation#0": ["cha"]
+   },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","magicId":"weapon-1","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"ring-of-protection","magicId":"ring-of-protection","equipped":true,"attuned":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true}],
+   "hp": { "current": 64, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+4 · 19 = base 15 + elf 2 + asi-8 2",
+    "con": "+1 · 13",
+    "int": "+0 · 11 = base 10 + high-elf 1",
+    "wis": "+2 · 14",
+    "cha": "-1 · 9 = base 8 + feat:fey-teleportation 1"
+   },
+   "saves": {
+    "str": "prof · 7 = str 1 + prof 4 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "dex": "prof · 10 = dex 4 + prof 4 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "con": "3 = con 1 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "int": "2 = int 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "wis": "4 = wis 2 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "cha": "1 = cha -1 + ring-of-protection 1 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "2 = base 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "2 = str 1 + stone-of-good-luck-luckstone 1",
+    "dex": "5 = dex 4 + stone-of-good-luck-luckstone 1",
+    "con": "2 = con 1 + stone-of-good-luck-luckstone 1",
+    "int": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "wis": "3 = wis 2 + stone-of-good-luck-luckstone 1",
+    "cha": "0 = cha -1 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "prof · 9 = dex 4 + prof 4 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "3 = wis 2 + stone-of-good-luck-luckstone 1",
+    "arcana": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "athletics": "2 = str 1 + stone-of-good-luck-luckstone 1",
+    "deception": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "history": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "insight": "3 = wis 2 + stone-of-good-luck-luckstone 1",
+    "intimidation": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "investigation": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "medicine": "3 = wis 2 + stone-of-good-luck-luckstone 1",
+    "nature": "prof · 5 = int 0 + prof 4 + stone-of-good-luck-luckstone 1",
+    "perception": "prof · 7 = wis 2 + prof 4 + stone-of-good-luck-luckstone 1",
+    "performance": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "persuasion": "prof · 4 = cha -1 + prof 4 + stone-of-good-luck-luckstone 1",
+    "religion": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "5 = dex 4 + stone-of-good-luck-luckstone 1",
+    "stealth": "prof · 9 = dex 4 + prof 4 + stone-of-good-luck-luckstone 1",
+    "survival": "3 = wis 2 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 17, insight 13, investigation 11",
+   "ac": "17 = monk-unarmored-defense 10 + dex 4 + wis 2 + ring-of-protection 1",
+   "initiative": "5 = dex 4 + stone-of-good-luck-luckstone 1",
+   "speed": "50 = elf 30 + unarmored-movement 20",
+   "walk": 50,
+   "hpMax": "64 = monk-11d8 53 + con×11 11",
+   "hp": "64/64",
+   "hitDice": "11d8",
+   "guard": { "immune": ["poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 3, weight 16/180",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","ki-empowered-strikes","monastic-tradition-improvement-1","monk-evasion","stillness-of-mind","monk-ability-score-improvement-2","unarmored-movement-2","purity-of-body","monastic-tradition-improvement-2","astral-self-arms-of-the-astral-self","astral-self-visage-of-the-astral-self","astral-self-body-of-the-astral-self","dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","elf-weapon-training","high-elf-cantrip","extra-language"],
+   "feats": ["fey-teleportation"],
+   "profs": ["carpenters-tools","dulcimer","longbows","longswords","saving-throw-dex","saving-throw-str","shortbows","shortswords","simple-weapons","skill-acrobatics","skill-nature","skill-perception","skill-persuasion","skill-stealth"],
+   "languages": ["common","dwarvish","elvish"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "ki": "11/11 short", "feat:fey-teleportation:misty-step": "1/1 long" },
+   "attacks": {
+    "greatclub": {
+     "hit": "6 = str 1 + prof 4 + weapon-magic 1",
+     "damage": "1d8+2 bludgeoning = 1d8 greatclub, +1 str, +1 weapon-magic",
+     "crit": "20: 2d8+2",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "longbow": {
+     "hit": "11 = dex 4 + prof 4 + ammunition-3 3",
+     "damage": "1d8+7 piercing = 1d8 longbow, +4 dex, +3 ammunition-3",
+     "crit": "20: 2d8+7",
+     "at": "range 150/600, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "scimitar-of-speed": {
+     "hit": "6 = dex 4 + weapon-magic 2",
+     "damage": "1d6+6 slashing = 1d6 scimitar, +4 dex, +2 weapon-magic",
+     "crit": "20: 2d6+6",
+     "at": "reach 5, dex, magical, unproficient"
+    },
+    "unarmed": {
+     "hit": "8 = dex 4 + prof 4",
+     "damage": "1d8+4 bludgeoning = 1d8 martial-arts, +4 dex",
+     "crit": "20: 2d8+4",
+     "at": "reach 5, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 16; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d8+4, +8; shows 1× 1d8+4 bludgeoning",
+    "ki#0": "passive; stats 11, 14; says 30min 14",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +8, 1d8+4; shows 2× 1d8+4 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +20ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+15; stats 1d10+15; says 0; shows other 1d10+15",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +8",
+    "slow-fall#0": "reaction; stats 55",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 14; stats 14; when hit",
+    "ki-empowered-strikes#0": "passive",
+    "monk-evasion#0": "passive",
+    "stillness-of-mind#0": "action",
+    "unarmored-movement-2#0": "passive",
+    "purity-of-body#0": "passive",
+    "astral-self-arms-of-the-astral-self#0": "bonus; ki 1; damage 2d8 force; dex 14; area 10ft; for 10min; stats 2d8, 14, +5ft",
+    "astral-self-visage-of-the-astral-self#0": "bonus; ki 1; for 10min; stats 120ft; says 60ft 600ft",
+    "astral-self-body-of-the-astral-self#0": "none; when free",
+    "astral-self-body-of-the-astral-self#1": "reaction; reduce 1d10+2; stats 1d10+2; says 1; shows other 1d10+2",
+    "astral-self-body-of-the-astral-self#2": "none; 1/turn; damage 1d8; stats 1d8; when hit",
+    "dedicated-weapon#0": "passive",
+    "focused-aim#0": "none; ki 1; stats +2; says 1 3 +2; when miss",
+    "ki-fueled-attack#0": "bonus; +1 attacks; stats +8, 1d8+4",
+    "quickened-healing#0": "action; ki 2; heal 1d8+4; stats 1d8+4",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "trait:high-elf-cantrip#0": "passive",
+    "trait:extra-language#0": "passive",
+    "feat:fey-teleportation#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"], "needs-ki": ["ki-fueled-attack#0"] },
+   "magic": {
+    "casting": {
+     "owner:feat:fey-teleportation": { "ability": "int", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" },
+     "race": { "ability": "int", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "race": { "true-strike": "0 always concentration" },
+     "owner:feat:fey-teleportation": { "misty-step (own use)": "2 always; uses feat:fey-teleportation:misty-step" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "64/64+0",
+    "ac": 17,
+    "speed": 50,
+    "initiative": 5,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "11",
+    "attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","longbow base longbow","longbow ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability dex","unarmed martial true","unarmed ability dex","astral-self-arms-of-the-astral-self new {\"id\":\"astral-self-arms-of-the-astral-self\",\"martial\":true,\"toHit\":6,\"damage\":\"1d8+2\",\"unarmed\":true,\"during\":\"astral-self-arms-of-the-astral-self\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"force\",\"ability\":\"wis\",\"magical\":true}"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +11, feat:fey-teleportation:misty-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/64 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": { "feat:fey-teleportation:misty-step": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "64/64", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:true-strike"],
+    "magic/blocked/bonus-spent": ["owner:feat:fey-teleportation:misty-step (own use)"],
+    "attacks/greatclub/payment": null,
+    "attacks/greatclub/riders": null,
+    "attacks/longbow/payment": null,
+    "blocked/needs-attack": null,
+    "blocked/needs-ki": null
+   },
+   "cast highest": {
+    "resources/feat:fey-teleportation:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/empty": ["owner:feat:fey-teleportation:misty-step (own use)"],
+    "blocked/needs-attack": null,
+    "blocked/needs-ki": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/greatclub/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:true-strike"]
+   }
+  },
+  "ui": {}
+ }
+}

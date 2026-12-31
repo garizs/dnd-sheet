@@ -13,9 +13,9 @@ test("invalid character import cannot poison the next launch", async ({ page }) 
   await page.goto("/");
   for (let attempt = 0; attempt < 2; attempt++) {
     const chooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: /Загрузить героя/ }).tap();
+    await page.getByRole("button", { name: /Открыть файл/ }).tap();
     await (await chooser).setFiles({ name: "broken.json", mimeType: "application/json", buffer: Buffer.from('{"v":1,"classes":[null]}') });
-    await expect(page.getByRole("alert")).toContainText("classes[0]");
+    await expect(page.getByRole("alert")).toContainText("Файл не открыт. Файл героя повреждён.");
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expectNoOverflow(page, "rejected file on phone");

@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { resolveAssetId, resolveGameArt, resolveSystemSymbol } from "../../src/ui/library/assets";
-import { systemSymbols, systemGlyphs, systemDrawings, systemFiles } from "../../src/ui/library/symbolRegistry";
-import { imageSource } from "../../src/ui/Art";
-import { packedName } from "../../src/data/art-url";
-import index from "../../src/data/art-index.json";
-import lock from "../../src/data/bg3-lock.json";
+import { imageSource, packedName, resolveGameArt, setArtSource } from "@garizs/dnd-ui/drawings";
+import { systemGlyphs as shownGlyphs, systemIcons } from "@garizs/dnd-ui/symbols";
+import { resolveAssetId, resolveSystemSymbol, systemSymbols, systemGlyphs, systemDrawings, systemFiles } from "./symbolRegistry.ts";
+import index from "@garizs/dnd-ui/registry/art-index.json";
+import lock from "@garizs/dnd-ui/registry/bg3-lock.json";
 
 const registries = { icon:systemSymbols, glyph:systemGlyphs, drawing:systemDrawings, app:systemFiles };
 
+setArtSource(import.meta.env.BASE_URL + "assets/");
+
 describe("personal sheet asset lookup", () => {
+  it("describes exactly the signs the library can draw", () => {
+    expect(Object.fromEntries(Object.entries(systemSymbols).map(([id,s]) => [id, s.component])))
+      .toEqual(Object.fromEntries(Object.entries(systemIcons).map(([id,s]) => [id, s.component])));
+    expect(Object.fromEntries(Object.entries(systemGlyphs).map(([id,s]) => [id, s.symbol]))).toEqual(shownGlyphs);
+  });
   it("keeps the ID sets disjoint and exposes exactly the registered symbol metadata", () => {
     const keys = new Set(Object.keys(index));
     for (const [kind, records] of Object.entries(registries)) {

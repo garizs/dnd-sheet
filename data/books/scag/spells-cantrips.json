@@ -1,7 +1,7 @@
 {
   "spells": [
     {
-      "id": "booming-blade", "name": "Громовой клинок", "en": "Booming Blade", "page": 143, "level": 0, "school": "evocation",
+      "id": "booming-blade", "name": "Громовой клинок", "en": "Booming Blade", "page": 142, "level": 0, "school": "evocation",
       "cast": "1 действие", "range": "На себя (радиус 5 футов)", "dur": "1 раунд", "conc": false, "ritual": false,
       "comp": ["В", "М"], "mat": "рукопашное оружие стоимостью не менее 1 см",
       "classes": ["sorcerer", "warlock", "wizard"], "attack": "melee", "save": null,
@@ -11,17 +11,20 @@
       "higher": []
     },
     {
-      "id": "green-flame-blade", "name": "Клинок зелёного пламени", "en": "Green-Flame Blade", "page": 144, "level": 0, "school": "evocation",
+      "id": "green-flame-blade", "name": "Клинок зелёного пламени", "en": "Green-Flame Blade", "page": 143, "level": 0, "school": "evocation",
       "cast": "1 действие", "range": "На себя (радиус 5 футов)", "dur": "Мгновенная", "conc": false, "ritual": false,
       "comp": ["В", "М"], "mat": "рукопашное оружие стоимостью не менее 1 см",
       "classes": ["sorcerer", "warlock", "wizard"], "attack": "melee", "save": null,
-      "dmg": null,
+      "dmg": [
+        { "type": "fire", "slot": null, "char": { "5": "1d8", "11": "2d8", "17": "3d8" }, "note": "Цели, вдобавок к оружию" },
+        { "type": "fire", "slot": null, "char": { "1": "MOD", "5": "1d8 + MOD", "11": "2d8 + MOD", "17": "3d8 + MOD" }, "note": "Второму существу" }
+      ],
       "desc": ["Вы совершаете оружием, использованным как материальный компонент, рукопашную атаку по одному существу в пределах 5 футов. При попадании цель получает обычный урон оружия, а зелёное пламя перескакивает на другое выбранное вами существо, которое вы видите в 5 футах от цели. Оно получает урон огнём, равный модификатору вашей базовой характеристики заклинаний.",
                "С 5 уровня персонажа атака наносит цели дополнительно 1к8 урона огнём, а второе существо получает 1к8 + модификатор базовой характеристики. С 11 уровня — 2к8 цели и 2к8 + модификатор второму существу, с 17 уровня — 3к8 и 3к8 + модификатор."],
       "higher": []
     },
     {
-      "id": "lightning-lure", "name": "Лассо молнии", "en": "Lightning Lure", "page": 144, "level": 0, "school": "evocation",
+      "id": "lightning-lure", "name": "Лассо молнии", "en": "Lightning Lure", "page": 143, "level": 0, "school": "evocation",
       "cast": "1 действие", "range": "На себя (радиус 15 футов)", "dur": "Мгновенная", "conc": false, "ritual": false,
       "comp": ["В"], "mat": null,
       "classes": ["sorcerer", "warlock", "wizard"], "attack": null, "save": { "ability": "str", "success": "none" },
@@ -31,7 +34,7 @@
       "higher": []
     },
     {
-      "id": "sword-burst", "name": "Вспышка мечей", "en": "Sword Burst", "page": 144, "level": 0, "school": "conjuration",
+      "id": "sword-burst", "name": "Вспышка мечей", "en": "Sword Burst", "page": 143, "level": 0, "school": "conjuration",
       "cast": "1 действие", "range": "На себя (радиус 5 футов)", "dur": "Мгновенная", "conc": false, "ritual": false,
       "comp": ["В"], "mat": null,
       "classes": ["sorcerer", "warlock", "wizard"], "attack": null, "save": { "ability": "dex", "success": "none" },

@@ -1,8 +1,12 @@
+import { divineState } from "../rules/profiles/divineState";
+import { condition, concentrate, endEffects, impose, setExhaustion } from "@garizs/dnd-core/active";
+import { field, oldMark } from "../test/round";
+import type { ActiveEffect, Condition } from "@garizs/dnd-core/mechanic";
+import { unpackEffects } from "@garizs/dnd-core/travel";
 import { describe, expect, it } from "vitest";
 import { blankCharacter, type Character } from "../rules/character";
 import { derive } from "../rules/derive";
-import { bonusSpellBlocked } from "../rules/spellcasting";
-import { economyBlocked } from "../rules/turn";
+import { getSpellEffect, markFeatureConcentration, markSpellEffect } from "../rules/vitals";
 import { backupJson, parseCharacterImport } from "../state/saves";
 import { heroProfile } from "./profile";
 import { projectResources, type ConfirmedResources } from "./resources";
@@ -18,6 +22,39 @@ function snapshot(c: Character): ConfirmedResources {
     },
   };
 }
+
+// TCE RU, с. 73. Убранный сосуд — состояние по умолчанию, оно не заводит пустого профиля.
+it("Сосуд гения при переносе не меняет другие силы", () => {
+  const c = blankCharacter();
+  c.classes = [{ classId: "warlock", subclassId: "genie", level: 3, hpRolls: [] }];
+  c.hp.current = 12;
+  const state = snapshot(c);
+  const show = (hero: Character, vessel: "stored" | "held" | "lost") => projectResources(hero, { ...state, turn: null, vessel });
+  expect(show(c, "stored").profiles).toEqual(c.profiles);
+  const held = show(c, "held");
+  expect(held.profiles?.powers?.vessel).toBe("held");
+  const lost = show(held, "lost");
+  expect(lost.profiles?.powers?.vessel).toBe("lost");
+  lost.profiles!.powers!.bookLost = true;
+  expect(show(lost, "stored").profiles!.powers).toEqual({ bookLost: true });
+  expect(lost.profiles!.powers!.vessel).toBe("lost");
+});
+
+it("К-9. Знамения одного значения по отдельности переносятся к столу и домой", () => {
+  const c = blankCharacter();
+  c.classes = [{ classId: "wizard", subclassId: "divination", level: 5, hpRolls: [] }];
+  c.hp.current = 12;
+  const portents = [{ face: 12, spent: false }, { face: 12, spent: false }];
+  c.resourceEffects = { portents };
+  const view = snapshot(c), row = view.resources.find(r => r.id === "divination-portent")!;
+  expect(row).toMatchObject({ portents });
+  const changed = [{ face: 12, spent: false }, { face: 12, spent: true }];
+  Object.assign(row, { used: 1, portents: changed });
+  const local = projectResources(c, view);
+  expect(local.resourceEffects?.portents).toEqual(changed);
+  expect(local.used["divination-portent"]).toBe(1);
+  expect(c.resourceEffects.portents).toEqual(portents);
+});
 
 function caster() {
   const c = blankCharacter();
@@ -55,7 +92,9 @@ describe("projectResources", () => {
     expect(projected.conditions).toEqual([...local.conditions, "grappled", "restrained", "paralyzed", "unconscious", "petrified", "prone"]);
     expect(projected.exhaustion).toBe(local.exhaustion);
     expect(projected.hp).toEqual(local.hp);
-    expect(derive(projected).speed).toEqual(before.speed);
+    expect(derive(projected).speed.value).toEqual(before.speed.value);
+    expect(derive(projected).speed.value).toBe(0);
+    expect(derive(projected).speed.parts).toEqual(expect.arrayContaining(before.speed.parts));
     expect(derive(projected).hpMax).toEqual(before.hpMax);
     expect(projectResources(projected, state)).toStrictEqual(projected);
     expect({ local, state }).toEqual(original);
@@ -128,7 +167,6 @@ describe("projectResources", () => {
     state.resources.find((r) => r.id === "arcane-recovery")!.used = 0;
     state.concentration = { id: "darkness", slot: 3 };
     state.token.actions = { action: "dash", bonus: true, reaction: false, prone: true };
-    state.turnSpells = [{ economy: "bonus", level: 1 }];
     Object.assign(state.token, { movement: { speed: 30, spent: 20 } });
     const before = structuredClone({ local, state });
     const projected = projectResources(local, state);
@@ -139,10 +177,8 @@ describe("projectResources", () => {
     expect(projected.conditions).toEqual(["poisoned", "prone"]);
     expect(projected.concentration).toBe("darkness");
     expect(projected.concentrationSlot).toBe(3);
-    expect(projected.turn).toEqual({
-      action: "Рывок", bonus: "Бонусное", reaction: null, outsideTurn: false, spells: state.turnSpells,
-    });
-    expect(bonusSpellBlocked(projected.turn!, "action", 1)).toBeTruthy();
+    expect(projected.turn).toBeUndefined();
+    expect(projected.personal).toBeUndefined();
     expect(projectResources(projected, state)).toEqual(projected);
 
     const backup = backupJson({ [projected.id]: projected }, []);
@@ -151,7 +187,6 @@ describe("projectResources", () => {
     expect(parseCharacterImport(backup)).toEqual({ characters: [projected], quarantined: [] });
     expect(parseCharacterImport(JSON.stringify(projected)).characters).toEqual([projected]);
     projected.classes[0].level++;
-    projected.turn!.spells![0].level++;
     projected.hp.current++;
     expect({ local, state }).toEqual(before);
   });
@@ -166,15 +201,13 @@ describe("projectResources", () => {
     state.concentration = null;
     state.token.actions!.action = "disengage";
     const other = projectResources(local, state);
-    expect(other.turn).toMatchObject({ outsideTurn: true, action: "Отход" });
-    expect(economyBlocked(other.turn!, "bonus")).toBeTruthy();
-    expect(economyBlocked(other.turn!, "reaction")).toBeNull();
+    expect(other.turn).toBeUndefined();
     state.token.actions!.reaction = true;
-    expect(economyBlocked(projectResources(local, state).turn!, "reaction")).toBeTruthy();
+    expect(projectResources(local, state).turn).toBeUndefined();
     state.turn = state.self;
     delete state.token.actions;
     const fresh = projectResources(other, state);
-    expect(fresh.turn).toEqual({ action: null, bonus: null, reaction: null, outsideTurn: false, spells: [] });
+    expect(fresh.turn).toBeUndefined();
     expect(fresh.conditions).toEqual(["poisoned"]);
     expect(fresh.concentration).toBeNull();
     expect(fresh).not.toHaveProperty("concentrationSlot");
@@ -206,39 +239,30 @@ describe("projectResources", () => {
     state.turn = null;
     state.inCombat = true;
     const other = projectResources(local, state);
-    expect(other.turn?.outsideTurn).toBe(true);
-    expect(economyBlocked(other.turn!, "action")).toBeTruthy();
-    expect(economyBlocked(other.turn!, "reaction")).toBeNull();
+    expect(other.turn).toBeUndefined();
+    expect(other.vitals?.deathRolled).toBeUndefined();
     state.inCombat = false;
     expect(projectResources(local, state)).not.toHaveProperty("turn");
   });
 
-  it("uses local card labels for bonus attacks and keeps the wire id out of the projected save", () => {
-    const local = blankCharacter();
-    local.classes = [{ classId: "monk", level: 5, subclassId: null, hpRolls: [] }];
-    const state = snapshot(local);
-    state.token.actions!.action = "used";
-    state.turnActs = { attacking: true, attacks: 2, extraActions: 1, pool: { abilityId: "flurry-of-blows#0", left: 2, kind: "unarmed" } };
-    const projected = projectResources(local, state);
-    expect(projected.turn).toMatchObject({ action: "Атака", attacks: 2, extraActions: 1 });
-    expect(projected.turn?.pool).toEqual({ label: "Шквал ударов", left: 2, kind: "unarmed" });
-    projected.turn!.pool!.left--;
-    expect(state.turnActs.pool!.left).toBe(2);
-    state.turnActs.pool!.left = 3;
-    expect(() => projectResources(local, state)).toThrow();
-  });
-
-  it("projects Action Surge uses and rejects duplicates above its once-per-turn limit", () => {
-    const local = blankCharacter();
-    local.classes[0].level = 17;
-    const state = snapshot(local);
-    const once = { "action-surge-2-uses": 1 };
-    state.turnActs = { once, extraActions: 1 };
-    const projected = projectResources(local, state);
-    expect(projected.turn?.once).toEqual(once);
-    once["action-surge-2-uses"] = 2;
-    expect(projected.turn?.once?.["action-surge-2-uses"]).toBe(1);
-    expect(() => projectResources(local, state)).toThrow();
+  it("Серверная цена атаки не копируется в чужую партию", () => {
+    const c = blankCharacter();
+    c.classes[0].level = 5;
+    c.hp.current = 20;
+    const f = field(c);
+    const hit = () => f.act({ type:"attack", actor:"self", weapon:"unarmed-strike", targets:["other"] });
+    expect(hit().hero.turn.attacks).toBe(1);
+    expect(hit().hero.turn.attacks).toBe(0);
+    expect(() => hit()).toThrow();
+    f.use("action-surge-1-use");
+    expect(hit().hero.turn.attacks).toBe(1);
+    expect(() => f.use("action-surge-1-use")).toThrow();
+    const state = snapshot(c);
+    state.resources.find(x=>x.id==="action-surge")!.used=1;
+    const copy = projectResources(c,state);
+    expect(copy.used["action-surge"]).toBe(1);
+    expect(copy.turn).toBeUndefined();
+    expect(copy.personal).toBeUndefined();
   });
 
   it("projects rage and zero-HP death saves, without aliasing or carrying them through healing", () => {
@@ -262,11 +286,28 @@ describe("projectResources", () => {
     expect(projectResources(down, state).deathSaves).toEqual({ ok: 0, fail: 0 });
   });
 
+  // PHB RU, с. 197. Кнопка спасброска ждёт своего хода и гаснет после броска.
+  it("offers one death save, only at the start of the hero's own turn", () => {
+    const local = blankCharacter();
+    const state = snapshot(local);
+    state.token.health!.current = 0;
+    state.deathSaves = { ok: 1, fail: 0 };
+    const rolled = (changes: Partial<ConfirmedResources>, deathWait?: boolean) =>
+      !!projectResources(local, { ...state, ...changes, token: { ...state.token, deathWait } }).vitals?.deathRolled;
+    expect([rolled({}), rolled({}, true), rolled({ turn: "goblin" }), rolled({ turn: null, inCombat: true })])
+      .toEqual([false, true, true, true]);
+    // Out of combat the table keeps no turns. A mark from a personal fight does not follow the hero here.
+    local.vitals = { deathRolled: true };
+    expect([rolled({ turn: null }), rolled({})]).toEqual([false, false]);
+    state.token.health!.current = 1;
+    expect(rolled({ turn: "goblin" }, true)).toBe(false);
+  });
+
   it("refuses a stale profile when a local level change would create unconfirmed slots", () => {
     const local = caster();
     const state = snapshot(local);
     local.classes[0].level++;
-    expect(() => projectResources(local, state)).toThrow(/Лимиты/);
+    expect(() => projectResources(local, state)).toThrow(/разошлись/);
   });
 
   it.each<[string, (s: ConfirmedResources) => void]>([
@@ -294,11 +335,6 @@ describe("projectResources", () => {
     ["duplicate counter", (s) => { s.resources.push(s.resources[0]); }],
     ["invalid counter", (s) => { s.resources[0].id = "__proto__"; }],
     ["invalid concentration", (s) => { s.concentration = { id: "darkness", slot: 0 }; }],
-    ["invalid turn", (s) => { s.turnSpells = [{ economy: "action", level: NaN }]; }],
-    ["excessive attacks", (s) => { s.turnActs = { attacks: 100 }; }],
-    ["fractional actions", (s) => { s.turnActs = { extraActions: 0.5 }; }],
-    ["unknown attack pool", (s) => { s.turnActs = { pool: { abilityId: "unknown", left: 1 } }; }],
-    ["unknown turn key", (s) => { s.turnActs = { once: { constructor: 1 } }; }],
   ])("rejects %s without mutating the local save", (_, invalidate) => {
     const local = caster();
     const state = snapshot(local);
@@ -307,4 +343,202 @@ describe("projectResources", () => {
     expect(() => projectResources(local, state)).toThrow();
     expect(local).toEqual(before);
   });
+});
+
+// PHB RU, с. 288, 262, 222, 203. The table owns what acts on the hero, the sheet repeats it in its own form.
+describe("projectResources with the effects of the table", () => {
+  const self = "my-seat", now = { round: 107, turn: "", n: 9 };
+  const spell = (id: string, more: Partial<ActiveEffect> = {}): ActiveEffect =>
+    ({ ...oldMark(id), uid: "table:" + id, on: self, rule: id, since: now, ...more });
+  const mark = (id: Condition, more: Partial<ActiveEffect> = {}): ActiveEffect =>
+    ({ ...condition(id), uid: "mark:" + id + ":" + self, on: self, power: 0, since: now, ...more });
+  function cleric(change: (c: Character) => void = () => {}) {
+    const c = blankCharacter();
+    c.name = "Лия";
+    c.classes = [{ classId: "cleric", level: 5, subclassId: null, hpRolls: [] }];
+    c.hp.current = 20;
+    c.used = { "channel-divinity": 0 };
+    change(c);
+    return c;
+  }
+  const holding = (id: string, slot: number) => (c: Character) => { c.concentration = id; c.concentrationSlot = slot; markSpellEffect(c, id, slot); };
+  /** The hero sat down on the 107th round. */
+  function seated(c: Character): ConfirmedResources & { clock: number } {
+    const state = snapshot(c), { effects = [] } = heroProfile(c);
+    return { ...state, turn: null, clock: now.round, focus: null, token: { ...state.token, effects: unpackEffects(effects, c.id, self, now) } };
+  }
+  const table = (state: ConfirmedResources & { clock: number }, effects: ActiveEffect[], more: Partial<ConfirmedResources> = {}) =>
+    ({ ...state, ...more, token: { ...state.token, effects } });
+
+  // PHB RU, с. 257. Стол передаёт предел с прибавкой, лист применяет её лишь однажды.
+  it.each([null, 40])("Подмога при переносе в обе стороны с заданным максимумом %s", override => {
+    const local = cleric(c => { c.hp.maxOverride = override; });
+    const max = derive(local).hpMax.value;
+    local.hp.current = max;
+    const before = seated(local), active = table(before, [spell("aid", { from: "other" })]);
+    active.token.health = { current: max + 5, max: max + 5, temp: 2 };
+    const first = projectResources(local, active);
+    const again = projectResources(first, active);
+    for (const c of [first, again]) {
+      expect(c.hp.maxOverride).toBe(override);
+      expect(derive(c).hpMax.value).toBe(max + 5);
+      expect(heroProfile(c).hp).toEqual({ current: max + 5, max: max + 5, temp: 2 });
+    }
+    const after = projectResources(again, before);
+    expect([after.hp.maxOverride, derive(after).hpMax.value, after.hp.current]).toEqual([override, max, max]);
+  });
+
+  it("takes a shield of faith off the armor class when the table has ended it", () => {
+    const local = cleric(holding("shield-of-faith", 1)), state = seated(local);
+    expect(projectResources(local, state)).toEqual({ ...local, vitals: local.vitals });
+    const current = projectResources(local, table(state, [], { concentration: null }));
+    expect(derive(current).ac.value).toBe(derive(local).ac.value - 2);
+    expect(current.vitals!.effects).toEqual([]);
+    expect(current.concentration).toBeNull();
+  });
+
+  it("keeps a curse of an enemy with the name of its source, and nothing of an unknown one", () => {
+    const local = cleric(), state = seated(local);
+    const effects = [spell("bane", { from: "witch", concentration: "hold:witch" }), spell("haste", { from: "stranger" })];
+    const current = projectResources(local, table(state, effects, { names: { witch: "Ведьма" } }));
+    expect(current.vitals!.active).toMatchObject([{ key: "bane", from: "Ведьма", on: local.id }, { key: "haste" }]);
+    expect(current.vitals!.active![0]).not.toHaveProperty("concentration");
+    expect(current.vitals!.active![1]).not.toHaveProperty("from");
+    expect(JSON.stringify(current.vitals)).not.toMatch(/stranger|my-seat"/);
+    expect(derive(current).ac.value).toBe(derive(local).ac.value + 2);
+    // What the phone already knows by name does not lose it when the table is silent.
+    expect(projectResources(current, table(state, effects)).vitals!.active![0]!.from).toBe("Ведьма");
+  });
+
+  it("Дубинка: плитка посоха бьёт костью и характеристикой наложения ещё до первого удара", () => {
+    const local = cleric(c => { c.base.wis = 18; c.inventory = [{ uid: "rod", baseId: "quarterstaff", qty: 1, equipped: true, magicId:null, custom:null, attuned:false }] as Character["inventory"]; }), state = seated(local);
+    const tile = (c: Character) => derive(c).attacks.find(r=>r.uid==="rod")!;
+    const bare = tile(local), club = spell("shillelagh", { from: self, chosen:{arms:"rod"}, mods: [{ weapon: { die: 8, mod: 4, magical: true, only: ["club", "quarterstaff"], arms: "weapon" } }] });
+    expect(bare.damage.dice).toEqual([{n:1,d:6}]);
+    expect(tile(projectResources(local, table(state, [club])))).toMatchObject({magical:true, damage:{dice:[{n:1,d:8}],flat:4}});
+  });
+
+  it("Смена обличья и Молниевая стрела — тип удара и замена при броске. PHB RU, с. 240, 277", () => {
+    const local = cleric(c => { c.inventory = [{ uid: "knife", baseId: "dagger", qty: 1, equipped: true, magicId:null, custom:null, attuned:false }] as Character["inventory"]; });
+    const withEffect = (id: string) => {
+      const c = projectResources(local, table(seated(local), [spell(id, { from: self, chosen:{"alter-self":"slashing"} })]));
+      return c;
+    };
+    const claws = derive(withEffect("alter-self")).attacks.find(a=>a.unarmed)!;
+    expect(claws).toMatchObject({ damageType:"slashing", magical:true, critFrom:20, damage:{dice:[{n:1,d:6}]} });
+    const charged = withEffect("lightning-arrow");
+    expect(derive(charged).attacks.find(a=>a.uid==="knife")?.damageType).toBe("piercing");
+    const f = field(charged,3);
+    const hit = f.use("strike",{ weapon:"knife", part:1, targets:["other"] },q =>
+      q.kind==="roll" && q.purpose==="attack" ? 16 : undefined);
+    expect(hit.rolls.find(q=>q.sides===8)).toMatchObject({count:4});
+    expect(hit.notices.some(n=>n.kind==="damage" && n.damageType==="lightning")).toBe(true);
+  });
+
+  it("counts the seconds by the clock of the table", () => {
+    const local = cleric(holding("bless", 1)), state = seated(local);
+    const later = projectResources(local, { ...state, clock: now.round + 4 });
+    expect(getSpellEffect(later, "bless")!.remaining).toBe(36);
+    // Without the clock the rounds are counted from now.
+    const { clock: _clock, ...plain } = state;
+    const packed = { ...plain, token: { ...state.token, effects: state.token.effects!.map(e => ({ ...e, since: { ...e.since, round: -4 } })) } };
+    expect(getSpellEffect(projectResources(local, packed), "bless")!.remaining).toBe(36);
+  });
+
+  it("keeps what the hero holds on others until the concentration ends, and what needs none for good", () => {
+    const local = cleric(c => { c.concentration = "bless"; c.concentrationSlot = 1; markSpellEffect(c, "bless", 1, "other"); markSpellEffect(c, "mage-armor", 1, "other"); });
+    const state = seated(local);
+    const ids = (c: Character) => c.vitals!.effects!.map(e => [e.id, e.remaining]);
+    expect(ids(projectResources(local, { ...state, clock: now.round + 2 }))).toEqual([["bless", 48], ["mage-armor", 28800]]);
+    expect(ids(projectResources(local, table(state, [], { concentration: null })))).toEqual([["mage-armor", 28800]]);
+  });
+
+  it("Защита от прорицания сохраняется после возврата листа и новой посадки, PHB RU, с. 243", () => {
+    const local = cleric(), state = seated(local), rule = "nondetection";
+    const effect = oldMark(rule,28800);
+    const row = { ...effect, uid: "table:" + rule, on: self, from: self, rule, power: 3, since: now };
+    const current = projectResources(local, table(state, [row]));
+    expect(current.vitals?.effects).toMatchObject([{ id:rule, slot:3, remaining:28800, target:"self" }]);
+    expect(seated(current).token.effects).toMatchObject([{ rule, key: effect.key, mods: effect.mods }]);
+  });
+
+  it("writes a spell the hero has cast on himself here among his own, so that it ends with his concentration", () => {
+    const local = cleric(), state = seated(local);
+    const { effects } = concentrate([], { uid: "hold", on: self, name: "Щит веры", art: "", until: [{ minutes: 10 }], power: 2, rule: "shield-of-faith" }, { now });
+    const current = projectResources(local, table(state, [...effects, spell("shield-of-faith", { from: self, concentration: "hold", until:[{minutes:10}], power: 2 })],
+      { concentration: { id: "shield-of-faith", slot: 2 } }));
+    expect(current.vitals).toEqual({ effects: [{ id: "shield-of-faith", target: "self", slot: 2, remaining: 600, concentration: true, cast: 9 }] });
+    expect(derive(current).ac.value).toBe(derive(local).ac.value + 2);
+    expect(heroProfile(current).effects!.map(e => e.key)).toEqual(["shield-of-faith", "concentration"]);
+    // Again from the saved copy: the same single record.
+    expect(projectResources(current, table(state, [...effects, spell("shield-of-faith", { from: self, concentration: "hold", until:[{minutes:10}], power: 2 })],
+      { concentration: { id: "shield-of-faith", slot: 2 } })).vitals).toEqual(current.vitals);
+  });
+
+  it("follows concentration on a feature, also one another device has started", () => {
+    const local = cleric(c => markFeatureConcentration(c, "favored-foe", "Предпочтительный противник", 60, "Огр"));
+    const focus = "feature:favored-foe", state = seated(local);
+    expect(projectResources(local, { ...state, focus }).vitals).toEqual(local.vitals);
+    expect(projectResources(local, table(state, []))).toMatchObject({ concentration: null, vitals: { effects: [] } });
+    const fresh = cleric(), started = projectResources({ ...fresh, id: local.id }, { ...state, focus });
+    expect(started).toMatchObject({ concentration: focus, vitals: { effects: [{ id: focus, featureName: "Предпочтительный противник", remaining: 60 }] } });
+  });
+
+  it("takes all fourteen conditions and exhaustion, and tells a mark from the work of a spell", () => {
+    const local = cleric(c => { c.conditions = ["poisoned", "local-only", "deafened"]; }), state = seated(local);
+    delete state.exhaustion;
+    let { effects } = impose([], [mark("poisoned"), mark("blinded"), spell("hold-person", { from: "witch" }), mark("frightened", { uid: "2", from: "witch" })], { now });
+    effects = setExhaustion(effects, self, 2, { now }).effects;
+    const current = projectResources(local, table(state, effects, { names: { witch: "Ведьма" } }));
+    expect(current.conditions).toEqual(["poisoned", "local-only", "blinded", "paralyzed", "frightened"]);
+    expect(current.exhaustion).toBe(2);
+    expect(current.vitals!.manual).toEqual(["blinded"]);
+    expect(current.vitals!.active!.map(e => [e.key, e.from])).toEqual([["hold-person", "Ведьма"], ["frightened", "Ведьма"]]);
+    // Sent on, every cause is there once.
+    expect(heroProfile(current).effects!.map(e => e.key).sort()).toEqual(["blinded", "exhaustion", "frightened", "hold-person", "poisoned"]);
+    const freed = projectResources(current, table(state, endEffects(effects, "table:hold-person", { now }).effects));
+    expect(freed.conditions).toEqual(["poisoned", "local-only", "blinded", "frightened"]);
+  });
+
+  it.each<[string, (s: ConfirmedResources) => void]>([
+    ["an effect on somebody else", s => { s.token.effects = [mark("poisoned", { on: "goblin" })]; }],
+    ["an unknown condition", s => { s.token.effects = [{ ...mark("poisoned"), conditions: ["xyz" as Condition] }]; }],
+    ["two effects with one number", s => { s.token.effects = [mark("poisoned"), mark("poisoned")]; }],
+    ["a broken clock", s => { s.clock = -1; }],
+  ])("refuses %s", (_, spoil) => {
+    const local = cleric(), state = seated(local);
+    spoil(state);
+    expect(() => projectResources(local, state)).toThrow(/неверные данные/);
+  });
+});
+
+it("Ф-6. Телефон хранит свои хиты под обликом, получает новую форму и восстанавливает прежнее тело", () => {
+  const c = blankCharacter();
+  c.classes = [{ classId: "druid", level: 5, subclassId: "moon", hpRolls: [] }];
+  c.hp.current = 18;
+  const state = snapshot(c), original = state.token.health!;
+  const fromSheet = heroProfile({ ...c, vitals: { form: { id: "brown-bear", name: "Бурый медведь", current: 20, max: 34, ac: 11, remaining: 3600 } } });
+  state.token.effects = unpackEffects(fromSheet.effects!, c.id, state.self, { turn: state.self, round: 0, n: 1 });
+  state.token.health = { current: 20, max: 34, temp: 0, original };
+  const on = projectResources(c, state);
+  expect([on.hp.current, on.vitals?.form?.current, on.vitals?.form?.max]).toEqual([18, 20, 34]);
+  state.token.effects = [];
+  state.token.health = { ...original, current: 16 };
+  const off = projectResources(on, state);
+  expect([off.hp.current, off.vitals?.form]).toEqual([16, undefined]);
+});
+
+it("Космическое знамение сохраняется при передаче и возвращается вместе с ресурсом, TCE RU с. 39", () => {
+  const c = blankCharacter();
+  c.classes = [{ classId: "druid", subclassId: "stars", level: 6, hpRolls: [] }];
+  c.hp.current = 14;
+  divineState(c).omen = 5;
+  const view = snapshot(c), row = view.resources.find(r => r.id === "stars-cosmic-omen")!;
+  expect(row).toMatchObject({ omen: 5 });
+  expect(view.resources.filter(r => r.omen)).toEqual([row]);
+  Object.assign(row, { used: 1, omen: 2 });
+  const local = projectResources(c, view);
+  expect(local.profiles?.divine?.omen).toBe(2);
+  expect(local.used[row.id]).toBe(1);
+  expect(c.profiles?.divine?.omen).toBe(5);
 });

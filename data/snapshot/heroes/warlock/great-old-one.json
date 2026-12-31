@@ -1,0 +1,1082 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-great-old-one-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dwarf",
+   "backgroundId": "noble",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":1,"subclassId":"great-old-one","hpRolls":[]}],
+   "skills": ["nature","religion"],
+   "choices": { "tool-proficiency": ["masons-tools"], "noble#0": ["dice-set"], "noble#1": ["draconic"] },
+   "spells": { "warlock": ["eldritch-blast","thunderclap","dissonant-whispers","hideous-laughter"] },
+   "inventory": [{"uid":"battleaxe","baseId":"battleaxe","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"leather-armor","baseId":"leather-armor","equipped":true}],
+   "hp": { "current": 11, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": { "str": "-1 · 8", "dex": "+1 · 13", "con": "+3 · 16 = base 14 + dwarf 2", "int": "+0 · 10", "wis": "+1 · 12", "cha": "+2 · 15" },
+   "saves": { "wis": "prof · 3 = wis 1 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "history": "prof · 2 = int 0 + prof 2",
+    "nature": "prof · 2 = int 0 + prof 2",
+    "persuasion": "prof · 4 = cha 2 + prof 2",
+    "religion": "prof · 2 = int 0 + prof 2"
+   },
+   "passive": "perception 11, insight 11, investigation 10",
+   "ac": "12 = leather-armor 11 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "25 = dwarf 25",
+   "walk": 25,
+   "hpMax": "11 = warlock-1d8 8 + con×1 3",
+   "hp": "11/11",
+   "hitDice": "1d8",
+   "guard": { "resist": ["poison"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 20.5/120",
+   "features": ["otherworldly-patron","pact-magic","great-old-one-expanded-spell-list","great-old-one-awakened-mind"],
+   "traits": ["darkvision","dwarven-resilience","stonecunning","dwarven-combat-training","tool-proficiency"],
+   "profs": ["battleaxes","dice-set","handaxes","light-armor","light-hammers","masons-tools","saving-throw-cha","saving-throw-wis","simple-weapons","skill-history","skill-nature","skill-persuasion","skill-religion","warhammers"],
+   "languages": ["common","draconic","dwarvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "attacks": {
+    "battleaxe": { "hit": "1 = str -1 + prof 2", "damage": "1d8-1 slashing = 1d8 battleaxe, -1 str", "crit": "20: 2d8-1", "at": "reach 5, str" },
+    "crossbow-light": {
+     "hit": "6 = dex 1 + prof 2 + ammunition-3 3",
+     "damage": "1d8+4 piercing = 1d8 crossbow-light, +1 dex, +3 ammunition-3",
+     "crit": "20: 2d8+4",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "great-old-one-expanded-spell-list#0": "passive; says 1 5",
+    "great-old-one-awakened-mind#0": "passive; range 30ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:dwarven-resilience#0": "passive",
+    "trait:stonecunning#0": "passive; stats +4",
+    "trait:dwarven-combat-training#0": "passive",
+    "trait:tool-proficiency#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 2, known 2, up to 1, pact" }
+    },
+    "pact": "level 1 1/1",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 1d10 force",
+      "thunderclap": "0; save con none; 1d6 thunder",
+      "dissonant-whispers": "1; save wis half; 3d6 psychic",
+      "hideous-laughter": "1 concentration; save wis none"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "11/11+0",
+    "ac": 12,
+    "speed": 25,
+    "initiative": 1,
+    "passivePerception": 11,
+    "resistances": ["poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["battleaxe base battleaxe","battleaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "pact +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/11 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "1/1",
+    "ended": ["hideous-laughter","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "11/11",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "pact": "1/1",
+    "ended": ["hideous-laughter","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["hideous-laughter slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 1 0/1",
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:thunderclap"],
+    "magic/blocked/no-slot": ["warlock:dissonant-whispers","warlock:hideous-laughter"],
+    "table/pact": "level 1 0/1",
+    "table/concentration": "hideous-laughter 1",
+    "table/effects": ["concentration hideous-laughter power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 1 0/1",
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:thunderclap"],
+    "magic/blocked/no-slot": ["warlock:dissonant-whispers","warlock:hideous-laughter"],
+    "table/pact": "level 1 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "battleaxe": ["row 20 +1 1d8-1 5ft 1d8-1","d20+1; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +1 16 -1 +2","1d8-1 slashing","card 6 8 -1 5 1d8-1 1d8 1d8"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-great-old-one-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dwarf",
+   "subraceId": "duergar",
+   "backgroundId": "outlander",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":5,"subclassId":"great-old-one","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "dwarven-fortitude" }
+   },
+   "skills": ["arcana","deception"],
+   "choices": {
+    "tool-proficiency": ["smiths-tools"],
+    "pact-boon": ["pact-of-the-tome"],
+    "eldritch-invocations": ["eldritch-invocation-far-scribe","eldritch-invocation-repelling-blast","eldritch-invocation-sign-of-ill-omen"],
+    "outlander#0": ["dulcimer"],
+    "outlander#1": ["dwarvish"],
+    "pact-of-the-tome": ["druidcraft","primal-savagery","produce-flame"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","true-strike","blade-ward","detect-thoughts","dissonant-whispers","hideous-laughter","counterspell","enemies-abound","fear"]
+   },
+   "inventory": [{"uid":"warhammer","baseId":"warhammer","magicId":"weapon-2","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-1"},{"uid":"dwarven-thrower","magicId":"dwarven-thrower","equipped":true,"attuned":true},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain","equipped":true}],
+   "hp": { "current": 45, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 9 = base 8 + duergar 1",
+    "dex": "+1 · 13",
+    "con": "+3 · 17 = base 14 + dwarf 2 + feat:dwarven-fortitude 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+2 · 15"
+   },
+   "saves": { "wis": "prof · 4 = wis 1 + prof 3", "cha": "prof · 5 = cha 2 + prof 3" },
+   "skills": {
+    "arcana": "prof · 3 = int 0 + prof 3",
+    "athletics": "prof · 2 = str -1 + prof 3",
+    "deception": "prof · 5 = cha 2 + prof 3",
+    "survival": "prof · 4 = wis 1 + prof 3"
+   },
+   "passive": "perception 11, insight 11, investigation 10",
+   "ac": "15 = elven-chain 13 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "25 = dwarf 25",
+   "walk": 25,
+   "hpMax": "45 = warlock-5d8 30 + con×5 15",
+   "hp": "45/45",
+   "hitDice": "5d8",
+   "guard": { "resist": ["poison"] },
+   "senses": "darkvision 120",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 35/135",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-far-scribe","eldritch-invocation-repelling-blast","eldritch-invocation-sign-of-ill-omen","pact-boon","pact-of-the-tome","warlock-ability-score-improvement-1","great-old-one-expanded-spell-list","great-old-one-awakened-mind"],
+   "traits": ["darkvision","dwarven-resilience","stonecunning","dwarven-combat-training","tool-proficiency","superior-darkvision","duergar-language","duergar-resilience","duergar-magic","sunlight-sensitivity"],
+   "feats": ["dwarven-fortitude"],
+   "profs": ["battleaxes","dulcimer","handaxes","light-armor","light-hammers","saving-throw-cha","saving-throw-wis","simple-weapons","skill-arcana","skill-athletics","skill-deception","skill-survival","smiths-tools","warhammers"],
+   "languages": ["common","dwarvish"],
+   "warnings": ["unproficient-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "duergar-magic:enlarge-reduce": "1/1 long", "duergar-magic:invisibility": "1/1 long", "act:eldritch-invocation-sign-of-ill-omen": "1/1 long" },
+   "attacks": {
+    "warhammer": {
+     "hit": "4 = str -1 + prof 3 + weapon-magic 2",
+     "damage": "1d8+1 bludgeoning = 1d8 warhammer, -1 str, +2 weapon-magic",
+     "crit": "20: 2d8+1",
+     "at": "reach 5, str, magical",
+     "riders": { "eldritch-invocation-repelling-blast#0": "card" }
+    },
+    "shortbow": {
+     "hit": "4 = dex 1 + prof 3",
+     "damage": "1d6+1 piercing = 1d6 shortbow, +1 dex",
+     "crit": "20: 2d6+1",
+     "at": "range 80/320, dex, arrow 20",
+     "riders": { "eldritch-invocation-repelling-blast#0": "card" }
+    },
+    "dwarven-thrower": {
+     "hit": "5 = str -1 + prof 3 + weapon-magic 3",
+     "damage": "1d8+2 bludgeoning = 1d8 warhammer, -1 str, +3 weapon-magic",
+     "crit": "20: 2d8+2",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 3",
+    "eldritch-invocation-far-scribe#0": "action; stats 3; says 1min",
+    "eldritch-invocation-repelling-blast#0": "none; hit; stats 10ft; when hit",
+    "eldritch-invocation-sign-of-ill-omen#0": "action; act:eldritch-invocation-sign-of-ill-omen 1; price act:eldritch-invocation-sign-of-ill-omen 1 + slot 3 pact",
+    "pact-of-the-tome#0": "passive",
+    "great-old-one-expanded-spell-list#0": "passive; says 1 5",
+    "great-old-one-awakened-mind#0": "passive; range 30ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:dwarven-resilience#0": "passive",
+    "trait:stonecunning#0": "passive; stats +6",
+    "trait:dwarven-combat-training#0": "passive",
+    "trait:tool-proficiency#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:duergar-language#0": "passive",
+    "trait:duergar-resilience#0": "passive",
+    "trait:duergar-magic#0": "passive; says 3 5",
+    "trait:sunlight-sensitivity#0": "passive",
+    "feat:dwarven-fortitude#0": "none; says +1 20 1; when free"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 3, known 6, up to 3, pact" },
+     "owner:duergar-magic": { "ability": "int", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 3 2/2",
+    "spells": {
+     "warlock": {
+      "blade-ward": "0",
+      "druidcraft": "0 always",
+      "eldritch-blast": "0; attack; 2× 1d10 force; eldritch-invocation-repelling-blast",
+      "primal-savagery": "0 always; attack; 2d10 acid",
+      "produce-flame": "0 always; attack; later 2d8 fire",
+      "true-strike": "0 concentration",
+      "dissonant-whispers": "1; slot 3; save wis half; 5d6 psychic",
+      "hideous-laughter": "1 concentration; slot 3; save wis none",
+      "detect-thoughts": "2 concentration; slot 3; save wis other",
+      "counterspell": "3",
+      "enemies-abound": "3 concentration; save int none",
+      "fear": "3 concentration; save wis none"
+     },
+     "owner:duergar-magic": {
+      "enlarge-reduce (own use)": "2 always concentration; uses duergar-magic:enlarge-reduce; save con none; rider 1d4 + later rider -1d4",
+      "invisibility (own use)": "2 always concentration; uses duergar-magic:invisibility"
+     }
+    },
+    "eldritch-blast hit": ["eldritch-invocation-repelling-blast"]
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "45/45+0",
+    "ac": 15,
+    "speed": 25,
+    "initiative": 1,
+    "passivePerception": 11,
+    "resistances": ["poison"],
+    "size": "medium",
+    "darkvision": 120,
+    "pact": "level 3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","shortbow base shortbow","shortbow ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha","warlock:primal-savagery ability cha","warlock:produce-flame ability cha","warlock:counterspell check 2"]
+   }
+  },
+  "rests": {
+   "spent": "duergar-magic:enlarge-reduce +1, duergar-magic:invisibility +1, act:eldritch-invocation-sign-of-ill-omen +1, pact +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/45 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "pact": "2/2",
+    "left": { "duergar-magic:enlarge-reduce": "0/1", "duergar-magic:invisibility": "0/1", "act:eldritch-invocation-sign-of-ill-omen": "0/1" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "45/45",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "pact": "2/2",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "book of shadows lost": { "magic/blocked/no-book": ["warlock:druidcraft","warlock:primal-savagery","warlock:produce-flame"] },
+   "cast concentration": {
+    "effects": ["hideous-laughter slot 3 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 3 1/2",
+    "magic/blocked/action-spent": ["every action"],
+    "table/pact": "level 3 1/2",
+    "table/concentration": "hideous-laughter 3",
+    "table/effects": ["concentration hideous-laughter power 3 10 rounds"],
+    "attacks/warhammer/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "attacks/warhammer/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/pact": "level 3 1/2",
+    "magic/blocked/reaction-spent": ["warlock:counterspell"],
+    "table/pact": "level 3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/warhammer/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "warhammer": ["row +2 20 +4 1d8+1 5ft 1d8+1","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +4 19 -1 +3","1d8+1 bludgeoning","card +2 6 8 +1 7 1d8+1 1d8 1d8 -1 1"],
+    "feat:dwarven-fortitude#0": ["card +1 20 1 73"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 2 1d10 120ft 20 +5","card 1day 2 1d10 120ft 20 +5 1 +3 +2 1d10 11 1d10 10ft 1d10 5 17 239 1d10 1d10","d20+5","card 15 20 +5 +3 +2","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+5; turn.action","card 1/2 1 15 20 +5 +3 +2 10ft 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/2 2 1 15 20 +5 +3 +2 10ft 1d6","1d10 force","card 1/2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 15 20 +5 +3 +2 10ft 1d6","card 1/2 1 10ft 8 10 1d10 1d10 1d10","1d10 force + 1d6 necrotic","card 1/2 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/2 2 1 13 15 20 +5 +3 +2 10ft 1d6","card 2/2 2 1 13 8 10 1d10 1d10 1d10"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-great-old-one-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dwarf",
+   "subraceId": "hill-dwarf",
+   "backgroundId": "sage",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":11,"subclassId":"great-old-one","hpRolls":[]}],
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "squat-nimbleness" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["intimidation","investigation"],
+   "choices": {
+    "optional:warlock": ["warlock-eldritch-versatility"],
+    "tool-proficiency": ["brewers-supplies"],
+    "pact-boon": ["pact-of-the-blade"],
+    "eldritch-invocations": ["eldritch-invocation-sculptor-of-flesh","eldritch-invocation-thief-of-five-fates","eldritch-invocation-thirsting-blade","eldritch-invocation-undying-servitude","eldritch-invocation-whispers-of-the-grave"],
+    "mystic-arcanum-6th-level": ["conjure-fey"],
+    "sage#0": ["elvish","giant"],
+    "feat:squat-nimbleness#0": ["dex"],
+    "feat:squat-nimbleness#2": ["athletics"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","booming-blade","chill-touch","create-bonfire","black-tentacles","dominate-person","telekinesis","detect-thoughts","dissonant-whispers","hideous-laughter","shadow-of-moil","sickening-radiance","summon-aberration","summon-greater-demon","fly"]
+   },
+   "inventory": [{"uid":"battleaxe","baseId":"battleaxe","magicId":"berserker-axe","equipped":true,"attuned":true,"twoHanded":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-2"},{"uid":"dwarven-thrower","magicId":"dwarven-thrower","equipped":true,"attuned":true},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true}],
+   "hp": { "current": 102, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 19 = base 8 + gauntlets-of-ogre-power 11",
+    "dex": "+2 · 14 = base 13 + feat:squat-nimbleness 1",
+    "con": "+3 · 16 = base 14 + dwarf 2",
+    "int": "+0 · 10",
+    "wis": "+1 · 13 = base 12 + hill-dwarf 1",
+    "cha": "+3 · 17 = base 15 + asi-8 2"
+   },
+   "saves": { "wis": "prof · 5 = wis 1 + prof 4", "cha": "prof · 7 = cha 3 + prof 4" },
+   "skills": {
+    "arcana": "prof · 4 = int 0 + prof 4",
+    "athletics": "prof · 8 = str 4 + prof 4",
+    "history": "prof · 4 = int 0 + prof 4",
+    "intimidation": "prof · 7 = cha 3 + prof 4",
+    "investigation": "prof · 4 = int 0 + prof 4"
+   },
+   "passive": "perception 11, insight 11, investigation 14",
+   "ac": "15 = glamoured-studded-leather-armor 12 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = dwarf 25 + feat:squat-nimbleness 5",
+   "walk": 30,
+   "hpMax": "102 = warlock-11d8 58 + con×11 33 + dwarven-toughness 11",
+   "hp": "102/102",
+   "hitDice": "11d8",
+   "guard": { "resist": ["poison","psychic"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 38.5/285",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-sculptor-of-flesh","eldritch-invocation-thief-of-five-fates","eldritch-invocation-thirsting-blade","eldritch-invocation-undying-servitude","eldritch-invocation-whispers-of-the-grave","pact-boon","pact-of-the-blade","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","great-old-one-expanded-spell-list","great-old-one-awakened-mind","great-old-one-entropic-ward","great-old-one-thought-shield","warlock-eldritch-versatility"],
+   "traits": ["darkvision","dwarven-resilience","stonecunning","dwarven-combat-training","tool-proficiency","dwarven-toughness"],
+   "feats": ["squat-nimbleness"],
+   "profs": ["battleaxes","brewers-supplies","handaxes","light-armor","light-hammers","saving-throw-cha","saving-throw-wis","simple-weapons","skill-arcana","skill-athletics","skill-history","skill-intimidation","skill-investigation","warhammers"],
+   "languages": ["common","dwarvish","elvish","giant"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "eldritch-invocation-undying-servitude:animate-dead": "1/1 long",
+    "great-old-one-entropic-ward": "1/1 short",
+    "act:eldritch-invocation-sculptor-of-flesh": "1/1 long",
+    "act:eldritch-invocation-thief-of-five-fates": "1/1 long"
+   },
+   "attacks": {
+    "battleaxe": {
+     "hit": "9 = str 4 + prof 4 + weapon-magic 1",
+     "damage": "1d10+5 slashing = 1d10 battleaxe, +4 str, +1 weapon-magic",
+     "crit": "20: 2d10+5",
+     "at": "reach 5, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "7 = dex 2 + prof 4 + ammunition-1 1",
+     "damage": "1d8+3 piercing = 1d8 crossbow-light, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d8+3",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1"
+    },
+    "dwarven-thrower": {
+     "hit": "11 = str 4 + prof 4 + weapon-magic 3",
+     "damage": "1d8+7 bludgeoning = 1d8 warhammer, +4 str, +3 weapon-magic",
+     "crit": "20: 2d8+7",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 5",
+    "eldritch-invocation-sculptor-of-flesh#0": "action; act:eldritch-invocation-sculptor-of-flesh 1; price act:eldritch-invocation-sculptor-of-flesh 1 + slot 5 pact",
+    "eldritch-invocation-thief-of-five-fates#0": "action; act:eldritch-invocation-thief-of-five-fates 1; price act:eldritch-invocation-thief-of-five-fates 1 + slot 5 pact",
+    "eldritch-invocation-thirsting-blade#0": "passive; stats 2",
+    "eldritch-invocation-undying-servitude#0": "passive",
+    "eldritch-invocation-whispers-of-the-grave#0": "action",
+    "pact-of-the-blade#0": "action",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "great-old-one-expanded-spell-list#0": "passive; says 1 5",
+    "great-old-one-awakened-mind#0": "passive; range 30ft",
+    "great-old-one-entropic-ward#0": "reaction; great-old-one-entropic-ward 1",
+    "great-old-one-thought-shield#0": "passive",
+    "warlock-eldritch-versatility#0": "passive; says 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:dwarven-resilience#0": "passive",
+    "trait:stonecunning#0": "passive; stats +8",
+    "trait:dwarven-combat-training#0": "passive",
+    "trait:tool-proficiency#0": "passive",
+    "trait:dwarven-toughness#0": "passive; stats +11; says 1",
+    "feat:squat-nimbleness#0": "passive; stats +5ft; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "15 = base 8 + prof 4 + cha 3", "attack": "7 = prof 4 + cha 3", "limits": "cantrips 4, known 11, up to 5, pact" },
+     "owner:eldritch-invocation-undying-servitude": { "ability": "cha", "dc": "15 = base 8 + prof 4 + cha 3", "attack": "7 = prof 4 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 5 3/3",
+    "spells": {
+     "warlock": {
+      "booming-blade": "0; attack; 2d8 thunder + 3d8 thunder",
+      "chill-touch": "0; attack; 3d8 necrotic",
+      "create-bonfire": "0 concentration; save dex none; 3d8 fire",
+      "eldritch-blast": "0; attack; 3× 1d10 force",
+      "dissonant-whispers": "1; slot 5; save wis half; 7d6 psychic",
+      "hideous-laughter": "1 concentration; slot 5; save wis none",
+      "detect-thoughts": "2 concentration; slot 5; save wis other",
+      "fly": "3 concentration; slot 5",
+      "black-tentacles": "4 concentration; slot 5; save dex none; 3d6 bludgeoning",
+      "shadow-of-moil": "4 concentration; slot 5; 2d8 necrotic",
+      "sickening-radiance": "4 concentration; slot 5; save con none; 4d10 radiant",
+      "summon-aberration": "4 concentration; slot 5",
+      "summon-greater-demon": "4 concentration; slot 5; save cha other",
+      "dominate-person": "5 concentration; save wis other",
+      "telekinesis": "5 concentration",
+      "conjure-fey (own use)": "6 always concentration; uses act:mystic-arcanum-6th-level"
+     },
+     "owner:eldritch-invocation-undying-servitude": { "animate-dead (own use)": "3 always; uses eldritch-invocation-undying-servitude:animate-dead" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "102/102+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "resistances": ["psychic","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:booming-blade ability cha","warlock:chill-touch ability cha","warlock:eldritch-blast ability cha","warlock:summon-aberration attack 7","warlock:summon-aberration dc 15"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, eldritch-invocation-undying-servitude:animate-dead +1, great-old-one-entropic-ward +1, act:eldritch-invocation-sculptor-of-flesh +1, act:eldritch-invocation-thief-of-five-fates +1, pact +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/102 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "pact": "3/3",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "eldritch-invocation-undying-servitude:animate-dead": "0/1",
+     "act:eldritch-invocation-sculptor-of-flesh": "0/1",
+     "act:eldritch-invocation-thief-of-five-fates": "0/1"
+    },
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "102/102",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "pact": "3/3",
+    "ended": ["create-bonfire","probe","temp"]
+   }
+  },
+  "states": {
+   "entropic ward": {
+    "resources/great-old-one-entropic-ward": "0/1 short",
+    "attacks/battleaxe/ways": ["none"],
+    "attacks/battleaxe/advantage": "entropic-ward",
+    "attacks/crossbow-light/advantage": "entropic-ward",
+    "blocked/empty": ["great-old-one-entropic-ward#0"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/eldritch-blast hit": ["advantage entropic-ward"]
+   },
+   "pact weapon": {
+    "fight": "attacks 2",
+    "gear": "attuned 3, weight 45.5/285",
+    "limits/attacks": "2 left",
+    "attacks/battleaxe/payment": "attack-1-of-2",
+    "attacks/crossbow-light/payment": "attack-1-of-2",
+    "attacks/pact:greataxe/hit": "8 = str 4 + pact-of-the-blade 4",
+    "attacks/pact:greataxe/damage": "1d12+4 slashing = 1d12 greataxe, +4 str",
+    "attacks/pact:greataxe/crit": "20: 2d12+4",
+    "attacks/pact:greataxe/at": "reach 5, str, magical",
+    "table/attacksPerAction": 2,
+    "table/attacks": ["battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","pact:greataxe base greataxe","pact:greataxe ability str","unarmed ability str"]
+   },
+   "cast concentration": {
+    "effects": ["hideous-laughter slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 2/3",
+    "magic/blocked/action-spent": "all",
+    "table/pact": "level 5 2/3",
+    "table/concentration": "hideous-laughter 5",
+    "table/effects": ["concentration hideous-laughter power 5 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 2/3",
+    "magic/blocked/action-spent": "all",
+    "table/pact": "level 5 2/3"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "great-old-one-entropic-ward#0": ["row 1","card 1","card 1 1/1 6 110","used.great-old-one-entropic-ward +1, profiles.powers.ward.target A, profiles.powers.ward.throughOwnTurn false, turn.reaction","used.great-old-one-entropic-ward +1, turn.reaction"],
+    "battleaxe": ["row 20 +9 1d10+5 5ft 1d10+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:other-weapon +1","card 15 20 +9 24 +4 +1","1d10+5 slashing","card 8 10 +5 13 1d10+5 1d10 1d10 +4 +1 5"]
+   },
+   "entropic ward": {
+    "screen": ["no turn.reaction"],
+    "feature:great-old-one-entropic-ward": ["no profiles.powers.weaponTarget"],
+    "battleaxe": ["row 20 +9 1d10+5 5ft 1d10+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:other-weapon +1, no profiles.powers.ward.target, no profiles.powers.ward.throughOwnTurn","card 15 20 +9 24 +4 +1 4 1","no profiles.powers.weaponTarget","1d10+5 slashing; no profiles.powers.weaponTarget","card 8 10 +5 13 1d10+5 1d10 1d10 +4 +1 5"]
+   },
+   "pact weapon": {
+    "battleaxe": ["row 20 +9 1d10+5 5ft 1d10+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:other-weapon +1","card 15 20 +9 24 +4 +1 1 2","1d10+5 slashing","card 8 10 +5 13 1d10+5 1d10 1d10 +4 +1 5"],
+    "pact:greataxe": ["row 20 +8 1d12+4 5ft 1d12+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:pact-weapon +1","card 15 20 +8 23 +4 1 2","1d12+4 slashing","card 9 12 +4 13 1d12+4 1d12 1d12 4"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 3 1d10 120ft 20 +7","card 1day 3 1d10 120ft 20 +7 1 2 +4 +3 1d10 16,5 1d10 1d10 5 11 17 239 1d10 1d10","d20+7","card 15 20 +7 22 +4 +3","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+7; turn.action","card 1/3 1 15 20 +7 22 +4 +3 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/3 2 1 15 20 +7 22 +4 +3 1d6","1d10 force","card 1/3 1 8 10 1d10 1d10 1d10","card 3/3 3 1 2 15 20 +7 22 +4 +3 1d6","card 2/3 2 1 8 10 1d10 1d10 1d10","card 2/3 2 1 8 15 20 +7 22 +4 +3 1d6","card 3/3 3 1 2 8 10 1d10 1d10 1d10","card 3/3 3 1 2 8 15 20 +7 22 +4 +3 1d6","card 3/3 3 1 8 2 15 20 +7 22 +4 +3 1d6","card 3/3 3 1 8 2 10 1d10 1d10 1d10","1d10 force + 1d6 necrotic","card 1/3 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/3 2 1 13 15 20 +7 22 +4 +3 1d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-great-old-one-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dwarf",
+   "subraceId": "mountain-dwarf",
+   "backgroundId": "sailor",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":20,"subclassId":"great-old-one","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "dwarven-fortitude" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "warlock:12": { "kind": "feat", "featId": "heavily-armored" },
+    "warlock:16": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "warlock:19": { "kind": "feat", "featId": "heavy-armor-master" }
+   },
+   "skills": ["history","nature"],
+   "choices": {
+    "tool-proficiency": ["masons-tools"],
+    "pact-boon": ["pact-of-the-chain"],
+    "eldritch-invocations": ["eldritch-invocation-chains-of-carceri","eldritch-invocation-visions-of-distant-realms","eldritch-invocation-voice-of-the-chain-master","eldritch-invocation-witch-sight","ghostly-gaze","gift-of-the-depths","gift-of-the-ever-living-ones","grasp-of-hadar"],
+    "mystic-arcanum-6th-level": ["eyebite"],
+    "mystic-arcanum-7th-level": ["forcecage"],
+    "mystic-arcanum-8th-level": ["demiplane"],
+    "mystic-arcanum-9th-level": ["weird"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","friends","frostbite","green-flame-blade","black-tentacles","dominate-person","telekinesis","gaseous-form","hunger-of-hadar","hypnotic-pattern","intellect-fortress","major-image","summon-lesser-demons","summon-shadowspawn","summon-undead","thunder-step","vampiric-touch","cloud-of-daggers","crown-of-madness"]
+   },
+   "inventory": [{"uid":"warhammer","baseId":"warhammer","magicId":"weapon-3","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","magicId":"armor-3"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 157, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+1 · 12 = base 8 + mountain-dwarf 2 + feat:heavily-armored 1 + feat:heavy-armor-master 1",
+    "dex": "+1 · 13",
+    "con": "+3 · 17 = base 14 + dwarf 2 + feat:dwarven-fortitude 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+4 · 19 = base 15 + asi-8 2 + asi-16 2"
+   },
+   "saves": { "wis": "prof · 7 = wis 1 + prof 6", "cha": "prof · 10 = cha 4 + prof 6" },
+   "skills": {
+    "athletics": "prof · 7 = str 1 + prof 6",
+    "history": "prof · 6 = int 0 + prof 6",
+    "nature": "prof · 6 = int 0 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 11, investigation 10",
+   "ac": "16 = dragon-scale-mail-brass 14 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "25 = dwarf 25",
+   "walk": 25,
+   "hpMax": "157 = warlock-20d8 97 + con×20 60",
+   "hp": "157/157",
+   "hitDice": "20d8",
+   "guard": { "resist": ["poison","psychic"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 200/180",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-chains-of-carceri","eldritch-invocation-visions-of-distant-realms","eldritch-invocation-voice-of-the-chain-master","eldritch-invocation-witch-sight","ghostly-gaze","gift-of-the-depths","gift-of-the-ever-living-ones","grasp-of-hadar","pact-boon","pact-of-the-chain","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","warlock-ability-score-improvement-3","mystic-arcanum-7th-level","otherworldly-patron-improvement-3","mystic-arcanum-8th-level","warlock-ability-score-improvement-4","mystic-arcanum-9th-level","warlock-ability-score-improvement-5","eldritch-master","great-old-one-expanded-spell-list","great-old-one-awakened-mind","great-old-one-entropic-ward","great-old-one-thought-shield","great-old-one-create-thrall"],
+   "traits": ["darkvision","dwarven-resilience","stonecunning","dwarven-combat-training","tool-proficiency","dwarven-armor-training"],
+   "feats": ["dwarven-fortitude","heavily-armored","heavy-armor-master"],
+   "profs": ["battleaxes","handaxes","heavy-armor","light-armor","light-hammers","masons-tools","medium-armor","navigators-tools","saving-throw-cha","saving-throw-wis","simple-weapons","skill-athletics","skill-history","skill-nature","skill-perception","warhammers","water-vehicles"],
+   "languages": ["common","dwarvish"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "act:mystic-arcanum-7th-level": "1/1 long",
+    "act:mystic-arcanum-8th-level": "1/1 long",
+    "act:mystic-arcanum-9th-level": "1/1 long",
+    "gift-of-the-depths:water-breathing": "1/1 long",
+    "ghostly-gaze": "1/1 short",
+    "great-old-one-entropic-ward": "1/1 short",
+    "act:eldritch-master": "1/1 long"
+   },
+   "attacks": {
+    "warhammer": {
+     "hit": "10 = str 1 + prof 6 + weapon-magic 3",
+     "damage": "1d8+4 bludgeoning = 1d8 warhammer, +1 str, +3 weapon-magic",
+     "crit": "20: 2d8+4",
+     "at": "reach 5, str, magical"
+    },
+    "shortbow": {
+     "hit": "9 = dex 1 + prof 6 + ammunition-2 2",
+     "damage": "1d6+3 piercing = 1d6 shortbow, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d6+3",
+     "at": "range 80/320, dex, magical, arrow 20 +2"
+    },
+    "unarmed": { "hit": "7 = str 1 + prof 6", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 8",
+    "eldritch-invocation-chains-of-carceri#0": "action",
+    "eldritch-invocation-visions-of-distant-realms#0": "action",
+    "eldritch-invocation-voice-of-the-chain-master#0": "passive",
+    "eldritch-invocation-witch-sight#0": "passive; stats 30ft",
+    "ghostly-gaze#0": "action; ghostly-gaze 1; range 30ft; for 1min; says 30ft",
+    "gift-of-the-depths#0": "passive",
+    "gift-of-the-ever-living-ones#0": "passive; says 100ft",
+    "grasp-of-hadar#0": "none; 1/turn; says 10ft; when hit",
+    "pact-of-the-chain#0": "passive",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "mystic-arcanum-7th-level#0": "passive; act:mystic-arcanum-7th-level 1; says 7",
+    "mystic-arcanum-8th-level#0": "passive; act:mystic-arcanum-8th-level 1; says 8",
+    "mystic-arcanum-9th-level#0": "passive; act:mystic-arcanum-9th-level 1; says 9",
+    "eldritch-master#0": "passive; act:eldritch-master 1; when action",
+    "great-old-one-expanded-spell-list#0": "passive; says 1 5",
+    "great-old-one-awakened-mind#0": "passive; range 30ft",
+    "great-old-one-entropic-ward#0": "reaction; great-old-one-entropic-ward 1",
+    "great-old-one-thought-shield#0": "passive",
+    "great-old-one-create-thrall#0": "action; range special",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:dwarven-resilience#0": "passive",
+    "trait:stonecunning#0": "passive; stats +12",
+    "trait:dwarven-combat-training#0": "passive",
+    "trait:tool-proficiency#0": "passive",
+    "trait:dwarven-armor-training#0": "passive",
+    "feat:dwarven-fortitude#0": "none; says +1 20 1; when free",
+    "feat:heavily-armored#0": "passive; says +1 20",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3"
+   },
+   "blocked": { "full": ["eldritch-master#0"] },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "18 = base 8 + prof 6 + cha 4", "attack": "10 = prof 6 + cha 4", "limits": "cantrips 4, known 15, up to 5, pact" },
+     "owner:gift-of-the-depths": { "ability": "cha", "dc": "18 = base 8 + prof 6 + cha 4", "attack": "10 = prof 6 + cha 4", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 5 4/4",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 4× 1d10 force",
+      "friends": "0 concentration",
+      "frostbite": "0; save con none; 4d6 cold",
+      "green-flame-blade": "0; attack; 3d8 fire + 3d8+4 fire = 3d8, +4 cha",
+      "find-familiar": "1 always ritual; slot 5",
+      "cloud-of-daggers": "2 concentration; slot 5; 10d4 slashing",
+      "crown-of-madness": "2 concentration; slot 5; save wis none",
+      "gaseous-form": "3 concentration; slot 5",
+      "hunger-of-hadar": "3 concentration; slot 5; save dex none; 2d6 cold + later 2d6 acid",
+      "hypnotic-pattern": "3 concentration; slot 5; save wis none",
+      "intellect-fortress": "3 concentration; slot 5",
+      "major-image": "3 concentration; slot 5",
+      "summon-lesser-demons": "3 concentration; slot 5",
+      "summon-shadowspawn": "3 concentration; slot 5",
+      "summon-undead": "3 concentration; slot 5",
+      "thunder-step": "3; slot 5; save con half; 5d10 thunder",
+      "vampiric-touch": "3 concentration; slot 5; attack; 5d6 necrotic",
+      "black-tentacles": "4 concentration; slot 5; save dex none; 3d6 bludgeoning",
+      "dominate-person": "5 concentration; save wis other",
+      "telekinesis": "5 concentration",
+      "eyebite (own use)": "6 always concentration; uses act:mystic-arcanum-6th-level; save wis none",
+      "forcecage (own use)": "7 always; uses act:mystic-arcanum-7th-level; save cha other",
+      "demiplane (own use)": "8 always; uses act:mystic-arcanum-8th-level",
+      "weird (own use)": "9 always concentration; uses act:mystic-arcanum-9th-level; save wis other; later 4d10 psychic"
+     },
+     "owner:gift-of-the-depths": { "water-breathing (own use)": "3 always ritual; uses gift-of-the-depths:water-breathing" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "157/157+0",
+    "ac": 16,
+    "speed": 25,
+    "initiative": 1,
+    "passivePerception": 17,
+    "resistances": ["psychic","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 4/4",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:green-flame-blade ability cha","warlock:eldritch-blast ability cha","warlock:summon-undead attack 10","warlock:summon-undead dc 18","warlock:summon-shadowspawn attack 10","warlock:summon-shadowspawn dc 18","warlock:vampiric-touch ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, act:mystic-arcanum-7th-level +1, act:mystic-arcanum-8th-level +1, act:mystic-arcanum-9th-level +1, gift-of-the-depths:water-breathing +1, ghostly-gaze +1, great-old-one-entropic-ward +1, act:eldritch-master +1, pact +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/157 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "pact": "4/4",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "act:mystic-arcanum-7th-level": "0/1",
+     "act:mystic-arcanum-8th-level": "0/1",
+     "act:mystic-arcanum-9th-level": "0/1",
+     "gift-of-the-depths:water-breathing": "0/1",
+     "act:eldritch-master": "0/1"
+    },
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "157/157",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "pact": "4/4",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "entropic ward": {
+    "resources/great-old-one-entropic-ward": "0/1 short",
+    "attacks/warhammer/ways": ["none"],
+    "attacks/warhammer/advantage": "entropic-ward",
+    "attacks/shortbow/advantage": "entropic-ward",
+    "blocked/empty": ["great-old-one-entropic-ward#0"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/eldritch-blast hit": ["advantage entropic-ward"]
+   },
+   "cast concentration": {
+    "effects": ["cloud-of-daggers slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 3/4",
+    "magic/blocked/action-spent": "all",
+    "table/pact": "level 5 3/4",
+    "table/concentration": "cloud-of-daggers 5",
+    "table/effects": ["concentration cloud-of-daggers power 5 10 rounds"],
+    "blocked/full": null
+   },
+   "cast highest": {
+    "effects": ["demiplane slot 8 other 3600s"],
+    "limits/attacks": "0 left",
+    "resources/act:mystic-arcanum-8th-level": "0/1 long",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:friends","warlock:frostbite","warlock:green-flame-blade","warlock:find-familiar","warlock:cloud-of-daggers","warlock:crown-of-madness","warlock:gaseous-form","warlock:hunger-of-hadar","warlock:hypnotic-pattern","warlock:intellect-fortress","warlock:major-image","warlock:summon-lesser-demons","warlock:summon-shadowspawn","warlock:summon-undead","warlock:thunder-step","warlock:vampiric-touch","owner:gift-of-the-depths:water-breathing (own use)","warlock:black-tentacles","warlock:dominate-person","warlock:telekinesis","warlock:eyebite (own use)","warlock:forcecage (own use)","warlock:weird (own use)"],
+    "magic/blocked/empty": ["warlock:demiplane (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "resources/act:mystic-arcanum-8th-level": "0/1 long",
+    "resources/act:mystic-arcanum-9th-level": "0/1 long",
+    "resources/gift-of-the-depths:water-breathing": "0/1 long",
+    "resources/ghostly-gaze": "0/1 short",
+    "resources/great-old-one-entropic-ward": "0/1 short",
+    "resources/act:eldritch-master": "0/1 long",
+    "blocked/empty": ["ghostly-gaze#0","great-old-one-entropic-ward#0"],
+    "magic/pact": "level 5 0/4",
+    "magic/blocked/no-slot": ["warlock:find-familiar","warlock:cloud-of-daggers","warlock:crown-of-madness","warlock:gaseous-form","warlock:hunger-of-hadar","warlock:hypnotic-pattern","warlock:intellect-fortress","warlock:major-image","warlock:summon-lesser-demons","warlock:summon-shadowspawn","warlock:summon-undead","warlock:thunder-step","warlock:vampiric-touch","warlock:black-tentacles","warlock:dominate-person","warlock:telekinesis"],
+    "magic/blocked/empty": ["owner:gift-of-the-depths:water-breathing (own use)","warlock:eyebite (own use)","warlock:forcecage (own use)","warlock:demiplane (own use)","warlock:weird (own use)"],
+    "table/pact": "level 5 0/4",
+    "blocked/full": null
+   },
+   "wounded, next turn": { "hp": "62/157", "table/hp": "62/157+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "pact": "level 1 × 1",
+    "spells": ["warlock 2/2 up to 1"],
+    "acts/eldritch-invocations#0": null,
+    "acts/eldritch-invocation-voice-of-the-chain-master#0": null,
+    "acts/gift-of-the-ever-living-ones#0": null,
+    "acts/grasp-of-hadar#0": null
+   },
+   "2": { "hitDice": "2d8", "pact": "level 1 × 2", "spells": ["warlock 2/3 up to 1"], "acts/pact-of-the-chain#0": null },
+   "3": { "hitDice": "3d8", "spells": ["warlock 2/4 up to 2"], "acts/feat:dwarven-fortitude#0": null },
+   "4": {
+    "hitDice": "4d8",
+    "acts/eldritch-invocations#0": "passive; stats 2",
+    "acts/trait:stonecunning#0": "passive; stats +4",
+    "attacks/warhammer/hit": "5 = str 0 + prof 2 + weapon-magic 3",
+    "pact": "level 2 × 2",
+    "spells": ["warlock 3/5 up to 2"],
+    "resources": null,
+    "acts/gift-of-the-depths#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "spells": ["warlock 3/6 up to 3","owner:gift-of-the-depths 0/0 up to 0"],
+    "resources/great-old-one-entropic-ward": null,
+    "acts/great-old-one-entropic-ward#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/eldritch-invocations#0": "passive; stats 3",
+    "pact": "level 3 × 2",
+    "spells": ["warlock 3/7 up to 3","owner:gift-of-the-depths 0/0 up to 0"],
+    "resources/ghostly-gaze": null,
+    "acts/ghostly-gaze#0": null
+   },
+   "7": { "hitDice": "7d8", "spells": ["warlock 3/8 up to 4","owner:gift-of-the-depths 0/0 up to 0"] },
+   "8": {
+    "hitDice": "8d8",
+    "acts/eldritch-invocations#0": "passive; stats 4",
+    "acts/trait:stonecunning#0": "passive; stats +6",
+    "attacks/warhammer/hit": "6 = str 0 + prof 3 + weapon-magic 3",
+    "pact": "level 4 × 2",
+    "spells": ["warlock 3/9 up to 4","owner:gift-of-the-depths 0/0 up to 0"]
+   },
+   "9": {
+    "guard/resist": ["poison"],
+    "hitDice": "9d8",
+    "spells": ["warlock 3/10 up to 5","owner:gift-of-the-depths 0/0 up to 0"],
+    "acts/great-old-one-thought-shield#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "pact": "level 5 × 2",
+    "spells": ["warlock 4/10 up to 5","owner:gift-of-the-depths 0/0 up to 0"],
+    "resources/act:mystic-arcanum-6th-level": null,
+    "acts/mystic-arcanum-6th-level#0": null
+   },
+   "11": { "hitDice": "11d8", "acts/eldritch-invocations#0": "passive; stats 5", "acts/feat:heavily-armored#0": null },
+   "12": {
+    "hitDice": "12d8",
+    "acts/trait:stonecunning#0": "passive; stats +8",
+    "attacks/warhammer/hit": "7 = str 0 + prof 4 + weapon-magic 3",
+    "spells": ["warlock 4/11 up to 5","owner:gift-of-the-depths 0/0 up to 0"],
+    "resources/act:mystic-arcanum-7th-level": null,
+    "acts/mystic-arcanum-7th-level#0": null
+   },
+   "13": { "hitDice": "13d8", "acts/great-old-one-create-thrall#0": null },
+   "14": {
+    "hitDice": "14d8",
+    "acts/eldritch-invocations#0": "passive; stats 6",
+    "spells": ["warlock 4/12 up to 5","owner:gift-of-the-depths 0/0 up to 0"],
+    "resources/act:mystic-arcanum-8th-level": null,
+    "acts/eldritch-invocation-chains-of-carceri#0": null,
+    "acts/eldritch-invocation-visions-of-distant-realms#0": null,
+    "acts/eldritch-invocation-witch-sight#0": null,
+    "acts/mystic-arcanum-8th-level#0": null
+   },
+   "15": { "hitDice": "15d8" },
+   "16": {
+    "hitDice": "16d8",
+    "acts/trait:stonecunning#0": "passive; stats +10",
+    "attacks/warhammer/hit": "8 = str 0 + prof 5 + weapon-magic 3",
+    "pact": "level 5 × 3",
+    "spells": ["warlock 4/13 up to 5","owner:gift-of-the-depths 0/0 up to 0"],
+    "resources/act:mystic-arcanum-9th-level": null,
+    "acts/mystic-arcanum-9th-level#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/eldritch-invocations#0": "passive; stats 7" },
+   "18": {
+    "hitDice": "18d8",
+    "attacks/warhammer/hit": "9 = str 0 + prof 6 + weapon-magic 3",
+    "attacks/warhammer/damage": "1d8+3 bludgeoning = 1d8 warhammer, +3 weapon-magic",
+    "attacks/warhammer/crit": "20: 2d8+3",
+    "spells": ["warlock 4/14 up to 5","owner:gift-of-the-depths 0/0 up to 0"],
+    "acts/feat:heavy-armor-master#0": null
+   },
+   "19": { "hitDice": "19d8", "resources/act:eldritch-master": null, "acts/eldritch-master#0": null }
+  },
+  "ui": {
+   "rested": {
+    "great-old-one-entropic-ward#0": ["row 1","card 1","card 1 1/1 6 110","used.great-old-one-entropic-ward +1, profiles.powers.ward.target A, profiles.powers.ward.throughOwnTurn false, turn.reaction","used.great-old-one-entropic-ward +1, turn.reaction"],
+    "warhammer": ["row +3 20 +10 1d8+4 5ft 1d8+4","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +1 +6","1d8+4 bludgeoning","card +3 6 8 +4 10 1d8+4 1d8 1d8 +1 4"],
+    "great-old-one-create-thrall#0": ["turn.action"],
+    "feat:dwarven-fortitude#0": ["card +1 20 1 73"]
+   },
+   "entropic ward": {
+    "screen": ["no turn.reaction"],
+    "feature:great-old-one-entropic-ward": ["no profiles.powers.weaponTarget"],
+    "warhammer": ["row +3 20 +10 1d8+4 5ft 1d8+4","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, no profiles.powers.ward.target, no profiles.powers.ward.throughOwnTurn","card +3 15 20 +10 25 +1 +6 1 6 3","no profiles.powers.weaponTarget","1d8+4 bludgeoning; no profiles.powers.weaponTarget","card +3 6 8 +4 10 1d8+4 1d8 1d8 +1 4"]
+   },
+   "wounded, next turn": { "screen": ["row 62 157 62/157"] },
+   "hexed target": {
+    "warhammer": ["row +3 20 +10 1d8+4 5ft 1d8+4","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +1 +6 1d6","1d8+4 bludgeoning","card +3 6 8 +4 10 1d8+4 1d8 1d8 +1 4","1d8+4 bludgeoning + 1d6 necrotic","card +3 6 8 5 +4 15 10 1d8+4 1d6 1d8+4 1d6"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +10","card 1day 4 1d10 120ft 20 +10 1 2 3 +6 +4 1d10 22 1d10 1d10 5 11 17 239 1d10 1d10","d20+10","card 15 20 +10 25 +6 +4","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+10; turn.action","card 1/4 1 15 20 +10 25 +6 +4 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/4 2 1 15 20 +10 25 +6 +4 1d6","1d10 force","card 1/4 1 8 10 1d10 1d10 1d10","card 3/4 3 1 2 15 20 +10 25 +6 +4 1d6","card 2/4 2 1 8 10 1d10 1d10 1d10","card 2/4 2 1 8 15 20 +10 25 +6 +4 1d6","card 4/4 4 1 2 3 15 20 +10 25 +6 +4 1d6","card 3/4 3 1 2 8 10 1d10 1d10 1d10","card 3/4 3 1 2 8 15 20 +10 25 +6 +4 1d6","card 3/4 3 1 8 2 15 20 +10 25 +6 +4 1d6","card 4/4 4 1 2 3 8 10 1d10 1d10 1d10","card 4/4 4 1 2 3 8 15 20 +10 25 +6 +4 1d6","card 4/4 4 1 2 8 3 15 20 +10 25 +6 +4 1d6","card 4/4 4 1 8 2 3 15 20 +10 25 +6 +4 1d6","card 3/4 3 1 8 2 10 1d10 1d10 1d10"]
+   },
+   "critical blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +10","card 1day 4 1d10 120ft 20 +10 1 2 3 +6 +4 1d10 22 1d10 1d10 5 11 17 239 1d10 1d10","d20+10","card 20 +10 30 +6 +4","1d10 force note 1d10","card 10 1d10 1d10 1d10 1d10","d20+10; turn.action","card 1/4 1 20 +10 30 +6 +4 2d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","2d10 force crit note 1d10","card 10 20 2d10 1d10 2d10 2d10 2","card 2/4 2 1 20 +10 30 +6 +4 2d6","2d10 force crit","card 1/4 1 10 20 2d10 2d10 2d10 2","card 3/4 3 1 2 20 +10 30 +6 +4 2d6","card 2/4 2 1 10 20 2d10 2d10 2d10","card 4/4 4 1 2 3 20 +10 30 +6 +4 2d6","card 3/4 3 1 2 10 20 2d10 2d10 2d10","card 3/4 3 1 20 2 +10 30 +6 +4 2d6","card 2/4 2 1 20 10 2d10 2d10 2d10","card 4/4 4 1 2 3 10 20 2d10 2d10 2d10","card 4/4 4 1 2 20 3 +10 30 +6 +4 2d6","card 3/4 3 1 2 20 10 2d10 2d10 2d10","card 4/4 4 1 20 2 3 +10 30 +6 +4 2d6","card 3/4 3 1 20 2 10 2d10 2d10 2d10","card 4/4 4 1 2 3 20 10 2d10 2d10 2d10"]
+   },
+   "critical hit": {
+    "warhammer": ["row +3 20 +10 1d8+4 5ft 1d8+4","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 20 +10 30 +1 +6","2d8+4 bludgeoning crit","card +3 8 +4 20 2d8+4 2d8 2d8 2 16 +1 4"]
+   },
+   "last hit points": {
+    "hits": ["card 157","card 0","hp.current +155","card 157 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 157 2 0 3","hp.current +3","card 157 2 5","hp.temp +3, vitals.tempSeconds +180","card 157 0 3 2","card 2 0","hp.current -3","card 157 154 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16"] }
+  }
+ }
+}

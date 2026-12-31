@@ -1,3 +1,4 @@
+import { armors } from "@garizs/dnd-core/skills/kit/gear";
 import type { Catalog } from "@garizs/dnd-core/catalog";
 export type { Catalog } from "@garizs/dnd-core/catalog";
 import type {
@@ -23,7 +24,12 @@ function byId<T extends { id: string }>(list: T[]): Record<string, T> {
 const spellList = spells as unknown as Spell[];
 const classList = classes as unknown as CharClass[];
 const raceList = races as unknown as Race[];
-const equipmentList = equipment as unknown as Equipment[];
+// SCAG 121. Числа доспеха общие для магазина, листа и поля.
+const spikes = armors.spikedArmor;
+const equipmentList: Equipment[] = [...equipment as unknown as Equipment[], {
+  id: spikes.id, name: spikes.name, en: "Spiked Armor", cat: "armor", sub: null, tr: true,
+  weapon: null, armor: spikes.armor, weight: spikes.weight, cost: { q: spikes.gold, u: "gp" }, desc: null, contents: null,
+}];
 const magicItemList = magicItems as unknown as MagicItem[];
 
 export const catalog: Catalog = {

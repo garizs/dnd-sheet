@@ -28,7 +28,7 @@ test("Изолированный экспорт SRD из локальных ма
   // Reading any of these private inputs as data or code should break the build.
   const forbidden = [
     "data/books/local/book.json", "data/guide/classes.json", "data/ru/parts/features-1.99.json",
-    "src/data/acts/index.ts", "src/data/acts/tce.ts", "src/data/gen/spells.json",
+    "src/data/gen/spells.json",
   ];
   for (const file of forbidden) {
     assert.throws(() => source(join(root, file)), /Неизвестный источник/);
@@ -47,7 +47,7 @@ test("Изолированный экспорт SRD из локальных ма
   assert.throws(() => run("--srd-only", output), /уже существует/);
   for (const file of forbidden) assert.equal(readFileSync(join(sheet, file), "utf8"), "INVALID PRIVATE INPUT");
 
-  assert.deepEqual(readdirSync(output).sort(), ["acts.ts", "gen"]);
+  assert.deepEqual(readdirSync(output), ["gen"]);
   const read = (name) => JSON.parse(readFileSync(join(output, "gen", name + ".json"), "utf8"));
   const categories = ["spells", "classes", "subclasses", "features", "races", "subraces", "traits", "feats", "backgrounds"];
   const names = [...categories, "equipment", "magicItems", "guide", "ref"].map((name) => name + ".json");
@@ -84,7 +84,21 @@ test("Изолированный экспорт SRD из локальных ма
   assert.deepEqual(life.spells.filter((s) => s.level === 7).map((s) => s.spell).sort(),
     ["death-ward", "guardian-of-faith"]);
   assert.ok(read("spells").some((s) => s.id === "guardian-of-faith"));
-  assert.equal(read("features").length, 407);
+  assert.equal(read("features").length, 409);
+  // Every choice the SRD gives has to be there: a class taken at the table has no other source for it.
+  const features = new Map(read("features").map((f) => [f.id, f])), land = read("subclasses").find((s) => s.id === "land");
+  const lands = ["arctic", "coast", "desert", "forest", "grassland", "mountain", "swamp"].map((id) => "circle-of-the-land-" + id);
+  assert.deepEqual(land.levels.filter((l) => l.features.includes("circle-of-the-land")).map((l) => l.level), [3]);
+  assert.equal(features.get("circle-of-the-land").level, 3);
+  assert.deepEqual(features.get("circle-of-the-land").choice.options, lands);
+  assert.deepEqual([...new Set(land.spells.map((s) => s.feature))].sort(), lands);
+  assert.deepEqual(features.get("bonus-proficiencies").effects, [{ k: "skillChoice", n: 3 }]);
+  for (const [id, n] of [["bard", 3], ["monk", 1]]) {
+    const tools = id + "-starting-tools";
+    assert.ok(read("classes").find((c) => c.id === id).levels[0].features.includes(tools));
+    assert.deepEqual(features.get(tools).effects.map((e) => [e.k, e.n]), [["toolChoice", n]]);
+    assert.ok(features.get(tools).effects[0].from.includes("lute"));
+  }
   const reincarnate = read("spells").find((spell) => spell.id === "reincarnate");
   assert.equal(reincarnate.src, "srd:174");
   assert.ok(reincarnate.desc.includes("| 01-04 | Драконорождённый |"));
@@ -92,11 +106,4 @@ test("Изолированный экспорт SRD из локальных ма
   const equipment = read("equipment");
   assert.match(equipment.find((item) => item.id === "lance").desc.join(" "), /5 футов.*верхом/);
   assert.match(equipment.find((item) => item.id === "net").desc.join(" "), /Сл 10.*5 рубящего урона/);
-  const allowed = new Set(read("features").map((f) => f.id));
-  for (const row of read("traits")) allowed.add("trait:" + row.id);
-  for (const row of read("feats")) allowed.add("feat:" + row.id);
-  const cards = JSON.parse(readFileSync(join(output, "acts.ts"), "utf8").replace(/^export const ACTS = /, ""));
-  assert.equal(Object.keys(cards).length, 326);
-  assert.ok(Object.keys(cards).every((key) => key.startsWith("base:") || allowed.has(key)));
-  assert.ok(cards["martial-arts"] && cards["base:dash"]);
 });

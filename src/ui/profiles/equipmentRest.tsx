@@ -1,6 +1,6 @@
-import { Disclosure, DisclosureSummary } from "../library/Disclosure";
-import { SystemMessage } from "../library/Notice";
-import { SelectField } from "../library/Fields";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { SelectField } from "@garizs/dnd-ui/Fields";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character, InvItem } from "../../rules/character";
@@ -8,11 +8,11 @@ import { derive, inventoryName, type Sheet } from "../../rules/derive";
 import { attuneLimit } from "../../rules/attune";
 import { artKnown, artLevel, artLimit, artSub, infused, needsLink, type Infusion } from "../../rules/profiles/artificer";
 import { alchemy, applyEquipmentRest, availableStoredSpells, canStore, elixirLimit, infusionProblem, infusionSlots,
-  resistances, rescue, smithTools, vessels, toolsForWork, focusItems, type EquipmentPlan } from "../../rules/profiles/equipmentRest";
-import { itemArt } from "../Art";
-import { ApplyButton, MechanicRow } from "../library/Mechanics";
-import { Balance } from "../Cost";
-import { damageLabel } from "../library/damage";
+  resistances, smithTools, vessels, toolsForWork, focusItems, type EquipmentPlan } from "../../rules/profiles/equipmentRest";
+import { itemArt } from "@garizs/dnd-ui/drawings";
+import { ApplyButton, MechanicRow } from "@garizs/dnd-ui/Mechanics";
+import { Balance } from "@garizs/dnd-ui/Cost";
+import { damageLabel } from "@garizs/dnd-ui/DamageType";
 
 const partNames={armor:"Панцирь",boots:"Сапоги",helmet:"Шлем",weapon:"Оружие"};
 export function instanceName(c:Character,item:InvItem) {
@@ -144,12 +144,4 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
     </Disclosure>}
     {issue&&<SystemMessage as="p" role="alert">{issue}</SystemMessage>}
   </>;
-}
-
-export function EquipmentRescue({c,onChoose}:{c:Character;sheet:Sheet;onChoose:(pay:(x:Character)=>boolean)=>void}) {
-  return <Disclosure className="gear-attune"><DisclosureSummary>Душа изобретения · 1 хит</DisclosureSummary>
-    <p>Выберите инфузию для прекращения. Предмет останется у носителя.</p>
-    {infused(c).map(i=><MechanicRow kind="choice" className="bond-choice" key={i.id}
-      onTap={()=>onChoose(x=>rescue(x,i.uid,i.id))} art={"feature:"+i.id} size={36} title={infusionName(c,i)} />)}
-  </Disclosure>;
 }

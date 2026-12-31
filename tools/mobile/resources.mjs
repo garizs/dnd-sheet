@@ -231,7 +231,7 @@ try {
       await expect(price).toBeVisible();
       await expect(price).toHaveText(name.split(" ").slice(0,2).join(" "));
       if(source==="created")await expect(dialog).toContainText("Останется 0/1 · после траты исчезнет");
-      const art=source==="pact"?"Warlock_Spell_Slot_Icon.webp":"Spell_Slot_Icon.png";
+      const art=source==="pact"?"Class_Warlock_Badge_Icon.png":"Spell_Slot_Icon.png";
       expect(await matchesAsset(price,art)).toEqual(await matchesAsset(choice,art));
       expect(await read(source)).toContain(name+", pressed");
       await shot(source,dialog);
@@ -272,7 +272,7 @@ try {
     await contract.tap();
     await expect(contract).toHaveAttribute("aria-pressed", "true");
     await expect(common).toHaveAttribute("aria-pressed", "false");
-    await matchesAsset(contract, "Warlock_Spell_Slot_Icon.webp");
+    await matchesAsset(contract, "Class_Warlock_Badge_Icon.png");
     await shot("review", dialog);
     await close();
     expect((await saved()).slotsUsed[1]).toBe(1);
@@ -296,7 +296,7 @@ try {
     expect(after.pactUsed).toBe(0);
     expect(after.used["bardic-inspiration"] ?? 0).toBe(0);
     await expect(page.locator(".res-history")).toContainText("Дребезги");
-    await matchesAsset(page.locator('.res-change[data-resource="pact"]'), "Warlock_Spell_Slot_Icon.webp");
+    await matchesAsset(page.locator('.res-change[data-resource="pact"]'), "Class_Warlock_Badge_Icon.png");
     await shot("restored");
     return after.resourceHistory;
   });
@@ -352,7 +352,7 @@ try {
     await expect(bank).toBeVisible();
     const borders = await bank.locator("i").evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).borderTopStyle))]);
     expect(borders.sort()).toEqual(["double", "solid"]);
-    const file = "Warlock_Spell_Slot_Icon.webp";
+    const file = "Class_Warlock_Badge_Icon.png";
     const glyph = bank.locator('[data-art="resource:pact-magic"]');
     await matchesAsset(glyph, file);
     const img = glyph.locator("img");

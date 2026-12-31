@@ -1,3 +1,5 @@
+import { intervention, timerLeft } from "@garizs/dnd-core/featureTimers";
+import { restUsage } from "@garizs/dnd-core/rest";
 import type { Resource, Sheet } from "@garizs/dnd-core/derive";
 import type { Character } from "./character";
 import type { Catalog } from "../data/catalog";
@@ -25,10 +27,10 @@ export const CHANNEL = "channel-divinity";
 export const OATH = "channel-divinity-paladin";
 export const WARD = "abjuration-arcane-ward";
 export const SURGE = "war-magic-power-surge";
-export const INTERVENTION = "act:divine-intervention";
+export const INTERVENTION = intervention.cooldown;
 
 export function interventionRemaining(c: Character) {
-  return Math.max(0, (c.resourceEffects?.interventionUntil ?? 0) - (c.vitals?.elapsed ?? 0));
+  return timerLeft(intervention, c.resourceEffects?.interventionUntil, c.vitals?.elapsed);
 }
 
 function sharedUses(c: Character, max: number) {
@@ -92,7 +94,7 @@ export function applyResourceRules(c: Character, sheet: Sheet): Sheet {
 }
 
 /** Called after the common rules, with the original limits from before the rest. */
-export function applyRestResources(c: Character, sheet: Sheet, kind: "short" | "long") {
+export function applyRestResources(c: Character, sheet: Sheet, kind: "short" | "long", home?: { meditation: number }) {
   afterPowersRest(c, kind);
   if (c.resourceEffects) {
     // Even a short rest outlasts the ten-minute gift.
@@ -107,13 +109,13 @@ export function applyRestResources(c: Character, sheet: Sheet, kind: "short" | "
     }
   }
   for (const r of sheet.resources) {
-    // XGE 59. Power Surge resets to exactly one after a long rest.
-    if (r.id === SURGE && (kind === "long" || r.used >= r.max)) c.used[r.id] = Math.max(0, r.max - 1);
     if (r.id === INTERVENTION && interventionRemaining(c)) c.used[r.id] = 1;
     if (r.id === "spell-storing-item" || (kind === "short" && resourceReset(r.id) === "long")) {
       // Storing a spell again is an explicit choice. Rest alone does not rewrite the item.
       if (r.used) c.used[r.id] = r.used;
     }
+    const used = restUsage(r, sheet.level, kind, home);
+    if (used !== undefined && (used || c.used[r.id] !== undefined)) c.used[r.id] = used;
     if (r.id === CHANNEL || r.id === OATH) {
       delete c.used[CHANNEL];
       delete c.used[OATH];

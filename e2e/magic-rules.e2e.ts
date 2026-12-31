@@ -127,7 +127,7 @@ test("bonus-action rule applies in both orders and ends before an outside-turn r
   await button(page,"Следующий ход").tap();
   await spell(page,"magic-missile").tap();
   await spend(page);
-  await expectBlockedCast(page, "hex", "В этом ходу уже было заклинание");
+  await expectBlockedCast(page, "hex", "Уже колдовали");
 });
 
 test("poison automatically adds disadvantage and manual advantage cancels it", async ({ page }) => {
@@ -137,7 +137,7 @@ test("poison automatically adds disadvantage and manual advantage cancels it", a
   await initiative.tap();
   let roll = await waitRoll(page);
   await expect(roll.locator(".die")).toHaveCount(2);
-  await expect(roll).toContainText("Отравление");
+  await expect(roll).toContainText("Отравленный");
   await expect(roll).toContainText("Истощение");
   await closeSheet(page);
   await button(page,"к20 обычно").tap();

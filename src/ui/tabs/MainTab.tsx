@@ -1,24 +1,27 @@
-import { SystemSymbol } from "../library/SystemSymbol";
-import { Disclosure, DisclosureSummary } from "../library/Disclosure";
-import { SystemMessage } from "../library/Notice";
-import { CheckboxField, SelectField } from "../library/Fields";
-import { Button } from "../library/Button";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { CheckboxField, SelectField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { displayProficiencies } from "../../rules/displayProficiencies";
 import { blockedTurn } from "../../rules/vitals";
 import { useId, useRef, useState, type ReactNode } from "react";
+import { checkSources } from "@garizs/dnd-core/engine/heroRead";
 import type { Character } from "../../rules/character";
 import { abilityShort, type Calc, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Ability } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
 import { formatMod } from "../../rules/dice";
-import { Facts, MechanicCard } from "../library/Mechanics";
-import { SectionNav } from "../library/Navigation";
+import { Facts, MechanicCard } from "@garizs/dnd-ui/Mechanics";
+import { SectionNav } from "@garizs/dnd-ui/Navigation";
 import { Breakdown, Hint, RulesText } from "../common";
-import { InfoButton, CheckRow, PassiveScore, ProficiencyMark, StatScore, proficiencyNames } from "../library/StatScore";
-import { Art } from "../Art";
+import { InfoButton, CheckRow, PassiveScore, ProficiencyMark, StatScore } from "@garizs/dnd-ui/StatScore";
+import { russian } from "@garizs/dnd-ui/labels";
+import { Art } from "@garizs/dnd-ui/Art";
 import { rollCheck } from "../roll";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
+import { CallRest } from "../Rest";
 import { ConditionsSummary } from "../Effects";
 import { ArmorInfo } from "../Vitals";
 import { TrackingCheck } from "../profiles/ranger";
@@ -43,8 +46,7 @@ type MainProps = {
   onMagic: () => void;
 };
 
-function Questions({ c, sheet, onEdit, onFeatures, onMagic }: MainProps) {
-  const table = useTable();
+function Questions({ sheet, onEdit, onFeatures, onMagic }: MainProps) {
   const todo = sheet.warnings.filter(w => w.level === "info");
   if (!todo.length) return null;
   return <Disclosure className="main-panel main-questions">
@@ -58,8 +60,7 @@ function Questions({ c, sheet, onEdit, onFeatures, onMagic }: MainProps) {
             requestFeature(to.id);
             onFeatures();
           }}>Умения</Button>
-            : (c.supplement || table?.project) ? <small>Измените личный лист и снова возьмите героя на игру.</small>
-              : <Button type="button" className="small" onClick={onEdit}>Редактор</Button>}
+            : <Button type="button" className="small" onClick={onEdit}>Редактор</Button>}
       </div>;
     })}
   </Disclosure>;
@@ -96,7 +97,7 @@ export function MainTab(props: MainProps) {
   const dangerSense = sheet.features.some(({feature}) => feature.id === "danger-sense");
   const dangerBlock = dangerSense && (blockedTurn(c) || (c.conditions.includes("blinded") ? "Ослепление" :
     c.conditions.includes("deafened") ? "Глухота" : null));
-  const advantage = (a: Ability) => a === "str" && sheet.rageDamage ? "Преимущество · Ярость" : undefined;
+  const advantage = (a: Ability) => checkSources({ sheet, kind: "check", ability: a }).adv.join(" · ") || undefined;
   const [strong, setStrong] = useState(true);
   // Freeze order for this visit. Live equipment/effect updates still refresh the numbers.
   const [order] = useState(() => skillOrder(sheet));
@@ -152,6 +153,7 @@ export function MainTab(props: MainProps) {
         <StatScore label="Мастерство" value={sheet.prof.value} signed onTap={proficiencyInfo} onInfo={proficiencyInfo} />
       </div>
       {otherSpeeds && <Button variant="secondary" className="main-extra-speeds" onClick={speedInfo}><Facts items={{kind:"speed",text:otherSpeeds}}/></Button>}
+      <CallRest c={c} sheet={sheet} className="main-rest"/>
       <ConditionsSummary c={c} sheet={sheet} />
       {armor && <ArmorInfo c={c} sheet={sheet} onClose={() => setArmor(false)} />}
       {sheet.warnings.filter(w => w.level === "warn").map((w, i) => <div key={i} className="warn-box">{w.text}</div>)}
@@ -212,7 +214,7 @@ export function MainTab(props: MainProps) {
             <option value="sheet">Как в листе</option>
           </SelectField>
         </div>
-        {legend.length > 0 && <div className="main-legend">{legend.map(p => <span key={p}><ProficiencyMark prof={p} />{proficiencyNames[p]}</span>)}</div>}
+        {legend.length > 0 && <div className="main-legend">{legend.map(p => <span key={p}><ProficiencyMark prof={p} />{russian.proficiency[p]}</span>)}</div>}
         {(strong ? order : ABILITIES).map(a => {
           const group = skills.filter(s => sheet.skills[s.id]?.ability === a).sort((x, y) => x.name.localeCompare(y.name, "ru"));
           return group.length ? <div className="main-skill-group" key={a}>

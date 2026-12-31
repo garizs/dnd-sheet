@@ -1,15 +1,21 @@
 import { applyEquipmentRest, type EquipmentPlan } from "./profiles/equipmentRest";
 import { restForge } from "./profiles/divineState";
-import { afterRest, type Rest } from "@garizs/dnd-core/resources";
-import { catalogFor } from "../data/personal";
-import type { Character } from "./character";
+import { lying } from "@garizs/dnd-core/data/states";
+import { meditationMinutes, recoveryRule } from "@garizs/dnd-core/data/restActs";
+import { afterRest, hitDiceRecoveryLimit, type Rest } from "@garizs/dnd-core/resources";
+import { dayMinutes, hitDieRoll, longRestWaitSeconds, recoveredSlot, recoveryFor, restMinutes, restSchedule, slotsCost } from "@garizs/dnd-core/rest";
+import { cloneHero, type Character } from "./character";
 import { derive, type Sheet } from "./derive";
+import { restReceived } from "./heroEffects";
 import { applyAttune, attuneReason, type AttuneChoice } from "./attune";
 import { applyRestResources } from "./resourcesBase";
+import { endedNames } from "./running";
 import { warriorRest } from "./profiles/barbarian";
 import { onCasterRest } from "./profiles/caster";
 import { getPreparation } from "./spellPreparation";
-import { activeEffects, advanceTime, dead, effectTime, endSpellEffect, healCharacter } from "./vitals";
+import { heldSpells, advanceTime, dead, effectTime, endSpellEffect, healCharacter, setManualCondition } from "./vitals";
+
+export { hitDieRoll, slotsCost } from "@garizs/dnd-core/rest";
 
 export interface RestPlan {
   kind: Rest;
@@ -28,26 +34,17 @@ export interface RestPlan {
   equipment?: EquipmentPlan;
   forge?: string;
 }
-const level = (c: Character, id: string) => c.classes.find(x => x.classId === id)?.level ?? 0;
 const safe = (x: number) => Number.isSafeInteger(x) && x >= 0;
-export const slotsCost = (slots: number[]) => slots.reduce((n, count, i) => n + count * (i + 1), 0);
-export const diceLimit = (sheet: Sheet) => Math.max(1, Math.floor(sheet.level / 2));
+export const diceLimit = (sheet: Sheet) => hitDiceRecoveryLimit(sheet.level);
 export const diceCount = (d: RestPlan) => Object.values(d.regain).reduce((sum, n) => sum + n, 0);
-export const ARCANE = "arcane-recovery";
-export const NATURAL = "act:natural-recovery";
 
 export function recoveries(c: Character, sheet: Sheet) {
   return sheet.resources.flatMap(r => {
-    if (![ARCANE, NATURAL].includes(r.id)) return [];
-    const limit = Math.ceil(level(c, r.id === ARCANE ? "wizard" : "druid") / 2);
-    return [{ ...r, limit }];
+    const limit = recoveryFor(r.id, c.classes);
+    return limit === undefined ? [] : [{ ...r, limit }];
   });
 }
-export function needsSleep(sheet: Sheet) {
-  if (sheet.traits.some(t => t.id === "trance")) return 4;
-  if (sheet.traits.some(t => ["sentrys-rest", "deathless-nature", "constructed-resilience"].includes(t.id))) return 0;
-  return 6;
-}
+export const needsSleep = (sheet: Sheet) => restSchedule(sheet.traits, "long").sleep / 60;
 
 export function keepsBody(c: Character, kind: Rest, minutes: number, sleep = 0) {
   return !!c.vitals?.form && kind === "short" && !sleep && c.vitals.form.remaining > minutes * 60;
@@ -60,15 +57,19 @@ export function restingBody(c: Character, sheet: Sheet, kind: Rest, minutes: num
 }
 
 export function planRest(c: Character, sheet: Sheet, kind: Rest): RestPlan {
-  const hd = restingBody(c,sheet,kind,kind === "short" ? 60 : 480).hitDice.filter(h => h.used);
+  const { minutes, sleep } = restSchedule(sheet.traits, kind);
+  const hd = restingBody(c, sheet, kind, minutes, sleep).hitDice.filter(h => h.used);
   const options = recoveries(c, sheet);
-  const sleep = needsSleep(sheet);
-  const minutes = kind === "short" ? 60 : sleep === 4 ? 240 : 480;
   return {
-    kind, minutes, meditation: 30, sleep: kind === "short" ? 0 : sleep * 60, fed: true, slots: [0, 0, 0, 0, 0],
+    kind, minutes, meditation: meditationMinutes, sleep, fed: true, slots: Array<number>(recoveredSlot).fill(0),
     source: (options.find(r => !r.used) ?? options[0])?.id ?? "",
     regain: kind === "long" && hd.length === 1 ? { [hd[0].die]: Math.min(hd[0].used, diceLimit(sheet)) } : {},
   };
+}
+
+/** The group at the table rests for the same time, and the table itself ends what has run out by then. */
+export function tableRestPlan(c: Character, sheet: Sheet, kind: Rest): RestPlan {
+  return { ...planRest(c, sheet, kind), minutes: restMinutes[kind], unknownEnds: false };
 }
 
 /** Keep as much of a draft as is still payable after a table projection. Never substitute
@@ -99,26 +100,22 @@ export function restProblem(c: Character, sheet: Sheet, d: RestPlan): string | n
   if (c.pendingAttack) return "Завершите атаку до отдыха";
   if (c.pendingSpell && ["attack", "damage", "explode"].includes(c.pendingSpell.stage)) return "Завершите заклинание до отдыха";
   const long = d.kind === "long";
-  const sleep = needsSleep(sheet);
-  const min = long ? (sleep === 4 ? 240 : 480) : 60;
-  if (!safe(d.minutes) || d.minutes < min || d.minutes > 1440) return `Нужно от ${effectTime(min * 60)} до 24 ч`;
+  const { minutes: min, sleep } = restSchedule(sheet.traits, d.kind);
+  if (!safe(d.minutes) || d.minutes < min || d.minutes > dayMinutes) return `Нужно от ${effectTime(min * 60)} до ${effectTime(dayMinutes * 60)}`;
   if (!safe(d.meditation) || d.meditation > d.minutes) return "Проверьте время медитации";
   if (!safe(d.sleep) || d.sleep > d.minutes) return "Проверьте длительность сна";
   if (long) {
-    if (c.hp.current < 1) return "В начале продолжительного отдыха нужен хотя бы 1 хит";
-    const last = c.vitals?.lastLongRest;
-    if (last !== undefined) {
-      const wait = last + 86400 - ((c.vitals?.elapsed ?? 0) + d.minutes * 60);
-      if (wait > 0) return `За 24 ч доступен один продолжительный отдых. До начала ещё ${effectTime(wait)}`;
-    }
-    if (d.sleep < sleep * 60) return sleep === 4 ? "Нужны 4 часа транса" : "Нужно не меньше 6 часов сна";
+    if (c.hp.current < 1) return "В начале долгого отдыха нужен хотя бы 1 хит";
+    const wait = longRestWaitSeconds(c.vitals?.lastLongRest, c.vitals?.elapsed ?? 0, d.minutes);
+    if (wait > 0) return `За ${effectTime(dayMinutes * 60)} доступен один долгий отдых. До начала ещё ${effectTime(wait)}`;
+    if (d.sleep < sleep) return `Нужно не меньше ${effectTime(sleep * 60)} ${sleep === min ? "транса" : "сна"}`;
     if (Object.values(d.regain).some(n => !safe(n)) || diceCount(d) > diceLimit(sheet)) return "Превышен предел Костей Хитов";
     for (const [die, n] of Object.entries(d.regain)) {
       if (n > (sheet.hitDice.find(h => h.die === +die)?.used ?? 0)) return `Изменился остаток к${die}`;
     }
     if (d.prepare) return getPreparation(c, sheet, d.prepare).blocked;
   } else {
-    if (d.slots.length > 5 || d.slots.some((n, i) => !safe(n) || n > (c.slotsUsed[i] ?? 0))) return "Проверьте потраченные ячейки";
+    if (d.slots.length > recoveredSlot || d.slots.some((n, i) => !safe(n) || n > (c.slotsUsed[i] ?? 0))) return "Проверьте потраченные ячейки";
     if (slotsCost(d.slots)) {
       const source = recoveries(c, sheet).find(r => r.id === d.source);
       if (!source || source.used || slotsCost(d.slots) > source.limit) return "Такой набор ячеек сейчас недоступен";
@@ -130,29 +127,28 @@ export function restProblem(c: Character, sheet: Sheet, d: RestPlan): string | n
 }
 
 export function newGameDay(c: Character) {
-  delete c.used[ARCANE];
+  for (const id of Object.keys(c.used)) if (recoveryRule(id)?.perDay) delete c.used[id];
 }
 
 /** Preview and commit use the same pure transaction. Never roll while choosing. */
 export function projectRest(c: Character, sheet: Sheet, d: RestPlan) {
   const long = d.kind === "long";
-  const next = structuredClone(c);
+  const next = cloneHero(c);
   // Delegate the default transition to dnd-core. For mixed dice the player, not the
   // order of classes, determines which spent dice fit within the shared cap.
   const reset = afterRest(c, { ...sheet, hitDice: [] }, d.kind);
   Object.assign(next, reset);
-  applyRestResources(next, sheet, d.kind);
+  applyRestResources(next, sheet, d.kind, d);
   onCasterRest(next, sheet, d.kind);
-  if (c.used[ARCANE]) next.used[ARCANE] = c.used[ARCANE];
-  if (d.meditation < 30 && c.used.ki) next.used.ki = c.used.ki;
   if (!d.fed) next.exhaustion = c.exhaustion;
   const v = next.vitals ??= {};
-  const before = activeEffects(c);
+  const before = heldSpells(c);
   if (d.sleep || long) delete v.form;
   if (d.sleep && next.concentration) endSpellEffect(next, next.concentration);
   if (d.unknownEnds) for (const e of before) if (e.remaining === undefined) endSpellEffect(next, e.id);
   warriorRest(next, long);
   advanceTime(next, d.minutes * 60);
+  restReceived(next, c, d.kind);
   delete v.relentlessDC;
   delete v.deathRolled;
   delete v.rageSeconds;
@@ -177,27 +173,14 @@ export function projectRest(c: Character, sheet: Sheet, d: RestPlan) {
       d.slots.forEach((n, i) => { next.slotsUsed[i] -= n; });
       next.used[d.source] = 1;
     }
-    if (level(c, "sorcerer") >= 20 && c.used["sorcery-points"]) {
-      next.used["sorcery-points"] = Math.max(0, c.used["sorcery-points"] - 4);
-    }
     if (d.attune) applyAttune(next, d.attune);
   }
   const equipmentIssue = applyEquipmentRest(next, sheet, d.kind, d.equipment) ?? (long ? restForge(next, d.forge) : null);
   if (long && (d.forge || d.equipment)) next.hp.current = derive(next).hpMax.value;
-  const active = activeEffects(next);
-  const ended = before.filter(e => !active.some(a => a.id === e.id)).map(e => e.featureName ?? catalogFor(c).spells[e.id]?.name ?? e.id);
-  if (c.vitals?.form && !v.form) ended.push(c.vitals.form.name);
-  if (c.toggles.rage) ended.push("Ярость");
-  if (c.hp.temp && !next.hp.temp) ended.push("Временные хиты");
-  for (const f of c.vitals?.features ?? []) if (!v.features?.some(after => after.id === f.id)) ended.push(f.name);
-  return { next, ended, active, equipmentIssue };
-}
-
-/** The roll and the actual HP change differ at zero and at the body's HP cap.
- * An ally's Song of Rest adds healing after applying the Hit Die minimum. */
-export function hitDieRoll(face:number, con:number, song=0) {
-  const raw = face + con;
-  return { raw, total:raw+song, healing:Math.max(0,raw)+song };
+  // The sheet lays the hero down at zero itself, so it also has to notice that the hero got up.
+  if (next.hp.current && next.conditions.includes(lying)) setManualCondition(next, lying, false);
+  const active = heldSpells(next);
+  return { next, ended: endedNames(c, next, sheet), active, equipmentIssue };
 }
 
 export function spendHitDie(c: Character, sheet: Sheet, die: number, face: number, song = 0) {

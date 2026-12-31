@@ -1,0 +1,663 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-swashbuckler-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "backgroundId": "hermit",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":5,"subclassId":"swashbuckler","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "fade-away" }
+   },
+   "skills": ["sleight-of-hand","deception","performance","athletics"],
+   "expertise": ["medicine","religion"],
+   "choices": { "rogue-expertise-1": ["medicine","religion"], "hermit#0": ["deep-speech"], "feat:fade-away#0": ["dex"] },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"dragon-slayer","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-3","equipped":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true}],
+   "hp": { "current": 33, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+9 · 29 = base 8 + belt-of-giant-strength-stone 15 + belt-of-giant-strength-storm 6",
+    "dex": "+3 · 16 = base 15 + feat:fade-away 1",
+    "con": "+1 · 13",
+    "int": "+3 · 16 = base 14 + gnome 2",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 6 = dex 3 + prof 3", "int": "prof · 6 = int 3 + prof 3" },
+   "skills": {
+    "athletics": "prof · 12 = str 9 + prof 3",
+    "deception": "prof · 4 = cha 1 + prof 3",
+    "medicine": "expert · 6 = wis 0 + expertise 6",
+    "performance": "prof · 4 = cha 1 + prof 3",
+    "religion": "expert · 9 = int 3 + expertise 6",
+    "sleight-of-hand": "prof · 6 = dex 3 + prof 3"
+   },
+   "passive": "perception 10, insight 10, investigation 13",
+   "ac": "17 = armor-3 11 + dex 3 + armor-magic 3",
+   "initiative": "4 = dex 3 + swashbuckler-rakish-audacity 1",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "33 = rogue-5d8 28 + con×5 5",
+   "hp": "33/33",
+   "hitDice": "5d8",
+   "fight": "attacks 1, sneak 3d6",
+   "gear": "attuned 2, weight 10.25/435",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","swashbuckler-fancy-footwork","swashbuckler-rakish-audacity"],
+   "traits": ["darkvision","gnome-cunning"],
+   "feats": ["fade-away"],
+   "profs": ["hand-crossbows","herbalism-kit","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-athletics","skill-deception","skill-medicine","skill-performance","skill-religion","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["medicine","religion"],
+   "languages": ["common","deep-speech","gnomish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "fade-away": "1/1 short" },
+   "attacks": {
+    "rapier": {
+     "hit": "13 = str 9 + prof 3 + weapon-magic 1",
+     "damage": "1d8+10 piercing = 1d8 rapier, +9 str, +1 weapon-magic",
+     "crit": "20: 2d8+10",
+     "at": "reach 5, str, magical",
+     "extra": ["3d6 piercing vs-dragon"],
+     "riders": { "sneak-attack#0": "+ 3d6 piercing" }
+    },
+    "dart": {
+     "hit": "6 = dex 3 + prof 3",
+     "damage": "1d4+3 piercing = 1d4 dart, +3 dex",
+     "crit": "20: 2d4+3",
+     "at": "range 20/60, dex",
+     "riders": { "sneak-attack#0": "+ 3d6 piercing" }
+    },
+    "unarmed": { "hit": "12 = str 9 + prof 3", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "swashbuckler-fancy-footwork#0": "passive",
+    "swashbuckler-rakish-audacity#0": "passive; stats +1; says 5ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "feat:fade-away#0": "reaction; fade-away 1; for special; says +1 20"
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "33/33+0",
+    "ac": 17,
+    "speed": 25,
+    "initiative": 4,
+    "passivePerception": 10,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "16",
+    "attacks": ["rapier marks [\"enhanced\"]","rapier base rapier","rapier ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "fade-away +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/33 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "33/33", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "attacks/rapier/riders": null,
+    "attacks/dart/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 3d6","card 3d6 5ft 1 96 1d6"],
+    "rapier": ["row 20 +13 1d8+10 5ft 1d8+10","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +13 28 +9 +3 +1 3d6 3d6","1d8+10 piercing","card 6 8 +10 16 1d8+10 1d8 1d8 +9 +1 10","1d8+10 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 6 8 5 +10 31 16 15 1d8+10 3d6 +3 1d8+10 3d6","1d8+10 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1","1d8+10 piercing + 3d6 piercing","card 6 8 5 +10 31 16 15 1d8+10 3d6 1d8+10 3d6"],
+    "dart": ["row 20 +6 1d4+3 20/60ft 1d4+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 3d6","1d4+3 piercing","card 3 4 +3 6 1d4+3 1d4 1d4","1d4+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 3 4 5 6 +3 21 15 1d4+3 3d6 1d4+3 3d6","1d4+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "feat:fade-away#0": ["row 1","used.fade-away +1, turn.reaction; notice 1/1 0/1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-swashbuckler-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "deep-gnome",
+   "backgroundId": "inheritor",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":11,"subclassId":"swashbuckler","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "svirfneblin-magic" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "squat-nimbleness" }
+   },
+   "skills": ["sleight-of-hand","deception","insight","intimidation"],
+   "expertise": ["intimidation","survival","insight","sleight-of-hand"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "rogue-expertise-1": ["intimidation","survival"],
+    "rogue-expertise-2": ["insight","sleight-of-hand"],
+    "inheritor#0": ["history"],
+    "inheritor#1": ["lyre"],
+    "inheritor#2": ["draconic"],
+    "feat:squat-nimbleness#0": ["dex"],
+    "feat:squat-nimbleness#2": ["acrobatics"]
+   },
+   "inventory": [{"uid":"shortsword","baseId":"shortsword","magicId":"flame-tongue","equipped":true,"attuned":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","equipped":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true,"attuned":true},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true,"attuned":true},{"uid":"dagger-of-venom","magicId":"dagger-of-venom","equipped":true}],
+   "hp": { "current": 64, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+4 · 19 = base 15 + deep-gnome 1 + asi-8 2 + feat:squat-nimbleness 1",
+    "con": "+1 · 13",
+    "int": "+3 · 16 = base 14 + gnome 2",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": {
+    "str": "0 = str -1 + cloak-of-protection 1",
+    "dex": "prof · 9 = dex 4 + prof 4 + cloak-of-protection 1",
+    "con": "2 = con 1 + cloak-of-protection 1",
+    "int": "prof · 8 = int 3 + prof 4 + cloak-of-protection 1",
+    "wis": "1 = wis 0 + cloak-of-protection 1",
+    "cha": "2 = cha 1 + cloak-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + cloak-of-protection 1",
+   "skills": {
+    "acrobatics": "prof · 8 = dex 4 + prof 4",
+    "deception": "prof · 5 = cha 1 + prof 4",
+    "history": "prof · 7 = int 3 + prof 4",
+    "insight": "expert · 8 = wis 0 + expertise 8",
+    "intimidation": "expert · 9 = cha 1 + expertise 8",
+    "sleight-of-hand": "expert · 12 = dex 4 + expertise 8",
+    "survival": "expert · 8 = wis 0 + expertise 8"
+   },
+   "passive": "perception 10, insight 18, investigation 13",
+   "ac": "17 = studded-leather-armor 12 + dex 4 + cloak-of-protection 1",
+   "initiative": "5 = dex 4 + swashbuckler-rakish-audacity 1",
+   "speed": "30 = gnome 25 + feat:squat-nimbleness 5",
+   "walk": 30,
+   "hpMax": "64 = rogue-11d8 53 + con×11 11",
+   "hp": "64/64",
+   "hitDice": "11d8",
+   "senses": "darkvision 120",
+   "fight": "attacks 1, sneak 6d6",
+   "gear": "attuned 3, weight 19/120",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","swashbuckler-fancy-footwork","swashbuckler-rakish-audacity","swashbuckler-panache","steady-aim"],
+   "traits": ["darkvision","gnome-cunning","superior-darkvision","stone-camouflage","deep-gnome-language"],
+   "feats": ["svirfneblin-magic","squat-nimbleness"],
+   "profs": ["hand-crossbows","light-armor","longswords","lyre","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-acrobatics","skill-deception","skill-history","skill-insight","skill-intimidation","skill-sleight-of-hand","skill-survival","thieves-tools"],
+   "expertise": ["insight","intimidation","sleight-of-hand","survival"],
+   "languages": ["common","draconic","gnomish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "feat:svirfneblin-magic:blindness-deafness": "1/1 long",
+    "feat:svirfneblin-magic:blur": "1/1 long",
+    "feat:svirfneblin-magic:disguise-self": "1/1 long"
+   },
+   "attacks": {
+    "shortsword": {
+     "hit": "8 = dex 4 + prof 4",
+     "damage": "1d6+4 piercing = 1d6 shortsword, +4 dex",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, dex, magical",
+     "extra": ["2d6 fire while-burning"],
+     "riders": { "sneak-attack#0": "+ 6d6 piercing" }
+    },
+    "shortbow": {
+     "hit": "8 = dex 4 + prof 4",
+     "damage": "1d6+4 piercing = 1d6 shortbow, +4 dex",
+     "crit": "20: 2d6+4",
+     "at": "range 80/320, dex, arrow 20",
+     "riders": { "sneak-attack#0": "+ 6d6 piercing" }
+    },
+    "dagger-of-venom": {
+     "hit": "9 = dex 4 + prof 4 + weapon-magic 1",
+     "damage": "1d4+5 piercing = 1d4 dagger, +4 dex, +1 weapon-magic",
+     "crit": "20: 2d4+5",
+     "at": "reach 5, range 20/60, dex, magical"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" },
+    "as off-hand": "shortsword 1d6"
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "swashbuckler-fancy-footwork#0": "passive",
+    "swashbuckler-rakish-audacity#0": "passive; stats +1; says 5ft",
+    "swashbuckler-panache#0": "action; for 1min; stats text; says 60ft",
+    "steady-aim#0": "bonus; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:stone-camouflage#0": "passive",
+    "trait:deep-gnome-language#0": "passive",
+    "feat:svirfneblin-magic#0": "passive",
+    "feat:squat-nimbleness#0": "passive; stats +5ft; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "owner:feat:svirfneblin-magic": { "ability": "int", "dc": "15 = base 8 + prof 4 + int 3", "attack": "7 = prof 4 + int 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:feat:svirfneblin-magic": {
+      "disguise-self (own use)": "1 always; uses feat:svirfneblin-magic:disguise-self",
+      "blindness-deafness (own use)": "2 always; uses feat:svirfneblin-magic:blindness-deafness; save con none",
+      "blur (own use)": "2 always concentration; uses feat:svirfneblin-magic:blur"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "64/64+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 10,
+    "size": "small",
+    "darkvision": 120,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"acrobatics\",\"deception\",\"history\",\"insight\",\"intimidation\",\"sleight-of-hand\",\"survival\"]",
+    "other intelligence": "16",
+    "attacks": ["shortsword base shortsword","shortsword ability dex","shortbow base shortbow","shortbow ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "feat:svirfneblin-magic:blindness-deafness +1, feat:svirfneblin-magic:blur +1, feat:svirfneblin-magic:disguise-self +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/64 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": { "feat:svirfneblin-magic:blindness-deafness": "0/1", "feat:svirfneblin-magic:blur": "0/1", "feat:svirfneblin-magic:disguise-self": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "64/64", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = gnome 25 + feat:squat-nimbleness 5 + steady-aim -30",
+    "effects": ["steady-aim 0s"],
+    "attacks/shortsword/advantage": "steady-aim",
+    "attacks/shortbow/advantage": "steady-aim",
+    "blocked/bonus-spent": ["cunning-action#0","steady-aim#0"]
+   },
+   "burning blade": { "attacks/shortsword/crit": "20: 2d6+4 + 4d6", "attacks/shortsword/always": ["2d6 fire"], "attacks/shortsword/extra": ["2d6 fire"] },
+   "cast concentration": {
+    "effects": ["blur slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:svirfneblin-magic:blur": "0/1 long",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blindness-deafness (own use)"],
+    "magic/blocked/empty": ["owner:feat:svirfneblin-magic:blur (own use)"],
+    "table/concentration": "blur 2",
+    "table/effects": ["blur power 2 10 rounds","concentration blur power 2 10 rounds"],
+    "attacks/shortsword/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "effects": ["blindness-deafness slot 2 other 60s"],
+    "limits/attacks": "0 left",
+    "resources/feat:svirfneblin-magic:blindness-deafness": "0/1 long",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blur (own use)"],
+    "magic/blocked/empty": ["owner:feat:svirfneblin-magic:blindness-deafness (own use)"],
+    "attacks/shortsword/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/other hand": ["dagger-of-venom 1d4+1"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/shortsword/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 6d6","card 6d6 5ft 1 96 1d6"],
+    "shortsword": ["row 20 +8 1d6+4 5ft 1d6+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:shortsword +1","card 15 20 +8 23 +4 6d6","1d6+4 piercing","card 5 6 +4 9 1d6+4 1d6 1d6 4","1d6+4 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1","card 5 6 +4 39 9 30 1d6+4 6d6 +6 1d6+4 6d6","1d6+4 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1","card 2d6","used.gear:fire:shortsword +1, turn.bonus"],
+    "shortbow": ["row 20 +8 1d6+4 80/320ft 1d6+4","d20+8; inventory.arrow.qty -1, used.gear:shot:arrow +1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +4 6d6","1d6+4 piercing","card 5 6 +4 9 1d6+4 1d6 1d6 4","1d6+4 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1","card 5 6 +4 39 9 30 1d6+4 6d6 +6 1d6+4 6d6","1d6+4 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "swashbuckler-panache#0": ["row 1min","turn.action"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-swashbuckler-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "forest-gnome",
+   "backgroundId": "knight-of-the-order",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":20,"subclassId":"swashbuckler","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "fade-away" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "lucky" },
+    "rogue:12": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:16": { "kind": "feat", "featId": "mage-slayer" },
+    "rogue:19": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["sleight-of-hand","deception","investigation","perception"],
+   "expertise": ["investigation","perception","persuasion","deception"],
+   "choices": {
+    "rogue-expertise-1": ["investigation","perception"],
+    "rogue-expertise-2": ["persuasion","deception"],
+    "knight-of-the-order#0": ["arcana"],
+    "knight-of-the-order#1": ["pan-flute"],
+    "knight-of-the-order#2": ["dwarvish"],
+    "feat:fade-away#0": ["int"]
+   },
+   "inventory": [{"uid":"sickle","baseId":"sickle","magicId":"weapon-1","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-1","baseId":"sling-bullet","magicId":"ammunition-1","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-1"},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain"},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true}],
+   "hp": { "current": 123, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+4 · 19 = base 8 + gauntlets-of-ogre-power 11",
+    "dex": "+5 · 20 = base 15 + forest-gnome 1 + asi-8 2 + asi-12 2",
+    "con": "+1 · 13",
+    "int": "+4 · 19 = base 14 + gnome 2 + asi-19 2 + feat:fade-away 1",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 11 = dex 5 + prof 6", "int": "prof · 10 = int 4 + prof 6", "wis": "prof · 6 = wis 0 + prof 6" },
+   "skills": {
+    "arcana": "prof · 10 = int 4 + prof 6",
+    "deception": "expert · 13 = cha 1 + expertise 12",
+    "investigation": "expert · 16 = int 4 + expertise 12",
+    "perception": "expert · 12 = wis 0 + expertise 12",
+    "persuasion": "expert · 13 = cha 1 + expertise 12",
+    "sleight-of-hand": "prof · 11 = dex 5 + prof 6"
+   },
+   "passive": "perception 22, insight 10, investigation 26",
+   "ac": "18 = glamoured-studded-leather-armor 12 + dex 5 + armor-magic 1",
+   "initiative": "6 = dex 5 + swashbuckler-rakish-audacity 1",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "123 = rogue-20d8 103 + con×20 20",
+   "hp": "123/123",
+   "hitDice": "20d8",
+   "fight": "attacks 1, sneak 10d6",
+   "gear": "attuned 1, weight 46.5/285",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","rogue-ability-score-improvement-4","roguish-archetype-improvement-2","blindsense","slippery-mind","rogue-ability-score-improvement-5","roguish-archetype-improvement-3","elusive","rogue-ability-score-improvement-6","stroke-of-luck","swashbuckler-fancy-footwork","swashbuckler-rakish-audacity","swashbuckler-panache","swashbuckler-elegant-maneuver","swashbuckler-master-duelist"],
+   "traits": ["darkvision","gnome-cunning","natural-illusionist","speak-with-small-beasts"],
+   "feats": ["fade-away","lucky","mage-slayer"],
+   "profs": ["hand-crossbows","light-armor","longswords","pan-flute","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-arcana","skill-deception","skill-investigation","skill-perception","skill-persuasion","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["deception","investigation","perception","persuasion"],
+   "languages": ["common","dwarvish","gnomish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "swashbuckler-master-duelist": "1/1 short", "fade-away": "1/1 short", "luck-points": "3/3 long", "act:stroke-of-luck": "1/1 short" },
+   "attacks": {
+    "sickle": {
+     "hit": "11 = str 4 + prof 6 + weapon-magic 1",
+     "damage": "1d4+5 slashing = 1d4 sickle, +4 str, +1 weapon-magic",
+     "crit": "20: 2d4+5",
+     "at": "reach 5, str, magical"
+    },
+    "sling": {
+     "hit": "12 = dex 5 + prof 6 + ammunition-1 1",
+     "damage": "1d4+6 bludgeoning = 1d4 sling, +5 dex, +1 ammunition-1",
+     "crit": "20: 2d4+6",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +1",
+     "riders": { "sneak-attack#0": "+ 10d6 bludgeoning" }
+    },
+    "unarmed": { "hit": "10 = str 4 + prof 6", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 10d6; stats 10d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "blindsense#0": "passive; stats 10ft; says 10ft",
+    "slippery-mind#0": "passive",
+    "elusive#0": "passive",
+    "stroke-of-luck#0": "none; act:stroke-of-luck 1; says 20 20; when miss",
+    "swashbuckler-fancy-footwork#0": "passive",
+    "swashbuckler-rakish-audacity#0": "passive; stats +1; says 5ft",
+    "swashbuckler-panache#0": "action; for 1min; stats text; says 60ft",
+    "swashbuckler-elegant-maneuver#0": "bonus",
+    "swashbuckler-master-duelist#0": "none; swashbuckler-master-duelist 1; when miss",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:natural-illusionist#0": "passive",
+    "trait:speak-with-small-beasts#0": "passive",
+    "feat:fade-away#0": "reaction; fade-away 1; for special; says +1 20",
+    "feat:lucky#0": "none; luck-points 1; says 20 20; when check",
+    "feat:mage-slayer#0": "reaction",
+    "feat:mage-slayer#1": "passive; says 5ft"
+   },
+   "magic": {
+    "casting": {
+     "owner:natural-illusionist": { "ability": "int", "dc": "18 = base 8 + prof 6 + int 4", "attack": "10 = prof 6 + int 4", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:natural-illusionist": { "minor-illusion": "0 always" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "123/123+0",
+    "ac": 18,
+    "speed": 25,
+    "initiative": 6,
+    "passivePerception": 22,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"arcana\",\"deception\",\"investigation\",\"perception\",\"persuasion\",\"sleight-of-hand\"]",
+    "other intelligence": "19",
+    "attacks": ["sickle marks [\"enhanced\"]","sickle base sickle","sickle ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "swashbuckler-master-duelist +1, fade-away +1, luck-points +3, act:stroke-of-luck +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/123 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": { "luck-points": "0/3" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "123/123", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:natural-illusionist:minor-illusion"],
+    "attacks/sling/riders": null
+   },
+   "everything spent": {
+    "resources/swashbuckler-master-duelist": "0/1 short",
+    "resources/fade-away": "0/1 short",
+    "resources/luck-points": "0/3 long",
+    "resources/act:stroke-of-luck": "0/1 short",
+    "blocked/empty": ["stroke-of-luck#0","swashbuckler-master-duelist#0","feat:fade-away#0","feat:lucky#0"]
+   },
+   "wounded, next turn": { "hp": "49/123", "table/hp": "49/123+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "acts/cunning-action#0": null },
+   "2": {
+    "fight": "attacks 1, sneak 1d6",
+    "hitDice": "2d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 1d6; stats 1d6; says 5ft; when hit",
+    "acts/swashbuckler-fancy-footwork#0": null,
+    "acts/swashbuckler-rakish-audacity#0": null
+   },
+   "3": { "hitDice": "3d8", "resources": null, "acts/feat:fade-away#0": null },
+   "4": {
+    "fight": "attacks 1, sneak 2d6",
+    "hitDice": "4d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 2d6; stats 2d6; says 5ft; when hit",
+    "attacks/sickle/hit": "7 = str 4 + prof 2 + weapon-magic 1",
+    "acts/uncanny-dodge#0": null
+   },
+   "5": { "hitDice": "5d8", "acts/rogue-expertise-2#0": null },
+   "6": {
+    "fight": "attacks 1, sneak 3d6",
+    "hitDice": "6d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "acts/rogue-evasion#0": null
+   },
+   "7": { "hitDice": "7d8" },
+   "8": {
+    "fight": "attacks 1, sneak 4d6",
+    "hitDice": "8d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 4d6; stats 4d6; says 5ft; when hit",
+    "attacks/sickle/hit": "8 = str 4 + prof 3 + weapon-magic 1",
+    "acts/swashbuckler-panache#0": null
+   },
+   "9": { "hitDice": "9d8", "resources/luck-points": null, "acts/feat:lucky#0": null },
+   "10": {
+    "fight": "attacks 1, sneak 5d6",
+    "hitDice": "10d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 5d6; stats 5d6; says 5ft; when hit",
+    "acts/reliable-talent#0": null
+   },
+   "11": { "hitDice": "11d8" },
+   "12": {
+    "fight": "attacks 1, sneak 6d6",
+    "hitDice": "12d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "attacks/sickle/hit": "9 = str 4 + prof 4 + weapon-magic 1",
+    "acts/swashbuckler-elegant-maneuver#0": null
+   },
+   "13": { "hitDice": "13d8", "acts/blindsense#0": null },
+   "14": {
+    "fight": "attacks 1, sneak 7d6",
+    "hitDice": "14d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 7d6; stats 7d6; says 5ft; when hit",
+    "acts/slippery-mind#0": null
+   },
+   "15": { "hitDice": "15d8", "acts/feat:mage-slayer#0": null, "acts/feat:mage-slayer#1": null },
+   "16": {
+    "fight": "attacks 1, sneak 8d6",
+    "hitDice": "16d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 8d6; stats 8d6; says 5ft; when hit",
+    "attacks/sickle/hit": "10 = str 4 + prof 5 + weapon-magic 1",
+    "resources/swashbuckler-master-duelist": null,
+    "acts/swashbuckler-master-duelist#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/elusive#0": null },
+   "18": {
+    "fight": "attacks 1, sneak 9d6",
+    "hitDice": "18d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 9d6; stats 9d6; says 5ft; when hit"
+   },
+   "19": { "hitDice": "19d8", "resources/act:stroke-of-luck": null, "acts/stroke-of-luck#0": null }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 10d6","card 10d6 5ft 1 96 1d6"],
+    "sickle": ["row +1 20 +11 1d4+5 5ft 1d4+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1","card +1 15 20 +11 26 +4 +6 1","1d4+5 slashing","card +1 3 4 +5 8 1d4+5 1d4 1d4 +4 5","used.act:stroke-of-luck +1","card +1 15 20 +11 26 +4 +6"],
+    "sling": ["row 20 +12 1d4+6 30/120ft +1 1d4+6","d20+12; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +6 +1 1 10d6","1d4+6 bludgeoning","card 3 4 +6 9 1d4+6 1d4 1d4 +5 +1 6","used.act:stroke-of-luck +1","card 15 20 +12 27 +5 +6 +1 10d6","1d4+6 bludgeoning + 10d6 bludgeoning note +10 6; turn.once.sneak-attack +1","card 3 4 5 6 +6 59 9 50 1d4+6 10d6 +10 1d4+6 10d6","1d4+6 bludgeoning + 10d6 bludgeoning note +10 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "swashbuckler-elegant-maneuver#0": ["turn.bonus"],
+    "feat:fade-away#0": ["row 1","used.fade-away +1, turn.reaction; notice 1/1 0/1"],
+    "feat:mage-slayer#0": ["turn.reaction"],
+    "swashbuckler-panache#0": ["row 1min","turn.action"],
+    "feat:lucky#0": ["row 1","used.luck-points +1"]
+   },
+   "wounded, next turn": { "screen": ["row 49 123 49/123"] },
+   "critical hit": {
+    "sickle": ["row +1 20 +11 1d4+5 5ft 1d4+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1","card +1 20 +11 31 +4 +6","2d4+5 slashing crit","card +1 4 +5 13 2d4+5 2d4 2d4 2 8 +4 5"]
+   },
+   "last hit points": {
+    "hits": ["card 123","card 0","hp.current +121","card 123 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 123 2 0 3","hp.current +3","card 123 2 5","hp.temp +3, vitals.tempSeconds +180","card 123 0 3 2","card 2 0","hp.current -3","card 123 120 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +6","d20+6; fight","card 15 20 +6 21 +5 +1 1","card 1 0/1 20 96"] }
+  }
+ }
+}

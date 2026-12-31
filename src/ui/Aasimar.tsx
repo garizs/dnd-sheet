@@ -1,7 +1,7 @@
-import { FieldGroup, RadioField, SelectField } from "./library/Fields";
-import { Button } from "./library/Button";
+import { FieldGroup, RadioField, SelectField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { useState } from "react";
-import { MechanicCard, MechanicRow } from "./library/Mechanics";
+import { MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import { RulesText } from "./common";
 import { catalogFor } from "../data/personal";
 import { guide } from "../data/guide";
@@ -78,6 +78,6 @@ export function RevelationPicker({ c, upd }: Edit) {
     {description && <MechanicCard kind="feature" mode="read" open title={description.name} art={"feature:trait:" + read} onClose={() => setRead("")}>
       <RulesText paras={[...description.desc, ...traits[REVELATION].desc]} />
     </MechanicCard>}
-    <div className="tip">{c.turn?.revelation ? "Сначала завершите откровение." : "Выбор сохраняется. Бонусным действием примите облик на минуту или завершите его раньше. Одно применение за продолжительный отдых."}</div>
+    <div className="tip">{c.turn?.revelation ? "Сначала завершите откровение." : "Выбор сохраняется. Бонусным действием примите облик на минуту или завершите его раньше. Одно применение за долгий отдых."}</div>
   </FieldGroup>;
 }

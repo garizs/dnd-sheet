@@ -3,6 +3,7 @@ import { smallest } from "./viewports.mjs";
 import { expect } from "@playwright/test";
 import { launch, collect, results, career, item } from "./equipment-guide.mjs";
 import { leo } from "./profiles.mjs";
+import { diceMode } from "./own-dice.mjs";
 
 const browser=await launch();
 const run=(...args)=>collect(browser,...args);
@@ -68,7 +69,7 @@ try {
     assert.equal(c.inventory[0].qty,1);
     assert.equal(c.log[0].total,7);
     assert.ok(c.turn.action);
-    assert.match(await active().innerText(),/Восстановлено 3 из 7/);
+    assert.match(await active().innerText(),/\+3, хиты 20/);
     await tap("Готово"); await close(); await tab("Бой"); await next(h);
     await tab("Вещи"); await open("p"); await tap(l(".gear-use .gear-buttons button").first());
     await tap("Отмена"); await snap("cancelled"); assert.equal((await state()).inventory[0].qty,1);
@@ -120,10 +121,10 @@ try {
     await h.tap("Вернуться в бой");
     assert.equal((await h.state()).inventory[1].qty,1);
     const physical=async value=>{
-      await h.tap(h.l(".mode-btn"),"Режим броска");await h.page.getByLabel("Физические кости").setChecked(value);await h.tap("Готово");
+      await h.tap(h.l(".mode-btn"),"Режим броска");await diceMode(h.page,value?"hand":"table");await h.tap("Готово");
     };
     await physical(true);await h.tap(h.l('[data-attack="bow"] .game-row-main'),"Подготовить выстрел");
-    await h.snap("pending");await h.tap("Отмена");await h.snap("cancelled");
+    await h.snap("pending");await h.tap("Закрыть");await h.snap("cancelled");
     const cancel=await h.state();
     assert.equal(cancel.inventory[1].qty,1);assert.equal(cancel.turn.attacks,1);assert.equal(cancel.log.length,1);
     await physical(false);

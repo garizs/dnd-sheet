@@ -68,7 +68,7 @@ describe("one inventory action for a real equipment state", () => {
     const stones = items.filter(m => m.id.startsWith("ioun-stone-"));
     expect(stones).toHaveLength(14);
     for (const magic of stones) {
-      expect(equipmentAction({magic})).toMatchObject({command:null,checkbox:null,condition:"Сначала настройтесь на камень."});
+      expect(equipmentAction({magic})).toMatchObject({command:null,checkbox:null,condition:"Нужна настройка"});
       expect(equipmentAction({magic,attuned:true})).toMatchObject({command:"Выпустить на орбиту",manualAction:true});
       expect(equipmentAction({magic,attuned:true,equipped:true})).toMatchObject({command:"Убрать",manualAction:true});
       expect(equipmentAction({magic,equipped:true})).toMatchObject({command:"Убрать",condition:"Нужна настройка."});

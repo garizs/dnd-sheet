@@ -1,13 +1,11 @@
 import type { AttackInfo } from "./derive";
-import { parseDice, type DiceExpr } from "./dice";
+
+import type { EffectPart } from "@garizs/dnd-ui/model";
+import { formatDice, parseDice, type DiceExpr } from "./dice";
 
 export type WeaponDamage = Pick<AttackInfo, "damage" | "extra" | "damageType">;
 
-/** Only unconditional components contribute before a hit. All other riders
- * must be resolved for the current attack, target and decision. */
-export function guaranteed(part: AttackInfo["extra"][number]) {
-  return !part.when || part.when === "Улучшенная божественная кара, каждое попадание";
-}
+export const guaranteed = (part: { when?: string }) => !part.when;
 
 export function weaponGroups(attack:WeaponDamage): {expr:DiceExpr; type:string|null}[] {
   return [{expr:attack.damage,type:attack.damageType ?? null},
@@ -27,3 +25,9 @@ export function weaponDamageRange(attack: WeaponDamage) {
   }
   return {low:Math.max(0,low), high:Math.max(0,high)};
 }
+
+/** Both the range and the preview use exactly the same guaranteed parts. */
+export function weaponEffects(attack: WeaponDamage): EffectPart[] {
+  return weaponGroups(attack).map(({expr,type})=>({formula:formatDice(expr),type,kind:"damage"}));
+}
+export const damagePreview = (attack: WeaponDamage) => ({...weaponDamageRange(attack),parts:weaponEffects(attack)});

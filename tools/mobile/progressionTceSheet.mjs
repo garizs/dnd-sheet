@@ -105,7 +105,7 @@ try {
   const prior = await state();
   await openTrait(false);
   await expect(dialog).toContainText("Доступно с 3 уровня класса.");
-  await expect(dialog).toContainText("Котёл Таши со всякой всячиной, стр. PDF 58");
+  await expect(dialog).toContainText("Котёл Таши со всякой всячиной, с. 57");
   await expect(button("Включить умение",dialog)).toBeDisabled();
   await shot("blocked");
   await tap("Закрыть",dialog);

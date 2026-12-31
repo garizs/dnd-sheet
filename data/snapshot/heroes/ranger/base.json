@@ -1,0 +1,131 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "ranger-base-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "levistus-tiefling",
+   "backgroundId": "sage",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"ranger","level":1,"subclassId":null,"hpRolls":[]}],
+   "skills": ["investigation","perception","survival"],
+   "choices": { "favored-enemy-1-type": ["undead"], "natural-explorer-1-terrain-type": ["forest"], "sage#0": ["gnomish","goblin"] },
+   "inventory": [{"uid":"battleaxe","baseId":"battleaxe","equipped":true,"twoHanded":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","equipped":true}],
+   "hp": { "current": 12, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+2 · 15",
+    "con": "+2 · 14 = base 13 + levistus-tiefling 1",
+    "int": "+0 · 10",
+    "wis": "+2 · 14",
+    "cha": "+0 · 10 = base 8 + levistus-tiefling 2"
+   },
+   "saves": { "str": "prof · 3 = str 1 + prof 2", "dex": "prof · 4 = dex 2 + prof 2" },
+   "skills": {
+    "arcana": "prof · 2 = int 0 + prof 2",
+    "history": "prof · 2 = int 0 + prof 2",
+    "investigation": "prof · 2 = int 0 + prof 2",
+    "perception": "prof · 4 = wis 2 + prof 2",
+    "survival": "prof · 4 = wis 2 + prof 2"
+   },
+   "passive": "perception 14, insight 12, investigation 12",
+   "ac": "15 = chain-shirt 13 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "12 = ranger-1d10 10 + con×1 2",
+   "hp": "12/12",
+   "hitDice": "1d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 28.5/180",
+   "features": ["favored-enemy-1-type","natural-explorer-1-terrain-type"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-stygia"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-dex","saving-throw-str","shields","simple-weapons","skill-arcana","skill-history","skill-investigation","skill-perception","skill-survival"],
+   "languages": ["common","gnomish","goblin","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "attacks": {
+    "battleaxe": { "hit": "3 = str 1 + prof 2", "damage": "1d10+1 slashing = 1d10 battleaxe, +1 str", "crit": "20: 2d10+1", "at": "reach 5, str" },
+    "crossbow-hand": {
+     "hit": "5 = dex 2 + prof 2 + ammunition-1 1",
+     "damage": "1d6+3 piercing = 1d6 crossbow-hand, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d6+3",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +1"
+    },
+    "unarmed": { "hit": "3 = str 1 + prof 2", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" }
+   },
+   "acts": {
+    "favored-enemy-1-type#0": "passive; stats 1",
+    "natural-explorer-1-terrain-type#0": "passive; stats 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-stygia#0": "passive; says 3 2 5"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-stygia": { "ability": "cha", "dc": "10 = base 8 + prof 2", "attack": "2 = prof 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-stygia": { "ray-of-frost": "0 always; attack; 1d8 cold" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "12/12+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 14,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["battleaxe base battleaxe","battleaxe ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:legacy-of-stygia:ray-of-frost ability cha"]
+   }
+  },
+  "rests": {
+   "short": {
+    "time": "60min",
+    "hp": "1/12 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "12/12", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/blocked": "attacks-spent",
+    "attacks/crossbow-hand/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-stygia:ray-of-frost"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:favored-enemy-1-type": ["profiles.ranger.wounded false, profiles.ranger.favored false","profiles.ranger.target A, profiles.ranger.wounded false, profiles.ranger.favored false"],
+    "battleaxe": ["row 20 +3 1d10+1 5ft 1d10+1","d20+3; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +3 18 +1 +2","1d10+1 slashing","card 8 10 +1 9 1d10+1 1d10 1d10 1"],
+    "crossbow-hand": ["row 20 +5 1d6+3 30/120ft +1 1d6+3","d20+5; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +2 +1","1d6+3 piercing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3"]
+   }
+  }
+ }
+}

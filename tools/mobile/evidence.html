@@ -258,7 +258,7 @@ function mechanics(id){
     detail("Как выбрать ячейку для восстановления",
       text("Одинарный контур обозначает обычную ячейку, двойной — Договор. Заполненные ячейки выбрать нельзя. Галочка показывает план восстановления. Запас изменится после подтверждения."),
       gallery(D.slots),
-      refs(["src/ui/Cost.tsx","src/ui/RestChoices.tsx","library/summary.json"])),
+      refs(["node_modules/@garizs/dnd-ui/src/Cost.tsx","src/ui/RestChoices.tsx","library/summary.json"])),
     head("Проверка на героях"),
     text("Проверено "+n(lib.comparisons)+" значений на "+lib.snapshots+" снимках. Сверялись типы и слагаемые урона, цена, источник, расход, состояние и запись в истории."),
     picker,head(a.hero+" · "+a.subject),h("p","ok",n(a.checks)+" проверок · расхождений "+a.differences.length),
@@ -276,7 +276,7 @@ function mechanics(id){
     text(n(D.examples.length)+" примеров, "+n(D.visits)+" состояний в каждом из "+D.profiles+" профилей. На каждом профиле открыты описания всех "+n(classInfo.features.all)+" особенностей по уровням."),
     info("Проверено "+lib.files+" файлов интерфейса. Общие компоненты используются в "+lib.consumers+" из них. В коде найдено "+n(lib.placements)+" мест использования вне самих модулей библиотеки."),
     info("В режиме разработки после учебной оплаты договорной ячейкой сохранение Миры не изменилось. Обращений к хранилищу из библиотеки не было."),
-    refs(["components/consumers.json","ability-uniformity/summary.json","src/ui/library/AbilityRow.tsx","src/ui/Cost.tsx","library/summary.json","library/dev.json","consistency/report.json","consistency-effects/report.json"],"Проверки компонентов"));
+    refs(["components/consumers.json","ability-uniformity/summary.json","node_modules/@garizs/dnd-ui/src/AbilityRow.tsx","node_modules/@garizs/dnd-ui/src/Cost.tsx","library/summary.json","library/dev.json","consistency/report.json","consistency-effects/report.json"],"Проверки компонентов"));
   let k=D.states.find(s=>s.key==="card/spell/read")||D.states[0];const sample=stack();
   function show(){
     sample.replaceChildren(head(translate(k.key)),h("code","",k.key),info("На "+n(k.count)+" кадрах в открытом слое. Элемент может находиться ниже видимой части списка."),shot(k.file,k.width+" × "+k.height+" · "+k.font+" px"),refs([k.file,"geometry/summary.json"]));
@@ -381,7 +381,7 @@ function audit(){
     go("fixes","Сравнить до и после","Кинжал, пустая ячейка и сообщение об ошибке"),
     refs(["contrast/summary.json","gesture-order/summary.json","review/diagnosis.json","tools/mobile/contrast.mjs","tools/mobile/gesture-order.mjs"]),
     head("Текст и клавиатура"),info("Мобильные профили Playwright в Chromium и WebKit. На 360×800 при 100% текста панели браузера и экранная клавиатура стенда оставляют 390 px высоты. Поле, цена и подтверждение проверены при уменьшении и сдвиге видимой области."),
-    text("Жрец восстанавливает ячейку, паладины двух клятв оплачивают повторное применение. Во всех "+checks.wrapping.scenarios+" случаях слова «восстановление» в кнопке и «продолжительного» в описании помещаются целиком. В "+checks.wrapping.scrolls+" проверках свитков сверены обозначения уровня в списке и карточке. После перезагрузки проверен расход."),
+    text("Жрец восстанавливает ячейку, паладины двух клятв оплачивают повторное применение. Во всех "+checks.wrapping.scenarios+" случаях слова «восстановление» в кнопке и «долгого» в описании помещаются целиком. В "+checks.wrapping.scrolls+" проверках свитков сверены обозначения уровня в списке и карточке. После перезагрузки проверен расход."),
     text("Выполнено "+D.keyboardRuns+" сценариев с экранной клавиатурой тестового стенда. Нажатий на клавиши · "+n(D.keyPresses)+". Отдельно проверены четыре варианта уменьшения и сдвига видимой области."),
     gallery([["Поиск на русском",D.keyboard[0]],["Поиск на английском",D.keyboard[1]],["Ошибочная формула",D.keyboard[2]],["Цена при вводе",D.keyboard[3]],["Исправлено",D.keyboard[4]],["После сохранения",D.keyboard[5]]]),
     refs(["journey/keyboard.json","journey/keys.json","targets/metrics.json","geometry/summary.json","long-content/summary.json","scroll-levels/summary.json","tools/mobile/long-content.mjs"]),

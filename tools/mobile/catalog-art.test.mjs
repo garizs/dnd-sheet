@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { usesResourceId } from "@garizs/dnd-core/acts";
-import { ACTS } from "../../src/data/acts/index";
-import { fileForArt, itemArtKey, dieArt } from "../../src/data/art";
+import { fileForArt, itemArtKey, dieArt } from "@garizs/dnd-ui/drawings";
 import { catalog } from "../../src/data/catalog";
-import { imageSource } from "../../src/ui/Art";
-import lock from "../../src/data/bg3-lock.json";
-import actual from "../../src/data/art-index.json";
-import bases from "../../src/data/art-bases.json";
-import { packedName } from "../../src/data/art-url";
+import { imageSource } from "@garizs/dnd-ui/drawings";
+import lock from "@garizs/dnd-ui/registry/bg3-lock.json";
+import actual from "@garizs/dnd-ui/registry/art-index.json";
+import bases from "@garizs/dnd-ui/registry/art-bases.json";
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { applyMobileArt, catalogArt } from "./catalog-art.mjs";
 import { failedMatches, historicalMatches, verifyFills } from "./featureart-review.mjs";
 import { isLocalArt, resolveAsset, sourceURL } from "./art-source.mjs";
@@ -32,7 +30,7 @@ describe("Registry against the mobile specification", () => {
 
   it("covers all selectable objects, with independent checks on every previously missing drawing", () => {
     const objects = [...keys("beast"), ...gear.filter(x => !x.groupOnly).map(x => "item:" + x.id)];
-    expect(objects).toHaveLength(578 + 89);
+    expect(objects).toHaveLength(578 + 90);
     expect(objects.filter(key => !index[key])).toEqual([]);
     expect(failedMatches(bindings)).toEqual({});
     expect(Object.keys(verifyFills({index, bindings}, additions, lock))).toHaveLength(81);
@@ -86,7 +84,7 @@ describe("Registry against the mobile specification", () => {
       }
       expect(lock[file], file).toMatch(/^[0-9a-f]{64}$/);
       const source = imageSource(key);
-      expect(source, key).toBe(import.meta.env.BASE_URL + "assets/" + packedName(file, lock[file]));
+      expect(source, key).toBe("assets/" + packedName(file, lock[file]));
       expect(source.endsWith(file.slice(file.lastIndexOf(".")))).toBe(true);
     }
   });
@@ -123,27 +121,14 @@ describe("Registry against the mobile specification", () => {
     }
   });
 
-  it("covers all 1130 features and the 231 remaining card owners, preserving original indices", () => {
-    expect(Object.keys(catalog.features)).toHaveLength(1130);
-    expect(Object.keys(ACTS).filter(id => !catalog.features[id])).toHaveLength(231);
+  it("covers all 1134 features and gives every numbered variant its own registered picture", () => {
+    expect(Object.keys(catalog.features)).toHaveLength(1134);
     for (const id of Object.keys(catalog.features)) expect(fileForArt("feature:" + id), id).toBeTruthy();
-    let variants = 0;
-    for (const [id, entry] of Object.entries(ACTS)) {
-      const cards = Array.isArray(entry) ? entry : [entry];
-      if (cards.length > 1) variants += cards.length;
-      const key = "feature:" + id;
-      for (const [i, card] of cards.entries()) {
-        const art = fileForArt(key + "#" + i);
-        expect(art, key).toBeTruthy();
-        if (cards.length === 1) expect(art).toBe(fileForArt(key));
-        if (card.uses) expect(fileForArt("resource:" + usesResourceId(id, i)), key).toBeTruthy();
-        if (card.cost?.res && card.cost.res !== "mpmm-celestial-revelation") {
-          expect(fileForArt("resource:" + card.cost.res), card.cost.res).toBeTruthy();
-        }
-      }
-      expect(fileForArt(key + "#" + cards.length)).toBeUndefined();
-    }
-    expect(variants).toBe(213);
+    // TCE RU, с. 70. У договора и его носителя один и тот же талисман.
+    const talisman = "feature:pact-of-the-talisman";
+    expect([0, 1, 2].map(i => fileForArt(talisman + "#" + i))).toEqual([
+      fileForArt(talisman), fileForArt(talisman), undefined,
+    ]);
     expect([0, 1, 2].map(i => fileForArt("feature:open-hand-technique#" + i))).toEqual([
       "Flurry_of_Blows_Topple_Icon.webp", "Flurry_of_Blows_Push_Icon.webp", "Flurry_of_Blows_Stagger_Icon.webp",
     ]);

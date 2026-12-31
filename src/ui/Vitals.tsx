@@ -1,43 +1,32 @@
-import { SystemSymbol } from "./library/SystemSymbol";
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { SystemMessage } from "./library/Notice";
-import { CheckboxField, NumericField } from "./library/Fields";
-import { Button } from "./library/Button";
-import { type ReactNode, useEffect, useState } from "react";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { CheckboxField, NumericField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
+import { type ReactNode, useState } from "react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
-import { extraTurn } from "../rules/profiles/fighter";
-import { deathRoll, isStable, setDeathMark, stabilize, resolveDeathSave } from "../rules/combat";
-import { dead, effectTime, getSpellEffect, healCharacter, rageBeyondDeath } from "../rules/vitals";
+import { dead, effectTime, getSpellEffect, healCharacter } from "../rules/vitals";
 import { formatMod, rollDie } from "../rules/dice";
-import { CalcParts } from "./library/Dice";
+import { CalcParts } from "@garizs/dnd-ui/Dice";
 import { useStore } from "../state/store";
-import { useTable } from "../table/bridge";
-import { fileForArt } from "../data/art";
-import { Art } from "./Art";
+import { useFighting, useTable } from "../table/bridge";
+import { fileForArt } from "@garizs/dnd-ui/drawings";
+import { Art } from "@garizs/dnd-ui/Art";
 import { useExplain } from "./common";
-import { ApplyButton, Facts, MechanicCard, MechanicPrice } from "./library/Mechanics";
-import { Balance } from "./Cost";
-import { formBlocksMagic } from "../rules/spellAction";
+import { ApplyButton, Facts, MechanicCard, MechanicPrice } from "@garizs/dnd-ui/Mechanics";
+import { Balance } from "@garizs/dnd-ui/Cost";
 import { ConditionsDialog } from "./Effects";
 import { RestDialog } from "./Rest";
-import { ClearTemp, damageEvent, VitalsEditor } from "./VitalsEditor";
-import { rollCheck } from "./roll";
+import { ClearTemp, healthOf, useHealth, VitalsEditor } from "./VitalsEditor";
 import "./Vitals.css";
 
 interface Base { c: Character; sheet: Sheet }
 interface Props extends Base {
   side?: ReactNode;
+  begin?: () => void; finish?: () => void;
   onSpell?: (spellId: string) => void;
   onAct?: (key: string) => void;
-}
-
-export function requestDamageEditor(id: string, amount: number) {
-  window.dispatchEvent(new CustomEvent(damageEvent, { detail: { id, amount } }));
-}
-
-export function requestUncannyDodge(id: string) {
-  window.dispatchEvent(new CustomEvent(damageEvent, { detail: { id, amount: 0, dodge: true } }));
 }
 
 export function ArmorInfo({ c, sheet, onClose }: Base & { onClose: () => void }) {
@@ -70,43 +59,14 @@ function DeathPanel({ c, sheet }: Base) {
   const update = useStore(s => s.update);
   const table = useTable();
   const fallen = dead(c);
-  const stable = isStable(c);
-  const raging = rageBeyondDeath(c);
-  const rolled = c.vitals?.deathRolled && !table?.project;
-  const roll = () => {
-    let face = 0;
-    const verdict = (total: number) => face === 1 ? "Два провала" : face === 20 ? "Возвращён 1 хит" : total >= 10 ? "Успех" : "Провал";
-    const resolve = (total: number, adjusted = false) => {
-      if (!face) return;
-      update(c.id, x => {
-        if (table?.project) resolveDeathSave(x, face, total);
-        else {
-          // A bonus changes the result of the same d20 without adding a second save.
-          if (adjusted && x.vitals?.deathRolled && x.hp.current === 0) {
-            x.deathSaves = { ...c.deathSaves };
-            delete x.vitals.deathRolled;
-          }
-          deathRoll(x, face, total);
-        }
-      }, `${verdict(total)} · к20 = ${face} · итого ${total}`);
-    };
-    rollCheck("Спасбросок от смерти", sheet.deathSave, {
-      purpose: "death",
-      context: { character: c, sheet, kind: "save" },
-      art: "die:D20",
-      note: "От 10 — успех. Натуральная 1 даёт два провала, 20 возвращает 1 хит.",
-      describe: verdict,
-      onAdjust: total => resolve(total, true),
-      onResult: result => {
-        face = result.kept;
-        resolve(result.total);
-        useStore.setState(s => s.lastRoll ? { lastRoll: { ...s.lastRoll, verdict: verdict(result.total) },
-          history: s.history.map(h => h.id === s.lastRoll!.id ? { ...h, verdict: verdict(result.total) } : h) } : {});
-      },
-    });
-  };
-  const state = fallen ? "Погиб" : extraTurn(c) ? "В сознании · Стойкость перед смертью" : stable ? "Стабилен" : raging ?
-    c.deathSaves.fail >= 3 ? "Смерть отложена до конца ярости" : "В сознании · Ярость" : "Без сознания";
+  const stable = c.deathSaves.stable || c.deathSaves.ok >= 3;
+  const state = fallen ? "Погиб" : stable ? "Стабилен" : "Без сознания";
+  const correct = useHealth(c);
+  const rolled = !!c.personal?.state?.clock.current;
+  const roll = () => void correct({ op: "deathSave" }, "Спасбросок от смерти");
+  const mark = (key: "ok" | "fail", count: number) => void correct({
+    ...healthOf(c), [key === "ok" ? "success" : "failed"]: count, stable: key === "ok" && count === 3,
+  }, "Спасбросок от смерти");
   const seconds = c.vitals?.stableSeconds;
   return <div className="vital-death">
     <SystemMessage as="b" role="status">{state}</SystemMessage>
@@ -116,7 +76,7 @@ function DeathPanel({ c, sheet }: Base) {
       return <div key={key} className={"vital-marks " + key}>
         <span>{label}</span>
         {[1, 2, 3].map(i => <Button key={i} aria-label={label + " · " + i} pressed={value >= i} disabled={c.exhaustion === 6}
-          onClick={() => update(c.id, x => setDeathMark(x, key, value === i ? i - 1 : i), "Исправление · " + label)}>
+          onClick={() => mark(key, value === i ? i - 1 : i)}>
           <span />
         </Button>)}
       </div>;
@@ -127,8 +87,8 @@ function DeathPanel({ c, sheet }: Base) {
       </ApplyButton>
       {rolled && !stable && <small>Следующая проверка в начале вашего хода</small>}
       {!stable && <ApplyButton intent="secondary" disabled={c.deathSaves.fail >= 3}
-        onClick={() => update(c.id, stabilize, "Стабилизация")}>Стабилизировать</ApplyButton>}
-      {stable && !table?.project && (seconds === undefined ?
+        onClick={() => void correct({ ...healthOf(c), success: 0, failed: 0, stable: true }, "Стабилизация")}>Стабилизировать</ApplyButton>}
+      {stable && !table?.seated && (seconds === undefined ?
         <ApplyButton intent="secondary" aria-label="Когда вернётся 1 хит · к4 ч" price={{kind:"die",die:4,text:"к4 ч"}} onClick={() => {
           const face = rollDie(4);
           update(c.id, x => { (x.vitals ??= {}).stableSeconds = face * 3600; }, "Стабилизация");
@@ -141,27 +101,16 @@ function DeathPanel({ c, sheet }: Base) {
   </div>;
 }
 
-export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
+export function Vitals({ c, sheet, side, begin, finish }: Props) {
   const [open, view] = useState<"conditions" | "armor" | "rest">();
   const [editor, setEditor] = useState(false);
-  const [incoming, setIncoming] = useState<{ amount: number; dodge?: boolean }>();
   const { setExplain, node } = useExplain();
-  const table = useTable();
+  const table = useTable(), fighting = useFighting(c);
   const initiative = () => {
     if (table?.focusInitiative) table.focusInitiative();
-    else rollCheck("Инициатива", sheet.initiative, { initiative: true, context: { character: c, sheet, kind: "check", ability: "dex" } });
+    else begin?.();
   };
   const explainInitiative = () => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true });
-  useEffect(() => {
-    const listener = (evt: Event) => {
-      const detail = (evt as CustomEvent<{ id: string; amount: number }>).detail;
-      if (detail.id !== c.id) return;
-      setIncoming(detail);
-      setEditor(true);
-    };
-    window.addEventListener(damageEvent, listener);
-    return () => window.removeEventListener(damageEvent, listener);
-  }, [c.id]);
   const form = c.vitals?.form;
   const max = form?.max ?? sheet.hpMax.value;
   const hp = Math.min(form?.current ?? c.hp.current, max);
@@ -169,17 +118,18 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
   const close = () => view(undefined);
   return <>
     <div className="vital-actions">
-      <Button className="vital-initiative" onClick={initiative} onLongPress={explainInitiative}>
+      <Button disabled={!begin && !table?.focusInitiative} className="vital-initiative" onClick={initiative} onLongPress={explainInitiative}>
         {table?.focusInitiative ? "К инициативе" : "Инициатива"}<b><MechanicPrice value={{kind:"die",die:20,text:"к20 "+formatMod(sheet.initiative.value)}}/></b>
       </Button>
       <Button onClick={() => view("conditions")}>Состояния</Button>
-      <Button onClick={() => view("rest")}>Отдых</Button>
+      {!fighting ? <Button onClick={() => view("rest")}>Отдых</Button>
+        : finish && !table?.fighting && <Button data-part="end-fight" onClick={finish}>Закончить бой</Button>}
     </div>
     <div className="vital-panel" id="combat-hp" tabIndex={-1}>
       <div className="vital-overview">
         <div className="vital-health">
           <Button className="vital-hp" aria-label={`Хиты ${hp} из ${max}`} expanded={editor}
-            onClick={() => { setIncoming(undefined); setEditor(!editor); }}>
+            onClick={() => { setEditor(!editor); }}>
             <SystemSymbol id="system:heart" size={17}/><Balance left={hp} max={max}/>
           </Button>
           <Button className="vital-ac" data-magic={affected} aria-label={"КД " + sheet.ac.value} onClick={() => view("armor")}>
@@ -191,14 +141,14 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
           {form.id && fileForArt("beast:" + form.id) && <Art art={"beast:" + form.id} size={42} />}
           <span><strong>{form.name}</strong><small><Facts items={{kind:"duration",text:"До "+effectTime(form.remaining)}}/></small>
           <small>{c.name} <Balance left={c.hp.current} max={sheet.hpMax.value}/></small>
-          {formBlocksMagic(c,sheet) && <small className="vital-form-blocked">Заклинания недоступны</small>}</span>
+          </span>
         </div> : side && <div className="vital-side">{side}</div>}
       </div>
       {c.hp.temp > 0 && <div className="vital-extra">
         {c.hp.temp > 0 && <><span>+{c.hp.temp} врем.{c.vitals?.tempSeconds ? " · " + effectTime(c.vitals.tempSeconds) : ""}</span><ClearTemp c={c} /></>}
       </div>}
       {!hp && <DeathPanel c={c} sheet={sheet} />}
-      {editor && <VitalsEditor c={c} sheet={sheet} incoming={incoming} onSpell={onSpell} onAct={onAct} explainSave={setExplain} />}
+      {editor && <VitalsEditor c={c}/>}
     </div>
     {open === "armor" && <ArmorInfo c={c} sheet={sheet} onClose={close} />}
     {open === "conditions" && <ConditionsDialog c={c} sheet={sheet} onClose={close} />}

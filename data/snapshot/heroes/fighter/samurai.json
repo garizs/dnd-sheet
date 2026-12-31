@@ -1,0 +1,739 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-samurai-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "subraceId": "scourge-aasimar",
+   "backgroundId": "far-traveler",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"samurai","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "telekinetic" }
+   },
+   "skills": ["acrobatics","animal-handling"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-dueling"],
+    "samurai-bonus-proficiency#0": ["performance"],
+    "far-traveler#0": ["lyre"],
+    "far-traveler#1": ["deep-speech"],
+    "feat:telekinetic#0": ["wis"]
+   },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-1","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-3"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold","equipped":true,"attuned":true}],
+   "hp": { "current": 34, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + scourge-aasimar 1",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + feat:telekinetic 1",
+    "cha": "+0 · 10 = base 8 + aasimar 2"
+   },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "acrobatics": "prof · 4 = dex 1 + prof 3",
+    "animal-handling": "prof · 3 = wis 0 + prof 3",
+    "insight": "prof · 3 = wis 0 + prof 3",
+    "perception": "prof · 3 = wis 0 + prof 3",
+    "performance": "prof · 3 = cha 0 + prof 3"
+   },
+   "passive": "perception 13, insight 13, investigation 11",
+   "ac": "16 = dragon-scale-mail-gold 14 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = aasimar 30",
+   "walk": 30,
+   "hpMax": "34 = fighter-5d10 24 + con×5 10",
+   "hp": "34/34",
+   "hitDice": "5d10",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 117.4/225",
+   "features": ["fighter-fighting-style","fighter-fighting-style-dueling","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","samurai-bonus-proficiency","samurai-fighting-spirit","fighter-martial-versatility"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer","radiant-consumption"],
+   "feats": ["telekinetic"],
+   "profs": ["all-armor","lyre","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-insight","skill-perception","skill-performance"],
+   "languages": ["celestial","common","deep-speech"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "samurai-fighting-spirit": "3/3 long",
+    "healing-hands": "1/1 long",
+    "radiant-consumption": "1/1 long"
+   },
+   "attacks": {
+    "pike": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d10+3 piercing = 1d10 pike, +2 str, +1 weapon-magic",
+     "crit": "20: 2d10+3",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:radiant-consumption#1": "+ 5 radiant" }
+    },
+    "blowgun": {
+     "hit": "7 = dex 1 + prof 3 + ammunition-3 3",
+     "damage": "5 piercing = 1 blowgun, +1 dex, +3 ammunition-3",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:radiant-consumption#1": "+ 5 radiant" }
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "samurai-bonus-proficiency#0": "passive",
+    "samurai-fighting-spirit#0": "bonus; samurai-fighting-spirit 1; temp 5; for special; stats 5; price samurai-fighting-spirit",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 5; range special; stats 5",
+    "trait:light-bearer#0": "passive",
+    "trait:radiant-consumption#0": "action; radiant-consumption 1; area 10ft; for 1min; stats 3, 5; says 10ft 10ft 10ft",
+    "trait:radiant-consumption#1": "none; 1/turn; hit; damage 5 radiant; stats 5; when hit",
+    "feat:telekinetic#0": "passive; says +1 20 +30ft",
+    "feat:telekinetic#1": "bonus; range 30ft; says 8 5ft"
+   },
+   "magic": {
+    "casting": {
+     "owner:light-bearer": { "ability": "cha", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telekinetic": { "ability": "wis", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "owner:feat:telekinetic": { "mage-hand": "0 always" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "34/34+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 13,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "12",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, samurai-fighting-spirit +3, healing-hands +1, radiant-consumption +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/34 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "samurai-fighting-spirit": "0/3", "healing-hands": "0/1", "radiant-consumption": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "34/34", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "fighting spirit": { "hp": "34/34, temp 5", "attacks/pike/advantage": "fighting-spirit", "attacks/blowgun/advantage": "fighting-spirit", "table/hp": "34/34+5" },
+   "action surge": { "attacks/pike/payment": "surge-attack-1-of-2", "attacks/blowgun/payment": "surge-attack-1-of-2" },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/pike/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:light-bearer:light","owner:feat:telekinetic:mage-hand"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "pike": ["row +1 20 +6 1d10+3 10ft 1d10+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +6 21 +2 +3 1 2 5","1d10+3 piercing","card +1 8 10 +3 11 1d10+3 1d10 1d10 +2 3","1d10+3 piercing + 5 radiant note +5; turn.once.trait:radiant-consumption +1","card +1 8 10 +8 16 11 5 1d10+3 +5 1d10+3"],
+    "blowgun": ["row 20 +7 5 25/100ft +3","d20+7; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +1 +3 1 2 5","5 piercing","card 5 +1 +3","5 piercing + 5 radiant note +5; turn.once.trait:radiant-consumption +1","card 5 10 +5"],
+    "samurai-fighting-spirit#0": ["row 5 3/3","card 3/3 5","hp.temp +5, used.samurai-fighting-spirit +1, turn.bonus, profiles.warrior.spirit"],
+    "feat:telekinetic#1": ["row 30ft","turn.bonus"],
+    "trait:healing-hands#0": ["row 5 1","heal 5; used.healing-hands +1, turn.action; notice 1/1 0/1","card 5 +0 +5hp"],
+    "trait:radiant-consumption#0": ["row 3 10ft 1min 1","used.radiant-consumption +1, turn.action; notice 1/1 0/1 10ft"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-samurai-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "bugbear",
+   "backgroundId": "folk-hero",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"samurai","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "telepathic" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "tough" }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-great-weapon-fighting"],
+    "samurai-bonus-proficiency#0": ["performance"],
+    "folk-hero#0": ["masons-tools"],
+    "feat:telepathic#0": ["cha"]
+   },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"defender","equipped":true,"attuned":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"plate-armor","baseId":"plate-armor"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver","equipped":true,"attuned":true}],
+   "hp": { "current": 114, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 19 = base 15 + bugbear 2 + asi-6 2",
+    "dex": "+2 · 14 = base 13 + bugbear 1",
+    "con": "+2 · 14",
+    "int": "+1 · 12",
+    "wis": "+0 · 10",
+    "cha": "-1 · 9 = base 8 + feat:telepathic 1"
+   },
+   "saves": { "str": "prof · 8 = str 4 + prof 4", "con": "prof · 6 = con 2 + prof 4", "wis": "prof · 4 = wis 0 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 4 = wis 0 + prof 4",
+    "athletics": "prof · 8 = str 4 + prof 4",
+    "intimidation": "prof · 3 = cha -1 + prof 4",
+    "performance": "prof · 3 = cha -1 + prof 4",
+    "stealth": "prof · 6 = dex 2 + prof 4",
+    "survival": "prof · 4 = wis 0 + prof 4"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "19 = dragon-scale-mail-silver 14 + dex 2 + armor-magic 1 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = bugbear 30",
+   "walk": 30,
+   "hpMax": "114 = fighter-11d10 70 + con×11 22 + feat:tough 22",
+   "hp": "114/114",
+   "hitDice": "11d10",
+   "fight": "attacks 3",
+   "gear": "attuned 2, weight 212.5/285",
+   "features": ["fighter-fighting-style","fighter-fighting-style-great-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","samurai-bonus-proficiency","samurai-fighting-spirit","samurai-elegant-courtier","samurai-tireless-spirit"],
+   "traits": ["darkvision","long-limbed","powerful-build","bugbear-sneaky","surprise-attack"],
+   "feats": ["telepathic","tough"],
+   "profs": ["all-armor","land-vehicles","martial-weapons","masons-tools","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-intimidation","skill-performance","skill-stealth","skill-survival"],
+   "languages": ["common","goblin"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "indomitable": "1/1 long",
+    "feat:telepathic:detect-thoughts": "1/1 long",
+    "samurai-fighting-spirit": "3/3 long",
+    "surprise-attack": "1/1 short"
+   },
+   "attacks": {
+    "rapier": {
+     "hit": "11 = str 4 + prof 4 + weapon-magic 3",
+     "damage": "1d8+7 piercing = 1d8 rapier, +4 str, +3 weapon-magic",
+     "crit": "20: 2d8+7",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-3"
+    },
+    "crossbow-hand": {
+     "hit": "6 = dex 2 + prof 4",
+     "damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+     "crit": "20: 2d6+2",
+     "at": "range 30/120, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-3"
+    },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-great-weapon-fighting#0": "passive; says 1 2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "samurai-bonus-proficiency#0": "passive",
+    "samurai-fighting-spirit#0": "bonus; samurai-fighting-spirit 1; temp 10; for special; stats 10; price samurai-fighting-spirit",
+    "samurai-elegant-courtier#0": "passive; stats text",
+    "samurai-tireless-spirit#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:long-limbed#0": "passive; stats +5ft; says 5ft",
+    "trait:powerful-build#0": "passive",
+    "trait:bugbear-sneaky#0": "passive",
+    "trait:surprise-attack#0": "none; surprise-attack 1; damage 2d6; stats 2d6; when hit",
+    "feat:telepathic#0": "passive; range 60ft; says +1 20 2",
+    "feat:tough#0": "passive; stats +22; says 2"
+   },
+   "magic": {
+    "casting": {
+     "owner:feat:telepathic": { "ability": "cha", "dc": "11 = base 8 + prof 4 + cha -1", "attack": "3 = prof 4 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:feat:telepathic": { "detect-thoughts (own use)": "2 always concentration; uses feat:telepathic:detect-thoughts; save wis other" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "114/114+0",
+    "ac": 19,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 10,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "12",
+    "attacks": ["rapier marks [\"enhanced\"]","rapier base rapier","rapier ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1, feat:telepathic:detect-thoughts +1, samurai-fighting-spirit +3, surprise-attack +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/114 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/1", "feat:telepathic:detect-thoughts": "0/1", "samurai-fighting-spirit": "0/3" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "114/114", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "fighting spirit": {
+    "hp": "114/114, temp 5",
+    "attacks/rapier/advantage": "fighting-spirit",
+    "attacks/crossbow-hand/advantage": "fighting-spirit",
+    "table/hp": "114/114+5"
+   },
+   "action surge": { "attacks/rapier/payment": "surge-attack-1-of-3", "attacks/crossbow-hand/payment": "surge-attack-1-of-3" },
+   "cast concentration": {
+    "effects": ["detect-thoughts slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:telepathic:detect-thoughts": "0/1 long",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:feat:telepathic:detect-thoughts (own use)"],
+    "table/concentration": "detect-thoughts 2",
+    "table/effects": ["detect-thoughts power 2 10 rounds","concentration detect-thoughts power 2 10 rounds"],
+    "attacks/rapier/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/rapier/payment": "attack-2-of-3",
+    "attacks/crossbow-hand/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:telepathic:detect-thoughts (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "rapier": ["row 20 +11 1d8+7 5ft 1d8+7","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +4 +3 1 3","1d8+7 piercing","card 6 8 +7 13 1d8+7 1d8 1d8 +4 +3 7"],
+    "crossbow-hand": ["row 20 +6 1d6+2 30/120ft 1d6+2","d20+6; inventory.crossbow-bolt.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +2 +4 1 3","1d6+2 piercing","card 5 6 +2 7 1d6+2 1d6 1d6 2"],
+    "samurai-fighting-spirit#0": ["row 10 3/3","card 3/3 10","hp.temp +10, used.samurai-fighting-spirit +1, turn.bonus, profiles.warrior.spirit"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-samurai-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dragonborn",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"samurai","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "dragon-hide" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "dragon-fear" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "weapon-master" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "con": 2 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "actor" }
+   },
+   "skills": ["perception","survival"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "draconic-ancestry": ["draconic-ancestry-brass"],
+    "fighter-fighting-style": ["fighter-fighting-style-interception"],
+    "samurai-bonus-proficiency#0": ["performance"],
+    "guild-artisan#0": ["painters-supplies"],
+    "guild-artisan#1": ["draconic"],
+    "feat:dragon-hide#0": ["cha"],
+    "feat:dragon-fear#0": ["con"],
+    "feat:weapon-master#0": ["dex"]
+   },
+   "inventory": [{"uid":"shortsword","baseId":"shortsword","magicId":"dragon-slayer","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"ring-mail","baseId":"ring-mail","magicId":"armor-1"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate"},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain","equipped":true}],
+   "hp": { "current": 159, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + dragonborn 2 + asi-6 2 + asi-12 1",
+    "dex": "+2 · 14 = base 13 + feat:weapon-master 1",
+    "con": "+4 · 18 = base 14 + asi-12 1 + asi-16 2 + feat:dragon-fear 1",
+    "int": "+1 · 12",
+    "wis": "+0 · 10",
+    "cha": "+0 · 11 = base 8 + dragonborn 1 + feat:actor 1 + feat:dragon-hide 1"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 10 = con 4 + prof 6", "wis": "prof · 6 = wis 0 + prof 6" },
+   "skills": {
+    "insight": "prof · 6 = wis 0 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "performance": "prof · 6 = cha 0 + prof 6",
+    "persuasion": "prof · 6 = cha 0 + prof 6",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 16, insight 16, investigation 11",
+   "ac": "16 = elven-chain 13 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = dragonborn 30",
+   "walk": 30,
+   "hpMax": "159 = fighter-20d10 79 + con×20 80",
+   "hp": "159/159",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "breath": "dex 18 = base 8 + con 4 + prof 6; 5d6 fire; line 30",
+   "fight": "attacks 4",
+   "gear": "attuned 0, weight 191.5/300",
+   "dcs": { "feat:dragon-fear": 14 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-interception","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","samurai-bonus-proficiency","samurai-fighting-spirit","samurai-elegant-courtier","samurai-tireless-spirit","samurai-rapid-strike","samurai-strength-before-death","fighter-martial-versatility"],
+   "traits": ["draconic-ancestry","draconic-ancestry-brass","breath-weapon","damage-resistance"],
+   "feats": ["dragon-hide","dragon-fear","weapon-master","actor"],
+   "profs": ["all-armor","martial-weapons","painters-supplies","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-insight","skill-perception","skill-performance","skill-persuasion","skill-survival"],
+   "languages": ["common","draconic"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "breath-weapon": "1/1 short",
+    "samurai-fighting-spirit": "3/3 long",
+    "samurai-strength-before-death": "1/1 long"
+   },
+   "attacks": {
+    "shortsword": {
+     "hit": "12 = str 5 + prof 6 + weapon-magic 1",
+     "damage": "1d6+6 piercing = 1d6 shortsword, +5 str, +1 weapon-magic",
+     "crit": "20: 2d6+6",
+     "at": "reach 5, str, magical",
+     "extra": ["3d6 piercing vs-dragon"],
+     "ways": ["opportunity","ready","exchange"],
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-heavy": {
+     "hit": "9 = dex 2 + prof 6 + ammunition-1 1",
+     "damage": "1d10+3 piercing = 1d10 crossbow-heavy, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d10+3",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-interception#0": "reaction; reduce 1d10+6; stats 1d10+6; says 0; shows other 1d10+6",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "samurai-bonus-proficiency#0": "passive",
+    "samurai-fighting-spirit#0": "bonus; samurai-fighting-spirit 1; temp 15; for special; stats 15; price samurai-fighting-spirit",
+    "samurai-elegant-courtier#0": "passive; stats text",
+    "samurai-tireless-spirit#0": "passive",
+    "samurai-rapid-strike#0": "none; 1/turn; +1 attacks; when attack",
+    "samurai-strength-before-death#0": "reaction; samurai-strength-before-death 1; says 0hp 0hp",
+    "fighter-martial-versatility#0": "passive",
+    "trait:draconic-ancestry#0": "passive",
+    "trait:draconic-ancestry-brass#0": "passive; stats 5 30ft, text, text; says 5 30ft",
+    "trait:breath-weapon#0": "action; breath-weapon 1; damage 5d6 fire; dex 18; area 5 30ft",
+    "trait:damage-resistance#0": "passive",
+    "feat:dragon-hide#0": "passive; stats 15, 1d4+5; says +1 20 13",
+    "feat:dragon-fear#0": "action; breath-weapon 1; wis 14; area 30ft; for 1min; stats 14; says +1 20",
+    "feat:weapon-master#0": "passive; says +1 20",
+    "feat:actor#0": "passive; says +1 20"
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "159/159+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 16,
+    "resistances": ["fire"],
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["shortsword marks [\"enhanced\"]","shortsword base shortsword","shortsword ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, breath-weapon +1, samurai-fighting-spirit +3, samurai-strength-before-death +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/159 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 14",
+    "left": { "indomitable": "0/3", "samurai-fighting-spirit": "0/3", "samurai-strength-before-death": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "159/159", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "fighting spirit": {
+    "hp": "159/159, temp 5",
+    "attacks/shortsword/advantage": "fighting-spirit",
+    "attacks/crossbow-heavy/advantage": "fighting-spirit",
+    "table/hp": "159/159+5"
+   },
+   "action surge": { "attacks/shortsword/payment": "surge-attack-1-of-4", "attacks/crossbow-heavy/payment": "surge-attack-1-of-4" },
+   "breath spent": { "resources/breath-weapon": "0/1 short", "blocked/empty": ["trait:breath-weapon#0","feat:dragon-fear#0"] },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/shortsword/payment": "attack-2-of-4",
+    "attacks/crossbow-heavy/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/breath-weapon": "0/1 short",
+    "resources/samurai-fighting-spirit": "0/3 long",
+    "resources/samurai-strength-before-death": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","samurai-fighting-spirit#0","samurai-strength-before-death#0","trait:breath-weapon#0","feat:dragon-fear#0"]
+   },
+   "wounded, next turn": { "hp": "63/159", "table/hp": "63/159+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+1; stats 1d10+1; price second-wind",
+    "resources/action-surge": null,
+    "acts/action-surge-1-use#0": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+2; stats 1d10+2; price second-wind",
+    "resources/samurai-fighting-spirit": null,
+    "acts/samurai-bonus-proficiency#0": null,
+    "acts/samurai-fighting-spirit#0": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "acts/fighter-martial-versatility#0": null,
+    "acts/feat:dragon-hide#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "acts/fighter-fighting-style-interception#0": "reaction; reduce 1d10+2; stats 1d10+2; says 0; shows other 1d10+2",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+4; stats 1d10+4; price second-wind",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 2d6 fire; dex 12; area 5 30ft",
+    "attacks/shortsword/hit": "6 = str 3 + prof 2 + weapon-magic 1",
+    "acts/extra-attack-1#0": null,
+    "attacks/shortsword/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 2d6 fire; dex 13; area 5 30ft",
+    "acts/feat:dragon-hide#0": "passive; stats 14, 1d4+3; says +1 20 13",
+    "attacks/shortsword/hit": "7 = str 3 + prof 3 + weapon-magic 1",
+    "attacks/shortsword/damage": "1d6+4 piercing = 1d6 shortsword, +3 str, +1 weapon-magic",
+    "attacks/shortsword/crit": "20: 2d6+4"
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+6; stats 1d10+6; price second-wind",
+    "acts/samurai-elegant-courtier#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "dcs": null,
+    "acts/feat:dragon-fear#0": null
+   },
+   "8": {
+    "dcs/feat:dragon-fear": 11,
+    "hitDice": "8d10",
+    "acts/fighter-fighting-style-interception#0": "reaction; reduce 1d10+3; stats 1d10+3; says 0; shows other 1d10+3",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+8; stats 1d10+8; price second-wind",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 3d6 fire; dex 13; area 5 30ft",
+    "acts/feat:dragon-fear#0": "action; breath-weapon 1; wis 11; area 30ft; for 1min; stats 11; says +1 20",
+    "attacks/shortsword/hit": "8 = str 4 + prof 3 + weapon-magic 1",
+    "resources/indomitable": null,
+    "acts/indomitable-1-use#0": null
+   },
+   "9": {
+    "hitDice": "9d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+9; stats 1d10+9; price second-wind",
+    "acts/samurai-fighting-spirit#0": "bonus; samurai-fighting-spirit 1; temp 5; for special; stats 5; price samurai-fighting-spirit",
+    "acts/samurai-tireless-spirit#0": null
+   },
+   "10": {
+    "fight": "attacks 2",
+    "hitDice": "10d10",
+    "limits/attacks": "2 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+10; stats 1d10+10; price second-wind",
+    "acts/extra-attack-1#0": "passive; stats 2",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 3d6 fire; dex 14; area 5 30ft",
+    "attacks/shortsword/payment": "attack-1-of-2",
+    "acts/extra-attack-2#0": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 4d6 fire; dex 14; area 5 30ft",
+    "acts/feat:dragon-hide#0": "passive; stats 14, 1d4+4; says +1 20 13",
+    "attacks/shortsword/hit": "9 = str 4 + prof 4 + weapon-magic 1",
+    "attacks/shortsword/damage": "1d6+5 piercing = 1d6 shortsword, +4 str, +1 weapon-magic",
+    "attacks/shortsword/crit": "20: 2d6+5"
+   },
+   "12": {
+    "dcs/feat:dragon-fear": 12,
+    "hitDice": "12d10",
+    "resources/indomitable": "1/1 long",
+    "acts/fighter-fighting-style-interception#0": "reaction; reduce 1d10+4; stats 1d10+4; says 0; shows other 1d10+4",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+12; stats 1d10+12; price second-wind",
+    "acts/indomitable-1-use#0": "none; indomitable 1; when save",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 4d6 fire; dex 15; area 5 30ft",
+    "acts/feat:dragon-fear#0": "action; breath-weapon 1; wis 12; area 30ft; for 1min; stats 12; says +1 20",
+    "attacks/shortsword/hit": "10 = str 5 + prof 4 + weapon-magic 1",
+    "acts/indomitable-2-uses#0": null
+   },
+   "13": {
+    "hitDice": "13d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+13; stats 1d10+13; price second-wind",
+    "acts/feat:dragon-hide#0": "passive; stats 14, 1d4+5; says +1 20 13",
+    "acts/feat:weapon-master#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+14; stats 1d10+14; price second-wind",
+    "acts/samurai-fighting-spirit#0": "bonus; samurai-fighting-spirit 1; temp 10; for special; stats 10; price samurai-fighting-spirit",
+    "acts/samurai-rapid-strike#0": null,
+    "attacks/shortsword/ways": null
+   },
+   "15": {
+    "hitDice": "15d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+15; stats 1d10+15; price second-wind",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 4d6 fire; dex 16; area 5 30ft"
+   },
+   "16": {
+    "dcs/feat:dragon-fear": 13,
+    "hitDice": "16d10",
+    "resources/action-surge": "1/1 short",
+    "resources/indomitable": "2/2 long",
+    "acts/fighter-fighting-style-interception#0": "reaction; reduce 1d10+5; stats 1d10+5; says 0; shows other 1d10+5",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+16; stats 1d10+16; price second-wind",
+    "acts/action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "acts/indomitable-2-uses#0": "none; indomitable 1; when save",
+    "acts/trait:breath-weapon#0": "action; breath-weapon 1; damage 5d6 fire; dex 17; area 5 30ft",
+    "acts/feat:dragon-fear#0": "action; breath-weapon 1; wis 13; area 30ft; for 1min; stats 13; says +1 20",
+    "attacks/shortsword/hit": "11 = str 5 + prof 5 + weapon-magic 1",
+    "acts/action-surge-2-uses#0": null,
+    "acts/indomitable-3-uses#0": null
+   },
+   "17": {
+    "hitDice": "17d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+17; stats 1d10+17; price second-wind",
+    "resources/samurai-strength-before-death": null,
+    "acts/samurai-strength-before-death#0": null
+   },
+   "18": { "hitDice": "18d10", "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+18; stats 1d10+18; price second-wind", "acts/feat:actor#0": null },
+   "19": {
+    "fight": "attacks 3",
+    "hitDice": "19d10",
+    "limits/attacks": "3 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+19; stats 1d10+19; price second-wind",
+    "acts/extra-attack-2#0": "passive; stats 3",
+    "attacks/shortsword/payment": "attack-1-of-3",
+    "acts/extra-attack-3#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "item:shortsword": ["row 1d6+6 20 +12"],
+    "item:crossbow-heavy": ["row 1d10+3 20 +9"],
+    "shortsword": ["row 20 +12 1d6+6 5ft 1d6+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:shortsword +1","card 15 20 +12 27 +5 +6 +1 1 4 3d6","1d6+6 piercing","card 5 6 +6 11 1d6+6 1d6 1d6 +5 +1","1d6+6 piercing + 3d6 piercing","card 5 6 +6 26 11 15 1d6+6 3d6 1d6+6 3d6"],
+    "crossbow-heavy": ["row 20 +9 1d10+3 100/400ft +1 1d10+3","d20+9; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +2 +6 +1 1 4","1d10+3 piercing","card 8 10 +3 11 1d10+3 1d10 1d10 +2 +1 3"],
+    "samurai-fighting-spirit#0": ["row 15 3/3","card 3/3 15","hp.temp +15, used.samurai-fighting-spirit +1, turn.bonus, profiles.warrior.spirit"],
+    "trait:breath-weapon#0": ["row 5d6 18 5 30ft 1","5d6 fire note 5 30ft 18; used.breath-weapon +1, turn.action; notice 1/1 0/1","card 5 6 25 5d6 30ft 18 5d6 5d6"],
+    "feat:dragon-fear#0": ["row 14 30ft 1min 1","used.breath-weapon +1, turn.action; notice 30ft 14"]
+   },
+   "fighting spirit": { "screen": ["hp.temp -5"] },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "wounded, next turn": { "screen": ["row 63 159 63/159"] },
+   "critical hit": {
+    "shortsword": ["row 20 +12 1d6+6 5ft 1d6+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:shortsword +1","card 20 +12 32 +5 +6 +1 1 4 6d6","2d6+6 piercing crit","card 6 +6 18 2d6+6 2d6 2d6 2 12 +5 +1","2d6+6 piercing + 6d6 piercing crit","card 6 +6 54 18 36 2d6+6 6d6 2d6+6 6d6"]
+   },
+   "last hit points": {
+    "hits": ["card 159","card 0","hp.current +157","card 159 2","card 2 0 3 0hp 1","hp.current +3","card 159 2 5","hp.temp +3, vitals.tempSeconds +180","card 159 0 3 2","card 2 0","hp.current -2, used.samurai-strength-before-death +1, toggles.rage false, profiles.warrior.interrupted.turn.reaction","card 159 2 0 3","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","hp.current +159","deathSaves.fail +2","card 159 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; used.samurai-fighting-spirit -1, fight","card 15 20 +2 17","row 14","card 14"] }
+  }
+ }
+}

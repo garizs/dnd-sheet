@@ -4,7 +4,7 @@ import { chromium, expect, webkit } from "@playwright/test";
 import { strict as assert } from "node:assert";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { closeSheet, seedCharacter, watchErrors } from "../../e2e/helpers.ts";
-import { systemSymbols, systemGlyphs } from "../../src/ui/library/symbolRegistry.ts";
+import { systemSymbols, systemGlyphs } from "./symbolRegistry.ts";
 import { mira } from "./profiles.mjs";
 import { routes } from "./classRouteFixtures.mjs";
 import { phoneFrame } from "./frame.mjs";
@@ -95,7 +95,7 @@ async function checkPhone(engine,viewport) {
         record.installWaitMs=Math.round(performance.now()-start);
       }
       record.installation=await page.evaluate(()=>Array.from(window.observedOfflineIcons));
-      assert.deepEqual(record.installation,["system:cloud-download","system:cloud-check"]);
+      assert.deepEqual(record.installation,["system:cloud-check"]);
       await page.reload();
       assert(await page.evaluate(()=>!!navigator.serviceWorker.controller),"No controlling worker");
       await context.setOffline(true);

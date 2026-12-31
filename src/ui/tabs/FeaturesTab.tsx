@@ -1,34 +1,33 @@
-import { Disclosure, DisclosureSummary } from "../library/Disclosure";
-import { CheckboxField, RadioField } from "../library/Fields";
-import { Button } from "../library/Button";
-import { FeatureChoices, spellChoice, type EditCharacter } from "../FeatureChoices";
+import { Outside } from "../Outside";
+import { isOutside } from "../../rules/ownCards";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { RadioField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
+import { FeatureChoices, spellChoice, SpellPicks, type EditCharacter } from "../FeatureChoices";
 import { InfusionList } from "../profiles/artificer.gear";
 import { artKnown, artLimit } from "../../rules/profiles/artificer";
-import { featureCount, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
-import { ApplyButton, Facts, MechanicCard, MechanicRow } from "../library/Mechanics";
+import { featureCount, taughtFeature, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
+import { ApplyButton, Facts, MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import { AASIMAR, REVELATION, aasimarBonuses, raceSize, revelationChoice } from "../../rules/aasimar";
 import { RevelationPicker } from "../Aasimar";
 import { isTool } from "../../rules/background";
 import { backgroundOf, customOf } from "../../rules/background";
 import { useEffect, useMemo, useState } from "react";
-import { Balance } from "../Cost";
+import { Balance } from "@garizs/dnd-ui/Cost";
 import { SpellRead } from "./MagicTab";
-import { actCards } from "../../rules/acts";
-import { abilityList, actEffects, actFacts } from "../../rules/abilityList";
-import { actsFor, catalogFor } from "../../data/personal";
-import { abilityOffer } from "../abilityOffer";
-import { AbilityRow } from "../library/AbilityRow";
-import { abilityProfiles, presentEntries } from "../abilityProfiles";
-import { AbilityInfo } from "../AbilityInfo";
+import { featureRows } from "../../rules/featureRows";
+import { catalogFor } from "../../data/personal";
 import { FeaturesTabRows } from "./FeaturesTabRows";
 import { consumeFeature } from "../featureFocus";
 import { RestDialog } from "../Rest";
+import { useFighting, useTable } from "../../table/bridge";
 import type { Character } from "../../rules/character";
 import { derive, optionalKey, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Feature } from "../../rules/types";
-import { CHOICE_KINDS, choiceKey, type Effect, type EffectOwner } from "../../rules/effects";
+import { CHOICE_KINDS, choiceKey, fitsSpellChoice, type Effect, type EffectOwner } from "../../rules/effects";
 import { useStore } from "../../state/store";
 import { RulesText, srcLabel, UntranslatedBadge } from "../common";
+import "../Abilities.css";
 
 const ABILITY_RU: Record<string, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
 const BOOK_RU: Record<string, string> = { srd: "SRD", phb: "КИ", xge: "Занатар", tce: "Таша", scag: "ППМ", eepc: "СЗ", vgm: "Воло", mpmm: "Монстры Мультивселенной", mtf: "Морденкайнен", dmg: "РМ" };
@@ -77,12 +76,16 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
   const [opened, setOpened] = useState<string | null>(null);
   const [rest, setRest] = useState<"short" | "long" | null>(null);
   const [restPicker, setRestPicker] = useState(false);
+  const table = useTable();
+  const fighting = useFighting(c);
   const [bgOpen, setBgOpen] = useState(false);
   const setChoice = (id: string, values: string[]) => update(c.id, (x) => (x.choices[id] = values));
-  const rows = useMemo(() => presentEntries(abilityList(c,sheet),c,sheet), [c,sheet]);
-  const row = rows.find(r => r.cards[0]?.id === opened) ?? rows.find(r => r.key === opened);
+  const rows = useMemo(() => featureRows(c, sheet), [c, sheet]);
+  const row = rows.find(r => r.key === opened);
+  const key = row?.key.replace(/^(feat|trait):/, "");
+  const resting = row?.when === "short" || row?.when === "long";
+  const outside = key && !resting && !fighting && isOutside("skill", key) ? key : undefined;
   const feature = sheet.features.find(({feature: f}) => row?.key === f.id)?.feature;
-  const card = row?.cards[0];
   const race = catalog.races[c.raceId];
   const breath = rows.find(r=>r.key==="trait:breath-weapon");
   const bg = backgroundOf(c);
@@ -105,7 +108,7 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
         : (t.options || t.spellOptions) && !picked && !(t.id === REVELATION && sheet.level < 3) ? 1 : 0;
       return count + pendingChoices(t,c);
     }
-    if (key.startsWith("feat:")) return pendingChoices({id:key,effects:catalog.feats[key.slice(5)]?.effects},c);
+    if (key.startsWith("feat:")) return pendingChoices(sheet.owners.find(o => o.id === key) ?? { id: key }, c);
     const f = catalog.features[key];
     return f ? missingFeature(f,c) : 0;
   }
@@ -120,18 +123,8 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
   const support = (source:string) => {
     const additional = rows.filter(r => r.sourceOnly && need(r.key) > 0);
     return <div className="aa-options">
-      {abilityProfiles().map(({Section,classId},index)=>Section && classId && (!source || source===classId) && c.classes.some(e=>e.classId===classId) ?
-        <Section key={index} {...{c,sheet}} group="features"/> : null)}
       {!source && additional.map(r => <MechanicRow kind="feature" key={r.key} title={r.title} art={r.art}
         onTap={() => setOpened(r.key)} hideInfo detail={{kind:"warning",text:"Выбрать ещё "+need(r.key)}} price={{kind:"choose"}}/> )}
-      {!source && sheet.toggles.some(t=>t.id!=='bladesong') && <Disclosure>
-        <DisclosureSummary>Состояния умений</DisclosureSummary>
-        <p className="aa-note">Отмечайте действующие эффекты. Повторной оплаты нет.</p>
-        {sheet.toggles.filter(t=>t.id!=='bladesong').map(t => <label key={t.id}>
-          <CheckboxField checked={!!c.toggles[t.id]} onChange={e => update(c.id,x => (x.toggles[t.id] = e.target.checked))}/>
-          <span>{t.name} <span className="faint">{t.source}</span></span>
-        </label>)}
-      </Disclosure>}
       {c.classes.filter(x => !source || x.classId === source).map(e =>
         <OptionalFeatures key={e.classId} classId={e.classId} c={c} />)}
       {(!source || source === "race" || source === "subrace") && race && <Disclosure open={!!source || race.id === AASIMAR}>
@@ -144,8 +137,9 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
           ...Object.entries(sheet.otherSpeeds).map(([mode,n])=>({kind:"speed" as const,
             text:(({fly:"Полёт",swim:"Плавание",climb:"Лазание",burrow:"Копание"} as Record<string,string>)[mode] ?? mode)+" "+n+" фт"})),
         ]}/>
-        {sheet.breath && breath && <AbilityRow view="reference" offer={abilityOffer(breath,c,sheet)}
-          onInfo={()=>setOpened(breath.key)}/>}
+        {sheet.breath && breath && <MechanicRow kind="feature" title={breath.title} art={breath.art}
+          detail={{kind:"save",ability:ABILITY_RU[sheet.breath.save],dc:sheet.breath.dc.value}}
+          effects={[{kind:"damage",type:sheet.breath.type,formula:sheet.breath.dice}]} onTap={() => setOpened(breath.key)}/>}
       </Disclosure>}
       {(!source || source === "background") && bg && <Disclosure open={!!source}>
         <DisclosureSummary>Предыстория · {bg.name}{pendingChoices(bg,c) > 0 && " · Выбрать ещё " + pendingChoices(bg,c)}</DisclosureSummary>
@@ -155,13 +149,13 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
   };
 
   const destination = () => {
-    if (!row || !card || row.when === "passive") return;
+    if (!row || row.when === "passive") return;
     if (row.when === "short" || row.when === "long") {
       close();
       return setRest(row.when);
     }
     close();
-    onCombat?.(card.on && row.when==="hit" || row.when === "miss" || row.hideInCombat && !!card.on ? "attack" : card.key);
+    onCombat?.(row.key);
   };
   const infusions = feature?.id === "artificer-infuse-item";
   const editable = row && feature && <>
@@ -169,40 +163,35 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
     <EffectChoices owner={{id:feature.id,name:feature.name,classId:feature.class,effects:feature.effects ?? []}} c={c} sheet={sheet}/>
     {(!infusions || artKnown(c).length<artLimit(c).known) &&
       <FeatureChoices f={feature} c={c} sheet={sheet} edit={change => update(c.id,change)}/>}
-    {feature.id === "ki" && <div className="aa-options">{rows.filter(r => r.cards.some(k => k.cost && "res" in k.cost && k.cost.res === "ki"))
-      .map(r => <AbilityRow key={r.cards[0].id} view="reference" offer={abilityOffer(r,c,sheet)}
-        onInfo={() => setOpened(r.cards[0].id)}/>)}</div>}
   </>;
   const title = row && <>{row.title} {feature && <UntranslatedBadge tr={feature.tr}/>}</>;
-  const controls = row && row.when !== "passive" && <Button variant="secondary" onClick={destination}>
-    {row.when === "short" || row.when === "long" ? "К отдыху" : "К бою"}</Button>;
+  const controls = outside ? <Outside {...{ c, sheet, close }} kind="skill" id={outside}/> :
+    row && row.when !== "passive" && !(resting && fighting) &&
+      <Button variant="secondary" onClick={destination}>{resting ? "К отдыху" : table?.seated && !table.called && !fighting ? "К карте" : "К бою"}</Button>;
   const feat = row?.key.startsWith("feat:") ? catalog.feats[row.key.slice(5)] : undefined;
   const extras = <>
     {editable}
     {row && feat && <>
       {feat.prereqText && <div className="aa-note">Требование · {feat.prereqText}</div>}
-      <EffectChoices owner={{id:row.key,name:feat.name,effects:feat.effects ?? []}} c={c} sheet={sheet}/>
+      <EffectChoices owner={sheet.owners.find(o => o.id === row.key) ?? { id: row.key, name: feat.name, effects: [] }} c={c} sheet={sheet}/>
     </>}
     {row?.key.startsWith("trait:") && <TraitOptions id={row.key.slice(6)} {...{c,sheet,setChoice}}/>}
   </>;
   return <>
-    <FeaturesTabRows c={c} sheet={sheet} rows={rows} onRest={() => setRestPicker(true)}
-      onOpen={r => setOpened(r.cards[0]?.id ?? r.key)} pending={need} showSupporting={support}/>
-    {row && (card ?
-      <AbilityInfo {...{c,sheet,title}} cards={row.cards} art={row.art} onClose={close} footer={controls || undefined}>
-        {extras}
-      </AbilityInfo> :
-      <MechanicCard open kind="feature" mode="read" title={title} art={row.art} onClose={close}
+    <FeaturesTabRows c={c} sheet={sheet} rows={rows} onRest={fighting ? undefined : () => table?.Rest ? setRest("short") : setRestPicker(true)}
+      onOpen={r => setOpened(r.key)} pending={need} showSupporting={support}/>
+    {row && <MechanicCard open kind="feature" mode={outside ? "apply" : "read"} title={title} art={row.art}
+        onClose={close} footer={controls}
         subtitle={feature && <>{catalog.classes[feature.class]?.name} · {feature.level} ур. · {srcLabel(feature.src)}</>}>
         <RulesText paras={feature?.desc ?? feat?.desc ?? catalog.traits[row.key.slice(6)]?.desc}/>
         {extras}
         {feat && <div className="aa-note">{srcLabel(feat.src as string | undefined)}</div>}
-      </MechanicCard>)}
+      </MechanicCard>}
     {bgOpen && <MechanicCard kind="character" mode="read" open title="Предыстория" onClose={() => setBgOpen(false)}>{background}</MechanicCard>}
     {restPicker && <MechanicCard kind="action" mode="choose" open title="Отдых" onClose={() => setRestPicker(false)}>
       <div className="aa-form">{(["short","long"] as const).map(kind =>
           <ApplyButton intent="secondary" key={kind} onClick={() => { setRestPicker(false); setRest(kind); }}>
-          {kind === "short" ? "Короткий отдых" : "Продолжительный отдых"}
+          {kind === "short" ? "Короткий отдых" : "Долгий отдых"}
           </ApplyButton>)}</div>
     </MechanicCard>}
     {rest && <RestDialog {...{c,sheet}} kind={rest} onClose={() => setRest(null)}/>}
@@ -257,8 +246,9 @@ function OptionalFeatures({ classId, c }: { classId: string; c: Character }) {
 }
 
 export function missingFeature(f: Feature, c: Character) {
-  const count = featureCount(f, clevelOf(c, f.class));
-  const grants = grantedChoices(f).reduce((n, g) => n + g.count - pickedGrants(c, g).length, 0);
+  const catalog = catalogFor(c);
+  const count = featureCount(f, clevelOf(c, f.class), catalog);
+  const grants = grantedChoices(f, catalog).reduce((n, g) => n + g.count - pickedGrants(c, g).length, 0);
   return Math.max(0, count - (c.choices[f.id]?.length ?? 0)) + pendingChoices(f, c) + grants;
 }
 
@@ -278,6 +268,18 @@ export function EffectChoices({ owner, c, sheet, onEdit }: { owner: EffectOwner;
         const key = choiceKey(owner.id, i);
         const picked = c.choices[key] ?? [];
         const n = (e as { n: number }).n;
+        if (e.k === "featureChoice") {
+          const f = taughtFeature(c, key, e, catalog);
+          return f && <FeatureChoices key={key} f={f} {...{ c, sheet, edit }}/>;
+        }
+        if (e.k === "spellChoice") {
+          const schools = catalog.ref.schools.filter((s) => e.schools?.includes(s.id)).map((s) => s.name.toLowerCase());
+          return <SpellPicks key={i} c={c} sheet={sheet} count={n} picked={picked.filter((id) => catalog.spells[id])} classId={"owner:" + owner.id}
+            title={e.level ? `Заклинание ${e.level} уровня` : "Заговор"}
+            spells={catalog.spellList.filter((s) => fitsSpellChoice(e, s))} onPick={(ids) => edit((x) => { x.choices[key] = ids; })}>
+            {!!schools.length && <p className="tip">Школа · {schools.join(" или ")}</p>}
+          </SpellPicks>;
+        }
         let options: { id: string; name: string; disabled?: boolean; desc?: string }[] = [];
         let title = "";
         if (e.k === "skillChoice") {
@@ -306,7 +308,8 @@ export function EffectChoices({ owner, c, sheet, onEdit }: { owner: EffectOwner;
           options = catalog.ref.languages.filter((l) => !known.has(l.id) || picked.includes(l.id)).map((l) => ({ id: l.id, name: l.name }));
         } else if (e.k === "abilityChoice") {
           title = `Характеристики (+${e.value})`;
-          options = (e.from ?? ABILITIES).map((a) => ({ id: a, name: ABILITY_RU[a] + " " + sheet.scores[a].value, disabled: sheet.scores[a].value >= (e.max ?? 20) }));
+          options = (e.from ?? ABILITIES).map((a) => ({ id: a, name: ABILITY_RU[a] + " " + sheet.scores[a].value, // At the cap the choice still says which ability the spells of the feat follow.
+            disabled: sheet.scores[a].value >= (e.max ?? 20) && !owner.effects.some((x) => "raised" in x && x.raised) }));
         } else if (e.k === "featChoice") {
           title = "Черта";
           options = Object.values(catalog.feats)
@@ -384,10 +387,11 @@ function TraitOptions({ id, c, sheet, setChoice }: { id: string; c: Character; s
               // Compute the exact area, save and damage of this prospective
               // ancestry without mutating the open character or spending its use.
               const draft={...c,choices:{...c.choices,[id]:[o.id]}};
-              const breath=catalog.traits[o.id]?.breath &&
-                actCards(draft,derive(draft),actsFor(draft)).find(k=>k.key==="trait:breath-weapon");
+              const breath = catalog.traits[o.id]?.breath && derive(draft).breath;
               return <MechanicRow key={o.id} kind="choice" title={o.name} art={"feature:trait:"+o.id}
-                detail={breath ? actFacts(breath) : undefined} effects={breath ? actEffects(breath) : undefined}
+                detail={breath ? [{ kind: "save", ability: ABILITY_RU[breath.save], dc: breath.dc.value },
+                  { kind: "range", text: breath.area.size + " фт" }] : undefined}
+                effects={breath ? [{ kind: "damage", formula: breath.dice, type: breath.type }] : undefined}
                 selected={chosen} onTap={choose} control={control}/>;
             })}
           </div>

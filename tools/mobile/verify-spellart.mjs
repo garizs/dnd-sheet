@@ -84,7 +84,7 @@ assert.equal(paths.size,108);
 assert.equal(badges.count,108);
 assert.equal(badges.passed,108);
 assert.deepEqual(badges.viewport,referencePhone);
-assert.equal(badges.manifest.sha256,sha(JSON.stringify(JSON.parse(readFileSync("src/data/bg3-lock.json","utf8")))));
+assert.equal(badges.manifest.sha256,sha(JSON.stringify(JSON.parse(readFileSync("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json","utf8")))));
 const levels = new Set();
 for (const line of growth) {
   const [id, sid, level, active] = line.split("\t");

@@ -1,0 +1,18 @@
+{
+  // Types of the examples against the sources of the components next door, not against
+  // the installed package: a new component is not there yet.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@garizs/dnd-ui/*": ["../../../dnd-core/packages/ui/src/*"],
+      "@garizs/dnd-core/*": ["../../node_modules/@garizs/dnd-core/dist/*"],
+      "@tabler/icons-react": ["../../node_modules/@tabler/icons-react"],
+      "lucide-react": ["../../node_modules/lucide-react"],
+      "react": ["../../node_modules/@types/react"],
+      "react/*": ["../../node_modules/@types/react/*"],
+      "react-dom": ["../../node_modules/@types/react-dom"],
+      "react-dom/*": ["../../node_modules/@types/react-dom/*"]
+    }
+  },
+  "include": ["../../src/library/table"]
+}

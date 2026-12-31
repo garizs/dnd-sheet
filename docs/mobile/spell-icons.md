@@ -368,7 +368,7 @@
 | `greater-restoration` | Высшее восстановление | [Greater_Restoration_Icon.webp](https://bg3.wiki/wiki/File:Greater_Restoration_Icon.webp) | Кандидат | Снятие тяжёлого длительного эффекта |
 | `wrath-of-nature` | Гнев природы | [Wild_Magic_Vine_Growth_Icon.webp](https://bg3.wiki/wiki/File:Wild_Magic_Vine_Growth_Icon.webp) | Аналог | Природа атакует противника |
 | `far-step` | Далёкий шаг | [Wild_Magic_Teleport_barbarian_Icon.webp](https://bg3.wiki/wiki/File:Wild_Magic_Teleport_barbarian_Icon.webp) | Аналог | Серия телепортаций |
-| `arcane-hand` | Длань Бигби | [Grasping_Pull_Icon.webp](https://bg3.wiki/wiki/File:Grasping_Pull_Icon.webp) | Аналог | Силовая рука для захвата и перемещения |
+| `arcane-hand` | Длань Бигби | [Fast_Hands_Icon.webp](https://bg3.wiki/wiki/File:Fast_Hands_Icon.webp) | Аналог | Силовая рука для захвата и перемещения |
 | `tree-stride` | Древесный путь | [Land's_Stride_Advantage_Icon.webp](https://bg3.wiki/wiki/File:Land%27s_Stride_Advantage_Icon.webp) | Аналог | Переход между деревьями |
 | `contagion` | Заражение | [Contagion_Flesh_Rot_Icon.webp](https://bg3.wiki/wiki/File:Contagion_Flesh_Rot_Icon.webp) | Кандидат | Одна из болезней, общий знак до выбора |
 | `legend-lore` | Знание легенд | [Book_of_Ancient_Secrets_Icon.webp](https://bg3.wiki/wiki/File:Book_of_Ancient_Secrets_Icon.webp) | Аналог | Сведения о легендарном объекте |

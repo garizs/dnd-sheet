@@ -1,0 +1,770 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-purple-dragon-knight-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "yuan-ti-pureblood",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"purple-dragon-knight","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "piercer" }
+   },
+   "skills": ["athletics","animal-handling"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-thrown-weapon-fighting"],
+    "clan-crafter#0": ["leatherworkers-tools"],
+    "clan-crafter#1": ["infernal"],
+    "feat:piercer#0": ["str"]
+   },
+   "inventory": [{"uid":"greataxe","baseId":"greataxe","magicId":"berserker-axe","equipped":true,"attuned":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"breastplate","baseId":"breastplate","magicId":"armor-1","equipped":true},{"uid":"trident-of-fish-command","magicId":"trident-of-fish-command","equipped":true,"attuned":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true}],
+   "hp": { "current": 44, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+3 · 16 = base 15 + feat:piercer 1",
+    "dex": "+1 · 13",
+    "con": "+4 · 19 = base 14 + amulet-of-health 5",
+    "int": "+1 · 13 = base 12 + yuan-ti-pureblood 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + yuan-ti-pureblood 2"
+   },
+   "saves": { "str": "prof · 6 = str 3 + prof 3", "con": "prof · 7 = con 4 + prof 3" },
+   "skills": {
+    "animal-handling": "prof · 3 = wis 0 + prof 3",
+    "athletics": "prof · 6 = str 3 + prof 3",
+    "history": "prof · 4 = int 1 + prof 3",
+    "insight": "prof · 3 = wis 0 + prof 3"
+   },
+   "passive": "perception 10, insight 13, investigation 11",
+   "ac": "16 = armor-1 14 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = yuan-ti-pureblood 30",
+   "walk": 30,
+   "hpMax": "44 = fighter-5d10 24 + con×5 20",
+   "hp": "44/44",
+   "hitDice": "5d10",
+   "guard": { "immune": ["poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 3, weight 50.5/240",
+   "features": ["fighter-fighting-style","fighter-fighting-style-thrown-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","purple-dragon-knight-rallying-cry","fighter-martial-versatility"],
+   "traits": ["darkvision","yuan-ti-innate-spellcasting","yuan-ti-magic-resistance","poison-immunity"],
+   "feats": ["piercer"],
+   "profs": ["all-armor","leatherworkers-tools","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-history","skill-insight"],
+   "languages": ["abyssal","common","draconic","infernal"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "yuan-ti-innate-spellcasting:animal-friendship": "1/1 long",
+    "yuan-ti-innate-spellcasting:suggestion": "1/1 long"
+   },
+   "attacks": {
+    "greataxe": {
+     "hit": "7 = str 3 + prof 3 + weapon-magic 1",
+     "damage": "1d12+4 slashing = 1d12 greataxe, +3 str, +1 weapon-magic",
+     "crit": "20: 2d12+4",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "crossbow-heavy": {
+     "hit": "5 = dex 1 + prof 3 + ammunition-1 1",
+     "damage": "1d10+2 piercing = 1d10 crossbow-heavy, +1 dex, +1 ammunition-1",
+     "crit": "20: 2d10+2",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "trident-of-fish-command": { "hit": "6 = str 3 + prof 3", "damage": "1d6+3 piercing = 1d6 trident, +3 str", "crit": "20: 2d6+3", "at": "reach 5, range 20/60, str, magical" },
+    "unarmed": { "hit": "6 = str 3 + prof 3", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-thrown-weapon-fighting#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 5, 3; when free",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:yuan-ti-innate-spellcasting#0": "passive; says 3",
+    "trait:yuan-ti-magic-resistance#0": "passive",
+    "trait:poison-immunity#0": "passive",
+    "feat:piercer#0": "none; 1/turn; hit; when hit",
+    "feat:piercer#1": "none; hit; when hit"
+   },
+   "magic": {
+    "casting": {
+     "owner:yuan-ti-innate-spellcasting": { "ability": "cha", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:yuan-ti-innate-spellcasting": {
+      "poison-spray": "0 always; save con none; 2d12 poison",
+      "animal-friendship (own use)": "1 always; uses yuan-ti-innate-spellcasting:animal-friendship; save wis none",
+      "suggestion (own use)": "2 always concentration; uses yuan-ti-innate-spellcasting:suggestion; save wis none"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "44/44+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 10,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "13",
+    "attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","trident-of-fish-command marks [\"hurled\"]","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, yuan-ti-innate-spellcasting:animal-friendship +1, yuan-ti-innate-spellcasting:suggestion +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/44 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 14",
+    "left": { "yuan-ti-innate-spellcasting:animal-friendship": "0/1", "yuan-ti-innate-spellcasting:suggestion": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "44/44", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/greataxe/payment": "surge-attack-1-of-2", "attacks/crossbow-heavy/payment": "surge-attack-1-of-2" },
+   "cast concentration": {
+    "effects": ["suggestion slot 2 other 28800s concentration"],
+    "limits/attacks": "0 left",
+    "resources/yuan-ti-innate-spellcasting:suggestion": "0/1 long",
+    "attacks/greataxe/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:yuan-ti-innate-spellcasting:poison-spray","owner:yuan-ti-innate-spellcasting:animal-friendship (own use)"],
+    "magic/blocked/empty": ["owner:yuan-ti-innate-spellcasting:suggestion (own use)"],
+    "table/concentration": "suggestion 2",
+    "table/effects": ["concentration suggestion power 2 4800 rounds"],
+    "attacks/greataxe/payment": null,
+    "attacks/greataxe/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null
+   },
+   "cast highest": {
+    "effects": ["animal-friendship slot 1 other 86400s"],
+    "limits/attacks": "0 left",
+    "resources/yuan-ti-innate-spellcasting:animal-friendship": "0/1 long",
+    "attacks/greataxe/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:yuan-ti-innate-spellcasting:poison-spray","owner:yuan-ti-innate-spellcasting:suggestion (own use)"],
+    "magic/blocked/empty": ["owner:yuan-ti-innate-spellcasting:animal-friendship (own use)"],
+    "attacks/greataxe/payment": null,
+    "attacks/greataxe/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/greataxe/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "greataxe": ["row 20 +7 1d12+4 5ft 1d12+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +3 +1 1 2","1d12+4 slashing","card 9 12 +4 13 1d12+4 1d12 1d12 +3 +1 4","1d12+4 slashing; turn.once.feat:piercer +1"],
+    "crossbow-heavy": ["row 20 +5 1d10+2 100/400ft +1 1d10+2","d20+5; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +1 +3 1 2","1d10+2 piercing","card 8 10 +2 1d10+2 1d10 1d10 +1 2","1d10+2 piercing; turn.once.feat:piercer +1"],
+    "purple-dragon-knight-rallying-cry#0": ["row 5 60ft","card 5 3 60ft 128"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-purple-dragon-knight-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aarakocra",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"purple-dragon-knight","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "poisoner" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "polearm-master" }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-two-weapon-fighting"],
+    "purple-dragon-knight-royal-envoy#0": ["performance"],
+    "purple-dragon-knight-royal-envoy#1": [],
+    "cloistered-scholar#0": ["nature"],
+    "cloistered-scholar#1": ["orc","primordial"]
+   },
+   "inventory": [{"uid":"greatsword","baseId":"greatsword","magicId":"vorpal-sword","equipped":true,"attuned":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-2","equipped":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true}],
+   "hp": { "current": 92, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+8 · 27 = base 15 + asi-6 2 + belt-of-giant-strength-cloud 10",
+    "dex": "+2 · 15 = base 13 + aarakocra 2",
+    "con": "+2 · 14",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + aarakocra 1",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 12 = str 8 + prof 4", "con": "prof · 6 = con 2 + prof 4" },
+   "skills": {
+    "athletics": "prof · 12 = str 8 + prof 4",
+    "history": "prof · 5 = int 1 + prof 4",
+    "intimidation": "prof · 3 = cha -1 + prof 4",
+    "nature": "prof · 5 = int 1 + prof 4",
+    "performance": "prof · 3 = cha -1 + prof 4"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "18 = armor-2 16 + armor-magic 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = aarakocra 25",
+   "walk": 25,
+   "hpMax": "92 = fighter-11d10 70 + con×11 22",
+   "hp": "92/92",
+   "hitDice": "11d10",
+   "fight": "attacks 3",
+   "gear": "attuned 3, weight 64/405",
+   "features": ["fighter-fighting-style","fighter-fighting-style-two-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","purple-dragon-knight-rallying-cry","purple-dragon-knight-royal-envoy","purple-dragon-knight-inspiring-surge"],
+   "traits": ["aarakocra-flight","aarakocra-talons","aarakocra-languages"],
+   "feats": ["poisoner","polearm-master"],
+   "profs": ["all-armor","martial-weapons","poisoners-kit","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-history","skill-intimidation","skill-nature","skill-performance"],
+   "languages": ["common","orc","primordial"],
+   "warnings": ["choose:purple-dragon-knight-royal-envoy:1","noisy-armor"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "6h" },
+   "resources": { "second-wind": "1/1 short", "action-surge": "1/1 short", "indomitable": "1/1 long" },
+   "attacks": {
+    "greatsword": {
+     "hit": "15 = str 8 + prof 4 + weapon-magic 3",
+     "damage": "2d6+11 slashing = 2d6 greatsword, +8 str, +3 weapon-magic",
+     "crit": "20: 4d6+11",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-3"
+    },
+    "longbow": {
+     "hit": "8 = dex 2 + prof 4 + ammunition-2 2",
+     "damage": "1d8+4 piercing = 1d8 longbow, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d8+4",
+     "at": "range 150/600, dex, magical, arrow 20 +2",
+     "payment": "attack-1-of-3"
+    },
+    "unarmed": { "hit": "12 = str 8 + prof 4", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-two-weapon-fighting#0": "passive",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 11, 3; when free",
+    "purple-dragon-knight-royal-envoy#0": "passive",
+    "purple-dragon-knight-inspiring-surge#0": "none; range 60ft; stats 1; when free",
+    "trait:aarakocra-flight#0": "passive; stats 50ft",
+    "trait:aarakocra-talons#0": "passive; stats 1d4; says 1d4",
+    "trait:aarakocra-languages#0": "passive",
+    "feat:poisoner#0": "passive; stats 4; says 50",
+    "feat:poisoner#1": "bonus; damage 2d8 poison; con 14; for 1min; stats 14, 2d8",
+    "feat:polearm-master#0": "bonus; +1 attacks; stats 1d4; says 4",
+    "feat:polearm-master#1": "reaction"
+   },
+   "rolls": {
+    "disadvantage": { "chain-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "92/92+0",
+    "ac": 18,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 10,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "12",
+    "attacks": ["greatsword marks [\"enhanced\"]","greatsword base greatsword","greatsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/92 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "92/92", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/greatsword/payment": "surge-attack-1-of-3", "attacks/longbow/payment": "surge-attack-1-of-3" },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/greatsword/payment": "attack-2-of-3",
+    "attacks/longbow/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "greatsword": ["row 20 +15 2d6+11 5ft 2d6+11","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +15 30 +8 +4 +3 1 3","2d6+11 slashing","card 5 6 +11 21 2d6+11 2d6 2d6 10 +8 +3 11"],
+    "longbow": ["row 20 +8 1d8+4 150/600ft +2 1d8+4","d20+8; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +2 +4 1 3","1d8+4 piercing","card 6 8 +4 10 1d8+4 1d8 1d8 +2 4"],
+    "feat:poisoner#1": ["row 2d8 14 1min","2d8 poison note 14 2d8; turn.bonus","card 6 8 12 2d8 14 2d8 2d8 2d8"],
+    "feat:polearm-master#0": ["row 1d4","turn.bonus, turn.pool.left +1; notice 1"],
+    "feat:polearm-master#1": ["turn.reaction"],
+    "purple-dragon-knight-rallying-cry#0": ["row 11 60ft","card 11 3 60ft 128"],
+    "purple-dragon-knight-inspiring-surge#0": ["row 1 60ft","card 1 60ft 10 128 18"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-purple-dragon-knight-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar-mpmm",
+   "backgroundId": "courtier",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "raceBonusChoice": ["str","con"],
+   "classes": [{"classId":"fighter","level":20,"subclassId":"purple-dragon-knight","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "resilient" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "savage-attacker" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "sentinel" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "con": 2 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "shadow-touched" }
+   },
+   "skills": ["perception","survival"],
+   "languages": ["sylvan"],
+   "choices": {
+    "aasimar-mpmm": ["medium"],
+    "mpmm-celestial-revelation": ["mpmm-radiant-soul"],
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-unarmed-fighting"],
+    "purple-dragon-knight-royal-envoy#0": ["performance"],
+    "purple-dragon-knight-royal-envoy#1": ["persuasion"],
+    "courtier#0": ["undercommon","abyssal"],
+    "feat:resilient#0": ["cha"],
+    "feat:shadow-touched#0": ["int"]
+   },
+   "inventory": [{"uid":"halberd","baseId":"halberd","magicId":"weapon-1","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","magicId":"armor-3","equipped":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true}],
+   "hp": { "current": 159, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+9 · 29 = base 15 + aasimar-mpmm 2 + asi-6 2 + asi-12 1 + belt-of-giant-strength-hill 1 + belt-of-giant-strength-stone 2 + belt-of-giant-strength-storm 6",
+    "dex": "+1 · 13",
+    "con": "+4 · 18 = base 14 + aasimar-mpmm 1 + asi-12 1 + asi-16 2",
+    "int": "+1 · 13 = base 12 + feat:shadow-touched 1",
+    "wis": "+0 · 10",
+    "cha": "-1 · 9 = base 8 + feat:resilient 1"
+   },
+   "saves": { "str": "prof · 15 = str 9 + prof 6", "con": "prof · 10 = con 4 + prof 6", "cha": "prof · 5 = cha -1 + prof 6" },
+   "skills": {
+    "insight": "prof · 6 = wis 0 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "performance": "prof · 5 = cha -1 + prof 6",
+    "persuasion": "expert · 11 = cha -1 + expertise 12",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 16, insight 16, investigation 11",
+   "ac": "17 = armor-3 13 + dex 1 + armor-magic 3",
+   "initiative": "1 = dex 1",
+   "speed": "30 = aasimar-mpmm 30",
+   "walk": 30,
+   "hpMax": "159 = fighter-20d10 79 + con×20 80",
+   "hp": "159/159",
+   "hitDice": "20d10",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 4",
+   "gear": "attuned 3, weight 27.4/435",
+   "features": ["fighter-fighting-style","fighter-fighting-style-unarmed-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","purple-dragon-knight-rallying-cry","purple-dragon-knight-royal-envoy","purple-dragon-knight-inspiring-surge","purple-dragon-knight-bulwark","fighter-martial-versatility"],
+   "traits": ["darkvision","celestial-resistance","mpmm-healing-hands","light-bearer","mpmm-celestial-revelation","mpmm-radiant-soul"],
+   "feats": ["resilient","savage-attacker","sentinel","shadow-touched"],
+   "profs": ["all-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-insight","skill-perception","skill-performance","skill-persuasion","skill-survival"],
+   "expertise": ["persuasion"],
+   "languages": ["abyssal","common","sylvan","undercommon"],
+   "warnings": ["choose:feat:shadow-touched:1"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "feat:shadow-touched:invisibility": "1/1 long",
+    "mpmm-healing-hands": "1/1 long",
+    "mpmm-celestial-revelation": "1/1 long"
+   },
+   "attacks": {
+    "halberd": {
+     "hit": "16 = str 9 + prof 6 + weapon-magic 1",
+     "damage": "1d10+10 slashing = 1d10 halberd, +9 str, +1 weapon-magic",
+     "crit": "20: 2d10+10",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-4",
+     "riders": { "trait:mpmm-radiant-soul#1": "+ 6 radiant", "feat:savage-attacker#0": "card" }
+    },
+    "blowgun": {
+     "hit": "10 = dex 1 + prof 6 + ammunition-3 3",
+     "damage": "5 piercing = 1 blowgun, +1 dex, +3 ammunition-3",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3",
+     "payment": "attack-1-of-4",
+     "riders": { "trait:mpmm-radiant-soul#1": "+ 6 radiant" }
+    },
+    "unarmed": {
+     "hit": "15 = str 9 + prof 6",
+     "damage": "1d6+9 bludgeoning = 1d6 fighter-fighting-style-unarmed-fighting, +9 str",
+     "crit": "20: 2d6+9",
+     "at": "reach 5, str"
+    }
+   },
+   "acts": {
+    "fighter-fighting-style-unarmed-fighting#0": "passive; stats 1d6+9, 1d4; says 1d6 8 6 1d4",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 20, 3; when free",
+    "purple-dragon-knight-royal-envoy#0": "passive",
+    "purple-dragon-knight-inspiring-surge#0": "none; range 60ft; stats 2; when free",
+    "purple-dragon-knight-bulwark#0": "none; range 60ft; when save",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 6d4; range special; stats 6d4; says 4",
+    "trait:light-bearer#0": "passive",
+    "trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 30ft, 6",
+    "trait:mpmm-radiant-soul#1": "none; 1/turn; hit; damage 6 radiant; stats 6; when hit",
+    "trait:mpmm-radiant-soul#2": "bonus",
+    "feat:resilient#0": "passive; says +1 20",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit",
+    "feat:sentinel#0": "passive; says 0",
+    "feat:sentinel#1": "reaction",
+    "feat:shadow-touched#0": "passive; says +1 20 1"
+   },
+   "blocked": { "no-revelation": ["trait:mpmm-radiant-soul#1","trait:mpmm-radiant-soul#2"] },
+   "magic": {
+    "casting": {
+     "owner:light-bearer": { "ability": "cha", "dc": "13 = base 8 + prof 6 + cha -1", "attack": "5 = prof 6 + cha -1", "limits": "cantrips 0, up to 0" },
+     "owner:feat:shadow-touched": { "ability": "int", "dc": "15 = base 8 + prof 6 + int 1", "attack": "7 = prof 6 + int 1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "owner:feat:shadow-touched": { "invisibility (own use)": "2 always concentration; uses feat:shadow-touched:invisibility" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "159/159+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 16,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, feat:shadow-touched:invisibility +1, mpmm-healing-hands +1, mpmm-celestial-revelation +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/159 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 14",
+    "left": { "indomitable": "0/3", "feat:shadow-touched:invisibility": "0/1", "mpmm-healing-hands": "0/1", "mpmm-celestial-revelation": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "159/159", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/halberd/payment": "surge-attack-1-of-4", "attacks/blowgun/payment": "surge-attack-1-of-4" },
+   "revelation": { "otherSpeeds": "fly 30", "blocked/active": ["trait:mpmm-radiant-soul#0"], "table/labels": ["1","30"], "blocked/no-revelation": null },
+   "cast concentration": {
+    "effects": ["invisibility slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:light-bearer:light"],
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "table/concentration": "invisibility 2",
+    "table/effects": ["concentration invisibility power 2 600 rounds"],
+    "attacks/halberd/payment": null,
+    "attacks/halberd/riders": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/halberd/payment": "attack-2-of-4",
+    "attacks/blowgun/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:light-bearer:light","owner:feat:shadow-touched:invisibility (own use)"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "resources/mpmm-healing-hands": "0/1 long",
+    "resources/mpmm-celestial-revelation": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","trait:mpmm-healing-hands#0","trait:mpmm-radiant-soul#0"],
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"]
+   },
+   "wounded, next turn": { "hp": "63/159", "table/hp": "63/159+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+1; stats 1d10+1; price second-wind",
+    "resources/action-surge": null,
+    "acts/action-surge-1-use#0": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+2; stats 1d10+2; price second-wind",
+    "resources/mpmm-celestial-revelation": null,
+    "acts/purple-dragon-knight-rallying-cry#0": null,
+    "acts/trait:mpmm-radiant-soul#0": null,
+    "acts/trait:mpmm-radiant-soul#1": null,
+    "acts/trait:mpmm-radiant-soul#2": null,
+    "attacks/halberd/riders": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 3, 3; when free",
+    "acts/fighter-martial-versatility#0": null,
+    "acts/feat:resilient#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+4; stats 1d10+4; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 4, 3; when free",
+    "acts/trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 2d4; range special; stats 2d4; says 4",
+    "acts/trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 30ft, 2",
+    "acts/trait:mpmm-radiant-soul#1": "none; 1/turn; hit; damage 2 radiant; stats 2; when hit",
+    "attacks/halberd/hit": "12 = str 9 + prof 2 + weapon-magic 1",
+    "attacks/halberd/riders/trait:mpmm-radiant-soul#1": "+ 2 radiant",
+    "acts/extra-attack-1#0": null,
+    "attacks/halberd/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 5, 3; when free"
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+6; stats 1d10+6; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 6, 3; when free",
+    "acts/purple-dragon-knight-royal-envoy#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 7, 3; when free",
+    "acts/feat:savage-attacker#0": null,
+    "attacks/halberd/riders/feat:savage-attacker#0": null
+   },
+   "8": {
+    "hitDice": "8d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+8; stats 1d10+8; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 8, 3; when free",
+    "acts/trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 3d4; range special; stats 3d4; says 4",
+    "acts/trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 30ft, 3",
+    "acts/trait:mpmm-radiant-soul#1": "none; 1/turn; hit; damage 3 radiant; stats 3; when hit",
+    "attacks/halberd/hit": "13 = str 9 + prof 3 + weapon-magic 1",
+    "attacks/halberd/riders/trait:mpmm-radiant-soul#1": "+ 3 radiant",
+    "resources/indomitable": null,
+    "acts/indomitable-1-use#0": null
+   },
+   "9": {
+    "hitDice": "9d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+9; stats 1d10+9; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 9, 3; when free",
+    "acts/purple-dragon-knight-inspiring-surge#0": null
+   },
+   "10": {
+    "fight": "attacks 2",
+    "hitDice": "10d10",
+    "limits/attacks": "2 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+10; stats 1d10+10; price second-wind",
+    "acts/extra-attack-1#0": "passive; stats 2",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 10, 3; when free",
+    "attacks/halberd/payment": "attack-1-of-2",
+    "acts/extra-attack-2#0": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 11, 3; when free"
+   },
+   "12": {
+    "hitDice": "12d10",
+    "resources/indomitable": "1/1 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+12; stats 1d10+12; price second-wind",
+    "acts/indomitable-1-use#0": "none; indomitable 1; when save",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 12, 3; when free",
+    "acts/trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 4d4; range special; stats 4d4; says 4",
+    "acts/trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 30ft, 4",
+    "acts/trait:mpmm-radiant-soul#1": "none; 1/turn; hit; damage 4 radiant; stats 4; when hit",
+    "attacks/halberd/hit": "14 = str 9 + prof 4 + weapon-magic 1",
+    "attacks/halberd/riders/trait:mpmm-radiant-soul#1": "+ 4 radiant",
+    "acts/indomitable-2-uses#0": null
+   },
+   "13": {
+    "hitDice": "13d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+13; stats 1d10+13; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 13, 3; when free",
+    "acts/feat:sentinel#0": null,
+    "acts/feat:sentinel#1": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+14; stats 1d10+14; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 14, 3; when free",
+    "acts/purple-dragon-knight-bulwark#0": null
+   },
+   "15": {
+    "hitDice": "15d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+15; stats 1d10+15; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 15, 3; when free"
+   },
+   "16": {
+    "hitDice": "16d10",
+    "resources/action-surge": "1/1 short",
+    "resources/indomitable": "2/2 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+16; stats 1d10+16; price second-wind",
+    "acts/action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "acts/indomitable-2-uses#0": "none; indomitable 1; when save",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 16, 3; when free",
+    "acts/trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 5d4; range special; stats 5d4; says 4",
+    "acts/trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 30ft, 5",
+    "acts/trait:mpmm-radiant-soul#1": "none; 1/turn; hit; damage 5 radiant; stats 5; when hit",
+    "attacks/halberd/hit": "15 = str 9 + prof 5 + weapon-magic 1",
+    "attacks/halberd/riders/trait:mpmm-radiant-soul#1": "+ 5 radiant",
+    "acts/action-surge-2-uses#0": null,
+    "acts/indomitable-3-uses#0": null
+   },
+   "17": {
+    "hitDice": "17d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+17; stats 1d10+17; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 17, 3; when free",
+    "acts/purple-dragon-knight-inspiring-surge#0": "none; range 60ft; stats 1; when free"
+   },
+   "18": {
+    "hitDice": "18d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+18; stats 1d10+18; price second-wind",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 18, 3; when free",
+    "spells": ["owner:light-bearer 0/0 up to 0"],
+    "resources/feat:shadow-touched:invisibility": null,
+    "acts/feat:shadow-touched#0": null
+   },
+   "19": {
+    "fight": "attacks 3",
+    "hitDice": "19d10",
+    "limits/attacks": "3 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+19; stats 1d10+19; price second-wind",
+    "acts/extra-attack-2#0": "passive; stats 3",
+    "acts/purple-dragon-knight-rallying-cry#0": "none; range 60ft; stats 19, 3; when free",
+    "attacks/halberd/payment": "attack-1-of-3",
+    "acts/extra-attack-3#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "halberd": ["row +1 20 +16 1d10+10 10ft 1d10+10","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +16 31 +9 +6 1 4 6","card 6 7","1d10+10 slashing","card +1 8 10 +10 18 1d10+10 1d10 1d10 +9","1d10+10 slashing; turn.once.feat:savage-attacker +1"],
+    "blowgun": ["row 20 +10 5 25/100ft +3","d20+10; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +10 25 +1 +6 +3 1 4 6","5 piercing","card 5 +1 +3"],
+    "trait:mpmm-radiant-soul#0": ["row 30ft 1min 1","used.mpmm-celestial-revelation +1, turn.revelation.form mpmm-radiant-soul, turn.revelation.rounds +10, turn.bonus"],
+    "trait:mpmm-radiant-soul#2": ["card 7"],
+    "feat:sentinel#1": ["turn.reaction"],
+    "trait:mpmm-healing-hands#0": ["row 6d4 1","heal 6d4; used.mpmm-healing-hands +1, turn.action; notice 1/1 0/1","card 3 4 +0 18 6d4 6d4 +18hp"],
+    "purple-dragon-knight-bulwark#0": ["row 60ft","card 60ft 15 128"],
+    "purple-dragon-knight-rallying-cry#0": ["row 20 60ft","card 20 3 60ft 128"],
+    "purple-dragon-knight-inspiring-surge#0": ["row 2 60ft","card 2 60ft 10 128 18"]
+   },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "revelation": { "feature:trait:mpmm-radiant-soul": ["row 10rnd 30ft"] },
+   "wounded, next turn": { "screen": ["row 63 159 63/159"] },
+   "critical hit": {
+    "halberd": ["row +1 20 +16 1d10+10 10ft 1d10+10","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 20 +16 36 +9 +6 1 4 6","card 6 7","2d10+10 slashing crit","card +1 10 +10 30 2d10+10 2d10 2d10 2 20 +9","2d10+10 slashing crit; turn.once.feat:savage-attacker +1"]
+   },
+   "last hit points": {
+    "hits": ["card 159","card 0","hp.current +157","card 159 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 159 2 0 3","hp.current +3","card 159 2 5","hp.temp +3, vitals.tempSeconds +180","card 159 0 3 2","card 2 0","hp.current -3","card 159 156 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16"] }
+  }
+ }
+}

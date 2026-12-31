@@ -57,7 +57,7 @@ export const heroRun=(b,title,ids,hero,fn)=>collect(b,title,ids,hero,async h=>{
   // coordinates. Give each new step a deliberate tap, outside double-tap time.
   const wait=async()=>{await page.waitForTimeout(330);};
   const rest=async(long=false)=>{
-    await fight();await tap("Отдых");if(long) await tap(exact("Продолжительный",active()),"Продолжительный отдых");
+    await fight();await tap("Отдых");if(long) await tap(exact("Долгий",active()),"Долгий отдых");
   };
   const finish=async(key="rest")=>{
     await tap(match(/Завершить .*отдых/,active()),"Подтвердить отдых");

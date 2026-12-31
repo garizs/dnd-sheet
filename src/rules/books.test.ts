@@ -6,7 +6,7 @@ import { blankCharacter, type Character } from "./character";
 import { derive } from "./derive";
 import { formatDice } from "./dice";
 import { checkExpr, choiceKey, countAt, evalExpr } from "./effects";
-import { computeSpell } from "./spellcalc";
+import { castAt } from "../test/round";
 
 const make = (p: Partial<Character>): Character => ({ ...blankCharacter(), ...p });
 
@@ -72,9 +72,9 @@ describe("PHB content", () => {
       base: { str: 10, dex: 10, con: 12, int: 10, wis: 15, cha: 10 }, // WIS 16
       classes: [{ classId: "cleric", subclassId: "light", level: 8, hpRolls: [] }],
     });
-    const s = derive(c);
-    const r = computeSpell(catalog.spells["sacred-flame"], c, s, { classId: "cleric" });
-    expect(formatDice(r.effects[0].expr)).toBe("2к8 + 3");
+    const r = castAt(c,"sacred-flame",0);
+    expect(r.damage).toMatchObject([{count:2,sides:8}]);
+    expect(r.target.hp).toEqual(91);
   });
 
   it("variant human: replaces +1 to all, two chosen +1, skill, feat Tough", () => {
@@ -117,7 +117,7 @@ describe("PHB content", () => {
       base: { str: 12, dex: 16, con: 12, int: 10, wis: 14, cha: 10 }, // STR 13, DEX 17
       classes: [{ classId: "monk", subclassId: null, level: 5, hpRolls: [] }],
     });
-    const unarmed = (c: Character) => derive(c).attacks.find((a) => a.uid === "unarmed")!;
+    const unarmed = (c: Character) => derive(c).attacks.find((a) => a.unarmed)!;
     expect(formatDice(unarmed(monk).damage)).toBe("1к6 + 3");
     expect(unarmed(monk).toHit.value).toBe(3 + 3);
     monk.inventory = [{ uid: "s", baseId: "shield", magicId: null, custom: null, qty: 1, equipped: true, attuned: false }];

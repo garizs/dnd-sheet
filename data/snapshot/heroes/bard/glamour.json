@@ -1,0 +1,1032 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "bard-glamour-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-weapon-training",
+   "backgroundId": "soldier",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["dex","con"],
+   "classes": [{"classId":"bard","level":5,"subclassId":"glamour","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "crossbow-expert" }
+   },
+   "skills": ["performance","persuasion","religion"],
+   "expertise": ["intimidation","religion"],
+   "languages": ["gnomish"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["intimidation","religion"],
+    "bard-starting-tools#0": ["lute","lyre","pan-flute"],
+    "soldier#0": ["playing-card-set"]
+   },
+   "spells": {
+    "bard": ["blade-ward","dancing-lights","friends","tongues","blindness-deafness","calm-emotions","cloud-of-daggers","crown-of-madness","detect-thoughts","enthrall","hold-person"]
+   },
+   "inventory": [{"uid":"club","baseId":"club","magicId":"weapon-1","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"padded-armor","baseId":"padded-armor","equipped":true},{"uid":"dagger","baseId":"dagger","equipped":true,"offHand":true},{"uid":"mace-of-terror","magicId":"mace-of-terror","equipped":true,"attuned":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + half-elf 2"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "checks": {
+    "str": "0 = str -1 + jack-of-all-trades 1",
+    "dex": "3 = dex 2 + jack-of-all-trades 1",
+    "con": "3 = con 2 + jack-of-all-trades 1",
+    "int": "1 = int 0 + jack-of-all-trades 1",
+    "wis": "2 = wis 1 + jack-of-all-trades 1",
+    "cha": "4 = cha 3 + jack-of-all-trades 1"
+   },
+   "skills": {
+    "acrobatics": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "animal-handling": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "arcana": "half · 1 = int 0 + jack-of-all-trades 1",
+    "athletics": "prof · 2 = str -1 + prof 3",
+    "deception": "half · 4 = cha 3 + jack-of-all-trades 1",
+    "history": "half · 1 = int 0 + jack-of-all-trades 1",
+    "insight": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "intimidation": "expert · 9 = cha 3 + expertise 6",
+    "investigation": "half · 1 = int 0 + jack-of-all-trades 1",
+    "medicine": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "nature": "half · 1 = int 0 + jack-of-all-trades 1",
+    "perception": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "performance": "prof · 6 = cha 3 + prof 3",
+    "persuasion": "prof · 6 = cha 3 + prof 3",
+    "religion": "expert · 6 = int 0 + expertise 6",
+    "sleight-of-hand": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "stealth": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "survival": "half · 2 = wis 1 + jack-of-all-trades 1"
+   },
+   "passive": "perception 12, insight 12, investigation 11",
+   "ac": "13 = padded-armor 11 + dex 2",
+   "initiative": "3 = dex 2 + jack-of-all-trades 1",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "40 = bard-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 23.5/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","glamour-mantle-of-inspiration","glamour-enthralling-performance","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["darkvision","fey-ancestry","elf-weapon-training"],
+   "feats": ["crossbow-expert"],
+   "profs": ["hand-crossbows","land-vehicles","light-armor","longbows","longswords","lute","lyre","pan-flute","playing-card-set","rapiers","saving-throw-cha","saving-throw-dex","shortbows","shortswords","simple-weapons","skill-athletics","skill-intimidation","skill-performance","skill-persuasion","skill-religion"],
+   "expertise": ["intimidation","religion"],
+   "languages": ["common","elvish","gnomish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h", "mantle": 8 },
+   "resources": { "bardic-inspiration": "3/3 d8 short", "glamour-enthralling-performance": "1/1 short" },
+   "attacks": {
+    "club": {
+     "hit": "3 = str -1 + prof 3 + weapon-magic 1",
+     "damage": "1d4 bludgeoning = 1d4 club, -1 str, +1 weapon-magic",
+     "crit": "20: 2d4",
+     "at": "reach 5, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "5 = dex 2 + prof 3",
+     "damage": "1d8+2 piercing = 1d8 crossbow-light, +2 dex",
+     "crit": "20: 2d8+2",
+     "at": "range 80/320, dex, crossbow-bolt 20"
+    },
+    "dagger": { "hit": "5 = dex 2 + prof 3", "damage": "1d4 piercing", "crit": "20: 2d4", "at": "reach 5, range 20/60, dex, off-hand" },
+    "mace-of-terror": { "hit": "2 = str -1 + prof 3", "damage": "1d6-1 bludgeoning = 1d6 mace, -1 str", "crit": "20: 2d6-1", "at": "reach 5, str, magical" },
+    "oathbow": { "hit": "5 = dex 2 + prof 3", "damage": "1d8+2 piercing = 1d8 longbow, +2 dex", "crit": "20: 2d8+2", "at": "range 150/600, dex, magical" },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +1",
+    "song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "bard-expertise-1#0": "passive",
+    "bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "font-of-inspiration#0": "passive",
+    "glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 8; range 60ft; stats 8, 3",
+    "glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 14; range 60ft; for 1h; stats 14, 3; when free",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "feat:crossbow-expert#0": "passive; says 5ft",
+    "feat:crossbow-expert#1": "bonus"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 3, known 8, up to 3" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "bard": {
+      "blade-ward": "0",
+      "dancing-lights": "0 concentration",
+      "friends": "0 concentration",
+      "blindness-deafness": "2; save con none",
+      "calm-emotions": "2 concentration; save cha none",
+      "cloud-of-daggers": "2 concentration; 4d4 slashing; slot 3: 6d4 slashing",
+      "crown-of-madness": "2 concentration; save wis none",
+      "detect-thoughts": "2 concentration; save wis other",
+      "enthrall": "2; save wis none",
+      "hold-person": "2 concentration; save wis none",
+      "tongues": "3"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 13,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["club marks [\"enhanced\"]","club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","dagger base dagger","dagger ability dex","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +3, glamour-enthralling-performance +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/2",
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "2/3 d8 short", "blocked/bonus-spent": ["every bonus"] },
+   "cast concentration": {
+    "effects": ["calm-emotions slot 2 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 2/3 2/2",
+    "table/concentration": "calm-emotions 2",
+    "table/effects": ["concentration calm-emotions power 2 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["tongues slot 3 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/other hand": ["dagger 1d4"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "glamour-mantle-of-inspiration#0": ["row 8 60ft 1","card 8 3 60ft 1 1/3","card 8 3 60ft 1 2 2/3","card 1 8 3 60ft 3/3 11 5 10 14 15","used.bardic-inspiration +1, turn.bonus","card 8","card 1 8 3 60ft 2/3 11 5 10 14 15"],
+    "feat:crossbow-expert#1": ["turn.bonus"],
+    "club": ["row +1 20 +3 1d4 5ft 1d4","d20+3; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:club +1","card +1 15 20 +3 18 -1","1d4 bludgeoning","card +1 3 4 1d4 1d4 1d4"],
+    "glamour-enthralling-performance#0": ["row 14 60ft 1h 1","used.glamour-enthralling-performance +1; notice 1/1 0/1 14"],
+    "spell:tongues": ["row 3","card 1day 1h 289","slotsUsed.2 +1, turn.action, effects.tongues.id tongues, effects.tongues.slot +3, effects.tongues.remaining +3600, effects.tongues.concentration false, effects.tongues.target other","slotsUsed.2 +1, concentration tongues, turn.action, concentrationSlot +3"],
+    "spell:blindness-deafness": ["row 2 30ft","card 1day 30ft 1min 14 8 3 2 219 3/3 2/2","slotsUsed.1 +1, turn.action, effects.blindness-deafness.id blindness-deafness, effects.blindness-deafness.slot +2, effects.blindness-deafness.remaining +60, effects.blindness-deafness.concentration false, effects.blindness-deafness.target other","slotsUsed.1 +1, concentration blindness-deafness, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action, effects.blindness-deafness.id blindness-deafness, effects.blindness-deafness.slot +3, effects.blindness-deafness.remaining +60, effects.blindness-deafness.concentration false, effects.blindness-deafness.target other","slotsUsed.2 +1, concentration blindness-deafness, turn.action, concentrationSlot +3"],
+    "spell:calm-emotions": ["row 2 60ft","card 1day 20ft 60ft 1min 14 8 3 285 3/3 2/2","slotsUsed.1 +1, concentration calm-emotions, concentrationSlot +2, turn.action, effects.calm-emotions.id calm-emotions, effects.calm-emotions.slot +2, effects.calm-emotions.remaining +60, effects.calm-emotions.concentration, effects.calm-emotions.target other","slotsUsed.1 +1, concentration calm-emotions, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration calm-emotions, concentrationSlot +3, turn.action, effects.calm-emotions.id calm-emotions, effects.calm-emotions.slot +3, effects.calm-emotions.remaining +60, effects.calm-emotions.concentration, effects.calm-emotions.target other","slotsUsed.2 +1, concentration calm-emotions, concentrationSlot +3, turn.action"],
+    "spell:cloud-of-daggers": ["row 2 4d4 60ft","card 1day 4d4 4 16 5ft 60ft 1min 4d4 10 4d4 4d4 2 2d4 244 4d4 4d4 3/3 2/2","4d4 slashing note 4d4","card 3 4 12 4d4 4d4 4d4 4d4","card 1day 6d4 6 24 5ft 60ft 1min 6d4 15 6d4 4d4 2 2d4 244 6d4 6d4 3/3 2/2","slotsUsed.1 +1, concentration cloud-of-daggers, concentrationSlot +2, turn.action, effects.cloud-of-daggers.id cloud-of-daggers, effects.cloud-of-daggers.slot +2, effects.cloud-of-daggers.remaining +60, effects.cloud-of-daggers.concentration, effects.cloud-of-daggers.target other","slotsUsed.1 +1, concentration cloud-of-daggers, concentrationSlot +2, turn.action","6d4 slashing note 6d4","card 3 4 18 6d4 6d4 6d4 6d4","slotsUsed.2 +1, concentration cloud-of-daggers, concentrationSlot +3, turn.action, effects.cloud-of-daggers.id cloud-of-daggers, effects.cloud-of-daggers.slot +3, effects.cloud-of-daggers.remaining +60, effects.cloud-of-daggers.concentration, effects.cloud-of-daggers.target other","slotsUsed.2 +1, concentration cloud-of-daggers, concentrationSlot +3, turn.action"],
+    "spell:crown-of-madness": ["row 2 120ft","card 1day 120ft 1min 14 8 3 233 3/3 2/2","slotsUsed.1 +1, concentration crown-of-madness, concentrationSlot +2, turn.action, effects.crown-of-madness.id crown-of-madness, effects.crown-of-madness.slot +2, effects.crown-of-madness.remaining +60, effects.crown-of-madness.concentration, effects.crown-of-madness.target other","slotsUsed.1 +1, concentration crown-of-madness, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration crown-of-madness, concentrationSlot +3, turn.action, effects.crown-of-madness.id crown-of-madness, effects.crown-of-madness.slot +3, effects.crown-of-madness.remaining +60, effects.crown-of-madness.concentration, effects.crown-of-madness.target other","slotsUsed.2 +1, concentration crown-of-madness, concentrationSlot +3, turn.action"],
+    "spell:detect-thoughts": ["row 2","card 1day 1min 14 8 3 30ft 2ft 2 245 3/3 2/2","slotsUsed.1 +1, concentration detect-thoughts, concentrationSlot +2, turn.action, effects.detect-thoughts.id detect-thoughts, effects.detect-thoughts.slot +2, effects.detect-thoughts.remaining +60, effects.detect-thoughts.concentration, effects.detect-thoughts.target self","slotsUsed.1 +1, concentration detect-thoughts, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration detect-thoughts, concentrationSlot +3, turn.action, effects.detect-thoughts.id detect-thoughts, effects.detect-thoughts.slot +3, effects.detect-thoughts.remaining +60, effects.detect-thoughts.concentration, effects.detect-thoughts.target self","slotsUsed.2 +1, concentration detect-thoughts, concentrationSlot +3, turn.action"],
+    "spell:enthrall": ["row 2 60ft","card 1day 60ft 1min 14 8 3 273 3/3 2/2","slotsUsed.1 +1, turn.action, effects.enthrall.id enthrall, effects.enthrall.slot +2, effects.enthrall.remaining +60, effects.enthrall.concentration false, effects.enthrall.target other","slotsUsed.1 +1, concentration enthrall, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action, effects.enthrall.id enthrall, effects.enthrall.slot +3, effects.enthrall.remaining +60, effects.enthrall.concentration false, effects.enthrall.target other","slotsUsed.2 +1, concentration enthrall, turn.action, concentrationSlot +3"],
+    "spell:hold-person": ["row 2 60ft","card 1day 60ft 1min 14 8 3 2 30ft 284 3/3 2/2","slotsUsed.1 +1, concentration hold-person, concentrationSlot +2, turn.action, effects.hold-person.id hold-person, effects.hold-person.slot +2, effects.hold-person.remaining +60, effects.hold-person.concentration, effects.hold-person.target other","slotsUsed.1 +1, concentration hold-person, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration hold-person, concentrationSlot +3, turn.action, effects.hold-person.id hold-person, effects.hold-person.slot +3, effects.hold-person.remaining +60, effects.hold-person.concentration, effects.hold-person.target other","slotsUsed.2 +1, concentration hold-person, concentrationSlot +3, turn.action"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "bard-glamour-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-orc",
+   "backgroundId": "urban-bounty-hunter",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":11,"subclassId":"glamour","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "orcish-fury" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["sleight-of-hand","stealth","acrobatics"],
+   "expertise": ["sleight-of-hand","intimidation","stealth","acrobatics"],
+   "choices": {
+    "bard-expertise-1": ["sleight-of-hand","intimidation"],
+    "bard-expertise-2": ["stealth","acrobatics"],
+    "magical-secrets-1": ["aura-of-vitality","banishing-smite"],
+    "bard-starting-tools#0": ["shawm","viol","bagpipes"],
+    "urban-bounty-hunter#0": ["deception","insight"],
+    "urban-bounty-hunter#1": ["thieves-tools","dice-set"],
+    "feat:orcish-fury#0": ["con"]
+   },
+   "spells": {
+    "bard": ["light","mage-hand","mending","message","knock","locate-animals-or-plants","locate-object","mirror-image","phantasmal-force","shatter","silence","suggestion","warding-wind","zone-of-truth","command","comprehend-languages","dissonant-whispers"]
+   },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","magicId":"weapon-2","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-1","equipped":true},{"uid":"ring-of-protection","magicId":"ring-of-protection","equipped":true,"attuned":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+0 · 10 = base 8 + half-orc 2",
+    "dex": "+2 · 14",
+    "con": "+2 · 15 = base 13 + half-orc 1 + feat:orcish-fury 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + asi-8 2"
+   },
+   "saves": {
+    "str": "2 = str 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "dex": "prof · 8 = dex 2 + prof 4 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "con": "4 = con 2 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "int": "2 = int 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "wis": "3 = wis 1 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "cha": "prof · 9 = cha 3 + prof 4 + ring-of-protection 1 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "2 = base 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "3 = str 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "dex": "5 = dex 2 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "con": "5 = con 2 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "int": "3 = int 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "wis": "4 = wis 1 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "cha": "6 = cha 3 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "expert · 11 = dex 2 + expertise 8 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "half · 4 = wis 1 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "arcana": "half · 3 = int 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "athletics": "half · 3 = str 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "deception": "prof · 8 = cha 3 + prof 4 + stone-of-good-luck-luckstone 1",
+    "history": "half · 3 = int 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "insight": "prof · 6 = wis 1 + prof 4 + stone-of-good-luck-luckstone 1",
+    "intimidation": "expert · 12 = cha 3 + expertise 8 + stone-of-good-luck-luckstone 1",
+    "investigation": "half · 3 = int 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "medicine": "half · 4 = wis 1 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "nature": "half · 3 = int 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "perception": "half · 4 = wis 1 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "performance": "half · 6 = cha 3 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "persuasion": "half · 6 = cha 3 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "religion": "half · 3 = int 0 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "expert · 11 = dex 2 + expertise 8 + stone-of-good-luck-luckstone 1",
+    "stealth": "expert · 11 = dex 2 + expertise 8 + stone-of-good-luck-luckstone 1",
+    "survival": "half · 4 = wis 1 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 14, insight 16, investigation 13",
+   "ac": "16 = armor-1 12 + dex 2 + armor-magic 1 + ring-of-protection 1",
+   "initiative": "5 = dex 2 + jack-of-all-trades 2 + stone-of-good-luck-luckstone 1",
+   "speed": "30 = half-orc 30",
+   "walk": 30,
+   "hpMax": "80 = bard-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 26.25/150",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","glamour-mantle-of-inspiration","glamour-enthralling-performance","glamour-mantle-of-majesty"],
+   "traits": ["darkvision","savage-attacks","relentless-endurance","menacing"],
+   "feats": ["orcish-fury"],
+   "profs": ["bagpipes","dice-set","hand-crossbows","light-armor","longswords","rapiers","saving-throw-cha","saving-throw-dex","shawm","shortswords","simple-weapons","skill-acrobatics","skill-deception","skill-insight","skill-intimidation","skill-sleight-of-hand","skill-stealth","thieves-tools","viol"],
+   "expertise": ["acrobatics","intimidation","sleight-of-hand","stealth"],
+   "languages": ["common","orc"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h", "mantle": 11 },
+   "resources": {
+    "bardic-inspiration": "3/3 d10 short",
+    "glamour-enthralling-performance": "1/1 short",
+    "glamour-mantle-of-majesty": "1/1 long",
+    "orcish-fury": "1/1 short",
+    "relentless-endurance": "1/1 long"
+   },
+   "attacks": {
+    "greatclub": {
+     "hit": "6 = str 0 + prof 4 + weapon-magic 2",
+     "damage": "1d8+2 bludgeoning = 1d8 greatclub, +2 weapon-magic",
+     "crit": "20: 2d8+2",
+     "at": "reach 5, str, magical",
+     "riders": { "trait:savage-attacks#0": "card", "feat:orcish-fury#0": "card" }
+    },
+    "dart": {
+     "hit": "6 = dex 2 + prof 4",
+     "damage": "1d4+2 piercing = 1d4 dart, +2 dex",
+     "crit": "20: 2d4+2",
+     "at": "range 20/60, dex",
+     "riders": { "feat:orcish-fury#0": "card" }
+    },
+    "scimitar-of-speed": {
+     "hit": "4 = dex 2 + weapon-magic 2",
+     "damage": "1d6+4 slashing = 1d6 scimitar, +2 dex, +2 weapon-magic",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, dex, magical, unproficient"
+    },
+    "unarmed": { "hit": "4 = str 0 + prof 4", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +2",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "magical-secrets-1#0": "passive",
+    "glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 11; range 60ft; stats 11, 3",
+    "glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 15; range 60ft; for 1h; stats 15, 3; when free",
+    "glamour-mantle-of-majesty#0": "bonus; glamour-mantle-of-majesty 1; 1/turn; for 1min",
+    "glamour-mantle-of-majesty#1": "bonus; wis 15; range 60ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:savage-attacks#0": "none; hit-melee-weapon; when hit",
+    "trait:relentless-endurance#0": "none; relentless-endurance 1; says 1hp; when free",
+    "trait:menacing#0": "passive",
+    "feat:orcish-fury#0": "none; orcish-fury 1; hit-weapon; says +1 20; when hit",
+    "feat:orcish-fury#1": "reaction"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "15 = base 8 + prof 4 + cha 3", "attack": "7 = prof 4 + cha 3", "limits": "cantrips 4, known 13, up to 6" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "bard": {
+      "light": "0; save dex none",
+      "mage-hand": "0",
+      "mending": "0",
+      "message": "0",
+      "command": "1; save wis none",
+      "comprehend-languages": "1 ritual",
+      "dissonant-whispers": "1; save wis half; 3d6 psychic; slot 6: save wis half; 8d6 psychic",
+      "knock": "2",
+      "locate-animals-or-plants": "2 ritual",
+      "locate-object": "2 concentration",
+      "mirror-image": "2",
+      "phantasmal-force": "2 concentration; save int none; later 1d6 psychic",
+      "shatter": "2; save con half; 3d8 thunder; slot 6: save con half; 7d8 thunder",
+      "silence": "2 concentration ritual",
+      "suggestion": "2 concentration; save wis none",
+      "warding-wind": "2 concentration",
+      "zone-of-truth": "2; save cha other",
+      "aura-of-vitality": "3 always concentration; heal 2d6",
+      "banishing-smite": "5 always concentration; rider 5d10 force"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 14,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","dart base dart","dart ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +3, glamour-enthralling-performance +1, glamour-mantle-of-majesty +1, orcish-fury +1, relentless-endurance +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "glamour-mantle-of-majesty": "0/1", "relentless-endurance": "0/1" },
+    "ended": ["locate-object","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["locate-object","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "2/3 d10 short", "blocked/bonus-spent": ["every bonus"], "magic/blocked/bonus-spent": ["bard:banishing-smite"] },
+   "cast concentration": {
+    "effects": ["locate-object slot 2 self 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action","bard:mending"],
+    "magic/blocked/one-spell-per-turn": ["bard:banishing-smite"],
+    "table/slots": "4/4 2/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "locate-object 2",
+    "table/effects": ["locate-object power 2 100 rounds","concentration locate-object power 2 100 rounds"],
+    "attacks/greatclub/riders": null,
+    "attacks/dart/riders": null
+   },
+   "cast highest": {
+    "effects": ["zone-of-truth slot 2 other 600s"],
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action","bard:mending"],
+    "magic/blocked/one-spell-per-turn": ["bard:banishing-smite"],
+    "table/slots": "4/4 2/3 3/3 3/3 2/2 1/1",
+    "attacks/greatclub/riders": null,
+    "attacks/dart/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:mending"],
+    "attacks/greatclub/riders": null,
+    "attacks/dart/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "glamour-mantle-of-inspiration#0": ["row 11 60ft 1","card 11 3 60ft 1 1/3","card 11 3 60ft 1 2 2/3","card 1 11 3 60ft 3/3 5 8 10 14 15","used.bardic-inspiration +1, turn.bonus","card 11","card 1 11 3 60ft 2/3 5 8 10 14 15"],
+    "glamour-mantle-of-majesty#0": ["row 1min 1","used.glamour-mantle-of-majesty +1, turn.bonus, turn.once.glamour-mantle-of-majesty +1; notice 1/1 0/1"],
+    "glamour-mantle-of-majesty#1": ["row 15 60ft","turn.bonus; notice 15"],
+    "feat:orcish-fury#1": ["turn.reaction"],
+    "greatclub": ["row +2 20 +6 1d8+2 5ft 1d8+2","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +6 21 +0 +4 1","1d8+2 bludgeoning","card +2 6 8 1d8+2 1d8 1d8 2","1d8+2 bludgeoning; used.orcish-fury +1"],
+    "glamour-enthralling-performance#0": ["row 15 60ft 1h 1","used.glamour-enthralling-performance +1; notice 1/1 0/1 15"],
+    "trait:relentless-endurance#0": ["row 1","used.relentless-endurance +1; notice 1/1 0/1"],
+    "spell:knock": ["row 2 60ft","card 1day 60ft 10min 300ft 252 3/3 2/2 1/1","slotsUsed.1 +1, turn.action","slotsUsed.1 +1, concentration knock, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action","slotsUsed.3 +1, turn.action","slotsUsed.4 +1, turn.action","slotsUsed.5 +1, turn.action"],
+    "spell:locate-animals-or-plants": ["row 2","card 1day 10min 5 259 3/3 2/2 1/1","slotsUsed.1 +1, turn.action","slotsUsed.1 +1, concentration locate-animals-or-plants, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action","slotsUsed.3 +1, turn.action","slotsUsed.4 +1, turn.action","slotsUsed.5 +1, turn.action"],
+    "spell:locate-object": ["row 2","card 1day 10min 1 000ft 30ft 259 3/3 2/2 1/1","slotsUsed.1 +1, concentration locate-object, concentrationSlot +2, turn.action, effects.locate-object.id locate-object, effects.locate-object.slot +2, effects.locate-object.remaining +600, effects.locate-object.concentration, effects.locate-object.target self","slotsUsed.1 +1, concentration locate-object, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration locate-object, concentrationSlot +3, turn.action, effects.locate-object.id locate-object, effects.locate-object.slot +3, effects.locate-object.remaining +600, effects.locate-object.concentration, effects.locate-object.target self","slotsUsed.3 +1, concentration locate-object, concentrationSlot +4, turn.action, effects.locate-object.id locate-object, effects.locate-object.slot +4, effects.locate-object.remaining +600, effects.locate-object.concentration, effects.locate-object.target self","slotsUsed.4 +1, concentration locate-object, concentrationSlot +5, turn.action, effects.locate-object.id locate-object, effects.locate-object.slot +5, effects.locate-object.remaining +600, effects.locate-object.concentration, effects.locate-object.target self","slotsUsed.5 +1, concentration locate-object, concentrationSlot +6, turn.action, effects.locate-object.id locate-object, effects.locate-object.slot +6, effects.locate-object.remaining +600, effects.locate-object.concentration, effects.locate-object.target self"],
+    "spell:mirror-image": ["row 2","card 1day 1min 20 6 8 11 10 252 3/3 2/2 1/1","slotsUsed.1 +1, turn.action, effects.mirror-image.id mirror-image, effects.mirror-image.slot +2, effects.mirror-image.remaining +60, effects.mirror-image.concentration false, effects.mirror-image.target self","slotsUsed.1 +1, concentration mirror-image, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action, effects.mirror-image.id mirror-image, effects.mirror-image.slot +3, effects.mirror-image.remaining +60, effects.mirror-image.concentration false, effects.mirror-image.target self","slotsUsed.3 +1, turn.action, effects.mirror-image.id mirror-image, effects.mirror-image.slot +4, effects.mirror-image.remaining +60, effects.mirror-image.concentration false, effects.mirror-image.target self","slotsUsed.4 +1, turn.action, effects.mirror-image.id mirror-image, effects.mirror-image.slot +5, effects.mirror-image.remaining +60, effects.mirror-image.concentration false, effects.mirror-image.target self","slotsUsed.5 +1, turn.action, effects.mirror-image.id mirror-image, effects.mirror-image.slot +6, effects.mirror-image.remaining +60, effects.mirror-image.concentration false, effects.mirror-image.target self"],
+    "spell:phantasmal-force": ["row 2 1d6 60ft 15","card 1day 1d6 1 6 60ft 1min 15 8 4 3 1d6 3,5 1d6 10ft 1d6 5ft 217 1d6 1d6 3/3 2/2 1/1","1d6 psychic note 1d6","card 5 6 1d6 1d6 1d6 1d6","slotsUsed.1 +1, concentration phantasmal-force, concentrationSlot +2, turn.action, effects.phantasmal-force.id phantasmal-force, effects.phantasmal-force.slot +2, effects.phantasmal-force.remaining +60, effects.phantasmal-force.concentration, effects.phantasmal-force.target other","slotsUsed.1 +1, concentration phantasmal-force, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration phantasmal-force, concentrationSlot +3, turn.action, effects.phantasmal-force.id phantasmal-force, effects.phantasmal-force.slot +3, effects.phantasmal-force.remaining +60, effects.phantasmal-force.concentration, effects.phantasmal-force.target other","slotsUsed.3 +1, concentration phantasmal-force, concentrationSlot +4, turn.action, effects.phantasmal-force.id phantasmal-force, effects.phantasmal-force.slot +4, effects.phantasmal-force.remaining +60, effects.phantasmal-force.concentration, effects.phantasmal-force.target other","slotsUsed.4 +1, concentration phantasmal-force, concentrationSlot +5, turn.action, effects.phantasmal-force.id phantasmal-force, effects.phantasmal-force.slot +5, effects.phantasmal-force.remaining +60, effects.phantasmal-force.concentration, effects.phantasmal-force.target other"],
+    "spell:shatter": ["row 2 3d8 60ft 15","card 1day 3d8 3 24 10ft 60ft 15 8 4 3d8 13,5 3d8 3d8 1d8 2 223 3d8 3d8 3/3 2/2 1/1 3d8","3d8 thunder note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","card 1day 4d8 4 32 10ft 60ft 15 8 3 4d8 18 4d8 3d8 1d8 2 223 4d8 4d8 3/3 2/2 1/1 4d8","card 1day 5d8 5 40 10ft 60ft 15 8 4 3 5d8 22,5 5d8 3d8 1d8 2 223 5d8 5d8 3/3 2/2 1/1 5d8","card 1day 6d8 6 48 10ft 60ft 15 8 4 3 6d8 27 6d8 3d8 1d8 2 223 6d8 6d8 3/3 2/2 1/1 6d8","card 1day 7d8 7 56 10ft 60ft 15 8 4 3 7d8 31,5 7d8 3d8 1d8 2 223 7d8 7d8 3/3 2/2 1/1 7d8","3d8 thunder says 9 note 15; slotsUsed.1 +1, turn.action","card 6 8 18 9 3d8 15 3d8 3d8","card 1day 4d8 4 32 10ft 60ft 15 8 3 4d8 18 4d8 3d8 1d8 2 223 4d8 4d8 3/3 2/2 1/1","card 1day 5d8 5 40 10ft 60ft 15 8 4 3 5d8 22,5 5d8 3d8 1d8 2 223 5d8 5d8 3/3 2/2 1/1","card 1day 6d8 6 48 10ft 60ft 15 8 4 3 6d8 27 6d8 3d8 1d8 2 223 6d8 6d8 3/3 2/2 1/1","card 1day 7d8 7 56 10ft 60ft 15 8 4 3 7d8 31,5 7d8 3d8 1d8 2 223 7d8 7d8 3/3 2/2 1/1","slotsUsed.1 +1, concentration shatter, turn.action, concentrationSlot +2","4d8 thunder note 4d8","card 6 8 24 4d8 4d8 4d8 4d8","4d8 thunder says 12 note 15; slotsUsed.2 +1, turn.action","card 6 8 24 12 4d8 15 4d8 4d8","5d8 thunder note 5d8","card 6 8 30 5d8 5d8 5d8 5d8","5d8 thunder says 15 note 15; slotsUsed.3 +1, turn.action","card 6 8 30 15 5d8 5d8 5d8","6d8 thunder note 6d8","card 6 8 36 6d8 6d8 6d8 6d8"],
+    "spell:silence": ["row 2 120ft","card 1day 20ft 120ft 10min 283 3/3 2/2 1/1","slotsUsed.1 +1, concentration silence, concentrationSlot +2, turn.action, effects.silence.id silence, effects.silence.slot +2, effects.silence.remaining +600, effects.silence.concentration, effects.silence.target other","slotsUsed.1 +1, concentration silence, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration silence, concentrationSlot +3, turn.action, effects.silence.id silence, effects.silence.slot +3, effects.silence.remaining +600, effects.silence.concentration, effects.silence.target other","slotsUsed.3 +1, concentration silence, concentrationSlot +4, turn.action, effects.silence.id silence, effects.silence.slot +4, effects.silence.remaining +600, effects.silence.concentration, effects.silence.target other","slotsUsed.4 +1, concentration silence, concentrationSlot +5, turn.action, effects.silence.id silence, effects.silence.slot +5, effects.silence.remaining +600, effects.silence.concentration, effects.silence.target other","slotsUsed.5 +1, concentration silence, concentrationSlot +6, turn.action, effects.silence.id silence, effects.silence.slot +6, effects.silence.remaining +600, effects.silence.concentration, effects.silence.target other"],
+    "spell:suggestion": ["row 2 30ft","card 1day 30ft 8h 15 8 4 3 215 3/3 2/2 1/1","slotsUsed.1 +1, concentration suggestion, concentrationSlot +2, turn.action, effects.suggestion.id suggestion, effects.suggestion.slot +2, effects.suggestion.remaining +28800, effects.suggestion.concentration, effects.suggestion.target other","slotsUsed.1 +1, concentration suggestion, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration suggestion, concentrationSlot +3, turn.action, effects.suggestion.id suggestion, effects.suggestion.slot +3, effects.suggestion.remaining +28800, effects.suggestion.concentration, effects.suggestion.target other","slotsUsed.3 +1, concentration suggestion, concentrationSlot +4, turn.action, effects.suggestion.id suggestion, effects.suggestion.slot +4, effects.suggestion.remaining +28800, effects.suggestion.concentration, effects.suggestion.target other","slotsUsed.4 +1, concentration suggestion, concentrationSlot +5, turn.action, effects.suggestion.id suggestion, effects.suggestion.slot +5, effects.suggestion.remaining +28800, effects.suggestion.concentration, effects.suggestion.target other","slotsUsed.5 +1, concentration suggestion, concentrationSlot +6, turn.action, effects.suggestion.id suggestion, effects.suggestion.slot +6, effects.suggestion.remaining +28800, effects.suggestion.concentration, effects.suggestion.target other"],
+    "spell:warding-wind": ["row 2 10ft","card 1day 10ft 10min 20 150 3/3 2/2 1/1","slotsUsed.1 +1, concentration warding-wind, concentrationSlot +2, turn.action, effects.warding-wind.id warding-wind, effects.warding-wind.slot +2, effects.warding-wind.remaining +600, effects.warding-wind.concentration, effects.warding-wind.target other","slotsUsed.1 +1, concentration warding-wind, concentrationSlot +2, turn.action","slotsUsed.2 +1, concentration warding-wind, concentrationSlot +3, turn.action, effects.warding-wind.id warding-wind, effects.warding-wind.slot +3, effects.warding-wind.remaining +600, effects.warding-wind.concentration, effects.warding-wind.target other","slotsUsed.3 +1, concentration warding-wind, concentrationSlot +4, turn.action, effects.warding-wind.id warding-wind, effects.warding-wind.slot +4, effects.warding-wind.remaining +600, effects.warding-wind.concentration, effects.warding-wind.target other","slotsUsed.4 +1, concentration warding-wind, concentrationSlot +5, turn.action, effects.warding-wind.id warding-wind, effects.warding-wind.slot +5, effects.warding-wind.remaining +600, effects.warding-wind.concentration, effects.warding-wind.target other","slotsUsed.5 +1, concentration warding-wind, concentrationSlot +6, turn.action, effects.warding-wind.id warding-wind, effects.warding-wind.slot +6, effects.warding-wind.remaining +600, effects.warding-wind.concentration, effects.warding-wind.target other"],
+    "spell:zone-of-truth": ["row 2 60ft","card 1day 15ft 60ft 10min 15 8 4 3 244 3/3 2/2 1/1","slotsUsed.1 +1, turn.action, effects.zone-of-truth.id zone-of-truth, effects.zone-of-truth.slot +2, effects.zone-of-truth.remaining +600, effects.zone-of-truth.concentration false, effects.zone-of-truth.target other","slotsUsed.1 +1, concentration zone-of-truth, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action, effects.zone-of-truth.id zone-of-truth, effects.zone-of-truth.slot +3, effects.zone-of-truth.remaining +600, effects.zone-of-truth.concentration false, effects.zone-of-truth.target other","slotsUsed.3 +1, turn.action, effects.zone-of-truth.id zone-of-truth, effects.zone-of-truth.slot +4, effects.zone-of-truth.remaining +600, effects.zone-of-truth.concentration false, effects.zone-of-truth.target other","slotsUsed.4 +1, turn.action, effects.zone-of-truth.id zone-of-truth, effects.zone-of-truth.slot +5, effects.zone-of-truth.remaining +600, effects.zone-of-truth.concentration false, effects.zone-of-truth.target other","slotsUsed.5 +1, turn.action, effects.zone-of-truth.id zone-of-truth, effects.zone-of-truth.slot +6, effects.zone-of-truth.remaining +600, effects.zone-of-truth.concentration false, effects.zone-of-truth.target other"],
+    "spell:command": ["row 1 60ft","card 1day 60ft 1rnd 15 8 4 3 5ft 2 1 30ft 266 4/4 3/3 2/2 1/1","slotsUsed.0 +1, turn.action, effects.command.id command, effects.command.slot +1, effects.command.remaining +6, effects.command.concentration false, effects.command.target other","slotsUsed.0 +1, concentration command, turn.action, concentrationSlot +1","slotsUsed.1 +1, turn.action, effects.command.id command, effects.command.slot +2, effects.command.remaining +6, effects.command.concentration false, effects.command.target other","slotsUsed.2 +1, turn.action, effects.command.id command, effects.command.slot +3, effects.command.remaining +6, effects.command.concentration false, effects.command.target other","slotsUsed.3 +1, turn.action, effects.command.id command, effects.command.slot +4, effects.command.remaining +6, effects.command.concentration false, effects.command.target other"],
+    "spell:comprehend-languages": ["row 1","card 1day 1h 10min 1min 261 4/4 3/3 2/2 1/1","slotsUsed.0 +1, turn.action, effects.comprehend-languages.id comprehend-languages, effects.comprehend-languages.slot +1, effects.comprehend-languages.remaining +3600, effects.comprehend-languages.concentration false, effects.comprehend-languages.target self","slotsUsed.0 +1, concentration comprehend-languages, turn.action, concentrationSlot +1","slotsUsed.1 +1, turn.action, effects.comprehend-languages.id comprehend-languages, effects.comprehend-languages.slot +2, effects.comprehend-languages.remaining +3600, effects.comprehend-languages.concentration false, effects.comprehend-languages.target self","slotsUsed.2 +1, turn.action, effects.comprehend-languages.id comprehend-languages, effects.comprehend-languages.slot +3, effects.comprehend-languages.remaining +3600, effects.comprehend-languages.concentration false, effects.comprehend-languages.target self","slotsUsed.3 +1, turn.action, effects.comprehend-languages.id comprehend-languages, effects.comprehend-languages.slot +4, effects.comprehend-languages.remaining +3600, effects.comprehend-languages.concentration false, effects.comprehend-languages.target self"],
+    "spell:dissonant-whispers": ["row 1 3d6 60ft 15","card 1day 3d6 3 18 60ft 15 8 4 3d6 10,5 3d6 3d6 1 1d6 222 3d6 3d6 4/4 3/3 2/2 1/1 3d6","3d6 psychic note 3d6","card 5 6 15 3d6 3d6 3d6 3d6","card 1day 4d6 4 24 60ft 15 8 3 4d6 14 4d6 3d6 1 1d6 222 4d6 4d6 4/4 3/3 2/2 1/1 4d6","card 1day 5d6 5 30 60ft 15 8 4 3 5d6 17,5 5d6 3d6 1 1d6 222 5d6 5d6 4/4 3/3 2/2 1/1 5d6","card 1day 6d6 6 36 60ft 15 8 4 3 6d6 21 6d6 3d6 1 1d6 222 6d6 6d6 4/4 3/3 2/2 1/1 6d6","card 1day 7d6 7 42 60ft 15 8 4 3 7d6 24,5 7d6 3d6 1 1d6 222 7d6 7d6 4/4 3/3 2/2 1/1 7d6","card 1day 8d6 8 48 60ft 15 4 3 8d6 28 8d6 3d6 1 1d6 222 8d6 8d6 4/4 3/3 2/2 1/1 8d6","3d6 psychic says 7 note 15; slotsUsed.0 +1, turn.action","card 5 6 15 7 3d6 3d6 3d6","card 1day 4d6 4 24 60ft 15 8 3 4d6 14 4d6 3d6 1 1d6 222 4d6 4d6 4/4 3/3 2/2 1/1","card 1day 5d6 5 30 60ft 15 8 4 3 5d6 17,5 5d6 3d6 1 1d6 222 5d6 5d6 4/4 3/3 2/2 1/1","card 1day 6d6 6 36 60ft 15 8 4 3 6d6 21 6d6 3d6 1 1d6 222 6d6 6d6 4/4 3/3 2/2 1/1","card 1day 7d6 7 42 60ft 15 8 4 3 7d6 24,5 7d6 3d6 1 1d6 222 7d6 7d6 4/4 3/3 2/2 1/1","card 1day 8d6 8 48 60ft 15 4 3 8d6 28 8d6 3d6 1 1d6 222 8d6 8d6 4/4 3/3 2/2 1/1","slotsUsed.0 +1, concentration dissonant-whispers, turn.action, concentrationSlot +1","4d6 psychic note 4d6","card 5 6 20 4d6 4d6 4d6 4d6","4d6 psychic says 10 note 15; slotsUsed.1 +1, turn.action","card 5 6 20 10 4d6 15 4d6 4d6","5d6 psychic note 5d6","card 5 6 25 5d6 5d6 5d6 5d6","5d6 psychic says 12 note 15; slotsUsed.2 +1, turn.action","card 5 6 25 12 5d6 15 5d6 5d6","6d6 psychic note 6d6","card 5 6 30 6d6 6d6 6d6 6d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "bard-glamour-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "backgroundId": "urchin",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":20,"subclassId":"glamour","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "bountiful-luck" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:12": { "kind": "feat", "featId": "second-chance" },
+    "bard:16": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:19": { "kind": "feat", "featId": "crusher" }
+   },
+   "skills": ["arcana","history","investigation"],
+   "expertise": ["arcana","investigation","sleight-of-hand","history"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["arcana","investigation"],
+    "bard-expertise-2": ["sleight-of-hand","history"],
+    "magical-secrets-1": ["banishment","barkskin"],
+    "magical-secrets-2": ["beacon-of-hope","beast-bond"],
+    "magical-secrets-3": ["beast-sense","black-tentacles"],
+    "bard-starting-tools#0": ["drum","dulcimer","flute"],
+    "feat:second-chance#0": ["cha"],
+    "feat:crusher#0": ["str"]
+   },
+   "spells": {
+    "bard": ["minor-illusion","prestidigitation","thunderclap","true-strike","earth-tremor","healing-word","heroism","hideous-laughter","illusory-script","silent-image","sleep","speak-with-animals","thunderwave","unseen-servant","foresight","mass-polymorph","power-word-heal","power-word-kill","prismatic-wall","psychic-scream"]
+   },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"giant-slayer","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-2","equipped":true},{"uid":"sun-blade","magicId":"sun-blade","equipped":true,"attuned":true},{"uid":"trident-of-fish-command","magicId":"trident-of-fish-command","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true}],
+   "hp": { "current": 117, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 9 = base 8 + feat:crusher 1",
+    "dex": "+3 · 16 = base 14 + halfling 2",
+    "con": "+1 · 13",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + asi-8 2 + asi-16 2 + feat:second-chance 1"
+   },
+   "saves": { "dex": "prof · 9 = dex 3 + prof 6", "cha": "prof · 11 = cha 5 + prof 6" },
+   "checks": {
+    "str": "2 = str -1 + jack-of-all-trades 3",
+    "dex": "6 = dex 3 + jack-of-all-trades 3",
+    "con": "4 = con 1 + jack-of-all-trades 3",
+    "int": "3 = int 0 + jack-of-all-trades 3",
+    "wis": "4 = wis 1 + jack-of-all-trades 3",
+    "cha": "8 = cha 5 + jack-of-all-trades 3"
+   },
+   "skills": {
+    "acrobatics": "half · 6 = dex 3 + jack-of-all-trades 3",
+    "animal-handling": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "arcana": "expert · 12 = int 0 + expertise 12",
+    "athletics": "half · 2 = str -1 + jack-of-all-trades 3",
+    "deception": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "history": "expert · 12 = int 0 + expertise 12",
+    "insight": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "intimidation": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "investigation": "expert · 12 = int 0 + expertise 12",
+    "medicine": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "nature": "half · 3 = int 0 + jack-of-all-trades 3",
+    "perception": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "performance": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "persuasion": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "religion": "half · 3 = int 0 + jack-of-all-trades 3",
+    "sleight-of-hand": "expert · 15 = dex 3 + expertise 12",
+    "stealth": "prof · 9 = dex 3 + prof 6",
+    "survival": "half · 4 = wis 1 + jack-of-all-trades 3"
+   },
+   "passive": "perception 14, insight 14, investigation 22",
+   "ac": "16 = armor-2 11 + dex 3 + armor-magic 2",
+   "initiative": "6 = dex 3 + jack-of-all-trades 3",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "117 = bard-20d8 97 + con×20 20",
+   "hp": "117/117",
+   "hitDice": "20d8",
+   "fight": "attacks 1, spell attack items 1",
+   "gear": "attuned 3, weight 22/135",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","bard-ability-score-improvement-3","song-of-rest-d10","magical-secrets-2","bard-college-improvement-2","bardic-inspiration-d12","bard-ability-score-improvement-4","song-of-rest-d12","magical-secrets-3","bard-ability-score-improvement-5","superior-inspiration","glamour-mantle-of-inspiration","glamour-enthralling-performance","glamour-mantle-of-majesty","glamour-unbreakable-majesty","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["brave","halfling-nimbleness","lucky"],
+   "feats": ["bountiful-luck","second-chance","crusher"],
+   "profs": ["disguise-kit","drum","dulcimer","flute","hand-crossbows","light-armor","longswords","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-arcana","skill-history","skill-investigation","skill-sleight-of-hand","skill-stealth","thieves-tools"],
+   "expertise": ["arcana","history","investigation","sleight-of-hand"],
+   "languages": ["common","halfling"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h", "mantle": 14 },
+   "resources": {
+    "bardic-inspiration": "5/5 d12 short",
+    "glamour-enthralling-performance": "1/1 short",
+    "glamour-mantle-of-majesty": "1/1 long",
+    "glamour-unbreakable-majesty": "1/1 short",
+    "second-chance": "1/1 short"
+   },
+   "attacks": {
+    "handaxe": {
+     "hit": "6 = str -1 + prof 6 + weapon-magic 1",
+     "damage": "1d6 slashing = 1d6 handaxe, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, range 20/60, str, magical",
+     "extra": ["2d6 slashing vs-giant"],
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "shortbow": {
+     "hit": "10 = dex 3 + prof 6 + ammunition-1 1",
+     "damage": "1d6+4 piercing = 1d6 shortbow, +3 dex, +1 ammunition-1",
+     "crit": "20: 2d6+4",
+     "at": "range 80/320, dex, magical, arrow 20 +1",
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "sun-blade": {
+     "hit": "11 = dex 3 + prof 6 + weapon-magic 2",
+     "damage": "1d8+5 radiant = 1d8 longsword, +3 dex, +2 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, dex, magical",
+     "extra": ["1d8 radiant vs-undead"]
+    },
+    "trident-of-fish-command": {
+     "hit": "-1 = str -1",
+     "damage": "1d6-1 piercing = 1d6 trident, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, range 20/60, str, magical, unproficient"
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +3",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d12#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d12; says 10min 20",
+    "song-of-rest-d12#0": "passive; heal 1d12; stats 1d12; says 1d12",
+    "magical-secrets-3#0": "passive",
+    "superior-inspiration#0": "passive",
+    "glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 14; range 60ft; stats 14, 5",
+    "glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 19; range 60ft; for 1h; stats 19, 5; when free",
+    "glamour-mantle-of-majesty#0": "bonus; glamour-mantle-of-majesty 1; 1/turn; for 1min",
+    "glamour-mantle-of-majesty#1": "bonus; wis 19; range 60ft",
+    "glamour-unbreakable-majesty#0": "bonus; glamour-unbreakable-majesty 1; cha 19; for 1min; stats 19",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "feat:bountiful-luck#0": "reaction; range 30ft",
+    "feat:second-chance#0": "reaction; second-chance 1; says +1 20",
+    "feat:crusher#0": "none; 1/turn; hit; says 5ft; when hit",
+    "feat:crusher#1": "passive"
+   },
+   "magic": {
+    "casting": {
+     "bard": {
+      "ability": "cha",
+      "dc": "19 = base 8 + prof 6 + cha 5",
+      "attack": "12 = prof 6 + cha 5 + wand-of-the-war-mage-1 1",
+      "limits": "cantrips 4, known 16, up to 9"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "bard": {
+      "minor-illusion": "0",
+      "prestidigitation": "0",
+      "thunderclap": "0; save con none; 4d6 thunder",
+      "true-strike": "0 concentration",
+      "beast-bond": "1 always concentration",
+      "earth-tremor": "1; save dex none; 1d6 bludgeoning; slot 9: save dex none; 9d6 bludgeoning",
+      "healing-word": "1; heal 1d4+5 = 1d4, +5 cha; slot 9: heal 9d4+5 = 9d4, +5 cha",
+      "heroism": "1 concentration; later temp 5",
+      "hideous-laughter": "1 concentration; save wis none",
+      "illusory-script": "1 ritual",
+      "silent-image": "1 concentration",
+      "sleep": "1; pool 5d8; slot 9: pool 21d8",
+      "speak-with-animals": "1 ritual",
+      "thunderwave": "1; save con half; 2d8 thunder; slot 9: save con half; 10d8 thunder",
+      "unseen-servant": "1 ritual",
+      "barkskin": "2 always concentration",
+      "beast-sense": "2 always concentration ritual",
+      "beacon-of-hope": "3 always concentration",
+      "banishment": "4 always concentration; save cha none",
+      "black-tentacles": "4 always concentration; save dex none; 3d6 bludgeoning",
+      "foresight": "9",
+      "mass-polymorph": "9 concentration; save wis none",
+      "power-word-heal": "9",
+      "power-word-kill": "9",
+      "prismatic-wall": "9; save dex half; 10d6 fire + 10d6 acid + 10d6 lightning + 10d6 poison + 10d6 cold",
+      "psychic-scream": "9; save int half; 14d6 psychic"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "117/117+0",
+    "ac": 16,
+    "speed": 25,
+    "initiative": 6,
+    "passivePerception": 14,
+    "size": "small",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","shortbow base shortbow","shortbow ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability dex","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +5, glamour-enthralling-performance +1, glamour-mantle-of-majesty +1, glamour-unbreakable-majesty +1, second-chance +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/117 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "glamour-mantle-of-majesty": "0/1" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "117/117",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "4/5 d12 short", "blocked/bonus-spent": ["every bonus"], "magic/blocked/bonus-spent": ["bard:healing-word"] },
+   "cast concentration": {
+    "effects": ["beast-bond slot 1 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","bard:illusory-script","bard:foresight"],
+    "magic/blocked/one-spell-per-turn": ["bard:healing-word"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "beast-bond 1",
+    "table/effects": ["concentration beast-bond power 1 100 rounds"],
+    "attacks/handaxe/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["bard:minor-illusion","bard:prestidigitation","bard:thunderclap","bard:true-strike","bard:beast-bond","bard:earth-tremor","bard:heroism","bard:hideous-laughter","bard:illusory-script","bard:silent-image","bard:sleep","bard:speak-with-animals","bard:thunderwave","bard:unseen-servant","bard:barkskin","bard:beast-sense","bard:beacon-of-hope","bard:banishment","bard:black-tentacles"],
+    "magic/blocked/one-spell-per-turn": ["bard:healing-word"],
+    "magic/blocked/no-slot": ["bard:foresight","bard:mass-polymorph","bard:power-word-heal","bard:power-word-kill","bard:prismatic-wall","bard:psychic-scream"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "attacks/handaxe/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:illusory-script","bard:foresight"],
+    "attacks/handaxe/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "everything spent": {
+    "resources/bardic-inspiration": "0/5 d12 short",
+    "resources/glamour-enthralling-performance": "0/1 short",
+    "resources/glamour-mantle-of-majesty": "0/1 long",
+    "resources/glamour-unbreakable-majesty": "0/1 short",
+    "resources/second-chance": "0/1 short",
+    "blocked/empty": ["bardic-inspiration-d12#0","glamour-mantle-of-inspiration#0","glamour-enthralling-performance#0","glamour-mantle-of-majesty#0","glamour-unbreakable-majesty#0","feat:second-chance#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/bard/beast-bond": "1 always concentration; slot 5",
+    "magic/spells/bard/earth-tremor": "1; slot 5; save dex none; 5d6 bludgeoning; slot 9: save dex none; 9d6 bludgeoning",
+    "magic/spells/bard/healing-word": "1; slot 5; heal 5d4+5 = 5d4, +5 cha; slot 9: heal 9d4+5 = 9d4, +5 cha",
+    "magic/spells/bard/heroism": "1 concentration; slot 5; later temp 5",
+    "magic/spells/bard/hideous-laughter": "1 concentration; slot 5; save wis none",
+    "magic/spells/bard/illusory-script": "1 ritual; slot 5",
+    "magic/spells/bard/silent-image": "1 concentration; slot 5",
+    "magic/spells/bard/sleep": "1; slot 5; pool 13d8; slot 9: pool 21d8",
+    "magic/spells/bard/speak-with-animals": "1 ritual; slot 5",
+    "magic/spells/bard/thunderwave": "1; slot 5; save con half; 6d8 thunder; slot 9: save con half; 10d8 thunder",
+    "magic/spells/bard/unseen-servant": "1 ritual; slot 5",
+    "magic/spells/bard/barkskin": "2 always concentration; slot 5",
+    "magic/spells/bard/beast-sense": "2 always concentration ritual; slot 5",
+    "magic/spells/bard/beacon-of-hope": "3 always concentration; slot 5",
+    "magic/spells/bard/banishment": "4 always concentration; slot 5; save cha none",
+    "magic/spells/bard/black-tentacles": "4 always concentration; slot 5; save dex none; 3d6 bludgeoning",
+    "magic/blocked/no-slot": ["bard:foresight","bard:mass-polymorph","bard:power-word-heal","bard:power-word-kill","bard:prismatic-wall","bard:psychic-scream"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "46/117", "table/hp": "46/117+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["bard 2/4 up to 1"],
+    "acts/jack-of-all-trades#0": null,
+    "acts/song-of-rest-d6#0": null,
+    "acts/bard-magical-inspiration#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "slots": "3/3",
+    "spells": ["bard 2/5 up to 1"],
+    "limits/mantle": null,
+    "resources/glamour-enthralling-performance": null,
+    "acts/bard-expertise-1#0": null,
+    "acts/glamour-mantle-of-inspiration#0": null,
+    "acts/glamour-enthralling-performance#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "slots": "4/4 2/2",
+    "spells": ["bard 2/6 up to 2"],
+    "acts/bard-bardic-versatility#0": null,
+    "acts/feat:bountiful-luck#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "limits/mantle": 5,
+    "resources/bardic-inspiration": "2/2 d6 long",
+    "acts/bardic-inspiration-d6#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d6; says 10min 20",
+    "acts/glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 5; range 60ft; stats 5, 2",
+    "acts/glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 12; range 60ft; for 1h; stats 12, 2; when free",
+    "attacks/handaxe/hit": "2 = str -1 + prof 2 + weapon-magic 1",
+    "slots": "4/4 3/3",
+    "spells": ["bard 3/7 up to 2"],
+    "acts/bardic-inspiration-d8#0": null,
+    "acts/font-of-inspiration#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["bard 3/8 up to 3"],
+    "resources/glamour-mantle-of-majesty": null,
+    "acts/countercharm#0": null,
+    "acts/glamour-mantle-of-majesty#0": null,
+    "acts/glamour-mantle-of-majesty#1": null
+   },
+   "6": { "hitDice": "6d8", "slots": "4/4 3/3 3/3", "spells": ["bard 3/9 up to 3"] },
+   "7": {
+    "hitDice": "7d8",
+    "resources/bardic-inspiration": "2/2 d8 short",
+    "acts/glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 8; range 60ft; stats 8, 2",
+    "acts/glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 13; range 60ft; for 1h; stats 13, 2; when free",
+    "acts/glamour-mantle-of-majesty#1": "bonus; wis 13; range 60ft",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["bard 3/10 up to 4"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/jack-of-all-trades#0": "passive; stats +1",
+    "acts/song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "acts/glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 14; range 60ft; for 1h; stats 14, 3; when free",
+    "acts/glamour-mantle-of-majesty#1": "bonus; wis 14; range 60ft",
+    "attacks/handaxe/hit": "3 = str -1 + prof 3 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["bard 3/11 up to 4"],
+    "acts/song-of-rest-d8#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "limits/mantle": 8,
+    "resources/bardic-inspiration": "3/3 d8 short",
+    "acts/bard-expertise-1#0": "passive",
+    "acts/bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "acts/glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 8; range 60ft; stats 8, 3",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["bard 3/12 up to 5"],
+    "acts/bard-expertise-2#0": null,
+    "acts/bardic-inspiration-d10#0": null,
+    "acts/magical-secrets-1#0": null
+   },
+   "10": { "hitDice": "10d8", "slots": "4/4 3/3 3/3 3/3 2/2", "spells": ["bard 4/12 up to 5"] },
+   "11": {
+    "hitDice": "11d8",
+    "resources/bardic-inspiration": "3/3 d10 short",
+    "acts/glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 11; range 60ft; stats 11, 3",
+    "acts/glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 15; range 60ft; for 1h; stats 15, 3; when free",
+    "acts/glamour-mantle-of-majesty#1": "bonus; wis 15; range 60ft",
+    "resources/second-chance": null,
+    "acts/feat:second-chance#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "acts/glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 16; range 60ft; for 1h; stats 16, 4; when free",
+    "acts/glamour-mantle-of-majesty#1": "bonus; wis 16; range 60ft",
+    "attacks/handaxe/hit": "4 = str -1 + prof 4 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["bard 4/13 up to 6"],
+    "acts/song-of-rest-d10#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/magical-secrets-1#0": "passive",
+    "resources/glamour-unbreakable-majesty": null,
+    "acts/magical-secrets-2#0": null,
+    "acts/glamour-unbreakable-majesty#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "limits/mantle": 11,
+    "resources/bardic-inspiration": "4/4 d10 short",
+    "acts/bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "acts/glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 11; range 60ft; stats 11, 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["bard 4/14 up to 7"],
+    "acts/bardic-inspiration-d12#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/bardic-inspiration": "4/4 d12 short",
+    "acts/glamour-mantle-of-inspiration#0": "bonus; bardic-inspiration 1; temp 14; range 60ft; stats 14, 4",
+    "acts/glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 17; range 60ft; for 1h; stats 17, 4; when free",
+    "acts/glamour-mantle-of-majesty#1": "bonus; wis 17; range 60ft",
+    "acts/glamour-unbreakable-majesty#0": "bonus; glamour-unbreakable-majesty 1; cha 17; for 1min; stats 17"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/jack-of-all-trades#0": "passive; stats +2",
+    "acts/song-of-rest-d10#0": "passive; heal 1d10; stats 1d10; says 1d10",
+    "acts/glamour-enthralling-performance#0": "none; glamour-enthralling-performance 1; wis 18; range 60ft; for 1h; stats 18, 5; when free",
+    "acts/glamour-mantle-of-majesty#1": "bonus; wis 18; range 60ft",
+    "acts/glamour-unbreakable-majesty#0": "bonus; glamour-unbreakable-majesty 1; cha 18; for 1min; stats 18",
+    "attacks/handaxe/hit": "5 = str -1 + prof 5 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["bard 4/15 up to 8"],
+    "acts/song-of-rest-d12#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/magical-secrets-2#0": "passive", "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1", "acts/magical-secrets-3#0": null },
+   "18": {
+    "hitDice": "18d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "acts/feat:crusher#0": null,
+    "acts/feat:crusher#1": null,
+    "attacks/handaxe/riders": null
+   },
+   "19": { "hitDice": "19d8", "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1", "acts/superior-inspiration#0": null }
+  },
+  "ui": {
+   "rested": {
+    "glamour-mantle-of-inspiration#0": ["row 14 60ft 1","card 14 5 60ft 1 1/5","card 14 5 60ft 1 2 2/5","card 1 14 5 60ft 5/5 3 11 8 10 15","used.bardic-inspiration +1, turn.bonus","card 14","card 1 14 5 60ft 4/5 3 11 8 10 15"],
+    "glamour-mantle-of-majesty#0": ["row 1min 1","used.glamour-mantle-of-majesty +1, turn.bonus, turn.once.glamour-mantle-of-majesty +1; notice 1/1 0/1"],
+    "glamour-mantle-of-majesty#1": ["row 19 60ft","turn.bonus; notice 19"],
+    "glamour-unbreakable-majesty#0": ["row 19 1min 1","used.glamour-unbreakable-majesty +1, turn.bonus; notice 1/1 0/1 19"],
+    "feat:bountiful-luck#0": ["row 30ft","turn.reaction"],
+    "feat:second-chance#0": ["row 1","used.second-chance +1, turn.reaction; notice 1/1 0/1"],
+    "handaxe": ["row 20 +6 1d6 5ft 1d6","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +6 21 -1 +1 2d6","1d6 slashing","card 5 6 1d6 1d6 1d6","1d6 slashing; turn.once.feat:crusher +1","1d6 slashing + 2d6 slashing","card 5 6 15 10 1d6 2d6 1d6 2d6"],
+    "glamour-enthralling-performance#0": ["row 19 60ft 1h 1","used.glamour-enthralling-performance +1; notice 1/1 0/1 19"],
+    "spell:earth-tremor": ["row 1 1d6 10ft 19","card 1day 1d6 1 6 10ft 19 8 5 1d6 3,5 1d6 1d6 5ft 1min 1d6 149 1d6 1d6 4/4 3/3 2/2 1/1 1d6","1d6 bludgeoning note 1d6","card 5 6 1d6 1d6 1d6 1d6","card 1day 2d6 2 12 10ft 19 8 6 5 2d6 7 2d6 1d6 5ft 1min 1 1d6 149 2d6 2d6 4/4 3/3 2/2 1/1 2d6","card 1day 3d6 3 18 10ft 19 8 6 5 3d6 10,5 3d6 1d6 5ft 1min 1 1d6 149 3d6 3d6 4/4 3/3 2/2 1/1 3d6","card 1day 4d6 4 24 10ft 19 8 6 5 4d6 14 4d6 1d6 5ft 1min 1 1d6 149 4d6 4d6 4/4 3/3 2/2 1/1 4d6","card 1day 5d6 5 30 10ft 19 8 6 5d6 17,5 5d6 1d6 5ft 1min 1 1d6 149 5d6 5d6 4/4 3/3 2/2 1/1 5d6","card 1day 6d6 6 36 10ft 19 8 5 6d6 21 6d6 1d6 5ft 1min 1 1d6 149 6d6 6d6 4/4 3/3 2/2 1/1 6d6","card 1day 7d6 7 42 10ft 19 8 6 5 7d6 24,5 7d6 1d6 5ft 1min 1 1d6 149 7d6 7d6 4/4 3/3 2/2 1/1 7d6","card 1day 8d6 8 48 10ft 19 6 5 8d6 28 8d6 1d6 5ft 1min 1 1d6 149 8d6 8d6 4/4 3/3 2/2 1/1 8d6","card 1day 9d6 9 54 10ft 19 8 6 5 9d6 31,5 9d6 1d6 5ft 1min 1 1d6 149 9d6 9d6 4/4 3/3 2/2 1/1 9d6","1d6 bludgeoning note 19; slotsUsed.0 +1, turn.action","card 5 6 1d6 19 1d6 1d6","card 1day 2d6 2 12 10ft 19 8 6 5 2d6 7 2d6 1d6 5ft 1min 1 1d6 149 2d6 2d6 4/4 3/3 2/2 1/1","card 1day 3d6 3 18 10ft 19 8 6 5 3d6 10,5 3d6 1d6 5ft 1min 1 1d6 149 3d6 3d6 4/4 3/3 2/2 1/1","card 1day 4d6 4 24 10ft 19 8 6 5 4d6 14 4d6 1d6 5ft 1min 1 1d6 149 4d6 4d6 4/4 3/3 2/2 1/1","card 1day 5d6 5 30 10ft 19 8 6 5d6 17,5 5d6 1d6 5ft 1min 1 1d6 149 5d6 5d6 4/4 3/3 2/2 1/1","card 1day 6d6 6 36 10ft 19 8 5 6d6 21 6d6 1d6 5ft 1min 1 1d6 149 6d6 6d6 4/4 3/3 2/2 1/1","card 1day 7d6 7 42 10ft 19 8 6 5 7d6 24,5 7d6 1d6 5ft 1min 1 1d6 149 7d6 7d6 4/4 3/3 2/2 1/1","card 1day 8d6 8 48 10ft 19 6 5 8d6 28 8d6 1d6 5ft 1min 1 1d6 149 8d6 8d6 4/4 3/3 2/2 1/1","card 1day 9d6 9 54 10ft 19 8 6 5 9d6 31,5 9d6 1d6 5ft 1min 1 1d6 149 9d6 9d6 4/4 3/3 2/2 1/1","slotsUsed.0 +1, concentration earth-tremor, turn.action, concentrationSlot +1","2d6 bludgeoning note 2d6","card 5 6 10 2d6 2d6 2d6 2d6","2d6 bludgeoning note 19; slotsUsed.1 +1, turn.action","card 5 6 10 2d6 19 2d6 2d6","3d6 bludgeoning note 3d6","card 5 6 15 3d6 3d6 3d6 3d6"],
+    "spell:healing-word": ["row 1 1d4+5 60ft","card 1 1d4+5 6 9 60ft 1d4+5 7,5 1d4+5 1d4 2 1d4 235 1d4+5 1d4+5 4/4 3/3 2/2 1/1 1d4+5","heal 1d4+5 note 1d4+5","card 3 4 +5 8 1d4+5 1d4+5 1d4 1d4 5","card 1 2d4+5 7 13 60ft 2d4+5 10 2d4+5 1d4 2 1d4 235 2d4+5 2d4+5 4/4 3/3 2/2 1/1 2d4+5","card 1 3d4+5 8 17 60ft 3d4+5 12,5 3d4+5 1d4 2 1d4 235 3d4+5 3d4+5 4/4 3/3 2/2 1/1 3d4+5","card 1 4d4+5 9 21 60ft 4d4+5 15 4d4+5 1d4 2 1d4 235 4d4+5 4d4+5 4/4 3/3 2/2 1/1 4d4+5","card 1 5d4+5 10 25 60ft 5d4+5 17,5 5d4+5 1d4 2 1d4 235 5d4+5 5d4+5 4/4 3/3 2/2 1/1 5d4+5","card 1 6d4+5 11 29 60ft 6d4+5 20 6d4+5 1d4 2 1d4 235 6d4+5 6d4+5 4/4 3/3 2/2 1/1 6d4+5","card 1 7d4+5 12 33 60ft 7d4+5 22,5 7d4+5 1d4 2 1d4 235 7d4+5 7d4+5 4/4 3/3 2/2 1/1 7d4+5","card 1 8d4+5 13 37 60ft 8d4+5 25 8d4+5 1d4 2 1d4 235 8d4+5 8d4+5 4/4 3/3 2/2 1/1 8d4+5","card 1 9d4+5 14 41 60ft 9d4+5 27,5 9d4+5 1d4 2 1d4 235 9d4+5 9d4+5 4/4 3/3 2/2 1/1 9d4+5","heal 1d4+5; slotsUsed.0 +1, turn.bonus","card 3 4 +5 8 1d4+5 1d4 1d4 5","heal 2d4+5 note 2d4+5","card 3 4 +5 11 2d4+5 2d4+5 2d4 2d4 6 5"],
+    "spell:heroism": ["row 1 5","card 1day 5 1min +5 2 1 219 4/4 3/3 2/2 1/1","temp 5 note 5","card 5","slotsUsed.0 +1, concentration heroism, concentrationSlot +1, turn.action, effects.heroism.id heroism, effects.heroism.slot +1, effects.heroism.remaining +60, effects.heroism.concentration, effects.heroism.target other","slotsUsed.0 +1, concentration heroism, concentrationSlot +1, turn.action","slotsUsed.1 +1, concentration heroism, concentrationSlot +2, turn.action, effects.heroism.id heroism, effects.heroism.slot +2, effects.heroism.remaining +60, effects.heroism.concentration, effects.heroism.target other"],
+    "spell:hideous-laughter": ["row 1 30ft","card 1day 30ft 1min 19 8 6 5 4 224 4/4 3/3 2/2 1/1","slotsUsed.0 +1, concentration hideous-laughter, concentrationSlot +1, turn.action, effects.hideous-laughter.id hideous-laughter, effects.hideous-laughter.slot +1, effects.hideous-laughter.remaining +60, effects.hideous-laughter.concentration, effects.hideous-laughter.target other","slotsUsed.0 +1, concentration hideous-laughter, concentrationSlot +1, turn.action","slotsUsed.1 +1, concentration hideous-laughter, concentrationSlot +2, turn.action, effects.hideous-laughter.id hideous-laughter, effects.hideous-laughter.slot +2, effects.hideous-laughter.remaining +60, effects.hideous-laughter.concentration, effects.hideous-laughter.target other","slotsUsed.2 +1, concentration hideous-laughter, concentrationSlot +3, turn.action, effects.hideous-laughter.id hideous-laughter, effects.hideous-laughter.slot +3, effects.hideous-laughter.remaining +60, effects.hideous-laughter.concentration, effects.hideous-laughter.target other"],
+    "spell:silent-image": ["row 1 60ft","card 1day 60ft 10min 15ft 212 4/4 3/3 2/2 1/1","slotsUsed.0 +1, concentration silent-image, concentrationSlot +1, turn.action, effects.silent-image.id silent-image, effects.silent-image.slot +1, effects.silent-image.remaining +600, effects.silent-image.concentration, effects.silent-image.target other","slotsUsed.0 +1, concentration silent-image, concentrationSlot +1, turn.action","slotsUsed.1 +1, concentration silent-image, concentrationSlot +2, turn.action, effects.silent-image.id silent-image, effects.silent-image.slot +2, effects.silent-image.remaining +600, effects.silent-image.concentration, effects.silent-image.target other","slotsUsed.2 +1, concentration silent-image, concentrationSlot +3, turn.action, effects.silent-image.id silent-image, effects.silent-image.slot +3, effects.silent-image.remaining +600, effects.silent-image.concentration, effects.silent-image.target other"],
+    "spell:sleep": ["row 1 5d8 90ft","card 1day 5d8 20ft 90ft 1min 5d8 22,5 5d8 5d8 2 2d8 1 286 5d8 5d8 4/4 3/3 2/2 1/1 5d8","other 5d8 note 5d8","card 6 8 30 5d8 5d8 5d8 5d8","card 1day 7d8 20ft 90ft 1min 7d8 31,5 7d8 5d8 2 2d8 1 286 7d8 7d8 4/4 3/3 2/2 1/1 7d8","card 1day 9d8 20ft 90ft 1min 9d8 40,5 9d8 5d8 2 2d8 1 286 9d8 9d8 4/4 3/3 2/2 1/1 9d8","card 1day 11d8 20ft 90ft 1min 11d8 49,5 11d8 5d8 2 2d8 1 286 11d8 11d8 4/4 3/3 2/2 1/1 11d8","card 1day 13d8 20ft 90ft 1min 13d8 58,5 13d8 5d8 2 2d8 1 286 13d8 13d8 4/4 3/3 2/2 1/1 13d8","card 1day 15d8 20ft 90ft 1min 15d8 67,5 15d8 5d8 2 2d8 1 286 15d8 15d8 4/4 3/3 2/2 1/1 15d8","card 1day 17d8 20ft 90ft 1min 17d8 76,5 17d8 5d8 2 2d8 1 286 17d8 17d8 4/4 3/3 2/2 1/1 17d8","card 1day 19d8 20ft 90ft 1min 19d8 85,5 19d8 5d8 2 2d8 1 286 19d8 19d8 4/4 3/3 2/2 1/1 19d8","card 1day 21d8 20ft 90ft 1min 21d8 94,5 21d8 5d8 2 2d8 1 286 21d8 21d8 4/4 3/3 2/2 1/1 21d8","other 5d8 says 30; slotsUsed.0 +1, turn.action, effects.sleep.id sleep, effects.sleep.slot +1, effects.sleep.remaining +60, effects.sleep.concentration false, effects.sleep.target other","card 6 8 30 5d8 5d8 5d8","card 1day 7d8 20ft 90ft 1min 7d8 31,5 7d8 5d8 2 2d8 1 286 7d8 7d8 4/4 3/3 2/2 1/1","card 1day 9d8 20ft 90ft 1min 9d8 40,5 9d8 5d8 2 2d8 1 286 9d8 9d8 4/4 3/3 2/2 1/1","card 1day 11d8 20ft 90ft 1min 11d8 49,5 11d8 5d8 2 2d8 1 286 11d8 11d8 4/4 3/3 2/2 1/1","card 1day 13d8 20ft 90ft 1min 13d8 58,5 13d8 5d8 2 2d8 1 286 13d8 13d8 4/4 3/3 2/2 1/1","card 1day 15d8 20ft 90ft 1min 15d8 67,5 15d8 5d8 2 2d8 1 286 15d8 15d8 4/4 3/3 2/2 1/1","card 1day 17d8 20ft 90ft 1min 17d8 76,5 17d8 5d8 2 2d8 1 286 17d8 17d8 4/4 3/3 2/2 1/1","card 1day 19d8 20ft 90ft 1min 19d8 85,5 19d8 5d8 2 2d8 1 286 19d8 19d8 4/4 3/3 2/2 1/1","card 1day 21d8 20ft 90ft 1min 21d8 94,5 21d8 5d8 2 2d8 1 286 21d8 21d8 4/4 3/3 2/2 1/1","slotsUsed.0 +1, concentration sleep, turn.action, concentrationSlot +1","other 7d8 note 7d8","card 6 8 42 7d8 7d8 7d8 7d8","other 7d8 says 42; slotsUsed.1 +1, turn.action, effects.sleep.id sleep, effects.sleep.slot +2, effects.sleep.remaining +60, effects.sleep.concentration false, effects.sleep.target other","card 6 8 42 7d8 7d8 7d8","other 9d8 note 9d8","card 6 8 54 9d8 9d8 9d8 9d8"],
+    "spell:speak-with-animals": ["row 1","card 1day 10min 271 4/4 3/3 2/2 1/1","slotsUsed.0 +1, turn.action, effects.speak-with-animals.id speak-with-animals, effects.speak-with-animals.slot +1, effects.speak-with-animals.remaining +600, effects.speak-with-animals.concentration false, effects.speak-with-animals.target self","slotsUsed.0 +1, concentration speak-with-animals, turn.action, concentrationSlot +1","slotsUsed.1 +1, turn.action, effects.speak-with-animals.id speak-with-animals, effects.speak-with-animals.slot +2, effects.speak-with-animals.remaining +600, effects.speak-with-animals.concentration false, effects.speak-with-animals.target self","slotsUsed.2 +1, turn.action, effects.speak-with-animals.id speak-with-animals, effects.speak-with-animals.slot +3, effects.speak-with-animals.remaining +600, effects.speak-with-animals.concentration false, effects.speak-with-animals.target self"],
+    "spell:thunderwave": ["row 1 2d8 19","card 1day 2d8 2 16 15ft 19 8 6 5 2d8 9 2d8 2d8 10ft 300ft 1d8 1 215 2d8 2d8 4/4 3/3 2/2 1/1 2d8","2d8 thunder note 2d8","card 6 8 12 2d8 2d8 2d8 2d8","card 1day 3d8 3 24 15ft 19 8 6 5 3d8 13,5 3d8 2d8 10ft 300ft 2 1d8 1 215 3d8 3d8 4/4 3/3 2/2 1/1 3d8","card 1day 4d8 4 32 15ft 19 8 6 5 4d8 18 4d8 2d8 10ft 300ft 2 1d8 1 215 4d8 4d8 4/4 3/3 2/2 1/1 4d8","card 1day 5d8 5 40 15ft 19 8 6 5d8 22,5 5d8 2d8 10ft 300ft 2 1d8 1 215 5d8 5d8 4/4 3/3 2/2 1/1 5d8","card 1day 6d8 6 48 15ft 19 8 5 6d8 27 6d8 2d8 10ft 300ft 2 1d8 1 215 6d8 6d8 4/4 3/3 2/2 1/1 6d8","card 1day 7d8 7 56 15ft 19 8 6 5 7d8 31,5 7d8 2d8 10ft 300ft 2 1d8 1 215 7d8 7d8 4/4 3/3 2/2 1/1 7d8","card 1day 8d8 8 64 15ft 19 6 5 8d8 36 8d8 2d8 10ft 300ft 2 1d8 1 215 8d8 8d8 4/4 3/3 2/2 1/1 8d8","card 1day 9d8 9 72 15ft 19 8 6 5 9d8 40,5 9d8 2d8 10ft 300ft 2 1d8 1 215 9d8 9d8 4/4 3/3 2/2 1/1 9d8","card 1day 10d8 10 80 15ft 19 8 6 5 10d8 45 10d8 2d8 10ft 300ft 2 1d8 1 215 10d8 10d8 4/4 3/3 2/2 1/1 10d8","2d8 thunder says 6 note 19; slotsUsed.0 +1, turn.action","card 6 8 12 2d8 19 2d8 2d8","card 1day 3d8 3 24 15ft 19 8 6 5 3d8 13,5 3d8 2d8 10ft 300ft 2 1d8 1 215 3d8 3d8 4/4 3/3 2/2 1/1","card 1day 4d8 4 32 15ft 19 8 6 5 4d8 18 4d8 2d8 10ft 300ft 2 1d8 1 215 4d8 4d8 4/4 3/3 2/2 1/1","card 1day 5d8 5 40 15ft 19 8 6 5d8 22,5 5d8 2d8 10ft 300ft 2 1d8 1 215 5d8 5d8 4/4 3/3 2/2 1/1","card 1day 6d8 6 48 15ft 19 8 5 6d8 27 6d8 2d8 10ft 300ft 2 1d8 1 215 6d8 6d8 4/4 3/3 2/2 1/1","card 1day 7d8 7 56 15ft 19 8 6 5 7d8 31,5 7d8 2d8 10ft 300ft 2 1d8 1 215 7d8 7d8 4/4 3/3 2/2 1/1","card 1day 8d8 8 64 15ft 19 6 5 8d8 36 8d8 2d8 10ft 300ft 2 1d8 1 215 8d8 8d8 4/4 3/3 2/2 1/1","card 1day 9d8 9 72 15ft 19 8 6 5 9d8 40,5 9d8 2d8 10ft 300ft 2 1d8 1 215 9d8 9d8 4/4 3/3 2/2 1/1","card 1day 10d8 10 80 15ft 19 8 6 5 10d8 45 10d8 2d8 10ft 300ft 2 1d8 1 215 10d8 10d8 4/4 3/3 2/2 1/1","slotsUsed.0 +1, concentration thunderwave, turn.action, concentrationSlot +1","3d8 thunder note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","3d8 thunder says 9 note 19; slotsUsed.1 +1, turn.action","card 6 8 18 9 3d8 19 3d8 3d8","4d8 thunder note 4d8","card 6 8 24 4d8 4d8 4d8 4d8"],
+    "spell:unseen-servant": ["row 1 60ft","card 1day 60ft 1h 10min 10 1hp 2 0hp 15ft 243 4/4 3/3 2/2 1/1","slotsUsed.0 +1, turn.action, effects.unseen-servant.id unseen-servant, effects.unseen-servant.slot +1, effects.unseen-servant.remaining +3600, effects.unseen-servant.concentration false, effects.unseen-servant.target other","slotsUsed.0 +1, concentration unseen-servant, turn.action, concentrationSlot +1","slotsUsed.1 +1, turn.action, effects.unseen-servant.id unseen-servant, effects.unseen-servant.slot +2, effects.unseen-servant.remaining +3600, effects.unseen-servant.concentration false, effects.unseen-servant.target other","slotsUsed.2 +1, turn.action, effects.unseen-servant.id unseen-servant, effects.unseen-servant.slot +3, effects.unseen-servant.remaining +3600, effects.unseen-servant.concentration false, effects.unseen-servant.target other"]
+   },
+   "inspiration given": { "screen": ["no turn.bonus"] },
+   "wounded, next turn": { "screen": ["row 46 117 46/117"] },
+   "critical hit": {
+    "handaxe": ["row 20 +6 1d6 5ft 1d6","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 20 +6 26 -1 +1 4d6","2d6 slashing crit","card 6 12 2d6 2d6 2d6 2","2d6 slashing crit; turn.once.feat:crusher +1"]
+   },
+   "last hit points": {
+    "hits": ["card 117","card 0","hp.current +115","card 117 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 117 2 0 3","hp.current +3","card 117 2 5","hp.temp +3, vitals.tempSeconds +180","card 117 0 3 2","card 2 0","hp.current -3","card 117 114 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +6","d20+6; used.bardic-inspiration -1, used.second-chance -1, fight","card 15 20 +6 21 +3"] }
+  }
+ }
+}

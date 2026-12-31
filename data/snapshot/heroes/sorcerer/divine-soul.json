@@ -1,0 +1,1085 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-divine-soul-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-weapon-training",
+   "backgroundId": "charlatan",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["con","dex"],
+   "classes": [{"classId":"sorcerer","level":1,"subclassId":"divine-soul","hpRolls":[]}],
+   "skills": ["arcana","insight"],
+   "languages": ["gnomish"],
+   "choices": { "divine-soul-divine-magic": ["inflict-wounds"] },
+   "spells": { "sorcerer": ["green-flame-blade","lightning-lure","mind-sliver","minor-illusion","burning-hands","catapult"] },
+   "inventory": [{"uid":"shortsword","baseId":"shortsword","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20}],
+   "hp": { "current": 8, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 14 = base 13 + half-elf-choice 1",
+    "con": "+2 · 15 = base 14 + half-elf-choice 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + half-elf 2"
+   },
+   "saves": { "con": "prof · 4 = con 2 + prof 2", "cha": "prof · 5 = cha 3 + prof 2" },
+   "skills": {
+    "arcana": "prof · 2 = int 0 + prof 2",
+    "deception": "prof · 5 = cha 3 + prof 2",
+    "insight": "prof · 3 = wis 1 + prof 2",
+    "sleight-of-hand": "prof · 4 = dex 2 + prof 2"
+   },
+   "passive": "perception 11, insight 13, investigation 10",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "8 = sorcerer-1d6 6 + con×1 2",
+   "hp": "8/8",
+   "hitDice": "1d6",
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 5/120",
+   "features": ["spellcasting-sorcerer","sorcerous-origin","divine-soul-divine-magic","divine-soul-favored-by-the-gods"],
+   "traits": ["darkvision","fey-ancestry","elf-weapon-training"],
+   "profs": ["crossbows-light","daggers","darts","disguise-kit","forgery-kit","longbows","longswords","quarterstaffs","saving-throw-cha","saving-throw-con","shortbows","shortswords","skill-arcana","skill-deception","skill-insight","skill-sleight-of-hand","slings"],
+   "languages": ["common","elvish","gnomish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "divine-soul-favored-by-the-gods": "1/1 short" },
+   "attacks": {
+    "shortsword": { "hit": "4 = dex 2 + prof 2", "damage": "1d6+2 piercing = 1d6 shortsword, +2 dex", "crit": "20: 2d6+2", "at": "reach 5, dex" },
+    "longbow": {
+     "hit": "5 = dex 2 + prof 2 + ammunition-1 1",
+     "damage": "1d8+3 piercing = 1d8 longbow, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +1"
+    },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "divine-soul-divine-magic#0": "passive",
+    "divine-soul-favored-by-the-gods#0": "none; divine-soul-favored-by-the-gods 1; check 2d4; stats 2d4; when miss; shows other 2d4",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:elf-weapon-training#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": { "ability": "cha", "dc": "13 = base 8 + prof 2 + cha 3", "attack": "5 = prof 2 + cha 3", "limits": "cantrips 4, known 2, up to 1" }
+    },
+    "slots": "2/2",
+    "spells": {
+     "sorcerer": {
+      "green-flame-blade": "0; attack; 3 fire",
+      "lightning-lure": "0; save str none; 1d8 lightning",
+      "mind-sliver": "0; save int none; 1d6 psychic",
+      "minor-illusion": "0",
+      "burning-hands": "1; save dex half; 3d6 fire",
+      "catapult": "1; save dex none; 3d8 bludgeoning",
+      "inflict-wounds": "1 always; attack; 3d10 necrotic"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "8/8+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["shortsword base shortsword","shortsword ability dex","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["sorcerer:green-flame-blade ability cha","sorcerer:inflict-wounds ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "divine-soul-favored-by-the-gods +1, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/8 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d6",
+    "hitDie": "d6 = 6 heals 7",
+    "slots": "0/2",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "8/8", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d6", "slots": "2/2", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "shortsword": ["row 20 +4 1d6+2 5ft 1d6+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:shortsword +1","card 15 20 +4 19 +2 2d4 1","card 15 20 +4 19 +2 2d4 1 2d4","1d6+2 piercing","card 5 6 +2 7 1d6+2 1d6 1d6 2","adds 6; used.divine-soul-favored-by-the-gods +1","card 15 20 +10 25 +2 3 +6 2d4 1"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-divine-soul-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-orc",
+   "backgroundId": "city-watch",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"sorcerer","level":5,"subclassId":"divine-soul","hpRolls":[1,6,5,4,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "sorcerer:4": { "kind": "feat", "featId": "orcish-fury" }
+   },
+   "skills": ["arcana","deception"],
+   "choices": {
+    "optional:sorcerer": ["magical-guidance","sorcerer-sorcerous-versatility"],
+    "metamagic-1": ["metamagic-empowered-spell","metamagic-extended-spell"],
+    "divine-soul-divine-magic": ["continual-flame"],
+    "city-watch#0": ["elvish","goblin"],
+    "feat:orcish-fury#0": ["con"]
+   },
+   "spells": {
+    "sorcerer": ["ray-of-frost","shape-water","shocking-grasp","sword-burst","thunderclap","blink","catnap","counterspell","enemies-abound","fear","fireball"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-2","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"robe-of-the-archmagi","magicId":"robe-of-the-archmagi","equipped":true,"attuned":true},{"uid":"staff-of-power","magicId":"staff-of-power","equipped":true,"attuned":true}],
+   "hp": { "current": 39, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+0 · 10 = base 8 + half-orc 2",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + half-orc 1 + feat:orcish-fury 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+2 · 15"
+   },
+   "saves": {
+    "str": "2 = str 0 + staff-of-power 2",
+    "dex": "3 = dex 1 + staff-of-power 2",
+    "con": "prof · 8 = con 3 + prof 3 + staff-of-power 2",
+    "int": "2 = int 0 + staff-of-power 2",
+    "wis": "3 = wis 1 + staff-of-power 2",
+    "cha": "prof · 7 = cha 2 + prof 3 + staff-of-power 2"
+   },
+   "deathSave": "2 = base 0 + staff-of-power 2",
+   "skills": {
+    "arcana": "prof · 3 = int 0 + prof 3",
+    "athletics": "prof · 3 = str 0 + prof 3",
+    "deception": "prof · 5 = cha 2 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "intimidation": "prof · 5 = cha 2 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 10",
+   "ac": "18 = robe-of-the-archmagi 15 + dex 1 + staff-of-power 2",
+   "initiative": "1 = dex 1",
+   "speed": "30 = half-orc 30",
+   "walk": 30,
+   "hpMax": "39 = sorcerer-5d6 24 + con×5 15",
+   "hp": "39/39",
+   "hitDice": "5d6",
+   "fight": "attacks 1, spell attack items 4, spell dc items 2",
+   "gear": "attuned 2, weight 8.25/150",
+   "features": ["spellcasting-sorcerer","sorcerous-origin","font-of-magic","flexible-casting-creating-spell-slots","flexible-casting-converting-spell-slot","metamagic-1","metamagic-empowered-spell","metamagic-extended-spell","sorcerer-ability-score-improvement-1","divine-soul-divine-magic","divine-soul-favored-by-the-gods","magical-guidance","sorcerer-sorcerous-versatility"],
+   "traits": ["darkvision","savage-attacks","relentless-endurance","menacing"],
+   "feats": ["orcish-fury"],
+   "profs": ["crossbows-light","daggers","darts","quarterstaffs","saving-throw-cha","saving-throw-con","skill-arcana","skill-athletics","skill-deception","skill-insight","skill-intimidation","slings"],
+   "languages": ["common","elvish","goblin","orc"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "sorcery-points": "5/5 long", "divine-soul-favored-by-the-gods": "1/1 short", "orcish-fury": "1/1 short", "relentless-endurance": "1/1 long" },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "5 = str 0 + prof 3 + weapon-magic 2",
+     "damage": "1d6+2 bludgeoning = 1d6 quarterstaff, +2 weapon-magic",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, str, magical",
+     "riders": { "trait:savage-attacks#0": "card", "feat:orcish-fury#0": "card" }
+    },
+    "dart": {
+     "hit": "4 = dex 1 + prof 3",
+     "damage": "1d4+1 piercing = 1d4 dart, +1 dex",
+     "crit": "20: 2d4+1",
+     "at": "range 20/60, dex",
+     "riders": { "feat:orcish-fury#0": "card" }
+    },
+    "staff-of-power": {
+     "hit": "5 = str 0 + prof 3 + weapon-magic 2",
+     "damage": "1d6+2 bludgeoning = 1d6 quarterstaff, +2 weapon-magic",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "3 = str 0 + prof 3", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "font-of-magic#0": "passive; stats 5",
+    "flexible-casting-creating-spell-slots#0": "bonus; sorcery-points 2; says 1 2 2 3 3 5 4 6 5 7 5",
+    "flexible-casting-converting-spell-slot#0": "bonus; slot 1+",
+    "metamagic-1#0": "passive; stats 2",
+    "metamagic-empowered-spell#0": "none; sorcery-points 1; stats 2; when free",
+    "metamagic-extended-spell#0": "none; sorcery-points 1; says 24h; when free",
+    "divine-soul-divine-magic#0": "passive",
+    "divine-soul-favored-by-the-gods#0": "none; divine-soul-favored-by-the-gods 1; check 2d4; stats 2d4; when miss; shows other 2d4",
+    "magical-guidance#0": "none; sorcery-points 1; says 20; when check",
+    "sorcerer-sorcerous-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:savage-attacks#0": "none; hit-melee-weapon; when hit",
+    "trait:relentless-endurance#0": "none; relentless-endurance 1; says 1hp; when free",
+    "trait:menacing#0": "passive",
+    "feat:orcish-fury#0": "none; orcish-fury 1; hit-weapon; says +1 20; when hit",
+    "feat:orcish-fury#1": "reaction"
+   },
+   "blocked": {
+    "full": ["flexible-casting-converting-spell-slot#0"],
+    "empty": ["metamagic-1#0","metamagic-empowered-spell#0","metamagic-extended-spell#0","magical-guidance#0"]
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": {
+      "ability": "cha",
+      "dc": "15 = base 8 + prof 3 + cha 2 + robe-of-the-archmagi 2",
+      "attack": "9 = prof 3 + cha 2 + robe-of-the-archmagi 2 + staff-of-power 2",
+      "limits": "cantrips 5, known 6, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "sorcerer": {
+      "ray-of-frost": "0; attack; 2d8 cold",
+      "shape-water": "0",
+      "shocking-grasp": "0; attack; 2d8 lightning",
+      "sword-burst": "0; save dex none; 2d6 force",
+      "thunderclap": "0; save con none; 2d6 thunder",
+      "continual-flame": "2 always",
+      "blink": "3",
+      "catnap": "3",
+      "counterspell": "3",
+      "enemies-abound": "3 concentration; save int none",
+      "fear": "3 concentration; save wis none",
+      "fireball": "3; save dex half; 8d6 fire"
+     }
+    },
+    "metamagic": { "empowered": ["price 1"], "extended": ["price 1","shape-water","blink","catnap","enemies-abound","fear"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "39/39+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","dart base dart","dart ability dex","staff-of-power marks [\"enhanced\"]","staff-of-power base quarterstaff","staff-of-power ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["flexible-casting-creating-spell-slots#0 absent","flexible-casting-converting-spell-slot#0 absent"],
+    "spells": ["sorcerer:ray-of-frost ability cha","sorcerer:shocking-grasp ability cha","sorcerer:counterspell check 2"]
+   }
+  },
+  "rests": {
+   "spent": "sorcery-points +5, divine-soul-favored-by-the-gods +1, orcish-fury +1, relentless-endurance +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/39 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d6",
+    "hitDie": "d6 = 6 heals 9",
+    "slots": "0/4 0/3 0/2",
+    "left": { "sorcery-points": "0/5", "relentless-endurance": "0/1" },
+    "ended": ["enemies-abound","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "39/39",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d6",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["enemies-abound","probe","temp"]
+   }
+  },
+  "states": {
+   "created slot": {
+    "resources/sorcery-points": "3/5 long",
+    "blocked/bonus-spent": ["flexible-casting-creating-spell-slots#0","flexible-casting-converting-spell-slot#0"],
+    "magic/slots": "5/5 3/3 2/2",
+    "table/slots": "5/5 3/3 2/2",
+    "blocked/full": null
+   },
+   "cast concentration": {
+    "effects": ["enemies-abound slot 3 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["every action"],
+    "table/slots": "4/4 3/3 1/2",
+    "table/concentration": "enemies-abound 3",
+    "table/effects": ["concentration enemies-abound power 3 10 rounds"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/dart/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["every action"],
+    "table/slots": "4/4 3/3 1/2",
+    "attacks/quarterstaff/riders": null,
+    "attacks/dart/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/dart/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:orcish-fury#1": ["turn.reaction"],
+    "quarterstaff": ["row +2 20 +5 1d6+2 5ft 1d6+2","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +5 +0 +3 2d4 1","card +2 15 20 +5 +0 +3 2d4 1 2d4","1d6+2 bludgeoning","card +2 5 6 7 1d6+2 1d6 1d6 2","adds 6; used.divine-soul-favored-by-the-gods +1","card +2 15 20 +11 26 +0 +3 3 +6 2d4 1","1d6+2 bludgeoning; used.orcish-fury +1"],
+    "trait:relentless-endurance#0": ["row 1","used.relentless-endurance +1; notice 1/1 0/1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-divine-soul-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"sorcerer","level":11,"subclassId":"divine-soul","hpRolls":[]}],
+   "asi": {
+    "sorcerer:4": { "kind": "feat", "featId": "bountiful-luck" },
+    "sorcerer:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["intimidation","persuasion"],
+   "choices": {
+    "metamagic-1": ["metamagic-heightened-spell","metamagic-quickened-spell"],
+    "metamagic-2": ["metamagic-seeking-spell"],
+    "divine-soul-divine-magic": ["create-or-destroy-water"],
+    "clan-crafter#0": ["cooks-utensils"],
+    "clan-crafter#1": ["halfling"]
+   },
+   "spells": {
+    "sorcerer": ["true-strike","acid-splash","blade-ward","booming-blade","chill-touch","control-flames","arcane-gate","chain-lightning","circle-of-death","disintegrate","freezing-sphere","globe-of-invulnerability","mental-prison","scatter","tashas-otherworldly-guise","arcane-hand","cloudkill","creation"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-3","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"robe-of-the-archmagi","magicId":"robe-of-the-archmagi","equipped":true,"attuned":true},{"uid":"staff-of-power","magicId":"staff-of-power","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true}],
+   "hp": { "current": 68, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + halfling 2",
+    "con": "+2 · 14",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + asi-8 2"
+   },
+   "saves": {
+    "str": "1 = str -1 + staff-of-power 2",
+    "dex": "4 = dex 2 + staff-of-power 2",
+    "con": "prof · 8 = con 2 + prof 4 + staff-of-power 2",
+    "int": "2 = int 0 + staff-of-power 2",
+    "wis": "3 = wis 1 + staff-of-power 2",
+    "cha": "prof · 9 = cha 3 + prof 4 + staff-of-power 2"
+   },
+   "deathSave": "2 = base 0 + staff-of-power 2",
+   "skills": {
+    "history": "prof · 4 = int 0 + prof 4",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "intimidation": "prof · 7 = cha 3 + prof 4",
+    "persuasion": "prof · 7 = cha 3 + prof 4"
+   },
+   "passive": "perception 11, insight 15, investigation 10",
+   "ac": "19 = robe-of-the-archmagi 15 + dex 2 + staff-of-power 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "68 = sorcerer-11d6 46 + con×11 22",
+   "hp": "68/68",
+   "hitDice": "11d6",
+   "fight": "attacks 1, spell attack items 6, spell dc items 2",
+   "gear": "attuned 3, weight 6.5/120",
+   "features": ["spellcasting-sorcerer","sorcerous-origin","font-of-magic","flexible-casting-creating-spell-slots","flexible-casting-converting-spell-slot","metamagic-1","metamagic-heightened-spell","metamagic-quickened-spell","sorcerer-ability-score-improvement-1","sorcerous-origin-improvement-1","sorcerer-ability-score-improvement-2","metamagic-2","metamagic-seeking-spell","divine-soul-divine-magic","divine-soul-favored-by-the-gods","divine-soul-empowered-healing"],
+   "traits": ["brave","halfling-nimbleness","lucky"],
+   "feats": ["bountiful-luck"],
+   "profs": ["cooks-utensils","crossbows-light","daggers","darts","quarterstaffs","saving-throw-cha","saving-throw-con","skill-history","skill-insight","skill-intimidation","skill-persuasion","slings"],
+   "languages": ["common","halfling"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "sorcery-points": "11/11 long", "divine-soul-favored-by-the-gods": "1/1 short" },
+   "attacks": {
+    "dagger": {
+     "hit": "9 = dex 2 + prof 4 + weapon-magic 3",
+     "damage": "1d4+5 piercing = 1d4 dagger, +2 dex, +3 weapon-magic",
+     "crit": "20: 2d4+5",
+     "at": "reach 5, range 20/60, dex, magical"
+    },
+    "sling": {
+     "hit": "8 = dex 2 + prof 4 + ammunition-2 2",
+     "damage": "1d4+4 bludgeoning = 1d4 sling, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d4+4",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2"
+    },
+    "staff-of-power": {
+     "hit": "5 = str -1 + prof 4 + weapon-magic 2",
+     "damage": "1d6+1 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "font-of-magic#0": "passive; stats 11",
+    "flexible-casting-creating-spell-slots#0": "bonus; sorcery-points 2; says 1 2 2 3 3 5 4 6 5 7 5",
+    "flexible-casting-converting-spell-slot#0": "bonus; slot 1+",
+    "metamagic-1#0": "passive; stats 3",
+    "metamagic-heightened-spell#0": "none; sorcery-points 3; when save",
+    "metamagic-quickened-spell#0": "none; sorcery-points 2; when free",
+    "metamagic-seeking-spell#0": "none; sorcery-points 2; says 20; when miss",
+    "divine-soul-divine-magic#0": "passive",
+    "divine-soul-favored-by-the-gods#0": "none; divine-soul-favored-by-the-gods 1; check 2d4; stats 2d4; when miss; shows other 2d4",
+    "divine-soul-empowered-healing#0": "none; sorcery-points 1; 1/turn; when free",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "feat:bountiful-luck#0": "reaction; range 30ft"
+   },
+   "blocked": {
+    "full": ["flexible-casting-converting-spell-slot#0"],
+    "empty": ["metamagic-1#0","metamagic-heightened-spell#0","metamagic-quickened-spell#0","metamagic-seeking-spell#0"]
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": {
+      "ability": "cha",
+      "dc": "17 = base 8 + prof 4 + cha 3 + robe-of-the-archmagi 2",
+      "attack": "13 = prof 4 + cha 3 + robe-of-the-archmagi 2 + staff-of-power 2 + wand-of-the-war-mage-2 2",
+      "limits": "cantrips 6, known 12, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "sorcerer": {
+      "acid-splash": "0; save dex none; 3d6 acid",
+      "blade-ward": "0",
+      "booming-blade": "0; attack; 2d8 thunder + 3d8 thunder",
+      "chill-touch": "0; attack; 3d8 necrotic",
+      "control-flames": "0",
+      "true-strike": "0 concentration",
+      "create-or-destroy-water": "1 always",
+      "arcane-hand": "5 concentration; attack; 4d8 force + 2d6+3 bludgeoning = 2d6, +3 cha; slot 6: attack; 6d8 force + 4d6+3 bludgeoning = 4d6, +3 cha",
+      "cloudkill": "5 concentration; save con half; 5d8 poison; slot 6: save con half; 6d8 poison",
+      "creation": "5",
+      "arcane-gate": "6 concentration",
+      "chain-lightning": "6; save dex half; 10d8 lightning",
+      "circle-of-death": "6; save con half; 8d6 necrotic",
+      "disintegrate": "6; save dex none; 10d6+40 force",
+      "freezing-sphere": "6; save con half; 10d6 cold",
+      "globe-of-invulnerability": "6 concentration",
+      "mental-prison": "6 concentration; save int other; 5d10 psychic + later 10d10 psychic",
+      "scatter": "6; save wis none",
+      "tashas-otherworldly-guise": "6 concentration"
+     }
+    },
+    "metamagic": {
+     "heightened": ["price 3","acid-splash","cloudkill","chain-lightning","circle-of-death","disintegrate","freezing-sphere","mental-prison","scatter"],
+     "quickened": ["price 2","acid-splash","blade-ward","booming-blade","chill-touch","control-flames","true-strike","create-or-destroy-water","arcane-hand","cloudkill","arcane-gate","chain-lightning","circle-of-death","disintegrate","freezing-sphere","globe-of-invulnerability","mental-prison","scatter"],
+     "seeking": ["price 2"]
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "68/68+0",
+    "ac": 19,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "small",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability dex","sling base sling","sling ability dex","staff-of-power marks [\"enhanced\"]","staff-of-power base quarterstaff","staff-of-power ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["flexible-casting-creating-spell-slots#0 absent","flexible-casting-converting-spell-slot#0 absent"],
+    "spells": ["sorcerer:booming-blade ability cha","sorcerer:chill-touch ability cha","sorcerer:arcane-hand ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "sorcery-points +11, divine-soul-favored-by-the-gods +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/68 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "sorcery-points": "0/11" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "68/68",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "created slot": {
+    "resources/sorcery-points": "9/11 long",
+    "blocked/bonus-spent": ["flexible-casting-creating-spell-slots#0","flexible-casting-converting-spell-slot#0"],
+    "magic/slots": "5/5 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/bonus-spent": ["sorcerer:tashas-otherworldly-guise"],
+    "table/slots": "5/5 3/3 3/3 3/3 2/2 1/1",
+    "blocked/full": null
+   },
+   "cast concentration": {
+    "effects": ["arcane-hand slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": ["every action","sorcerer:creation"],
+    "magic/blocked/one-spell-per-turn": ["sorcerer:tashas-otherworldly-guise"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "table/concentration": "arcane-hand 5",
+    "table/effects": ["concentration arcane-hand power 5 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["sorcerer:acid-splash","sorcerer:blade-ward","sorcerer:booming-blade","sorcerer:chill-touch","sorcerer:control-flames","sorcerer:true-strike","sorcerer:create-or-destroy-water","sorcerer:arcane-hand","sorcerer:cloudkill","sorcerer:creation"],
+    "magic/blocked/no-slot": ["sorcerer:arcane-gate","sorcerer:chain-lightning","sorcerer:circle-of-death","sorcerer:disintegrate","sorcerer:freezing-sphere","sorcerer:globe-of-invulnerability","sorcerer:mental-prison","sorcerer:scatter","sorcerer:tashas-otherworldly-guise"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","sorcerer:creation"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:bountiful-luck#0": ["row 30ft","turn.reaction"],
+    "dagger": ["row +3 20 +9 1d4+5 5ft 1d4+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +3 15 20 +9 24 +2 +4 2d4 1","card +3 15 20 +9 24 +2 +4 2d4 1 2d4","1d4+5 piercing","card +3 3 4 +5 8 1d4+5 1d4 1d4 +2 5","adds 6; used.divine-soul-favored-by-the-gods +1","card +3 15 20 +15 30 +2 +4 3 +6 2d4 1"],
+    "divine-soul-empowered-healing#0": ["row 1","used.sorcery-points +1, turn.once.divine-soul-empowered-healing +1; notice -1"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-divine-soul-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "subraceId": "ghostwise-halfling",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"sorcerer","level":20,"subclassId":"divine-soul","hpRolls":[1,6,5,4,3,2,1,6,5,4,3,2,1,6,5,4,3,2,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "sorcerer:4": { "kind": "feat", "featId": "second-chance" },
+    "sorcerer:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "sorcerer:12": { "kind": "feat", "featId": "bountiful-luck" },
+    "sorcerer:16": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "sorcerer:19": { "kind": "feat", "featId": "poisoner" }
+   },
+   "skills": ["religion","arcana"],
+   "choices": {
+    "optional:sorcerer": ["magical-guidance","sorcerer-sorcerous-versatility"],
+    "metamagic-1": ["metamagic-seeking-spell","metamagic-subtle-spell"],
+    "metamagic-2": ["metamagic-heightened-spell"],
+    "metamagic-3": ["metamagic-distant-spell"],
+    "divine-soul-divine-magic": ["enhance-ability"],
+    "cloistered-scholar#0": ["nature"],
+    "cloistered-scholar#1": ["infernal","orc"],
+    "feat:second-chance#0": ["cha"]
+   },
+   "spells": {
+    "sorcerer": ["create-bonfire","dancing-lights","fire-bolt","friends","frostbite","green-flame-blade","meteor-swarm","time-stop","wish","demiplane","crown-of-stars","delayed-blast-fireball","finger-of-death","power-word-pain","prismatic-spray","teleport","enervation","far-step","hold-monster","immolation","seeming"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true,"twoHanded":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"robe-of-the-archmagi","magicId":"robe-of-the-archmagi","equipped":true,"attuned":true},{"uid":"staff-of-power","magicId":"staff-of-power","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true}],
+   "hp": { "current": 115, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + halfling 2",
+    "con": "+2 · 14",
+    "int": "+0 · 10",
+    "wis": "+1 · 13 = base 12 + ghostwise-halfling 1",
+    "cha": "+5 · 20 = base 15 + asi-8 2 + asi-16 2 + feat:second-chance 1"
+   },
+   "saves": {
+    "str": "1 = str -1 + staff-of-power 2",
+    "dex": "4 = dex 2 + staff-of-power 2",
+    "con": "prof · 10 = con 2 + prof 6 + staff-of-power 2",
+    "int": "2 = int 0 + staff-of-power 2",
+    "wis": "3 = wis 1 + staff-of-power 2",
+    "cha": "prof · 13 = cha 5 + prof 6 + staff-of-power 2"
+   },
+   "deathSave": "2 = base 0 + staff-of-power 2",
+   "skills": {
+    "arcana": "prof · 6 = int 0 + prof 6",
+    "history": "prof · 6 = int 0 + prof 6",
+    "nature": "prof · 6 = int 0 + prof 6",
+    "religion": "prof · 6 = int 0 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 10",
+   "ac": "19 = robe-of-the-archmagi 15 + dex 2 + staff-of-power 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "115 = sorcerer-20d6 75 + con×20 40",
+   "hp": "115/115",
+   "hitDice": "20d6",
+   "fight": "attacks 1, spell attack items 7, spell dc items 2",
+   "gear": "attuned 3, weight 8.25/120",
+   "toggles": ["divine-soul-wings"],
+   "features": ["spellcasting-sorcerer","sorcerous-origin","font-of-magic","flexible-casting-creating-spell-slots","flexible-casting-converting-spell-slot","metamagic-1","metamagic-seeking-spell","metamagic-subtle-spell","sorcerer-ability-score-improvement-1","sorcerous-origin-improvement-1","sorcerer-ability-score-improvement-2","metamagic-2","metamagic-heightened-spell","sorcerer-ability-score-improvement-3","sorcerous-origin-improvement-2","sorcerer-ability-score-improvement-4","metamagic-3","metamagic-distant-spell","sorcerous-origin-improvement-3","sorcerer-ability-score-improvement-5","sorcerous-restoration","divine-soul-divine-magic","divine-soul-favored-by-the-gods","divine-soul-empowered-healing","divine-soul-otherworldly-wings","divine-soul-unearthly-recovery","magical-guidance","sorcerer-sorcerous-versatility"],
+   "traits": ["brave","halfling-nimbleness","lucky","silent-speech"],
+   "feats": ["second-chance","bountiful-luck","poisoner"],
+   "profs": ["crossbows-light","daggers","darts","poisoners-kit","quarterstaffs","saving-throw-cha","saving-throw-con","skill-arcana","skill-history","skill-nature","skill-religion","slings"],
+   "languages": ["common","halfling","infernal","orc"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "sorcery-points": "20/20 long",
+    "divine-soul-favored-by-the-gods": "1/1 short",
+    "divine-soul-unearthly-recovery": "1/1 long",
+    "second-chance": "1/1 short"
+   },
+   "attacks": {
+    "quarterstaff": { "hit": "5 = str -1 + prof 6", "damage": "1d8-1 bludgeoning = 1d8 quarterstaff, -1 str", "crit": "20: 2d8-1", "at": "reach 5, str" },
+    "dart": { "hit": "8 = dex 2 + prof 6", "damage": "1d4+2 piercing = 1d4 dart, +2 dex", "crit": "20: 2d4+2", "at": "range 20/60, dex" },
+    "staff-of-power": {
+     "hit": "7 = str -1 + prof 6 + weapon-magic 2",
+     "damage": "1d6+1 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "font-of-magic#0": "passive; stats 20",
+    "flexible-casting-creating-spell-slots#0": "bonus; sorcery-points 2; says 1 2 2 3 3 5 4 6 5 7 5",
+    "flexible-casting-converting-spell-slot#0": "bonus; slot 1+",
+    "metamagic-1#0": "passive; stats 4",
+    "metamagic-seeking-spell#0": "none; sorcery-points 2; says 20; when miss",
+    "metamagic-subtle-spell#0": "none; sorcery-points 1; when spell",
+    "metamagic-heightened-spell#0": "none; sorcery-points 3; when save",
+    "metamagic-distant-spell#0": "none; sorcery-points 1; says 30ft; when free",
+    "sorcerous-restoration#0": "passive; stats +4; says 4",
+    "divine-soul-divine-magic#0": "passive",
+    "divine-soul-favored-by-the-gods#0": "none; divine-soul-favored-by-the-gods 1; check 2d4; stats 2d4; when miss; shows other 2d4",
+    "divine-soul-empowered-healing#0": "none; sorcery-points 1; 1/turn; when free",
+    "divine-soul-otherworldly-wings#0": "bonus; stats 30ft",
+    "divine-soul-unearthly-recovery#0": "bonus; divine-soul-unearthly-recovery 1; heal 57; stats text",
+    "magical-guidance#0": "none; sorcery-points 1; says 20; when check",
+    "sorcerer-sorcerous-versatility#0": "passive",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "trait:silent-speech#0": "passive; range 30ft",
+    "feat:second-chance#0": "reaction; second-chance 1; says +1 20",
+    "feat:bountiful-luck#0": "reaction; range 30ft",
+    "feat:poisoner#0": "passive; stats 6; says 50",
+    "feat:poisoner#1": "bonus; damage 2d8 poison; con 14; for 1min; stats 14, 2d8"
+   },
+   "blocked": {
+    "full": ["flexible-casting-converting-spell-slot#0"],
+    "empty": ["metamagic-1#0","metamagic-seeking-spell#0","metamagic-subtle-spell#0","metamagic-heightened-spell#0","metamagic-distant-spell#0","magical-guidance#0"]
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": {
+      "ability": "cha",
+      "dc": "21 = base 8 + prof 6 + cha 5 + robe-of-the-archmagi 2",
+      "attack": "18 = prof 6 + cha 5 + robe-of-the-archmagi 2 + staff-of-power 2 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 6, known 15, up to 9"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "sorcerer": {
+      "create-bonfire": "0 concentration; save dex none; 4d8 fire",
+      "dancing-lights": "0 concentration",
+      "fire-bolt": "0; attack; 4d10 fire",
+      "friends": "0 concentration",
+      "frostbite": "0; save con none; 4d6 cold",
+      "green-flame-blade": "0; attack; 3d8 fire + 3d8+5 fire = 3d8, +5 cha",
+      "enhance-ability": "2 always concentration; later temp 2d6",
+      "enervation": "5 concentration; save dex other; 4d8 necrotic + later 2d8 necrotic; slot 9: save dex other; 8d8 necrotic + later 6d8 necrotic",
+      "far-step": "5 concentration",
+      "hold-monster": "5 concentration; save wis none",
+      "immolation": "5 concentration; save dex half; 8d6 fire + later 4d6 fire",
+      "seeming": "5; save cha other",
+      "crown-of-stars": "7; attack; 4d12 radiant",
+      "delayed-blast-fireball": "7 concentration; save dex half; 12d6 fire; slot 9: save dex half; 14d6 fire",
+      "finger-of-death": "7; save con half; 7d8+30 necrotic",
+      "power-word-pain": "7; save con other",
+      "prismatic-spray": "7; save dex other; 10d6",
+      "teleport": "7",
+      "demiplane": "8",
+      "meteor-swarm": "9; save dex half; 20d6 fire + 20d6 bludgeoning",
+      "time-stop": "9",
+      "wish": "9"
+     }
+    },
+    "metamagic": {
+     "distant": ["price 1","create-bonfire","dancing-lights","fire-bolt","frostbite","enhance-ability","enervation","hold-monster","immolation","seeming","delayed-blast-fireball","finger-of-death","power-word-pain","teleport","demiplane"],
+     "heightened": ["price 3","create-bonfire","frostbite","enervation","hold-monster","immolation","seeming","delayed-blast-fireball","finger-of-death","power-word-pain","prismatic-spray","meteor-swarm"],
+     "seeking": ["price 2"],
+     "subtle": ["price 1","create-bonfire","dancing-lights","fire-bolt","friends","frostbite","green-flame-blade","enhance-ability","enervation","far-step","hold-monster","immolation","seeming","crown-of-stars","delayed-blast-fireball","finger-of-death","power-word-pain","prismatic-spray","teleport","demiplane","meteor-swarm","time-stop","wish"]
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "115/115+0",
+    "ac": 19,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "small",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","dart base dart","dart ability dex","staff-of-power marks [\"enhanced\"]","staff-of-power base quarterstaff","staff-of-power ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["flexible-casting-creating-spell-slots#0 absent","flexible-casting-converting-spell-slot#0 absent"],
+    "spells": ["sorcerer:green-flame-blade ability cha","sorcerer:fire-bolt ability cha","sorcerer:crown-of-stars ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "sorcery-points +20, divine-soul-favored-by-the-gods +1, divine-soul-unearthly-recovery +1, second-chance +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/115 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "sorcery-points": "4/20", "divine-soul-unearthly-recovery": "0/1" },
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "115/115",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["create-bonfire","probe","temp"]
+   }
+  },
+  "states": {
+   "toggle divine-soul-wings": { "otherSpeeds": "fly 30", "table/labels": ["-","30"] },
+   "created slot": {
+    "resources/sorcery-points": "18/20 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/slots": "5/5 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/bonus-spent": ["sorcerer:far-step"],
+    "table/slots": "5/5 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "blocked/full": null
+   },
+   "cast concentration": {
+    "effects": ["enhance-ability slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["sorcerer:far-step"],
+    "table/slots": "4/4 2/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "enhance-ability 2",
+    "table/effects": ["concentration enhance-ability power 2 600 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["sorcerer:create-bonfire","sorcerer:dancing-lights","sorcerer:fire-bolt","sorcerer:friends","sorcerer:frostbite","sorcerer:green-flame-blade","sorcerer:enhance-ability","sorcerer:enervation","sorcerer:hold-monster","sorcerer:immolation","sorcerer:seeming","sorcerer:crown-of-stars","sorcerer:delayed-blast-fireball","sorcerer:finger-of-death","sorcerer:power-word-pain","sorcerer:prismatic-spray","sorcerer:teleport","sorcerer:demiplane"],
+    "magic/blocked/one-spell-per-turn": ["sorcerer:far-step"],
+    "magic/blocked/no-slot": ["sorcerer:meteor-swarm","sorcerer:time-stop","sorcerer:wish"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/sorcery-points": "0/20 long",
+    "resources/divine-soul-favored-by-the-gods": "0/1 short",
+    "resources/divine-soul-unearthly-recovery": "0/1 long",
+    "resources/second-chance": "0/1 short",
+    "blocked/empty": ["flexible-casting-creating-spell-slots#0","metamagic-1#0","metamagic-seeking-spell#0","metamagic-subtle-spell#0","metamagic-heightened-spell#0","metamagic-distant-spell#0","divine-soul-favored-by-the-gods#0","divine-soul-empowered-healing#0","divine-soul-unearthly-recovery#0","magical-guidance#0","feat:second-chance#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/sorcerer/enhance-ability": "2 always concentration; slot 5; later temp 2d6",
+    "magic/blocked/no-slot": ["sorcerer:crown-of-stars","sorcerer:delayed-blast-fireball","sorcerer:finger-of-death","sorcerer:power-word-pain","sorcerer:prismatic-spray","sorcerer:teleport","sorcerer:demiplane","sorcerer:meteor-swarm","sorcerer:time-stop","sorcerer:wish"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "blocked/full": null
+   },
+   "wounded, next turn": { "hp": "46/115", "table/hp": "46/115+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d6",
+    "slots": "2/2",
+    "spells": ["sorcerer 4/2 up to 1"],
+    "resources/sorcery-points": null,
+    "acts/font-of-magic#0": null,
+    "acts/flexible-casting-creating-spell-slots#0": null,
+    "acts/flexible-casting-converting-spell-slot#0": null
+   },
+   "2": {
+    "hitDice": "2d6",
+    "resources/sorcery-points": "2/2 long",
+    "acts/font-of-magic#0": "passive; stats 2",
+    "slots": "3/3",
+    "spells": ["sorcerer 4/3 up to 1"],
+    "acts/metamagic-1#0": null,
+    "acts/metamagic-seeking-spell#0": null,
+    "acts/metamagic-subtle-spell#0": null
+   },
+   "3": {
+    "hitDice": "3d6",
+    "resources/sorcery-points": "3/3 long",
+    "acts/font-of-magic#0": "passive; stats 3",
+    "slots": "4/4 2/2",
+    "spells": ["sorcerer 4/4 up to 2"],
+    "resources/second-chance": null,
+    "acts/sorcerer-sorcerous-versatility#0": null,
+    "acts/feat:second-chance#0": null
+   },
+   "4": {
+    "hitDice": "4d6",
+    "resources/sorcery-points": "4/4 long",
+    "acts/font-of-magic#0": "passive; stats 4",
+    "attacks/quarterstaff/hit": "1 = str -1 + prof 2",
+    "slots": "4/4 3/3",
+    "spells": ["sorcerer 5/5 up to 2"],
+    "acts/magical-guidance#0": null
+   },
+   "5": {
+    "hitDice": "5d6",
+    "resources/sorcery-points": "5/5 long",
+    "acts/font-of-magic#0": "passive; stats 5",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["sorcerer 5/6 up to 3"],
+    "acts/divine-soul-empowered-healing#0": null
+   },
+   "6": {
+    "hitDice": "6d6",
+    "resources/sorcery-points": "6/6 long",
+    "acts/font-of-magic#0": "passive; stats 6",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["sorcerer 5/7 up to 3"]
+   },
+   "7": {
+    "hitDice": "7d6",
+    "resources/sorcery-points": "7/7 long",
+    "acts/font-of-magic#0": "passive; stats 7",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["sorcerer 5/8 up to 4"]
+   },
+   "8": {
+    "hitDice": "8d6",
+    "resources/sorcery-points": "8/8 long",
+    "acts/font-of-magic#0": "passive; stats 8",
+    "attacks/quarterstaff/hit": "2 = str -1 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["sorcerer 5/9 up to 4"]
+   },
+   "9": {
+    "hitDice": "9d6",
+    "resources/sorcery-points": "9/9 long",
+    "acts/font-of-magic#0": "passive; stats 9",
+    "acts/metamagic-1#0": "passive; stats 2",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["sorcerer 5/10 up to 5"],
+    "acts/metamagic-heightened-spell#0": null
+   },
+   "10": {
+    "hitDice": "10d6",
+    "resources/sorcery-points": "10/10 long",
+    "acts/font-of-magic#0": "passive; stats 10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["sorcerer 6/11 up to 5"]
+   },
+   "11": { "hitDice": "11d6", "resources/sorcery-points": "11/11 long", "acts/font-of-magic#0": "passive; stats 11", "acts/feat:bountiful-luck#0": null },
+   "12": {
+    "hitDice": "12d6",
+    "resources/sorcery-points": "12/12 long",
+    "acts/font-of-magic#0": "passive; stats 12",
+    "attacks/quarterstaff/hit": "3 = str -1 + prof 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["sorcerer 6/12 up to 6"]
+   },
+   "13": {
+    "hitDice": "13d6",
+    "resources/sorcery-points": "13/13 long",
+    "acts/font-of-magic#0": "passive; stats 13",
+    "acts/divine-soul-otherworldly-wings#0": null
+   },
+   "14": {
+    "hitDice": "14d6",
+    "resources/sorcery-points": "14/14 long",
+    "acts/font-of-magic#0": "passive; stats 14",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["sorcerer 6/13 up to 7"]
+   },
+   "15": { "hitDice": "15d6", "resources/sorcery-points": "15/15 long", "acts/font-of-magic#0": "passive; stats 15" },
+   "16": {
+    "hitDice": "16d6",
+    "resources/sorcery-points": "16/16 long",
+    "acts/font-of-magic#0": "passive; stats 16",
+    "acts/metamagic-1#0": "passive; stats 3",
+    "attacks/quarterstaff/hit": "4 = str -1 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["sorcerer 6/14 up to 8"],
+    "acts/metamagic-distant-spell#0": null
+   },
+   "17": {
+    "hitDice": "17d6",
+    "resources/sorcery-points": "17/17 long",
+    "acts/font-of-magic#0": "passive; stats 17",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "resources/divine-soul-unearthly-recovery": null,
+    "acts/divine-soul-unearthly-recovery#0": null
+   },
+   "18": {
+    "hitDice": "18d6",
+    "resources/sorcery-points": "18/18 long",
+    "acts/font-of-magic#0": "passive; stats 18",
+    "acts/divine-soul-unearthly-recovery#0": "bonus; divine-soul-unearthly-recovery 1; heal 52; stats text",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "acts/feat:poisoner#0": null,
+    "acts/feat:poisoner#1": null
+   },
+   "19": {
+    "hitDice": "19d6",
+    "resources/sorcery-points": "19/19 long",
+    "acts/font-of-magic#0": "passive; stats 19",
+    "acts/divine-soul-unearthly-recovery#0": "bonus; divine-soul-unearthly-recovery 1; heal 53; stats text",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "acts/sorcerous-restoration#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:second-chance#0": ["row 1","used.second-chance +1, turn.reaction; notice 1/1 0/1"],
+    "feat:bountiful-luck#0": ["row 30ft","turn.reaction"],
+    "divine-soul-otherworldly-wings#0": ["row 30ft","turn.bonus"],
+    "divine-soul-unearthly-recovery#0": ["row 57 1","heal 57; used.divine-soul-unearthly-recovery +1, turn.bonus; notice 1/1 0/1","card 57 +0 +57hp"],
+    "feat:poisoner#1": ["row 2d8 14 1min","2d8 poison note 14 2d8; turn.bonus","card 6 8 12 2d8 14 2d8 2d8 2d8"],
+    "quarterstaff": ["row 20 +5 1d8-1 5ft 1d8-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 -1 +6 2d4 1","card 15 20 +5 -1 +6 2d4 1 2d4","1d8-1 bludgeoning","card 6 8 -1 5 1d8-1 1d8 1d8","adds 6; used.divine-soul-favored-by-the-gods +1","card 15 20 +11 26 -1 +6 3 2d4 1"],
+    "divine-soul-empowered-healing#0": ["row 1","used.sorcery-points +1, turn.once.divine-soul-empowered-healing +1; notice -1"]
+   },
+   "created slot": {
+    "screen": ["row 1","card 1","no turn.bonus","card 20 4/4 3/3 2/2 1/1","slotsUsed.0 +1","card 20 3/4 3/3 2/2 1/1","slotsUsed.1 +1","card 20 4/4 2/3 3/3 2/2 1/1","slotsUsed.2 +1","card 20 4/4 3/3 2/3 2/2 1/1","slotsUsed.3 +1","slotsUsed.4 +1","slotsUsed.5 +1","card 20 4/4 3/3 1/2 2/2 1/1","slotsUsed.6 +1","card 20 4/4 3/3 2/2 1/2 1/1","slotsUsed.7 +1","card 20 4/4 3/3 2/2 0/1 1/1","slotsUsed.8 +1","card 20 4/4 3/3 2/2 1/1 0/1","card 20 2/4 3/3 2/2 1/1","slotsUsed.0 -1","card 20 3/4 2/3 3/3 2/2 1/1","card 20 3/4 3/3 2/3 2/2 1/1","card 20 3/4 3/3 1/2 2/2 1/1","card 20 3/4 3/3 2/2 1/2 1/1","card 20 3/4 3/3 2/2 0/1 1/1","card 20 3/4 3/3 2/2 1/1 0/1","card 20 3/4 3/3 2/2 1/1 1 4 3 04 00","card 20 4/4 1/3 3/3 2/2 1/1","slotsUsed.1 -1"]
+   },
+   "wounded, next turn": { "screen": ["row 46 115 46/115"] },
+   "critical hit": {
+    "quarterstaff": ["row 20 +5 1d8-1 5ft 1d8-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +5 25 -1 +6 2d4 1","card 20 +5 25 -1 +6 2d4 1 2d4","2d8-1 bludgeoning crit","card 8 -1 15 2d8-1 2d8 2d8 2 16","adds 8; used.divine-soul-favored-by-the-gods +1","card 20 +13 33 -1 +6 4 +8 2d4 1"]
+   },
+   "last hit points": {
+    "hits": ["card 115","card 0","hp.current +113","card 115 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 115 2 0 3","hp.current +3","card 115 2 5","hp.temp +3, vitals.tempSeconds +180","card 115 0 3 2","card 2 0","hp.current -3","card 115 112 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; used.second-chance -1, fight","card 15 20 +2 17 1"] }
+  }
+ }
+}

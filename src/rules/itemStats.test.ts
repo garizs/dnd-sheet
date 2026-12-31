@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { boundCopies } from "@garizs/dnd-core/items";
+import { applyAttune, attuneReason } from "./attune";
 import { catalog } from "../data/catalog";
 import { normalizeCharacter } from "../state/saves";
 import { blankCharacter, type InvItem } from "./character";
@@ -18,6 +20,21 @@ function fighter() {
   c.inventory = [weapon("first"), weapon("second")];
   return c;
 }
+
+it("Снятие проклятья · владелец явно выбирает единственный топор, отдых сам связь не прекращает", () => {
+  const c = fighter(), first = c.inventory[0];
+  first.magicId = "berserker-axe";
+  first.attuned = true;
+  const choice = { uid: first.uid, mode: "end-attunement" } as const;
+  c.vitals = { active: [{ name: "Снятие проклятья", key: "remove-curse:item", uid: "mark", art: "spell:remove-curse",
+    since: { round: 0, turn: "", n: 0 }, on: c.id, conditions: [], mods: [], until: [{ manual: true }], power: 3,
+    unbind: "curse", personal: true, chosen: boundCopies(c.inventory) }] };
+  expect(attuneReason(c, choice)).toBe("Предмет проклят");
+  expect(applyAttune(c, choice, "old")).toBe("Предмет проклят");
+  expect(first.attuned).toBe(true);
+  expect(applyAttune(c, choice, "mark")).toBeUndefined();
+  expect(first).toMatchObject({ magicId: "berserker-axe", equipped: true, attuned: false });
+});
 
 describe("personal item overrides", () => {
   it("applies +1 to hit and damage once, including on an already enchanted base", () => {
@@ -59,8 +76,7 @@ describe("personal item overrides", () => {
     const saved = normalizeCharacter(JSON.parse(JSON.stringify(c)));
     expect(saved.inventory[0].stats?.extraDamage?.[0].dice).toBe("3d6");
     const [first, plain] = derive(saved).attacks;
-    expect(first).toMatchObject({ magical: true, damageType: "piercing", toHit: plain.toHit, damage: plain.damage,
-      itemEffectDice: { dice: [{ n: 2, d: 8 }] } });
+    expect(first).toMatchObject({ magical: true, damageType: "piercing", toHit: plain.toHit, damage: plain.damage });
     expect(formatDice(first.damage)).toBe("1к4 + 3");
     expect(first.extra).toEqual([{ dice: "3к6", type: "psychic" }, { dice: "1к4 + 1", type: "cold" }]);
     expect(plain.extra).toEqual([]);
@@ -94,7 +110,7 @@ describe("personal item overrides", () => {
     expect(inventoryName(item)).toBe("Руна");
     expect(item.stats).toMatchObject({ dice: "2d6+1d4-2", effectDice: "2d8" });
     const a = derive(saved).attacks[0];
-    expect(a).toMatchObject({ damageType: "radiant", ability: "cha", toHit: { value: 2 }, magical: false, itemEffect: "Против нежити" });
+    expect(a).toMatchObject({ damageType: "radiant", ability: "cha", toHit: { value: 2 }, magical: false });
     expect(formatDice(a.damage)).toBe("2к6 + 1к4 + 1");
     item.twoHanded = true;
     expect(formatDice(derive(saved).attacks[0].damage)).toBe("3к6 + 3");

@@ -3,7 +3,7 @@
 // English text and are marked `tr: false`, so the UI can show it honestly.
 //
 // node tools/build-data.mjs                         -> personal src/data/gen/*.json
-// node tools/build-data.mjs --srd-only <new-dir>    -> external gen/*.json + acts.ts
+// node tools/build-data.mjs --srd-only <new-dir>    -> external gen/*.json
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -123,7 +123,7 @@ function spellArea(spell) {
     entangle: "квадрат на земле",
     grease: "квадрат на земле",
     earthquake: "круг на земле",
-    // XGE pp. 151, 159. Only creatures in the ground footprint are affected.
+    // XGE pp. 149, 157. Only creatures in the ground footprint are affected.
     "earth-tremor": "круг на земле",
     "investiture-of-stone": "круг на земле",
     "spike-growth": "круг на земле",
@@ -177,7 +177,9 @@ const conditions = en("Conditions").map((c) => ({
   id: c.index,
   name: CONDITION_RU[c.index] ?? c.name,
   en: c.name,
-  desc: conditionsRu[c.index]?.desc?.map((line) => line.replace("Оглушённое существо", "Оглохшее существо")) ?? c.desc,
+  desc: conditionsRu[c.index]?.desc?.map((line) => line.replace("Оглушённое существо", "Оглохшее существо")
+    // The table and the sheet call this rest one word. The copy of the SRD stays as it was published.
+    .replace("продолжительного отдыха", "долгого отдыха")) ?? c.desc,
 }));
 
 const languagesRu = ruRef("Languages");
@@ -201,6 +203,7 @@ const spells = en("Spells").map((s) => {
       type: d.damage_type?.index ?? null,
       slot: d.damage_at_slot_level ?? null,
       char: d.damage_at_character_level ?? null,
+      ...(d.note && { note: d.note }),
     }));
   const dmg = dmgList.length ? dmgList : null;
   return {
@@ -223,7 +226,7 @@ const spells = en("Spells").map((s) => {
     attack: s.attack_type ?? null,
     dmg,
     heal: s.heal_at_slot_level ?? null,
-    save: s.dc ? { ability: s.dc.dc_type.index, success: s.dc.dc_success } : null,
+    save: s.dc ? { ability: s.dc.dc_type.index, success: s.dc.dc_success, ...(s.dc.dc_value && { dc: s.dc.dc_value }) } : null,
     aoe: spellArea(s),
     src: src("spells", s.index),
     tr: isTr("spells", s.index),
@@ -346,18 +349,23 @@ if (!lifeSpells.some((s) => s.spell === "guardian-of-faith")) {
   lifeSpells.sort((a, b) => a.level - b.level);
 }
 
-// PHB 2014, Circle of the Land. These additions belong to the personal sheet.
+// PHB 2014 pp. 68–69, SRD 5.1 "Druid": the circle gives its spells from druid level 3, and the druid
+// chooses the land then. The upstream JSON has the choice but no level that opens it.
+const land = features.find((f) => f.id === "circle-of-the-land"), landCircle = subclasses.find((s) => s.id === "land");
+land.level = 3;
+land.name = "Земля круга";
+land.desc = ["Выберите местность, где вас посвятили в друиды. Заклинания этой местности всегда подготовлены и не входят в дневной лимит."];
+landCircle.levels.splice(1, 0, { level: 3, features: [land.id], cs: null });
+// SRD 5.1, College of Lore: three skills of the bard's choice at level 3.
+features.find((f) => f.id === "bonus-proficiencies").effects = [{ k: "skillChoice", n: 3 }];
+
+// PHB 2014 p. 68. The SRD has every land of the circle but the Underdark.
 if (!srd) {
-  const land = features.find((f) => f.id === "circle-of-the-land");
-  land.level = 3;
-  land.name = "Земля круга";
-  land.desc = ["Выберите местность, где вас посвятили в друиды. Заклинания этой местности всегда подготовлены и не входят в дневной лимит."];
-  subclasses.find((s) => s.id === "land").levels.splice(1, 0, { level: 3, features: [land.id], cs: null });
   const underdark = "circle-of-the-land-underdark";
   land.choice.options.push(underdark);
   features.push({
     id: underdark, name: "Круг Земли: Подземье", en: "Circle of the Land: Underdark",
-    class: "druid", subclass: "land", parent: land.id, level: 3, source: "phb", src: "phb:69",
+    class: "druid", subclass: "land", parent: land.id, level: 3, source: "phb", src: "phb:68",
     desc: ["Начиная с 3 уровня вы всегда готовите дополнительные заклинания Подземья."],
     choice: null, invocations: null, prereq: null, tr: true,
   });
@@ -365,9 +373,8 @@ if (!srd) {
     [3, ["spider-climb", "web"]], [5, ["gaseous-form", "stinking-cloud"]],
     [7, ["greater-invisibility", "stone-shape"]], [9, ["cloudkill", "insect-plague"]],
   ]) {
-    for (const spell of spells) subclasses.find((s) => s.id === "land").spells.push({ spell, level, feature: underdark });
+    for (const spell of spells) landCircle.spells.push({ spell, level, feature: underdark });
   }
-  features.find((f) => f.id === "bonus-proficiencies").effects = [{ k: "skillChoice", n: 3 }];
 }
 
 // ---- Races ----
@@ -398,6 +405,11 @@ const traits = traitsEn.map((t) => {
     tr: isTr("misc", `trait:${t.index}`),
   };
 });
+// SRD 5.1 pp. 3, 5, 7. The upstream JSON tells these resistances only in words.
+const resists = (id, ...types) => { traits.find((t) => t.id === id).effects = [{ k: "resist", types }]; };
+resists("dwarven-resilience", "poison");
+resists("hellish-resistance", "fire");
+for (const t of traits) if (t.parent === "draconic-ancestry") resists(t.id, t.damageType);
 
 const subracesEn = en("Subraces");
 const races = en("Races").map((r) => ({
@@ -469,18 +481,16 @@ const proficiencies = Object.fromEntries(
 );
 
 // SRD class proficiency choices also include starting tools, separately from skills.
-if (!srd) {
-  for (const [classId, n, name, desc] of [
-    ["bard", 3, "Музыкальные инструменты", "Бард выбирает три музыкальных инструмента. При добавлении барда вторым классом выберите один."],
-    ["monk", 1, "Инструменты монаха", "Выберите один вид инструментов ремесленника или музыкальный инструмент."],
-  ]) {
-    const id = classId + "-starting-tools";
-    const from = Object.keys(proficiencies).filter((k) => proficiencies[k].type === "Musical Instruments" ||
-      (classId === "monk" && proficiencies[k].type === "Artisan's Tools"));
-    features.push({ id, class: classId, subclass: null, parent: null, name, en: "Tool proficiencies", level: 1,
-      source: "phb", tr: true, desc: [desc], effects: [{ k: "toolChoice", n, from }] });
-    classes.find((k) => k.id === classId).levels[0].features.push(id);
-  }
+for (const [classId, n, name, desc] of [
+  ["bard", 3, "Музыкальные инструменты", "Бард выбирает три музыкальных инструмента. При добавлении барда вторым классом выберите один."],
+  ["monk", 1, "Инструменты монаха", "Выберите один вид инструментов ремесленника или музыкальный инструмент."],
+]) {
+  const id = classId + "-starting-tools";
+  const from = Object.keys(proficiencies).filter((k) => proficiencies[k].type === "Musical Instruments" ||
+    (classId === "monk" && proficiencies[k].type === "Artisan's Tools"));
+  features.push({ id, class: classId, subclass: null, parent: null, name, en: "Tool proficiencies", level: 1,
+    source: "srd", tr: true, desc: [desc], effects: [{ k: "toolChoice", n, from }] });
+  classes.find((k) => k.id === classId).levels[0].features.push(id);
 }
 
 // ---- Equipment ----
@@ -665,7 +675,7 @@ if (!srd && existsSync(BOOKS)) {
         let desc = f.desc ?? [];
         if (rel === "phb/feats.json" && f.id === "mobile") {
           // PHB 2014, p. 168. The creature you attacked cannot make an opportunity attack against you.
-          const { mobileOpportunityAttack } = await import("../src/data/acts/feats-races.ts");
+          const { mobileOpportunityAttack } = await import("./mobile-opportunity.mjs");
           desc = [...desc.slice(0, 2), mobileOpportunityAttack, ...desc.slice(3)];
         }
         addUnique("feats", feats, { id: f.id, name: f.name, en: f.en, prereq: f.prereq ?? [], prereqText: f.prereqText ?? null, desc, ...common(f) }, rel);
@@ -686,7 +696,10 @@ if (!srd && existsSync(BOOKS)) {
     if (p.classSpell) {
       const sp = spells.find((x) => x.id === p.id);
       if (!sp) throw new Error(`${p.rel}: classSpells unknown spell ${p.id}`);
-      if (!sp.classes.includes(p.classSpell)) sp.classes.push(p.classSpell);
+      if (sp.classes.includes(p.classSpell)) continue;
+      sp.classes.push(p.classSpell);
+      // A hero taken to the table carries this link: the table knows the spell, but not the list of the other book.
+      if (sp.source === "srd") (sp.added ??= []).push(p.classSpell);
       continue;
     }
     const parent = features.find((f) => f.id === p.target);
@@ -729,7 +742,7 @@ const out = {
   ref: { abilities, skills, conditions, languages, alignments, damageTypes, schools, proficiencies, weaponProps, categories, categoryItems },
   spells, features, classes, subclasses, races, subraces, traits, backgrounds, feats, equipment, magicItems,
 };
-if (srd) await srd.exportCards(dataDir, out);
+srd?.checkCatalog(out);
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "guide.json"), JSON.stringify(guide));
 for (const [name, data] of Object.entries(out)) {

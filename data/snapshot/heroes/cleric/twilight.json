@@ -1,0 +1,1219 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-twilight-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "water-genasi",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":1,"subclassId":"twilight","hpRolls":[]}],
+   "skills": ["insight","medicine"],
+   "choices": { "cloistered-scholar#0": ["arcana"], "cloistered-scholar#1": ["infernal","orc"] },
+   "spells": { "cleric": ["guidance","light","mending","cure-wounds","detect-evil-and-good","detect-magic","detect-poison-and-disease"] },
+   "inventory": [{"uid":"glaive","baseId":"glaive","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","equipped":true}],
+   "hp": { "current": 10, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 10",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "-1 · 8",
+    "wis": "+3 · 16 = base 15 + water-genasi 1",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 5 = wis 3 + prof 2", "cha": "prof · 3 = cha 1 + prof 2" },
+   "skills": {
+    "arcana": "prof · 1 = int -1 + prof 2",
+    "history": "prof · 1 = int -1 + prof 2",
+    "insight": "prof · 5 = wis 3 + prof 2",
+    "medicine": "prof · 5 = wis 3 + prof 2"
+   },
+   "passive": "perception 13, insight 15, investigation 9",
+   "ac": "14 = ring-mail 14",
+   "initiative": "0 = dex 0",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "otherSpeeds": "swim 30",
+   "hpMax": "10 = cleric-1d8 8 + con×1 2",
+   "hp": "10/10",
+   "hitDice": "1d8",
+   "guard": { "resist": ["acid"] },
+   "senses": "darkvision 300",
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 50.5/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","twilight-bonus-proficiencies","twilight-eyes-of-night","twilight-vigilant-blessing"],
+   "traits": ["acid-resistance-genasi","amphibious","genasi-swimmer","call-to-the-wave"],
+   "profs": ["heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-arcana","skill-history","skill-insight","skill-medicine"],
+   "languages": ["common","infernal","orc","primordial"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "twilight-eyes-of-night": "1/1 long" },
+   "attacks": {
+    "glaive": { "hit": "4 = str 2 + prof 2", "damage": "1d10+2 slashing = 1d10 glaive, +2 str", "crit": "20: 2d10+2", "at": "reach 10, str" },
+    "crossbow-hand": {
+     "hit": "4 = dex 0 + prof 2 + ammunition-2 2",
+     "damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 ammunition-2",
+     "crit": "20: 2d6+2",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +2"
+    },
+    "unarmed": { "hit": "4 = str 2 + prof 2", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "domain-spells-1#0": "passive",
+    "twilight-bonus-proficiencies#0": "passive",
+    "twilight-eyes-of-night#0": "passive; stats 300ft",
+    "twilight-eyes-of-night#1": "action; twilight-eyes-of-night 1; range 10ft; for 1h; stats 3",
+    "twilight-eyes-of-night#2": "action; slot 1+; range 10ft; for 1h",
+    "twilight-vigilant-blessing#0": "action; range special",
+    "trait:acid-resistance-genasi#0": "passive",
+    "trait:amphibious#0": "passive",
+    "trait:genasi-swimmer#0": "passive; stats 30ft; says 30ft",
+    "trait:call-to-the-wave#0": "passive; says 3 2"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "13 = base 8 + prof 2 + wis 3",
+      "attack": "5 = prof 2 + wis 3",
+      "limits": "cantrips 3, prepared 4 = wis 3 + class-level 1, up to 1"
+     },
+     "owner:call-to-the-wave": { "ability": "con", "dc": "12 = base 8 + prof 2 + con 2", "attack": "4 = prof 2 + con 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "2/2",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "mending": "0",
+      "cure-wounds": "1; heal 1d8+3 = 1d8, +3 wis",
+      "detect-evil-and-good": "1 concentration",
+      "detect-magic": "1 concentration ritual",
+      "detect-poison-and-disease": "1 concentration ritual",
+      "faerie-fire": "1 always concentration; save dex none",
+      "sleep": "1 always; pool 5d8"
+     },
+     "owner:call-to-the-wave": { "shape-water": "0 always" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "10/10+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 13,
+    "travel": "walk 30, swim 30",
+    "resistances": ["acid"],
+    "size": "medium",
+    "darkvision": 300,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["glaive base glaive","glaive ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "twilight-eyes-of-night +1, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/10 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/2",
+    "left": { "twilight-eyes-of-night": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "10/10",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "slots": "2/2",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["detect-evil-and-good slot 1 self 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/glaive/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2",
+    "table/concentration": "detect-evil-and-good 1",
+    "table/effects": ["detect-evil-and-good power 1 100 rounds","concentration detect-evil-and-good power 1 100 rounds"]
+   },
+   "cast highest": {
+    "effects": ["sleep slot 1 other 60s"],
+    "limits/attacks": "0 left",
+    "attacks/glaive/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/glaive/blocked": "attacks-spent",
+    "attacks/crossbow-hand/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "glaive": ["row 20 +4 1d10+2 10ft 1d10+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 +2","1d10+2 slashing","card 8 10 +2 1d10+2 1d10 1d10 2"],
+    "twilight-eyes-of-night#1": ["row 3 10ft 1h 1","used.twilight-eyes-of-night +1, turn.action"],
+    "twilight-eyes-of-night#2": ["row 10ft 1h","slotsUsed.0 +1, turn.action; notice 1"],
+    "twilight-vigilant-blessing#0": ["turn.action"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-twilight-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "backgroundId": "courtier",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":5,"subclassId":"twilight","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "fighting-initiate" }
+   },
+   "skills": ["history","religion"],
+   "choices": { "courtier#0": ["primordial","sylvan"] },
+   "spells": {
+    "cleric": ["resistance","sacred-flame","spare-the-dying","thaumaturgy","dispel-magic","warding-bond","zone-of-truth","guiding-bolt","healing-word","inflict-wounds","protection-from-evil-and-good"]
+   },
+   "inventory": [{"uid":"greataxe","baseId":"greataxe","magicId":"giant-slayer","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red","equipped":true,"attuned":true}],
+   "hp": { "current": 35, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": { "str": "+2 · 14", "dex": "+0 · 10", "con": "+1 · 13", "int": "-1 · 9 = base 8 + gith 1", "wis": "+2 · 15", "cha": "+1 · 12" },
+   "saves": { "wis": "prof · 5 = wis 2 + prof 3", "cha": "prof · 4 = cha 1 + prof 3" },
+   "skills": {
+    "history": "prof · 2 = int -1 + prof 3",
+    "insight": "prof · 5 = wis 2 + prof 3",
+    "persuasion": "prof · 4 = cha 1 + prof 3",
+    "religion": "prof · 2 = int -1 + prof 3"
+   },
+   "passive": "perception 12, insight 15, investigation 9",
+   "ac": "15 = dragon-scale-mail-red 14 + armor-magic 1",
+   "initiative": "0 = dex 0",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "35 = cleric-5d8 30 + con×5 5",
+   "hp": "35/35",
+   "hitDice": "5d8",
+   "senses": "darkvision 300",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 196.5/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","twilight-bonus-proficiencies","twilight-eyes-of-night","twilight-vigilant-blessing","twilight-channel-divinity-twilight-sanctuary"],
+   "traits": ["gith-language"],
+   "feats": ["fighting-initiate"],
+   "profs": ["heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-history","skill-insight","skill-persuasion","skill-religion"],
+   "languages": ["common","primordial","sylvan"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity": "1/1 short", "twilight-eyes-of-night": "1/1 long" },
+   "attacks": {
+    "greataxe": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d12+3 slashing = 1d12 greataxe, +2 str, +1 weapon-magic",
+     "crit": "20: 2d12+3",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 slashing vs-giant"]
+    },
+    "crossbow-heavy": {
+     "hit": "6 = dex 0 + prof 3 + ammunition-3 3",
+     "damage": "1d10+3 piercing = 1d10 crossbow-heavy, +3 ammunition-3",
+     "crit": "20: 2d10+3",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "domain-spells-3#0": "passive",
+    "destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "twilight-bonus-proficiencies#0": "passive",
+    "twilight-eyes-of-night#0": "passive; stats 300ft",
+    "twilight-eyes-of-night#1": "action; twilight-eyes-of-night 1; range 10ft; for 1h; stats 2",
+    "twilight-eyes-of-night#2": "action; slot 1+; range 10ft; for 1h",
+    "twilight-vigilant-blessing#0": "action; range special",
+    "twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+5; area 30ft; for 1min; stats 1d6+5; price action + channel-divinity 1",
+    "twilight-channel-divinity-twilight-sanctuary#1": "none; 1/turn",
+    "trait:gith-language#0": "passive",
+    "feat:fighting-initiate#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "13 = base 8 + prof 3 + wis 2",
+      "attack": "5 = prof 3 + wis 2",
+      "limits": "cantrips 4, prepared 7 = wis 2 + class-level 5, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "cleric": {
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 2d8 radiant",
+      "spare-the-dying": "0",
+      "thaumaturgy": "0",
+      "faerie-fire": "1 always concentration; save dex none",
+      "guiding-bolt": "1; attack; 4d6 radiant; slot 3: attack; 6d6 radiant",
+      "healing-word": "1; heal 1d4+2 = 1d4, +2 wis; slot 3: heal 3d4+2 = 3d4, +2 wis",
+      "inflict-wounds": "1; attack; 3d10 necrotic; slot 3: attack; 5d10 necrotic",
+      "protection-from-evil-and-good": "1 concentration",
+      "sleep": "1 always; pool 5d8; slot 3: pool 9d8",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant; slot 3: save con half; 3d10 radiant",
+      "see-invisibility": "2 always",
+      "warding-bond": "2",
+      "zone-of-truth": "2; save cha other",
+      "aura-of-vitality": "3 always concentration; heal 2d6",
+      "dispel-magic": "3",
+      "tiny-hut": "3 always ritual"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "35/35+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 12,
+    "size": "medium",
+    "darkvision": 300,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "9",
+    "attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:inflict-wounds ability wis","cleric:guiding-bolt ability wis","cleric:dispel-magic check 2"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +1, twilight-eyes-of-night +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/35 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/2",
+    "left": { "twilight-eyes-of-night": "0/1" },
+    "ended": ["resistance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "35/35",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["resistance","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/greataxe/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/action-spent": ["every action","cleric:tiny-hut"],
+    "magic/blocked/one-spell-per-turn": ["cleric:healing-word"],
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/greataxe/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["every action","cleric:tiny-hut"],
+    "magic/blocked/one-spell-per-turn": ["cleric:healing-word"],
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greataxe/blocked": "attacks-spent",
+    "attacks/crossbow-heavy/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:tiny-hut"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "twilight-channel-divinity-twilight-sanctuary#0": ["row 1d6+5 1min 1","card 1","card 1 1d6+5 30ft 1min 1/1 2 35 1d6","used.channel-divinity +1, turn.action, profiles.divine.twilight +60"],
+    "greataxe": ["row 20 +6 1d12+3 5ft 1d12+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +2 +3 +1 2d6","1d12+3 slashing","card 9 12 +3 1d12+3 1d12 1d12 +2 +1 3","1d12+3 slashing + 2d6 slashing","card 9 12 5 6 +3 22 10 1d12+3 2d6 1d12+3 2d6"],
+    "twilight-eyes-of-night#1": ["row 2 10ft 1h 1","used.twilight-eyes-of-night +1, turn.action"],
+    "twilight-eyes-of-night#2": ["row 10ft 1h","slotsUsed.0 +1, turn.action; notice 1"],
+    "twilight-vigilant-blessing#0": ["turn.action"]
+   },
+   "twilight sanctuary": {
+    "feature:twilight-channel-divinity-twilight-sanctuary": ["row 30ft 10min","card 30ft 1d6+5 1d6+5","temp 1d6+5 says 10","card 5 6 +5 10 1d6+5 1d6 1d6","card 30ft 1d6+5 1d6+5 10","hp.temp +10, profiles.divine.twilightTurn:Probe","profiles.divine.twilightTurn:A"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-twilight-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "subraceId": "githyanki",
+   "backgroundId": "criminal",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":11,"subclassId":"twilight","hpRolls":[]}],
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "healer" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["insight","persuasion"],
+   "choices": {
+    "optional:cleric": ["blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+    "decadent-mastery#0": ["undercommon"],
+    "criminal#0": ["playing-card-set"]
+   },
+   "spells": {
+    "cleric": ["toll-the-dead","word-of-radiance","guidance","light","mending","purify-food-and-drink","sanctuary","shield-of-faith","blade-barrier","create-undead","find-the-path","forbiddance","harm","heal","heroes-feast","planar-ally","sunbeam","true-seeing","word-of-recall"]
+   },
+   "inventory": [{"uid":"greatsword","baseId":"greatsword","magicId":"nine-lives-stealer","equipped":true,"attuned":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-1"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate","equipped":true}],
+   "hp": { "current": 69, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 16 = base 14 + githyanki 2",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 9 = base 8 + gith 1",
+    "wis": "+3 · 17 = base 15 + asi-8 2",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 7 = wis 3 + prof 4", "cha": "prof · 5 = cha 1 + prof 4" },
+   "skills": {
+    "deception": "prof · 5 = cha 1 + prof 4",
+    "insight": "prof · 7 = wis 3 + prof 4",
+    "persuasion": "prof · 5 = cha 1 + prof 4",
+    "stealth": "prof · 4 = dex 0 + prof 4"
+   },
+   "passive": "perception 13, insight 17, investigation 9",
+   "ac": "20 = dwarven-plate 18 + armor-magic 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "69 = cleric-11d8 58 + con×11 11",
+   "hp": "69/69",
+   "hitDice": "11d8",
+   "senses": "darkvision 300",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 219/240",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","twilight-bonus-proficiencies","twilight-eyes-of-night","twilight-vigilant-blessing","twilight-channel-divinity-twilight-sanctuary","twilight-steps-of-night","blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["gith-language","decadent-mastery","martial-prodigy","githyanki-psionics"],
+   "feats": ["healer"],
+   "profs": ["greatswords","heavy-armor","light-armor","longswords","martial-weapons","medium-armor","playing-card-set","saving-throw-cha","saving-throw-wis","shields","shortswords","simple-weapons","skill-deception","skill-insight","skill-persuasion","skill-stealth","thieves-tools"],
+   "languages": ["common","undercommon"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "2/2 short",
+    "githyanki-psionics:jump": "1/1 long",
+    "githyanki-psionics:misty-step": "1/1 long",
+    "twilight-eyes-of-night": "1/1 long",
+    "twilight-steps-of-night": "4/4 long",
+    "cleric-harness-divine-power": "2/2 long",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "greatsword": {
+     "hit": "9 = str 3 + prof 4 + weapon-magic 2",
+     "damage": "2d6+5 slashing = 2d6 greatsword, +3 str, +2 weapon-magic",
+     "crit": "20: 4d6+5",
+     "at": "reach 5, str, magical",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "longbow": {
+     "hit": "4 = dex 0 + prof 4",
+     "damage": "1d8 piercing",
+     "crit": "20: 2d8",
+     "at": "range 150/600, dex, arrow 20",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "twilight-bonus-proficiencies#0": "passive",
+    "twilight-eyes-of-night#0": "passive; stats 300ft",
+    "twilight-eyes-of-night#1": "action; twilight-eyes-of-night 1; range 10ft; for 1h; stats 3",
+    "twilight-eyes-of-night#2": "action; slot 1+; range 10ft; for 1h",
+    "twilight-vigilant-blessing#0": "action; range special",
+    "twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+11; area 30ft; for 1min; stats 1d6+11; price action + channel-divinity 1",
+    "twilight-channel-divinity-twilight-sanctuary#1": "none; 1/turn",
+    "twilight-steps-of-night#0": "bonus; twilight-steps-of-night 1; for 1min",
+    "blessed-strikes#0": "none; 1/turn; hit; damage 1d8 radiant; stats 1d8; when hit",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 2; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:gith-language#0": "passive",
+    "trait:decadent-mastery#0": "passive",
+    "trait:martial-prodigy#0": "passive",
+    "trait:githyanki-psionics#0": "passive; says 3 5",
+    "feat:healer#0": "passive; says 1hp",
+    "feat:healer#1": "action; heal 1d6+4; stats 1d6+4; says 1d6+4"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "15 = base 8 + prof 4 + wis 3",
+      "attack": "7 = prof 4 + wis 3",
+      "limits": "cantrips 5, prepared 14 = wis 3 + class-level 11, up to 6"
+     },
+     "owner:githyanki-psionics": { "ability": "int", "dc": "11 = base 8 + prof 4 + int -1", "attack": "3 = prof 4 + int -1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "mending": "0",
+      "toll-the-dead": "0; save wis none; 3d8 necrotic",
+      "word-of-radiance": "0; save con none; 3d6 radiant",
+      "faerie-fire": "1 always concentration; save dex none",
+      "purify-food-and-drink": "1 ritual",
+      "sanctuary": "1; save wis other",
+      "shield-of-faith": "1 concentration",
+      "sleep": "1 always; pool 5d8; slot 6: pool 15d8",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant; slot 6: save con half; 6d10 radiant",
+      "see-invisibility": "2 always",
+      "aura-of-vitality": "3 always concentration; heal 2d6",
+      "tiny-hut": "3 always ritual",
+      "aura-of-life": "4 always concentration; heal 1",
+      "greater-invisibility": "4 always concentration",
+      "circle-of-power": "5 always concentration",
+      "mislead": "5 always concentration",
+      "blade-barrier": "6 concentration; save dex half; 6d10 slashing",
+      "create-undead": "6",
+      "find-the-path": "6 concentration",
+      "forbiddance": "6 ritual; 5d10",
+      "harm": "6; save con half; 14d6 necrotic",
+      "heal": "6; heal 70",
+      "heroes-feast": "6; hpmax 2d10",
+      "planar-ally": "6",
+      "sunbeam": "6 concentration; save con half; later 6d8 radiant",
+      "true-seeing": "6",
+      "word-of-recall": "6"
+     },
+     "owner:githyanki-psionics": {
+      "mage-hand": "0 always",
+      "jump (own use)": "1 always; uses githyanki-psionics:jump",
+      "misty-step (own use)": "2 always; uses githyanki-psionics:misty-step"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "69/69+0",
+    "ac": 20,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 13,
+    "size": "medium",
+    "darkvision": 300,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "9",
+    "attacks": ["greatsword marks [\"enhanced\"]","greatsword base greatsword","greatsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +2, githyanki-psionics:jump +1, githyanki-psionics:misty-step +1, twilight-eyes-of-night +1, twilight-steps-of-night +4, cleric-harness-divine-power +2, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/69 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": {
+     "githyanki-psionics:jump": "0/1",
+     "githyanki-psionics:misty-step": "0/1",
+     "twilight-eyes-of-night": "0/1",
+     "twilight-steps-of-night": "0/4",
+     "cleric-harness-divine-power": "0/2",
+     "act:divine-intervention": "0/1"
+    },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "69/69",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/greatsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","twilight-eyes-of-night#1","twilight-eyes-of-night#2","twilight-vigilant-blessing#0","twilight-channel-divinity-twilight-sanctuary#0","feat:healer#1","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:tiny-hut","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:heroes-feast","cleric:planar-ally"],
+    "attacks/greatsword/riders": null,
+    "attacks/longbow/riders": null
+   },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/greatsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:tiny-hut","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:heroes-feast","cleric:planar-ally"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"],
+    "attacks/greatsword/riders": null,
+    "attacks/longbow/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/greatsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:light","owner:githyanki-psionics:mage-hand","cleric:mending","cleric:toll-the-dead","cleric:word-of-radiance","cleric:faerie-fire","owner:githyanki-psionics:jump (own use)","cleric:purify-food-and-drink","cleric:sleep","cleric:moonbeam","cleric:see-invisibility","cleric:aura-of-vitality","cleric:tiny-hut","cleric:aura-of-life","cleric:greater-invisibility","cleric:circle-of-power","cleric:mislead"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "magic/blocked/no-slot": ["cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "attacks/greatsword/riders": null,
+    "attacks/longbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:tiny-hut","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:heroes-feast","cleric:planar-ally"],
+    "attacks/greatsword/riders": null,
+    "attacks/longbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "twilight-channel-divinity-twilight-sanctuary#0": ["row 1d6+11 1min 1","card 1","card 1 1d6+11 30ft 1min 2/2 2 35 1d6","used.channel-divinity +1, turn.action, profiles.divine.twilight +60"],
+    "twilight-steps-of-night#0": ["row 1min 1","used.twilight-steps-of-night +1, turn.bonus; notice 4/4 3/4"],
+    "greatsword": ["row 20 +9 2d6+5 5ft 2d6+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +3 +4 +2 1d8","2d6+5 slashing","card 5 6 +5 15 2d6+5 2d6 2d6 10 +3 +2","2d6+5 slashing + 1d8 radiant note +1 8; turn.once.blessed-strikes +1","card 5 6 8 +5 21 15 2d6+5 1d8 +1 2d6+5 1d8"],
+    "twilight-eyes-of-night#1": ["row 3 10ft 1h 1","used.twilight-eyes-of-night +1, turn.action"],
+    "twilight-eyes-of-night#2": ["row 10ft 1h","slotsUsed.0 +1, turn.action; notice 1"],
+    "twilight-vigilant-blessing#0": ["turn.action"],
+    "feat:healer#1": ["row 1d6+4","card 1d6+4 1d6+4 1d6+4 167 1hp 1d6+4","turn.action"]
+   },
+   "twilight sanctuary": {
+    "feature:twilight-channel-divinity-twilight-sanctuary": ["row 30ft 10min","card 30ft 1d6+11 1d6+11","temp 1d6+11 says 16","card 5 6 +11 16 1d6+11 1d6 1d6 11","card 30ft 1d6+11 1d6+11 16","hp.temp +16, profiles.divine.twilightTurn:Probe","profiles.divine.twilightTurn:A"]
+   },
+   "blessed cantrip": {
+    "spell:sacred-flame": ["row 3d8 60ft 15","card 1day 3d8 3 24 60ft 15 8 4 3d8 13,5 3d8 1d8 1d8 5 2d8 11 3d8 17 4d8 275 3d8 3d8 3d8","3d8 radiant note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","3d8 radiant note 15; turn.action","card 6 8 18 3d8 15 3d8 3d8 +1 1d8","concentration sacred-flame, turn.action, concentrationSlot +0","adds 6; turn.once.blessed-strikes +1","card 6 8 24 3d8+1 15 1d8 +6 3d8 1d8 3d8 18 1d8"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-twilight-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "subraceId": "githzerai",
+   "backgroundId": "entertainer",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":20,"subclassId":"twilight","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "heavily-armored" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:12": { "kind": "feat", "featId": "heavy-armor-master" },
+    "cleric:16": {
+     "kind": "asi",
+     "abilities": { "wis": 1, "str": 1 }
+    },
+    "cleric:19": { "kind": "feat", "featId": "keen-mind" }
+   },
+   "skills": ["history","insight"],
+   "choices": { "entertainer#0": ["drum"] },
+   "spells": {
+    "cleric": ["resistance","sacred-flame","spare-the-dying","thaumaturgy","toll-the-dead","astral-projection","gate","mass-heal","power-word-heal","true-resurrection","antimagic-field","control-weather","earthquake","holy-aura","sunburst","conjure-celestial","divine-word","etherealness","fire-storm","plane-shift","regenerate","resurrection","symbol","temple-of-the-gods","commune","contagion","dawn","dispel-evil-and-good","flame-strike","geas"]
+   },
+   "inventory": [{"uid":"halberd","baseId":"halberd","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-1","baseId":"blowgun-needle","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-2"},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain"},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true}],
+   "hp": { "current": 117, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+4 · 19 = base 14 + asi-16 1 + feat:heavily-armored 1 + feat:heavy-armor-master 1 + gauntlets-of-ogre-power 2",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "+0 · 10 = base 8 + gith 1 + feat:keen-mind 1",
+    "wis": "+5 · 20 = base 15 + githzerai 2 + asi-8 2 + asi-16 1",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 11 = wis 5 + prof 6", "cha": "prof · 7 = cha 1 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 6 = dex 0 + prof 6",
+    "history": "prof · 6 = int 0 + prof 6",
+    "insight": "prof · 11 = wis 5 + prof 6",
+    "performance": "prof · 7 = cha 1 + prof 6"
+   },
+   "passive": "perception 15, insight 21, investigation 10",
+   "ac": "13 = glamoured-studded-leather-armor 12 + armor-magic 1",
+   "initiative": "0 = dex 0",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "117 = cleric-20d8 97 + con×20 20",
+   "hp": "117/117",
+   "hitDice": "20d8",
+   "senses": "darkvision 300",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 105.4/285",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","cleric-ability-score-improvement-3","destroy-undead-cr-3-or-below","cleric-ability-score-improvement-4","destroy-undead-cr-4-or-below","divine-domain-improvement-4","channel-divinity-3-rest","cleric-ability-score-improvement-5","divine-intervention-improvement","twilight-bonus-proficiencies","twilight-eyes-of-night","twilight-vigilant-blessing","twilight-channel-divinity-twilight-sanctuary","twilight-steps-of-night","twilight-divine-strike","twilight-divine-strike-improved","twilight-twilight-shroud"],
+   "traits": ["gith-language","mental-discipline","githzerai-psionics"],
+   "feats": ["heavily-armored","heavy-armor-master","keen-mind"],
+   "profs": ["disguise-kit","drum","heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-acrobatics","skill-history","skill-insight","skill-performance"],
+   "languages": ["common"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "3/3 short",
+    "githzerai-psionics:shield": "1/1 long",
+    "githzerai-psionics:detect-thoughts": "1/1 long",
+    "twilight-eyes-of-night": "1/1 long",
+    "twilight-steps-of-night": "6/6 long",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "halberd": {
+     "hit": "13 = str 4 + prof 6 + weapon-magic 3",
+     "damage": "1d10+7 slashing = 1d10 halberd, +4 str, +3 weapon-magic",
+     "crit": "20: 2d10+7",
+     "at": "reach 10, str, magical",
+     "extra": ["1d8 radiant twilight-divine-strike","1d8 radiant twilight-divine-strike"],
+     "riders": { "twilight-divine-strike#0": "+ 2d8 radiant" }
+    },
+    "blowgun": {
+     "hit": "7 = dex 0 + prof 6 + ammunition-1 1",
+     "damage": "2 piercing = 1 blowgun, +1 ammunition-1",
+     "crit": "20: 2",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +1",
+     "extra": ["1d8 radiant twilight-divine-strike","1d8 radiant twilight-divine-strike"],
+     "riders": { "twilight-divine-strike#0": "+ 2d8 radiant" }
+    },
+    "unarmed": { "hit": "10 = str 4 + prof 6", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 19; area 30ft; for 1min; stats 19; says 30ft; price action + channel-divinity 1",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 20; says 7day",
+    "destroy-undead-cr-4-or-below#0": "passive; stats 4; says 4",
+    "channel-divinity-3-rest#0": "passive; stats 3, 19",
+    "divine-intervention-improvement#0": "passive",
+    "twilight-bonus-proficiencies#0": "passive",
+    "twilight-eyes-of-night#0": "passive; stats 300ft",
+    "twilight-eyes-of-night#1": "action; twilight-eyes-of-night 1; range 10ft; for 1h; stats 5",
+    "twilight-eyes-of-night#2": "action; slot 1+; range 10ft; for 1h",
+    "twilight-vigilant-blessing#0": "action; range special",
+    "twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+20; area 30ft; for 1min; stats 1d6+20; price action + channel-divinity 1",
+    "twilight-channel-divinity-twilight-sanctuary#1": "none; 1/turn",
+    "twilight-steps-of-night#0": "bonus; twilight-steps-of-night 1; for 1min",
+    "twilight-divine-strike#0": "none; 1/turn; hit-weapon; damage 2d8 radiant; stats 2d8; when hit",
+    "twilight-divine-strike-improved#0": "passive; stats 2d8; says 2d8",
+    "twilight-twilight-shroud#0": "passive",
+    "trait:gith-language#0": "passive",
+    "trait:mental-discipline#0": "passive",
+    "trait:githzerai-psionics#0": "passive; says 3 5",
+    "feat:heavily-armored#0": "passive; says +1 20",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3",
+    "feat:keen-mind#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "19 = base 8 + prof 6 + wis 5",
+      "attack": "11 = prof 6 + wis 5",
+      "limits": "cantrips 5, prepared 25 = wis 5 + class-level 20, up to 9"
+     },
+     "owner:githzerai-psionics": { "ability": "wis", "dc": "19 = base 8 + prof 6 + wis 5", "attack": "11 = prof 6 + wis 5", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "owner:githzerai-psionics": {
+      "mage-hand": "0 always",
+      "shield (own use)": "1 always; uses githzerai-psionics:shield",
+      "detect-thoughts (own use)": "2 always concentration; uses githzerai-psionics:detect-thoughts; save wis other"
+     },
+     "cleric": {
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 4d8 radiant",
+      "spare-the-dying": "0",
+      "thaumaturgy": "0",
+      "toll-the-dead": "0; save wis none; 4d8 necrotic",
+      "faerie-fire": "1 always concentration; save dex none",
+      "sleep": "1 always; pool 5d8; slot 9: pool 21d8",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant; slot 9: save con half; 9d10 radiant",
+      "see-invisibility": "2 always",
+      "aura-of-vitality": "3 always concentration; heal 2d6",
+      "tiny-hut": "3 always ritual",
+      "aura-of-life": "4 always concentration; heal 1",
+      "greater-invisibility": "4 always concentration",
+      "circle-of-power": "5 always concentration",
+      "commune": "5 ritual",
+      "contagion": "5; attack; save con other",
+      "dawn": "5 concentration; save con half; 4d10 radiant",
+      "dispel-evil-and-good": "5 concentration; save cha other",
+      "flame-strike": "5; save dex half; 4d6 fire + 4d6 radiant; slot 9: save dex half; 4d6 fire + 4d6 radiant + 4d6",
+      "geas": "5; save wis none; 5d10 psychic",
+      "mislead": "5 always concentration",
+      "conjure-celestial": "7 concentration",
+      "divine-word": "7; save cha none",
+      "etherealness": "7",
+      "fire-storm": "7; save dex half; 7d10 fire",
+      "plane-shift": "7; attack; save cha none",
+      "regenerate": "7; heal 4d8+15",
+      "resurrection": "7",
+      "symbol": "7",
+      "temple-of-the-gods": "7; save cha other",
+      "antimagic-field": "8 concentration",
+      "control-weather": "8 concentration",
+      "earthquake": "8 concentration; save con other",
+      "holy-aura": "8 concentration; save con other",
+      "sunburst": "8; save con half; 12d6 radiant",
+      "astral-projection": "9",
+      "gate": "9 concentration",
+      "mass-heal": "9; heal 700",
+      "power-word-heal": "9",
+      "true-resurrection": "9"
+     }
+    },
+    "blocked": { "needs-shares": ["cleric:mass-heal"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "117/117+0",
+    "ac": 13,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 300,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:contagion ability wis","cleric:dispel-evil-and-good attack 11","cleric:plane-shift ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +3, githzerai-psionics:shield +1, githzerai-psionics:detect-thoughts +1, twilight-eyes-of-night +1, twilight-steps-of-night +6, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/117 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": {
+     "githzerai-psionics:shield": "0/1",
+     "githzerai-psionics:detect-thoughts": "0/1",
+     "twilight-eyes-of-night": "0/1",
+     "twilight-steps-of-night": "0/6",
+     "act:divine-intervention": "0/1"
+    },
+    "ended": ["resistance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "117/117",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["resistance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","twilight-eyes-of-night#1","twilight-eyes-of-night#2","twilight-vigilant-blessing#0","twilight-channel-divinity-twilight-sanctuary#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:faerie-fire","cleric:sleep","owner:githzerai-psionics:detect-thoughts (own use)","cleric:moonbeam","cleric:see-invisibility","cleric:aura-of-vitality","cleric:tiny-hut","cleric:aura-of-life","cleric:greater-invisibility","cleric:circle-of-power","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:mislead","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "attacks/halberd/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:faerie-fire","cleric:sleep","owner:githzerai-psionics:detect-thoughts (own use)","cleric:moonbeam","cleric:see-invisibility","cleric:aura-of-vitality","cleric:tiny-hut","cleric:aura-of-life","cleric:greater-invisibility","cleric:circle-of-power","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:mislead","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "magic/blocked/one-spell-per-turn": ["cleric:divine-word"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"],
+    "attacks/halberd/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:faerie-fire","cleric:sleep","owner:githzerai-psionics:detect-thoughts (own use)","cleric:moonbeam","cleric:see-invisibility","cleric:aura-of-vitality","cleric:tiny-hut","cleric:aura-of-life","cleric:greater-invisibility","cleric:circle-of-power","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:mislead","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst"],
+    "magic/blocked/one-spell-per-turn": ["cleric:divine-word"],
+    "magic/blocked/no-slot": ["cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "attacks/halberd/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/halberd/blocked": "attacks-spent",
+    "attacks/blowgun/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:faerie-fire","cleric:sleep","owner:githzerai-psionics:detect-thoughts (own use)","cleric:moonbeam","cleric:see-invisibility","cleric:aura-of-vitality","cleric:tiny-hut","cleric:aura-of-life","cleric:greater-invisibility","cleric:circle-of-power","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:mislead","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "attacks/halberd/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "everything spent": {
+    "resources/channel-divinity": "0/3 short",
+    "resources/githzerai-psionics:shield": "0/1 long",
+    "resources/githzerai-psionics:detect-thoughts": "0/1 long",
+    "resources/twilight-eyes-of-night": "0/1 long",
+    "resources/twilight-steps-of-night": "0/6 long",
+    "resources/act:divine-intervention": "0/1 long",
+    "acts/twilight-eyes-of-night#1": "action; twilight-eyes-of-night 1; range 10ft; for 1h; stats 5; price slot 5",
+    "blocked/empty": ["channel-divinity-turn-undead#0","divine-intervention#0","twilight-channel-divinity-twilight-sanctuary#0","twilight-steps-of-night#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/cleric/faerie-fire": "1 always concentration; slot 5; save dex none",
+    "magic/spells/cleric/sleep": "1 always; slot 5; pool 13d8; slot 9: pool 21d8",
+    "magic/spells/cleric/moonbeam": "2 always concentration; slot 5; save con half; 5d10 radiant; slot 9: save con half; 9d10 radiant",
+    "magic/spells/cleric/see-invisibility": "2 always; slot 5",
+    "magic/spells/cleric/aura-of-vitality": "3 always concentration; slot 5; heal 2d6",
+    "magic/spells/cleric/tiny-hut": "3 always ritual; slot 5",
+    "magic/spells/cleric/aura-of-life": "4 always concentration; slot 5; heal 1",
+    "magic/spells/cleric/greater-invisibility": "4 always concentration; slot 5",
+    "magic/blocked/empty": ["owner:githzerai-psionics:shield (own use)","owner:githzerai-psionics:detect-thoughts (own use)"],
+    "magic/blocked/no-slot": ["cleric:conjure-celestial","cleric:divine-word","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "46/117", "table/hp": "46/117+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["cleric 3/4 up to 1","owner:githzerai-psionics 0/0 up to 0"],
+    "resources/channel-divinity": null,
+    "acts/channel-divinity-1-rest#0": null,
+    "acts/channel-divinity-turn-undead#0": null,
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": null,
+    "acts/twilight-channel-divinity-twilight-sanctuary#1": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/domain-spells-1#0": "passive",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+2; area 30ft; for 1min; stats 1d6+2; price action + channel-divinity 1",
+    "slots": "3/3",
+    "spells": ["cleric 3/5 up to 1","owner:githzerai-psionics 0/0 up to 0"],
+    "resources/githzerai-psionics:shield": null,
+    "acts/domain-spells-2#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+3; area 30ft; for 1min; stats 1d6+3; price action + channel-divinity 1",
+    "slots": "4/4 2/2",
+    "spells": ["cleric 3/6 up to 2","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/feat:heavily-armored#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "acts/domain-spells-2#0": "passive",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+4; area 30ft; for 1min; stats 1d6+4; price action + channel-divinity 1",
+    "attacks/halberd/hit": "9 = str 4 + prof 2 + weapon-magic 3",
+    "slots": "4/4 3/3",
+    "spells": ["cleric 4/7 up to 2","owner:githzerai-psionics 0/0 up to 0"],
+    "resources/githzerai-psionics:detect-thoughts": null,
+    "acts/domain-spells-3#0": null,
+    "acts/destroy-undead-cr-1-2-or-below#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "resources/channel-divinity": "1/1 short",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 14",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+5; area 30ft; for 1min; stats 1d6+5; price action + channel-divinity 1",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["cleric 4/8 up to 3","owner:githzerai-psionics 0/0 up to 0"],
+    "resources/twilight-steps-of-night": null,
+    "acts/channel-divinity-2-rest#0": null,
+    "acts/twilight-steps-of-night#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/domain-spells-3#0": "passive",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+6; area 30ft; for 1min; stats 1d6+6; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["cleric 4/9 up to 3","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/domain-spells-4#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 14; area 30ft; for 1min; stats 14; says 30ft; price action + channel-divinity 1",
+    "acts/destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 14",
+    "acts/twilight-eyes-of-night#1": "action; twilight-eyes-of-night 1; range 10ft; for 1h; stats 3",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+7; area 30ft; for 1min; stats 1d6+7; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["cleric 4/10 up to 4","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/destroy-undead-cr-1-or-below#0": null,
+    "acts/twilight-divine-strike#0": null,
+    "attacks/halberd/extra": null,
+    "attacks/halberd/riders": null
+   },
+   "8": {
+    "hitDice": "8d8",
+    "resources/twilight-steps-of-night": "3/3 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "acts/domain-spells-4#0": "passive",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+8; area 30ft; for 1min; stats 1d6+8; price action + channel-divinity 1",
+    "attacks/halberd/hit": "10 = str 4 + prof 3 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["cleric 4/12 up to 4","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/domain-spells-5#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+9; area 30ft; for 1min; stats 1d6+9; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["cleric 4/13 up to 5","owner:githzerai-psionics 0/0 up to 0"],
+    "resources/act:divine-intervention": null,
+    "acts/divine-intervention#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/destroy-undead-cr-1-or-below#0": "passive; stats 1; says 1",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 10; says 7day",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+10; area 30ft; for 1min; stats 1d6+10; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["cleric 5/14 up to 5","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/destroy-undead-cr-2-or-below#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+11; area 30ft; for 1min; stats 1d6+11; price action + channel-divinity 1",
+    "spells": ["cleric 5/15 up to 6","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/feat:heavy-armor-master#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "resources/twilight-steps-of-night": "4/4 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 12; says 7day",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+12; area 30ft; for 1min; stats 1d6+12; price action + channel-divinity 1",
+    "attacks/halberd/hit": "11 = str 4 + prof 4 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["cleric 5/16 up to 6","owner:githzerai-psionics 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 13; says 7day",
+    "acts/destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+13; area 30ft; for 1min; stats 1d6+13; price action + channel-divinity 1",
+    "acts/twilight-divine-strike#0": "none; 1/turn; hit-weapon; damage 1d8 radiant; stats 1d8; when hit",
+    "attacks/halberd/extra": ["1d8 radiant twilight-divine-strike"],
+    "attacks/halberd/riders/twilight-divine-strike#0": "+ 1d8 radiant",
+    "spells": ["cleric 5/17 up to 7","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/destroy-undead-cr-3-or-below#0": null,
+    "acts/twilight-divine-strike-improved#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 14; says 7day",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+14; area 30ft; for 1min; stats 1d6+14; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["cleric 5/18 up to 7","owner:githzerai-psionics 0/0 up to 0"]
+   },
+   "15": {
+    "hitDice": "15d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 17; area 30ft; for 1min; stats 17; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 17",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 15; says 7day",
+    "acts/twilight-eyes-of-night#1": "action; twilight-eyes-of-night 1; range 10ft; for 1h; stats 4",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+15; area 30ft; for 1min; stats 1d6+15; price action + channel-divinity 1",
+    "spells": ["cleric 5/19 up to 8","owner:githzerai-psionics 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d8",
+    "resources/twilight-steps-of-night": "5/5 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 18; area 30ft; for 1min; stats 18; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 18",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 16; says 7day",
+    "acts/destroy-undead-cr-3-or-below#0": "passive; stats 3; says 3",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+16; area 30ft; for 1min; stats 1d6+16; price action + channel-divinity 1",
+    "attacks/halberd/hit": "12 = str 4 + prof 5 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/21 up to 8","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/destroy-undead-cr-4-or-below#0": null,
+    "acts/twilight-twilight-shroud#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "resources/channel-divinity": "2/2 short",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 19",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 17; says 7day",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+17; area 30ft; for 1min; stats 1d6+17; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/22 up to 9","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/channel-divinity-3-rest#0": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 18; says 7day",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+18; area 30ft; for 1min; stats 1d6+18; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/23 up to 9","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/feat:keen-mind#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 19; says 7day",
+    "acts/twilight-channel-divinity-twilight-sanctuary#0": "action; channel-divinity 1; temp 1d6+19; area 30ft; for 1min; stats 1d6+19; price action + channel-divinity 1",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/24 up to 9","owner:githzerai-psionics 0/0 up to 0"],
+    "acts/divine-intervention-improvement#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "twilight-channel-divinity-twilight-sanctuary#0": ["row 1d6+20 1min 1","card 1","card 1 1d6+20 30ft 1min 3/3 2 35 1d6","used.channel-divinity +1, turn.action, profiles.divine.twilight +60"],
+    "twilight-steps-of-night#0": ["row 1min 1","used.twilight-steps-of-night +1, turn.bonus; notice 6/6 5/6"],
+    "halberd": ["row +3 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +13 28 +4 +6 2d8","1d10+7 slashing","card +3 8 10 +7 15 1d10+7 1d10 1d10 +4 7","1d10+7 slashing + 2d8 radiant note +2 8; turn.once.twilight-divine-strike +1","card +3 8 10 6 +7 27 15 12 1d10+7 2d8 +2 1d10+7 2d8"],
+    "twilight-eyes-of-night#1": ["row 5 10ft 1h 1","used.twilight-eyes-of-night +1, turn.action"],
+    "twilight-eyes-of-night#2": ["row 10ft 1h","slotsUsed.0 +1, turn.action; notice 1"],
+    "twilight-vigilant-blessing#0": ["turn.action"]
+   },
+   "intervention answered": { "screen": ["no turn.action"] },
+   "everything spent": { "twilight-eyes-of-night#1": ["row 5 10ft 1h","card 0","slotsUsed.4 +1, turn.action"] },
+   "wounded, next turn": { "screen": ["row 46 117 46/117"] },
+   "critical hit": {
+    "halberd": ["row +3 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 20 +13 33 +4 +6 4d8","2d10+7 slashing crit","card +3 10 +7 27 2d10+7 2d10 2d10 2 20 +4 7","2d10+7 slashing + 4d8 radiant crit note +4 8 2; turn.once.twilight-divine-strike +1","card +3 10 8 +7 59 27 32 2d10+7 4d8 +4 2 2d10+7 4d8"]
+   },
+   "twilight sanctuary": {
+    "feature:twilight-channel-divinity-twilight-sanctuary": ["row 30ft 10min","card 30ft 1d6+20 1d6+20","temp 1d6+20 says 25","card 5 6 +20 25 1d6+20 1d6 1d6 20","card 30ft 1d6+20 1d6+20 25","hp.temp +25, profiles.divine.twilightTurn:Probe","profiles.divine.twilightTurn:A"]
+   },
+   "last hit points": {
+    "hits": ["card 117","card 0","hp.current +115","card 117 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 117 2 0 3","hp.current +3","card 117 2 5","hp.temp +3, vitals.tempSeconds +180","card 117 0 3 2","card 2 0","hp.current -3","card 117 114 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +0","d20+0; fight","card 15 20 +0"] }
+  }
+ }
+}

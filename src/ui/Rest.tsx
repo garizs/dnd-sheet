@@ -1,14 +1,16 @@
-import { SystemSymbol } from "./library/SystemSymbol";
-import { SystemMessage } from "./library/Notice";
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { CheckboxField, NumericField, SelectField } from "./library/Fields";
-import { Button } from "./library/Button";
+import { dayMinutes, restSchedule } from "@garizs/dnd-core/rest";
+import { recoveryRule } from "@garizs/dnd-core/data/restActs";
+import { resourcePrice } from "../rules/resourceView";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { CheckboxField, NumericField, SelectField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { EquipmentRest } from "./profiles/equipmentRest";
 import { rollEquipmentPlan } from "../rules/profiles/equipmentRest";
 import { duration, wild } from "../rules/profiles/beast";
 import { spendResources } from "../rules/resources";
-import { divineState } from "../rules/profiles/divineState";
-import { forgeItems } from "../rules/profiles/divineState";
+import { divineState, forgeItems, hasForge, hasOmen } from "../rules/profiles/divineState";
 import { useEffect, useRef, useState } from "react";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
@@ -16,18 +18,18 @@ import { derive, type Sheet } from "../rules/derive";
 import { formatMod, rollDie } from "../rules/dice";
 import type { AttuneChoice } from "../rules/attune";
 import {
-  hitDieRoll, keepsBody, needsSleep, newGameDay, planRest, restingBody, projectRest, recoveries, restProblem, reviewDraft,
+  hitDieRoll, keepsBody, newGameDay, planRest, restingBody, projectRest, recoveries, restProblem, reviewDraft,
   slotsCost, spendHitDie, type RestPlan,
 } from "../rules/rest";
 import { getPreparation } from "../rules/spellPreparation";
-import { activeEffects, advanceTime, effectTime } from "../rules/vitals";
+import { heldSpells, advanceTime, effectTime } from "../rules/vitals";
 import { useStore } from "../state/store";
-import { useTable } from "../table/bridge";
-import { Balance } from "./Cost";
+import { useFighting, useTable } from "../table/bridge";
+import { Balance } from "@garizs/dnd-ui/Cost";
 import { RestAttune } from "./Attune";
-import { MechanicCard, ApplyButton, EffectsPreview, Die, Facts, MechanicPrice } from "./library/Mechanics";
+import { MechanicCard, ApplyButton, EffectsPreview, Die, Facts, MechanicPrice } from "@garizs/dnd-ui/Mechanics";
 import { ChooseSlots, LongDice, RestChanges, ShortDice } from "./RestChoices";
-import { RestPreparation } from "./tabs/SpellBook";
+import { RestPreparation } from "./tabs/RestPreparation";
 import "./Rest.css";
 
 interface Props {
@@ -43,9 +45,28 @@ interface Result {
   rolls: NonNullable<ReturnType<typeof spendDie>>[];
 }
 export function RestDialog(props: Props) {
-  if (!props.kind) return null;
-  return <RestContent key={props.c.id} {...props} />;
+  const { c, sheet, kind, onClose } = props;
+  const table = useTable();
+  // A fight interrupts the rest (PHB p. 186), and after it nobody is resting any more.
+  const going = useFighting(c), fighting = !!kind && going;
+  useEffect(() => { if (fighting) onClose(); }, [fighting]);
+  if (!kind || fighting) return null;
+  if (table?.Rest) return <table.Rest c={c} sheet={sheet} kind={kind} onClose={onClose} />;
+  return <RestContent key={c.id} {...props} />;
 }
+
+/** At the table the group is called to rest from the sheet and from the map, whatever the hero can do. At home the tab of the fight has this button. */
+export function CallRest({ c, sheet, className }: { c: Character; sheet: Sheet; className?: string }) {
+  const table = useTable(), [open, ask] = useState(false);
+  if (!table?.Rest || table.fighting) return null;
+  return <>
+    <Button type="button" variant="secondary" className={className} data-part="call-rest" onClick={() => ask(true)}><SystemSymbol id="system:moon" size={18}/>Отдых</Button>
+    {open && <RestDialog c={c} sheet={sheet} kind="short" onClose={() => ask(false)}/>}
+  </>;
+}
+
+/** A set is only a list. Editing one in the middle of a rest does not touch the rest. */
+function besideSets({ spellSets: _sets, updatedAt: _time, ...c }: Character) { return JSON.stringify(c); }
 
 function spendDie(x: Character, die: number, song?: number) {
   const sheet = derive(x);
@@ -76,23 +97,19 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
   const original = useRef(c);
   const committed = useRef(false);
   const table = useTable();
-  const onTable = !!table?.project;
+  const onTable = !!table?.seated;
   const update = useStore(s => s.update);
   const long = d.kind === "long";
-  const title = long ? "Продолжительный отдых" : "Короткий отдых";
+  const title = long ? "Долгий отдых" : "Короткий отдых";
   const prep = getPreparation(c, sheet, d.prepare ?? c.spells);
-  const unknown = activeEffects(c).some(e => e.remaining === undefined);
+  const unknown = heldSpells(c).some(e => e.remaining === undefined);
   const { next, ended, active, equipmentIssue } = projectRest(c, sheet, d);
-  const forge = long && sheet.features.some(f => f.feature.id === "forge-blessing-of-the-forge");
-  const blessing = forge && forgeItems(c).find(it => it.uid === d.forge);
-  const blocked = onTable ? "Отдых подтверждает мастер. Стол передаст новые остатки, локальный возврат отключён."
+  const blessing = long && hasForge(sheet) && forgeItems(c).find(it => it.uid === d.forge);
+  const blocked = onTable ? "Отдых за столом общий. Он начнётся, когда вернётся связь."
     : restProblem(c, sheet, d) ?? equipmentIssue ?? (unknown && d.unknownEnds === undefined && !d.sleep ? "Сверьте неизвестный срок эффекта с мастером" : null);
   const after = derive(next);
-  const bodyAfter = restingBody(c,sheet,d.kind,d.minutes,d.sleep);
-  const available = recoveries(c, sheet);
-  const monk = sheet.resources.some(r => r.id === "ki");
-  const sleep = needsSleep(sheet);
-  const label = long ? d.prepare ? "Завершить отдых и подготовить" : "Завершить продолжительный отдых"
+  const schedule = restSchedule(sheet.traits, d.kind);
+  const label = long ? d.prepare ? "Завершить отдых и подготовить" : "Завершить долгий отдых"
     : d.firstDie ? "Завершить отдых и потратить к" + d.firstDie :
       slotsCost(d.slots) ? "Завершить отдых и восстановить" : "Завершить короткий отдых";
 
@@ -101,6 +118,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
     const old = original.current;
     original.current = c;
     if (old.updatedAt === c.updatedAt && old.hp.current === c.hp.current && JSON.stringify(old.slotsUsed) === JSON.stringify(c.slotsUsed)) return;
+    if (besideSets(old) === besideSets(c)) return;
     const corrected = reviewDraft(c, sheet, d);
     if (JSON.stringify(old.spells) !== JSON.stringify(c.spells)) delete corrected.prepare;
     warn("Изменились условия отдыха. Сохранены доступные отметки. Сверьте выбор ещё раз.");
@@ -120,7 +138,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       if (final.equipmentIssue) { warn(final.equipmentIssue); return; }
       Object.assign(next, final.next);
     }
-    if (long && sheet.features.some(f => f.feature.id === "stars-cosmic-omen")) divineState(next).omen = rollDie(6);
+    if (long && hasOmen(sheet)) divineState(next).omen = rollDie(6);
     committed.current = true;
     const rolled = !long && d.firstDie ? spendDie(next, d.firstDie, d.song) : undefined;
     update(c.id, x => {
@@ -181,14 +199,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       warn("");
     }
   };
-  const edit = (fields: Partial<RestPlan>) => {
-    const draft = { ...d, ...fields };
-    if (keepsBody(c,d.kind,d.minutes,d.sleep) !== keepsBody(c,draft.kind,draft.minutes,draft.sleep)) {
-      // A die belongs to the body that will spend it, even if both pools use the same size.
-      delete draft.firstDie;
-    }
-    set(draft);
-  };
+  const edit = (fields: Partial<RestPlan>) => set(editPlan(c, d, fields));
   const elapsedValid = /^\d+$/.test(elapsed) && Number.isSafeInteger(+elapsed * 60) && (+elapsed > 0 || newDay);
   const form = c.vitals?.form;
   const expires = elapsedValid && form && +elapsed * 60 >= form.remaining;
@@ -212,51 +223,11 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       {(blocked || review) && <SystemMessage as="small" role="alert">{blocked || review}</SystemMessage>}
       <ApplyButton disabled={!!blocked} onClick={finish}>{review ? "Подтвердить пересмотр" : label}</ApplyButton>
     </div>}>
-    <div className="rest-modes">
-      <Button pressed={!long} onClick={() => switchMode("short")}><SystemSymbol id="system:coffee" size={17}/>Короткий</Button>
-      <Button pressed={long} onClick={() => switchMode("long")}><SystemSymbol id="system:moon" size={17}/>Продолжительный</Button>
-    </div>
-    <p>{long ? sleep === 4 ? "Транс от 4 часов. Не чаще одного раза за 24 часа." : "От 8 часов. Не чаще одного раза за 24 часа."
-      : "От 1 часа." + (available.some(r => !r.used) ? " Чтобы вернуть ячейки, выберите их перед завершением отдыха." : "")}</p>
-    {!!ended.length && <p className="rest-warning"><SystemSymbol id="system:hourglass" size={18}/>За время отдыха закончится «{ended.join("», «")}».</p>}
-    {active.map(e => <p key={e.id} className="rest-note">{e.featureName ?? catalogFor(c).spells[e.id]?.name ?? e.id} · останется {effectTime(e.remaining)}</p>)}
-    {unknown && !d.sleep && <label className="rest-between">Решение мастера
-      <SelectField value={d.unknownEnds === undefined ? "" : String(d.unknownEnds)} onChange={e => edit({ unknownEnds: e.target.value === "true" })}>
-        <option value="" disabled>Срок</option><option value="true">Истечёт</option><option value="false">Сохранится</option>
-      </SelectField></label>}
-    {!long && <ChooseSlots c={c} sheet={sheet} d={d} set={set} />}
-    {monk && <label className="rest-between">Медитация, мин
-      <NumericField type="number" min={0} max={d.minutes} inputMode="numeric" value={d.meditation} onChange={e => edit({ meditation: Number(e.target.value) })} />
-    </label>}
-    {long && <>
-      <label className="rest-check"><CheckboxField checked={d.fed} onChange={e => edit({ fed: e.target.checked })} />Были еда и питьё</label>
-      {prep.sources.length > 0 && <div className="rest-book">
-        <Button className="rest-die" expanded={!!d.prepare} onClick={() => edit({ prepare: d.prepare ? undefined : c.spells })}>
-          <SystemSymbol id="system:book" size={19}/>Подготовка<strong>{prep.count}/{prep.limit} · {prep.minutes} мин</strong>
-        </Button>
-        {d.prepare && <RestPreparation c={c} sheet={sheet} spells={d.prepare} onChange={prepare => edit({ prepare })} />}
-      </div>}
-      <LongDice c={c} sheet={bodyAfter} d={d} set={set}/>
-    </>}
-    <EquipmentRest c={c} sheet={sheet} kind={d.kind} plan={d.equipment} setPlan={equipment => edit({ equipment })} />
-    {forge && <div className="vital-stack">
-      <SelectField label="Благословение кузницы" id="forge-item" value={d.forge ?? ""} onValueChange={forge => edit({ forge })}
-        help={<>До смерти жреца или конца следующего продолжительного отдыха. КД {sheet.ac.value} → {after.ac.value}</>}>
-        <option value="">Без благословения</option>
-        {forgeItems(c).map(it => <option key={it.uid} value={it.uid} disabled={it.magical}>
-          {it.name} · {it.magical ? "Магическая вещь" : it.bonus}
-        </option>)}
-      </SelectField>
-    </div>}
-    <RestChanges c={c} sheet={sheet} next={next} after={after} long={long}/>
-    {!long && <>
-      <ShortDice c={next} sheet={after} d={d} set={set} />
-      <RestAttune c={c} sheet={sheet} choice={d.attune ?? null} onChange={attune => edit({ attune })} />
-    </>}
+    <RestFields {...{ c, sheet, d, set, next, after, ended, active }} onKind={switchMode}/>
     <Disclosure className="rest-clock">
       <DisclosureSummary><SystemSymbol id="system:clock" size={17}/>Игровое время · {effectTime(d.minutes * 60)}</DisclosureSummary>
       <label className="rest-between">Отдых, мин<NumericField type="number" min={0} value={d.minutes} onChange={e => edit({ minutes: Number(e.target.value) })} /></label>
-      <label className="rest-between">{sleep === 4 ? "Транс" : "Сон"}, мин<NumericField type="number" min={0} value={d.sleep} onChange={e => edit({ sleep: Number(e.target.value) })} /></label>
+      <label className="rest-between">{schedule.sleep === schedule.minutes ? "Транс" : "Сон"}, мин<NumericField type="number" min={0} value={d.sleep} onChange={e => edit({ sleep: Number(e.target.value) })} /></label>
       {!onTable && <div className="vital-stack">
         <Button variant="secondary" onClick={() => { interrupt(false); timePanel(true); }}>Учесть время без отдыха</Button>
         <Button variant="secondary" onClick={() => { interrupt(true); timePanel(true); }}>Отдых прерван</Button>
@@ -267,9 +238,94 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       <p>{interrupted ? "После срыва отдых нужно начать заново. " : ""}Учитывается только прошедшее время. Запасы и хиты не вернутся.</p>
       <label className="rest-between">Прошло минут<NumericField inputMode="numeric" value={elapsed} onValueChange={setElapsed} /></label>
       {expires && (payable ? <label className="rest-check"><CheckboxField checked={extend} onCheckedChange={renew} />
-        Продлить облик «{form.name}» <MechanicPrice value={{kind:"resource",id:wild,n:extensions,c,sheet}}/>
+        Продлить облик «{form.name}» <MechanicPrice value={resourcePrice({id:wild,n:extensions,c,sheet})}/>
       </label> : <p>«{form.name}» закончится. Для продления не хватает применений.</p>)}
       <label className="rest-check"><CheckboxField checked={newDay} onCheckedChange={changeDay} />Мастер подтвердил новый игровой день</label>
     </MechanicCard>}
   </MechanicCard>;
+}
+
+function editPlan(c: Character, d: RestPlan, fields: Partial<RestPlan>): RestPlan {
+  const draft = { ...d, ...fields };
+  if (keepsBody(c,d.kind,d.minutes,d.sleep) !== keepsBody(c,draft.kind,draft.minutes,draft.sleep)) {
+    // A die belongs to the body that will spend it, even if both pools use the same size.
+    delete draft.firstDie;
+  }
+  return draft;
+}
+
+interface FieldsProps extends Pick<ReturnType<typeof projectRest>, "next" | "ended" | "active"> {
+  c: Character; sheet: Sheet; d: RestPlan; set: (d: RestPlan) => void; after: Sheet;
+  /** Absent at the table: the group has already agreed on the kind of rest, hit dice are thrown and time is kept there. */
+  onKind?: (kind: RestPlan["kind"]) => void;
+}
+const minimum = (minutes: number) => minutes % 60 ? effectTime(minutes * 60)
+  : minutes === 60 ? "1 часа" : `${minutes / 60} часов`;
+
+/** What the player chooses during a rest, the same at home and at the table. */
+export function RestFields({ c, sheet, d, set, next, after, ended, active, onKind }: FieldsProps) {
+  const long = d.kind === "long";
+  const prep = getPreparation(c, sheet, d.prepare ?? c.spells);
+  const [preparing, showPreparation] = useState(!!d.prepare), listed = preparing && !!d.prepare;
+  const unknown = heldSpells(c).some(e => e.remaining === undefined);
+  const forge = long && hasForge(sheet);
+  const bodyAfter = restingBody(c,sheet,d.kind,d.minutes,d.sleep);
+  const available = recoveries(c, sheet);
+  const meditation = sheet.resources.some(r => recoveryRule(r.id)?.meditation);
+  const schedule = restSchedule(sheet.traits, d.kind);
+  const edit = (fields: Partial<RestPlan>) => set(editPlan(c, d, fields));
+  const changes = <RestChanges c={c} sheet={sheet} next={next} after={after} long={long}/>;
+  const first = !onKind && long;
+  return <>
+    {onKind && <>
+      <div className="rest-modes">
+        <Button pressed={!long} onClick={() => onKind("short")}><SystemSymbol id="system:coffee" size={17}/>Короткий</Button>
+        <Button pressed={long} onClick={() => onKind("long")}><SystemSymbol id="system:moon" size={17}/>Долгий</Button>
+      </div>
+      <p>{schedule.sleep === schedule.minutes ? "Транс от " : "От "}{minimum(schedule.minutes)}.
+        {long ? ` Не чаще одного раза за ${effectTime(dayMinutes * 60)}.`
+          : available.some(r => !r.used) && " Чтобы вернуть ячейки, выберите их перед завершением отдыха."}</p>
+    </>}
+    {first && changes}
+    {!!ended.length && <p className="rest-warning"><SystemSymbol id="system:hourglass" size={18}/>За время отдыха закончится «{ended.join("», «")}».</p>}
+    {active.map(e => <p key={e.id} className="rest-note">{e.featureName ?? catalogFor(c).spells[e.id]?.name ?? e.id} · останется {effectTime(e.remaining)}</p>)}
+    {onKind && unknown && !d.sleep && <label className="rest-between">Решение мастера
+      <SelectField value={d.unknownEnds === undefined ? "" : String(d.unknownEnds)} onChange={e => edit({ unknownEnds: e.target.value === "true" })}>
+        <option value="" disabled>Срок</option><option value="true">Истечёт</option><option value="false">Сохранится</option>
+      </SelectField></label>}
+    {!long && <ChooseSlots c={c} sheet={sheet} d={d} set={set} table={!onKind} />}
+    {meditation && <label className="rest-between">Медитация, мин
+      <NumericField type="number" min={0} max={d.minutes} inputMode="numeric" value={d.meditation} onChange={e => edit({ meditation: Number(e.target.value) })} />
+    </label>}
+    {long && <>
+      <label className="rest-check"><CheckboxField checked={d.fed} onChange={e => edit({ fed: e.target.checked })} />Были еда и питьё</label>
+      {prep.sources.length > 0 && <div className="rest-book">
+        <Button className="rest-die" expanded={listed} onClick={() => {
+          showPreparation(!listed);
+          // Closing the list keeps what has been chosen. An untouched list means no new preparation.
+          if (!d.prepare) edit({ prepare: c.spells });
+          else if (listed && JSON.stringify(d.prepare) === JSON.stringify(c.spells)) edit({ prepare: undefined });
+        }}>
+          <SystemSymbol id="system:book" size={19}/>Подготовка<strong>{prep.count}/{prep.limit} · {prep.minutes} мин</strong>
+        </Button>
+        {listed && d.prepare && <RestPreparation c={c} sheet={sheet} spells={d.prepare} onChange={prepare => edit({ prepare })} />}
+      </div>}
+      <LongDice c={c} sheet={bodyAfter} d={d} set={set}/>
+    </>}
+    <EquipmentRest c={c} sheet={sheet} kind={d.kind} plan={d.equipment} setPlan={equipment => edit({ equipment })} />
+    {forge && <div className="vital-stack">
+      <SelectField label="Благословение кузницы" id="forge-item" value={d.forge ?? ""} onValueChange={forge => edit({ forge })}
+        help={<>До смерти жреца или конца следующего долгого отдыха. КД {sheet.ac.value} → {after.ac.value}</>}>
+        <option value="">Без благословения</option>
+        {forgeItems(c).map(it => <option key={it.uid} value={it.uid} disabled={it.magical}>
+          {it.name} · {it.magical ? "Магическая вещь" : it.bonus}
+        </option>)}
+      </SelectField>
+    </div>}
+    {!first && changes}
+    {!long && <>
+      {onKind && <ShortDice c={next} sheet={after} d={d} set={set} />}
+      <RestAttune c={c} sheet={sheet} choice={d.attune ?? null} onChange={attune => edit({ attune })} />
+    </>}
+  </>;
 }

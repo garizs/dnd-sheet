@@ -23,7 +23,7 @@ test("level up preserves damage and spent resources, cancel discards the entire 
   const button = await openLevel(page);
   await expect(next(page)).toBeDisabled();
   await page.getByLabel("Подкласс").selectOption("champion");
-  await page.getByText("Бросить к10").click();
+  await expect(page.locator(".level-up")).toContainText("Среднее 6");
   await page.getByRole("button", { name: "Отмена" }).click();
   expect(await read(page)).toEqual(initial);
   await openLevel(page);
@@ -158,6 +158,8 @@ test("new Knowledge domain requires two languages, two skills and three cantrips
   await conclude(page).click();
   expect(await read(page)).toEqual(original);
   await sheetFits(page);
+  // The button lies where «К итогам» was: a second tap within 270 ms is not a decision, see protectTap in Sheet.tsx.
+  await page.waitForTimeout(300);
   await button.click();
   await page.reload();
   const saved = await read(page);

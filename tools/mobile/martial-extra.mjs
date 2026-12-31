@@ -44,7 +44,7 @@ await suite({
   "monk-calm":async t=>{
     await start(t,monk("open-hand",7,{conditions:["charmed","frightened"]}));
     await action(t,"stillness-of-mind");
-    await t.dialog.locator("select").selectOption("frightened");
+    await t.dialog.locator("select").selectOption({label:"Испуганный"});
     await t.shot("one");
     await t.tap(/Снять эффект/,t.dialog);
     await verify(t,"одно-состояние",x=>{assert(x.turn.action);assert.deepEqual(x.conditions,["charmed"])});

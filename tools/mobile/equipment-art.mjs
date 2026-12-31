@@ -1,10 +1,12 @@
+import { waitForOfflineArt } from "./offline-ready.mjs";
 import assert from "node:assert/strict";
 import { phones } from "./viewports.mjs";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expect } from "@playwright/test";
-import { packedName } from "../../src/data/art-url.ts";
+import lockedArt from "@garizs/dnd-ui/registry/bg3-lock.json" with { type: "json" };
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { assertBG3 } from "../../docs/mobile/reference/assert-bg3.mjs";
 import { assetRoot, assetName, prepareImage } from "./art-source.mjs";
 import { launch, collect, results, item, data } from "./equipment-guide.mjs";
@@ -23,7 +25,7 @@ async function approvedItem(uid) {
   assert.ok(["generated","analogue","original"].includes(record.kind),key);
   assert.ok(record.reason?.trim(),key);
   assert.notEqual(file,uid==="abacus"?"Lanceboard_Faded.png":discarded);
-  const hash=data("bg3-lock")[file];
+  const hash=lockedArt[file];
   assert.match(hash,/^[0-9a-f]{64}$/);
   const generated=record.kind==="generated";
   if(generated)assert.equal(record.source,"src/assets/mobile-art/"+file);
@@ -170,7 +172,7 @@ try {
 
     const abacus=await approvedItem("abacus"),hole=await approvedItem("portable-hole");
     assert.notEqual(abacus.expected,hole.expected);
-    const rejectedHash=data("bg3-lock")[discarded];
+    const rejectedHash=lockedArt[discarded];
     const rejected=await readFile(resolve(assetRoot,assetName(discarded,rejectedHash)));
     assert.equal(sha(rejected),rejectedHash);
     assert.notEqual(rejectedHash,hole.expected);
@@ -262,6 +264,7 @@ try {
     });
     const controlled=await page.reload();
     assert.ok(controlled?.fromServiceWorker());
+    await waitForOfflineArt(page);
     await page.context().setOffline(true);
     await reload();
     await assertBG3(row("cloak").locator(".game-row-main > .game-art"),"Cloak_Of_Protection_Faded");

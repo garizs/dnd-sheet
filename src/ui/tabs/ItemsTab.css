@@ -57,7 +57,6 @@
 .gear-coins { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .gear-money input { margin-top: 4px; padding-inline: 6px; }
 .gear-money small, .gear-use small { color: var(--text-2); }
-.gear-stale { grid-column: 1 / -1; }
 .gear-buttons > button { min-height: 44px; flex: 1 1 auto; }
 
 .item-catalog-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 12px; }
@@ -72,6 +71,8 @@
 .catalog-results > .li .game-row-title { font: 670 .97rem/1.24 var(--mobile-font-body); color: var(--text); }
 .catalog-results > .li .game-row-price, .catalog-results > .li .game-row-meta { color: var(--accent-text); }
 .catalog-results .game-row-control { padding: 0; }
+/* A row without a check mark ends where its line does. In the catalogue the price keeps off the button. */
+.gear-entry .game-row-main:last-child .game-row-price, .catalog-results .game-row-price { padding-right: 9px; }
 .catalog-results button.preset-add { min-width: 44px; min-height: 44px; color: var(--accent-text); padding: 0; }
 .item-card .sheet-body { display: flex; flex-flow: column; gap: 14px; }
 .item-card .sheet-body > * { flex-shrink: 0; min-width: 0; }

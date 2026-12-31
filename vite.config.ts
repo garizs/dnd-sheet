@@ -3,7 +3,8 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { sheetArt } from "./tools/mobile/art-plugin.mjs";
+import { uiArt } from "@garizs/dnd-ui/vite";
+import { freshData } from "./tools/fresh-data.mjs";
 
 /** short commit hash of this build: GitHub Actions gives GITHUB_SHA, locally ask git, else "dev" */
 function buildId(): string {
@@ -28,8 +29,10 @@ export default defineConfig(({ command, mode }) => ({
     __APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
   },
   plugins: [
+    // The sheet for the table is built from a catalogue of its own.
+    { name: "fresh-data", config() { if (mode !== "srd") freshData(); } },
     react(),
-    sheetArt(),
+    uiArt(),
     VitePWA({
       // a new version waits for the player's tap ("Обновить") instead of reloading mid-fight
       injectRegister: false,
@@ -77,10 +80,12 @@ export default defineConfig(({ command, mode }) => ({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: "catalog", test: /\/src\/data\/gen\/.*\.json$/ }],
+          groups: [{ name: "catalog", test: /\/src\/data\/gen\/.*\.json$/ },
+            { name: "spells", test: /\/dnd-core\/dist\/data\/spells\// }],
         },
       },
     },
   },
-  test: { environment: "node" },
+  // Building every class through twenty levels takes seconds, and more on a busy machine.
+  test: { environment: "node", testTimeout: 30_000 },
 }));

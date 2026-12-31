@@ -1,0 +1,925 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "bard-college-of-eloquence-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-moon-weapon-training",
+   "backgroundId": "outlander",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["dex","con"],
+   "classes": [{"classId":"bard","level":5,"subclassId":"college-of-eloquence","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "alert" }
+   },
+   "skills": ["persuasion","performance","stealth"],
+   "expertise": ["stealth","survival"],
+   "languages": ["deep-speech"],
+   "choices": {
+    "bard-expertise-1": ["stealth","survival"],
+    "bard-starting-tools#0": ["lute","lyre","pan-flute"],
+    "outlander#0": ["shawm"],
+    "outlander#1": ["common"]
+   },
+   "spells": {
+    "bard": ["dancing-lights","friends","light","nondetection","plant-growth","sending","slow","speak-with-dead","speak-with-plants","stinking-cloud","tiny-hut"]
+   },
+   "inventory": [{"uid":"shortsword","baseId":"shortsword","magicId":"nine-lives-stealer","equipped":true,"attuned":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-1","equipped":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true}],
+   "hp": { "current": 38, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "+1 · 12 = base 10 + ioun-stone-of-intellect 2",
+    "wis": "+1 · 12",
+    "cha": "+4 · 19 = base 15 + half-elf 2 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "cha": "prof · 7 = cha 4 + prof 3" },
+   "checks": {
+    "str": "0 = str -1 + jack-of-all-trades 1",
+    "dex": "3 = dex 2 + jack-of-all-trades 1",
+    "con": "3 = con 2 + jack-of-all-trades 1",
+    "int": "2 = int 1 + jack-of-all-trades 1",
+    "wis": "2 = wis 1 + jack-of-all-trades 1",
+    "cha": "5 = cha 4 + jack-of-all-trades 1"
+   },
+   "skills": {
+    "acrobatics": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "animal-handling": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "arcana": "half · 2 = int 1 + jack-of-all-trades 1",
+    "athletics": "prof · 2 = str -1 + prof 3",
+    "deception": "half · 5 = cha 4 + jack-of-all-trades 1",
+    "history": "half · 2 = int 1 + jack-of-all-trades 1",
+    "insight": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "intimidation": "half · 5 = cha 4 + jack-of-all-trades 1",
+    "investigation": "half · 2 = int 1 + jack-of-all-trades 1",
+    "medicine": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "nature": "half · 2 = int 1 + jack-of-all-trades 1",
+    "perception": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "performance": "prof · 7 = cha 4 + prof 3",
+    "persuasion": "prof · 7 = cha 4 + prof 3",
+    "religion": "half · 2 = int 1 + jack-of-all-trades 1",
+    "sleight-of-hand": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "stealth": "expert · 8 = dex 2 + expertise 6",
+    "survival": "expert · 7 = wis 1 + expertise 6"
+   },
+   "passive": "perception 12, insight 12, investigation 12",
+   "ac": "14 = armor-1 11 + dex 2 + armor-magic 1",
+   "initiative": "8 = dex 2 + jack-of-all-trades 1 + feat:alert 5",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "38 = bard-5d8 28 + con×5 10",
+   "hp": "38/38",
+   "hitDice": "5d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 13/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","college-of-eloquence-silver-tongue","college-of-eloquence-unsettling-words"],
+   "traits": ["darkvision","fey-ancestry","elf-weapon-training"],
+   "feats": ["alert"],
+   "profs": ["hand-crossbows","light-armor","longbows","longswords","lute","lyre","pan-flute","rapiers","saving-throw-cha","saving-throw-dex","shawm","shortbows","shortswords","simple-weapons","skill-athletics","skill-performance","skill-persuasion","skill-stealth","skill-survival"],
+   "expertise": ["stealth","survival"],
+   "languages": ["common","deep-speech","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "4/4 d8 short" },
+   "attacks": {
+    "shortsword": {
+     "hit": "7 = dex 2 + prof 3 + weapon-magic 2",
+     "damage": "1d6+4 piercing = 1d6 shortsword, +2 dex, +2 weapon-magic",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, dex, magical"
+    },
+    "longbow": {
+     "hit": "6 = dex 2 + prof 3 + ammunition-1 1",
+     "damage": "1d8+3 piercing = 1d8 longbow, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +1"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +1",
+    "song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "bard-expertise-1#0": "passive",
+    "bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "font-of-inspiration#0": "passive",
+    "college-of-eloquence-silver-tongue#0": "passive; stats 10; says 1 9 20",
+    "college-of-eloquence-unsettling-words#0": "bonus; bardic-inspiration 1; check 1d8; range 60ft; stats -1 8; shows other 1d8",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "feat:alert#0": "passive; stats +5"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "15 = base 8 + prof 3 + cha 4", "attack": "7 = prof 3 + cha 4", "limits": "cantrips 3, known 8, up to 3" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "bard": {
+      "dancing-lights": "0 concentration",
+      "friends": "0 concentration",
+      "light": "0; save dex none",
+      "nondetection": "3",
+      "plant-growth": "3",
+      "sending": "3",
+      "slow": "3 concentration; save wis none",
+      "speak-with-dead": "3",
+      "speak-with-plants": "3",
+      "stinking-cloud": "3 concentration; save con none",
+      "tiny-hut": "3 ritual"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "38/38+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 8,
+    "passivePerception": 12,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "12",
+    "attacks": ["shortsword marks [\"enhanced\"]","shortsword base shortsword","shortsword ability dex","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/38 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/2",
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "38/38",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "3/4 d8 short", "blocked/bonus-spent": ["bardic-inspiration-d8#0","college-of-eloquence-unsettling-words#0"] },
+   "cast concentration": {
+    "effects": ["slow slot 3 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 1/2",
+    "table/concentration": "slow 3",
+    "table/effects": ["concentration slow power 3 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["speak-with-plants slot 3 self 600s"],
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 1/2",
+    "table/effects": ["speak-with-plants power 3 100 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "college-of-eloquence-unsettling-words#0": ["row 1d8 60ft 1","card 8 1","card 1 1d8 -1 8 60ft 4/4 3 28","used.bardic-inspiration +1, profiles.powers.unsettled.target A, profiles.powers.unsettled.face +3, turn.bonus","card -3","card 1 1d8 -1 8 60ft 3/4 3 28"],
+    "shortsword": ["row 20 +7 1d6+4 5ft 1d6+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:shortsword +1","card 15 20 +7 22 +2 +3","1d6+4 piercing","card 5 6 +4 9 1d6+4 1d6 1d6 +2 4"],
+    "spell:nondetection": ["row 3","card 1day 8h 25 10ft 243","slotsUsed.2 +1, concentration nondetection, turn.action, concentrationSlot +3"],
+    "spell:plant-growth": ["row 3 150ft","card 1day 8h 150ft 100ft 4ft 1ft 1 274","card 8h 150ft 8 1day 100ft 4ft 1ft 1 274","slotsUsed.2 +1, turn.action","slotsUsed.2 +1, concentration plant-growth, turn.action, concentrationSlot +3","concentration plant-growth, turn.action, concentrationSlot +3"],
+    "spell:sending": ["row 3","card 1day 1rnd 1 5 262","slotsUsed.2 +1, turn.action, effects.sending.id sending, effects.sending.slot +3, effects.sending.remaining +6, effects.sending.concentration false, effects.sending.target other","slotsUsed.2 +1, concentration sending, turn.action, concentrationSlot +3"],
+    "spell:slow": ["row 3 120ft","card 1day 40ft 120ft 1min 15 8 3 4 -2 20 11 225","slotsUsed.2 +1, concentration slow, concentrationSlot +3, turn.action, effects.slow.id slow, effects.slow.slot +3, effects.slow.remaining +60, effects.slow.concentration, effects.slow.target other","slotsUsed.2 +1, concentration slow, concentrationSlot +3, turn.action"],
+    "spell:speak-with-dead": ["row 3 10ft","card 1day 10ft 10min 10day 271","slotsUsed.2 +1, turn.action, effects.speak-with-dead.id speak-with-dead, effects.speak-with-dead.slot +3, effects.speak-with-dead.remaining +600, effects.speak-with-dead.concentration false, effects.speak-with-dead.target other","slotsUsed.2 +1, concentration speak-with-dead, turn.action, concentrationSlot +3"],
+    "spell:speak-with-plants": ["row 3","card 1day 30ft 10min 272","slotsUsed.2 +1, turn.action, effects.speak-with-plants.id speak-with-plants, effects.speak-with-plants.slot +3, effects.speak-with-plants.remaining +600, effects.speak-with-plants.concentration false, effects.speak-with-plants.target self","slotsUsed.2 +1, concentration speak-with-plants, turn.action, concentrationSlot +3"],
+    "spell:stinking-cloud": ["row 3 90ft","card 1day 20ft 90ft 1min 15 8 3 4 10 4rnd 20 1rnd 228","slotsUsed.2 +1, concentration stinking-cloud, concentrationSlot +3, turn.action, effects.stinking-cloud.id stinking-cloud, effects.stinking-cloud.slot +3, effects.stinking-cloud.remaining +60, effects.stinking-cloud.concentration, effects.stinking-cloud.target other","slotsUsed.2 +1, concentration stinking-cloud, concentrationSlot +3, turn.action"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "bard-college-of-eloquence-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-fleet-of-foot",
+   "backgroundId": "sage",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["dex","con"],
+   "classes": [{"classId":"bard","level":11,"subclassId":"college-of-eloquence","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "artificer-initiate" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["persuasion","acrobatics","deception"],
+   "expertise": ["arcana","acrobatics","history","persuasion"],
+   "languages": ["draconic"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["arcana","acrobatics"],
+    "bard-expertise-2": ["history","persuasion"],
+    "magical-secrets-1": ["arcanists-magic-aura","armor-of-agathys"],
+    "bard-starting-tools#0": ["viol","bagpipes","drum"],
+    "sage#0": ["dwarvish","elvish"],
+    "feat:artificer-initiate#0": ["carpenters-tools"]
+   },
+   "spells": {
+    "bard": ["mage-hand","mending","message","minor-illusion","legend-lore","mass-cure-wounds","mislead","modify-memory","planar-binding","raise-dead","scrying","seeming","synaptic-static","telepathic-bond","teleportation-circle","charm-monster","compulsion"]
+   },
+   "inventory": [{"uid":"sickle","baseId":"sickle","magicId":"weapon-3","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-2","equipped":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true}],
+   "hp": { "current": 75, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "5 = level 4 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+0 · 10 = base 8 + ioun-stone-of-strength 2",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+4 · 19 = base 15 + half-elf 2 + asi-8 2"
+   },
+   "saves": { "dex": "prof · 7 = dex 2 + prof 5", "cha": "prof · 9 = cha 4 + prof 5" },
+   "checks": {
+    "str": "2 = str 0 + jack-of-all-trades 2",
+    "dex": "4 = dex 2 + jack-of-all-trades 2",
+    "con": "4 = con 2 + jack-of-all-trades 2",
+    "int": "2 = int 0 + jack-of-all-trades 2",
+    "wis": "3 = wis 1 + jack-of-all-trades 2",
+    "cha": "6 = cha 4 + jack-of-all-trades 2"
+   },
+   "skills": {
+    "acrobatics": "expert · 12 = dex 2 + expertise 10",
+    "animal-handling": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "arcana": "expert · 10 = int 0 + expertise 10",
+    "athletics": "half · 2 = str 0 + jack-of-all-trades 2",
+    "deception": "prof · 9 = cha 4 + prof 5",
+    "history": "expert · 10 = int 0 + expertise 10",
+    "insight": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "intimidation": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "investigation": "half · 2 = int 0 + jack-of-all-trades 2",
+    "medicine": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "nature": "half · 2 = int 0 + jack-of-all-trades 2",
+    "perception": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "performance": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "persuasion": "expert · 14 = cha 4 + expertise 10",
+    "religion": "half · 2 = int 0 + jack-of-all-trades 2",
+    "sleight-of-hand": "half · 4 = dex 2 + jack-of-all-trades 2",
+    "stealth": "half · 4 = dex 2 + jack-of-all-trades 2",
+    "survival": "half · 3 = wis 1 + jack-of-all-trades 2"
+   },
+   "passive": "perception 13, insight 13, investigation 12",
+   "ac": "17 = armor-2 12 + dex 2 + armor-magic 2 + ioun-stone-of-protection 1",
+   "initiative": "4 = dex 2 + jack-of-all-trades 2",
+   "speed": "35 = half-elf-wood-fleet-of-foot 35",
+   "walk": 35,
+   "hpMax": "75 = bard-11d8 53 + con×11 22",
+   "hp": "75/75",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 18/150",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","college-of-eloquence-silver-tongue","college-of-eloquence-unsettling-words","college-of-eloquence-unfailing-inspiration","college-of-eloquence-universal-speech","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["darkvision","fey-ancestry","fleet-of-foot"],
+   "feats": ["artificer-initiate"],
+   "profs": ["bagpipes","carpenters-tools","drum","hand-crossbows","light-armor","longswords","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-acrobatics","skill-arcana","skill-deception","skill-history","skill-persuasion","viol"],
+   "expertise": ["acrobatics","arcana","history","persuasion"],
+   "languages": ["common","draconic","dwarvish","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "4/4 d10 short", "college-of-eloquence-universal-speech": "1/1 long" },
+   "attacks": {
+    "sickle": {
+     "hit": "8 = str 0 + prof 5 + weapon-magic 3",
+     "damage": "1d4+3 slashing = 1d4 sickle, +3 weapon-magic",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, str, magical"
+    },
+    "shortbow": {
+     "hit": "9 = dex 2 + prof 5 + ammunition-2 2",
+     "damage": "1d6+4 piercing = 1d6 shortbow, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d6+4",
+     "at": "range 80/320, dex, magical, arrow 20 +2"
+    },
+    "unarmed": { "hit": "5 = str 0 + prof 5", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +2",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "magical-secrets-1#0": "passive",
+    "college-of-eloquence-silver-tongue#0": "passive; stats 10; says 1 9 20",
+    "college-of-eloquence-unsettling-words#0": "bonus; bardic-inspiration 1; check 1d10; range 60ft; stats -1 10; shows other 1d10",
+    "college-of-eloquence-unfailing-inspiration#0": "passive",
+    "college-of-eloquence-universal-speech#0": "action; college-of-eloquence-universal-speech 1; range 60ft; for 1h; stats 4",
+    "college-of-eloquence-universal-speech#1": "action; slot 1+; range 60ft; for 1h",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:fleet-of-foot#0": "passive; stats 35ft; says 35ft",
+    "feat:artificer-initiate#0": "passive; says 1"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "17 = base 8 + prof 5 + cha 4", "attack": "9 = prof 5 + cha 4", "limits": "cantrips 4, known 13, up to 6" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "bard": {
+      "mage-hand": "0",
+      "mending": "0",
+      "message": "0",
+      "minor-illusion": "0",
+      "armor-of-agathys": "1 always; temp 5 + 5 cold; slot 6: temp 30 + 30 cold",
+      "arcanists-magic-aura": "2 always",
+      "charm-monster": "4; save wis none",
+      "compulsion": "4 concentration; save wis none",
+      "legend-lore": "5",
+      "mass-cure-wounds": "5; heal 3d8+4 = 3d8, +4 cha; slot 6: heal 4d8+4 = 4d8, +4 cha",
+      "mislead": "5 concentration",
+      "modify-memory": "5 concentration; save wis none",
+      "planar-binding": "5; save cha none",
+      "raise-dead": "5",
+      "scrying": "5 concentration; save wis none",
+      "seeming": "5; save cha other",
+      "synaptic-static": "5; save int half; 8d6 psychic",
+      "telepathic-bond": "5 ritual",
+      "teleportation-circle": "5"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "75/75+0",
+    "ac": 17,
+    "speed": 35,
+    "initiative": 4,
+    "passivePerception": 13,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["sickle marks [\"enhanced\"]","sickle base sickle","sickle ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, college-of-eloquence-universal-speech +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/75 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "college-of-eloquence-universal-speech": "0/1" },
+    "ended": ["compulsion","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "75/75",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["compulsion","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "3/4 d10 short", "blocked/bonus-spent": ["bardic-inspiration-d10#0","college-of-eloquence-unsettling-words#0"] },
+   "cast concentration": {
+    "effects": ["compulsion slot 4 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "table/concentration": "compulsion 4",
+    "table/effects": ["concentration compulsion power 4 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["telepathic-bond slot 5 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "college-of-eloquence-unsettling-words#0": ["row 1d10 60ft 1","card 10 1","card 1 1d10 -1 10 60ft 4/4 3 28","used.bardic-inspiration +1, profiles.powers.unsettled.target A, profiles.powers.unsettled.face +3, turn.bonus","card -3","card 1 1d10 -1 10 60ft 3/4 3 28"],
+    "sickle": ["row +3 20 +8 1d4+3 5ft 1d4+3","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1","card +3 15 20 +8 23 +0 +5","1d4+3 slashing","card +3 3 4 6 1d4+3 1d4 1d4"],
+    "college-of-eloquence-universal-speech#0": ["row 4 60ft 1h 1","used.college-of-eloquence-universal-speech +1, turn.action; notice 1/1 0/1"],
+    "college-of-eloquence-universal-speech#1": ["row 60ft 1h","slotsUsed.0 +1, turn.action; notice 1"],
+    "spell:mass-cure-wounds": ["row 5 3d8+4 60ft","card 1day 3d8+4 7 28 30ft 60ft 3d8+4 17,5 3d8+4 3d8 6 1d8 5 240 3d8+4 3d8+4 2/2 1/1 3d8+4","heal 3d8+4 note 3d8+4","card 6 8 +4 22 3d8+4 3d8+4 3d8 3d8 18 4","card 1day 4d8+4 8 36 30ft 60ft 4d8+4 22 4d8+4 3d8 6 1d8 5 240 4d8+4 4d8+4 2/2 1/1 4d8+4","heal 3d8+4; slotsUsed.4 +1, turn.action","card 6 8 +4 22 3d8+4 3d8 3d8 18 4","card 1day 3d8+4 7 28 30ft 60ft 3d8+4 17,5 3d8+4 3d8 6 1d8 5 240 3d8+4 3d8+4 2/2 1/1","card 1day 4d8+4 8 36 30ft 60ft 4d8+4 22 4d8+4 3d8 6 1d8 5 240 4d8+4 4d8+4 2/2 1/1","slotsUsed.4 +1, concentration mass-cure-wounds, turn.action, concentrationSlot +5","heal 4d8+4 note 4d8+4","card 6 8 +4 28 4d8+4 4d8+4 4d8 4d8 24 4","heal 4d8+4; slotsUsed.5 +1, turn.action","card 6 8 +4 28 4d8+4 4d8 4d8 24 4","slotsUsed.5 +1, concentration mass-cure-wounds, turn.action, concentrationSlot +6"],
+    "spell:mislead": ["row 5","card 1day 1h 286 2/2 1/1","slotsUsed.4 +1, concentration mislead, concentrationSlot +5, turn.action, effects.mislead.id mislead, effects.mislead.slot +5, effects.mislead.remaining +3600, effects.mislead.concentration, effects.mislead.target self","slotsUsed.4 +1, concentration mislead, concentrationSlot +5, turn.action","slotsUsed.5 +1, concentration mislead, concentrationSlot +6, turn.action, effects.mislead.id mislead, effects.mislead.slot +6, effects.mislead.remaining +3600, effects.mislead.concentration, effects.mislead.target self","slotsUsed.5 +1, concentration mislead, concentrationSlot +6, turn.action"],
+    "spell:modify-memory": ["row 5 30ft","card 1day 30ft 1min 17 8 5 4 24h 10min 6 7day 30day 7 1 9 230 2/2 1/1","slotsUsed.4 +1, concentration modify-memory, concentrationSlot +5, turn.action, effects.modify-memory.id modify-memory, effects.modify-memory.slot +5, effects.modify-memory.remaining +60, effects.modify-memory.concentration, effects.modify-memory.target other","slotsUsed.4 +1, concentration modify-memory, concentrationSlot +5, turn.action","slotsUsed.5 +1, concentration modify-memory, concentrationSlot +6, turn.action, effects.modify-memory.id modify-memory, effects.modify-memory.slot +6, effects.modify-memory.remaining +60, effects.modify-memory.concentration, effects.modify-memory.target other","slotsUsed.5 +1, concentration modify-memory, concentrationSlot +6, turn.action"],
+    "spell:seeming": ["row 5 30ft","card 1day 30ft 8h 17 8 5 4 1ft 267 2/2 1/1","slotsUsed.4 +1, turn.action, effects.seeming.id seeming, effects.seeming.slot +5, effects.seeming.remaining +28800, effects.seeming.concentration false, effects.seeming.target other","slotsUsed.4 +1, concentration seeming, turn.action, concentrationSlot +5","slotsUsed.5 +1, turn.action, effects.seeming.id seeming, effects.seeming.slot +6, effects.seeming.remaining +28800, effects.seeming.concentration false, effects.seeming.target other","slotsUsed.5 +1, concentration seeming, turn.action, concentrationSlot +6"],
+    "spell:synaptic-static": ["row 5 8d6 120ft 17","card 1day 8d6 8 48 20ft 120ft 17 5 4 8d6 28 8d6 2 8d6 1min 1d6 164 8d6 8d6 2/2 1/1 8d6","8d6 psychic note 8d6","card 5 6 40 8d6 8d6 8d6 8d6","8d6 psychic says 20 note 17; slotsUsed.4 +1, turn.action","card 5 6 40 20 8d6 17 8d6 8d6","card 1day 8d6 8 48 20ft 120ft 17 5 4 8d6 28 8d6 2 8d6 1min 1d6 164 8d6 8d6 2/2 1/1","slotsUsed.4 +1, concentration synaptic-static, turn.action, concentrationSlot +5","8d6 psychic says 20 note 17; slotsUsed.5 +1, turn.action","slotsUsed.5 +1, concentration synaptic-static, turn.action, concentrationSlot +6"],
+    "spell:telepathic-bond": ["row 5 30ft","card 1day 30ft 1h 10min 2 238 2/2 1/1","slotsUsed.4 +1, turn.action, effects.telepathic-bond.id telepathic-bond, effects.telepathic-bond.slot +5, effects.telepathic-bond.remaining +3600, effects.telepathic-bond.concentration false, effects.telepathic-bond.target other","slotsUsed.4 +1, concentration telepathic-bond, turn.action, concentrationSlot +5","slotsUsed.5 +1, turn.action, effects.telepathic-bond.id telepathic-bond, effects.telepathic-bond.slot +6, effects.telepathic-bond.remaining +3600, effects.telepathic-bond.concentration false, effects.telepathic-bond.target other","slotsUsed.5 +1, concentration telepathic-bond, turn.action, concentrationSlot +6"],
+    "spell:charm-monster": ["row 4 30ft","card 1day 30ft 1h 17 8 5 4 158 3/3 2/2 1/1","slotsUsed.3 +1, turn.action, effects.charm-monster.id charm-monster, effects.charm-monster.slot +4, effects.charm-monster.remaining +3600, effects.charm-monster.concentration false, effects.charm-monster.target other","slotsUsed.3 +1, concentration charm-monster, turn.action, concentrationSlot +4","slotsUsed.4 +1, turn.action, effects.charm-monster.id charm-monster, effects.charm-monster.slot +5, effects.charm-monster.remaining +3600, effects.charm-monster.concentration false, effects.charm-monster.target other","slotsUsed.5 +1, turn.action, effects.charm-monster.id charm-monster, effects.charm-monster.slot +6, effects.charm-monster.remaining +3600, effects.charm-monster.concentration false, effects.charm-monster.target other","slotsUsed.4 +1, concentration charm-monster, turn.action, concentrationSlot +5","slotsUsed.5 +1, concentration charm-monster, turn.action, concentrationSlot +6"],
+    "spell:compulsion": ["row 4 30ft","card 1day 30ft 1min 17 8 5 4 267 3/3 2/2 1/1","slotsUsed.3 +1, concentration compulsion, concentrationSlot +4, turn.action, effects.compulsion.id compulsion, effects.compulsion.slot +4, effects.compulsion.remaining +60, effects.compulsion.concentration, effects.compulsion.target other","slotsUsed.3 +1, concentration compulsion, concentrationSlot +4, turn.action","slotsUsed.4 +1, concentration compulsion, concentrationSlot +5, turn.action, effects.compulsion.id compulsion, effects.compulsion.slot +5, effects.compulsion.remaining +60, effects.compulsion.concentration, effects.compulsion.target other","slotsUsed.5 +1, concentration compulsion, concentrationSlot +6, turn.action, effects.compulsion.id compulsion, effects.compulsion.slot +6, effects.compulsion.remaining +60, effects.compulsion.concentration, effects.compulsion.target other","slotsUsed.4 +1, concentration compulsion, concentrationSlot +5, turn.action","slotsUsed.5 +1, concentration compulsion, concentrationSlot +6, turn.action"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "bard-college-of-eloquence-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-mask-of-the-wild",
+   "backgroundId": "sailor",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["dex","con"],
+   "classes": [{"classId":"bard","level":20,"subclassId":"college-of-eloquence","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "athlete" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:12": { "kind": "feat", "featId": "charger" },
+    "bard:16": {
+     "kind": "asi",
+     "abilities": { "cha": 1, "dex": 1 }
+    },
+    "bard:19": { "kind": "feat", "featId": "chef" }
+   },
+   "skills": ["insight","investigation","medicine"],
+   "expertise": ["investigation","athletics","medicine","perception"],
+   "languages": ["giant"],
+   "choices": {
+    "bard-expertise-1": ["investigation","athletics"],
+    "bard-expertise-2": ["medicine","perception"],
+    "magical-secrets-1": ["arms-of-hadar","augury"],
+    "magical-secrets-2": ["aura-of-life","aura-of-purity"],
+    "magical-secrets-3": ["antimagic-field","astral-projection"],
+    "bard-starting-tools#0": ["dulcimer","flute","horn"],
+    "feat:athlete#0": ["str"],
+    "feat:chef#0": ["con"]
+   },
+   "spells": {
+    "bard": ["prestidigitation","thunderclap","true-strike","vicious-mockery","forcecage","magnificent-mansion","mirage-arcane","prismatic-spray","project-image","regenerate","resurrection","symbol","teleport","confusion","dimension-door","greater-invisibility","hallucinatory-terrain","locate-creature","phantasmal-killer","polymorph"]
+   },
+   "inventory": [{"uid":"spear","baseId":"spear","equipped":true,"twoHanded":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-3","baseId":"sling-bullet","magicId":"ammunition-3","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-3","equipped":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true}],
+   "hp": { "current": 143, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 9 = base 8 + feat:athlete 1",
+    "dex": "+3 · 16 = base 14 + half-elf-choice 1 + asi-16 1",
+    "con": "+2 · 15 = base 13 + half-elf-choice 1 + feat:chef 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + half-elf 2 + asi-8 2 + asi-16 1"
+   },
+   "saves": { "dex": "prof · 9 = dex 3 + prof 6", "cha": "prof · 11 = cha 5 + prof 6" },
+   "checks": {
+    "str": "2 = str -1 + jack-of-all-trades 3",
+    "dex": "6 = dex 3 + jack-of-all-trades 3",
+    "con": "5 = con 2 + jack-of-all-trades 3",
+    "int": "3 = int 0 + jack-of-all-trades 3",
+    "wis": "4 = wis 1 + jack-of-all-trades 3",
+    "cha": "8 = cha 5 + jack-of-all-trades 3"
+   },
+   "skills": {
+    "acrobatics": "half · 6 = dex 3 + jack-of-all-trades 3",
+    "animal-handling": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "arcana": "half · 3 = int 0 + jack-of-all-trades 3",
+    "athletics": "expert · 11 = str -1 + expertise 12",
+    "deception": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "history": "half · 3 = int 0 + jack-of-all-trades 3",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "intimidation": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "investigation": "expert · 12 = int 0 + expertise 12",
+    "medicine": "expert · 13 = wis 1 + expertise 12",
+    "nature": "half · 3 = int 0 + jack-of-all-trades 3",
+    "perception": "expert · 13 = wis 1 + expertise 12",
+    "performance": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "persuasion": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "religion": "half · 3 = int 0 + jack-of-all-trades 3",
+    "sleight-of-hand": "half · 6 = dex 3 + jack-of-all-trades 3",
+    "stealth": "half · 6 = dex 3 + jack-of-all-trades 3",
+    "survival": "half · 4 = wis 1 + jack-of-all-trades 3"
+   },
+   "passive": "perception 23, insight 17, investigation 22",
+   "ac": "17 = armor-3 11 + dex 3 + armor-magic 3",
+   "initiative": "6 = dex 3 + jack-of-all-trades 3",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "143 = bard-20d8 103 + con×20 40",
+   "hp": "143/143",
+   "hitDice": "20d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 24.5/135",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","bard-ability-score-improvement-3","song-of-rest-d10","magical-secrets-2","bard-college-improvement-2","bardic-inspiration-d12","bard-ability-score-improvement-4","song-of-rest-d12","magical-secrets-3","bard-ability-score-improvement-5","superior-inspiration","college-of-eloquence-silver-tongue","college-of-eloquence-unsettling-words","college-of-eloquence-unfailing-inspiration","college-of-eloquence-universal-speech","college-of-eloquence-infectious-inspiration"],
+   "traits": ["darkvision","fey-ancestry","mask-of-the-wild"],
+   "feats": ["athlete","charger","chef"],
+   "profs": ["cooks-utensils","dulcimer","flute","hand-crossbows","horn","light-armor","longswords","navigators-tools","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-athletics","skill-insight","skill-investigation","skill-medicine","skill-perception","water-vehicles"],
+   "expertise": ["athletics","investigation","medicine","perception"],
+   "languages": ["common","elvish","giant"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "bardic-inspiration": "5/5 d12 short",
+    "college-of-eloquence-universal-speech": "1/1 long",
+    "college-of-eloquence-infectious-inspiration": "5/5 long"
+   },
+   "attacks": {
+    "spear": { "hit": "5 = str -1 + prof 6", "damage": "1d8-1 piercing = 1d8 spear, -1 str", "crit": "20: 2d8-1", "at": "reach 5, range 20/60, str" },
+    "sling": {
+     "hit": "12 = dex 3 + prof 6 + ammunition-3 3",
+     "damage": "1d4+6 bludgeoning = 1d4 sling, +3 dex, +3 ammunition-3",
+     "crit": "20: 2d4+6",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +3"
+    },
+    "javelin-of-lightning": {
+     "hit": "5 = str -1 + prof 6",
+     "damage": "1d6-1 piercing = 1d6 javelin, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, range 30/120, str, magical"
+    },
+    "mace-of-disruption": {
+     "hit": "5 = str -1 + prof 6",
+     "damage": "1d6-1 bludgeoning = 1d6 mace, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "mace-of-smiting": {
+     "hit": "6 = str -1 + prof 6 + weapon-magic 1",
+     "damage": "1d6 bludgeoning = 1d6 mace, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +3",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d12#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d12; says 10min 20",
+    "song-of-rest-d12#0": "passive; heal 1d12; stats 1d12; says 1d12",
+    "magical-secrets-3#0": "passive",
+    "superior-inspiration#0": "passive",
+    "college-of-eloquence-silver-tongue#0": "passive; stats 10; says 1 9 20",
+    "college-of-eloquence-unsettling-words#0": "bonus; bardic-inspiration 1; check 1d12; range 60ft; stats -1 12; shows other 1d12",
+    "college-of-eloquence-unfailing-inspiration#0": "passive",
+    "college-of-eloquence-universal-speech#0": "action; college-of-eloquence-universal-speech 1; range 60ft; for 1h; stats 5",
+    "college-of-eloquence-universal-speech#1": "action; slot 1+; range 60ft; for 1h",
+    "college-of-eloquence-infectious-inspiration#0": "reaction; college-of-eloquence-infectious-inspiration 1; range 60ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:mask-of-the-wild#0": "passive",
+    "feat:athlete#0": "passive; says +1 20 5ft 5ft",
+    "feat:charger#0": "bonus; stats +5; says 10ft +5 10ft",
+    "feat:chef#0": "passive; stats 10, 6; says +1 20 1d8 8h",
+    "feat:chef#1": "bonus; temp 6; stats 6"
+   },
+   "blocked": { "die-still-held": ["college-of-eloquence-infectious-inspiration#0"] },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 4, known 16, up to 9" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "bard": {
+      "prestidigitation": "0",
+      "thunderclap": "0; save con none; 4d6 thunder",
+      "true-strike": "0 concentration",
+      "vicious-mockery": "0; save wis none; 4d4 psychic",
+      "arms-of-hadar": "1 always; save str half; 2d6 necrotic; slot 9: save str half; 10d6 necrotic",
+      "augury": "2 always ritual",
+      "aura-of-life": "4 always concentration; heal 1",
+      "aura-of-purity": "4 always concentration",
+      "confusion": "4 concentration; save wis none",
+      "dimension-door": "4; later 4d6 force",
+      "greater-invisibility": "4 concentration",
+      "hallucinatory-terrain": "4",
+      "locate-creature": "4 concentration",
+      "phantasmal-killer": "4 concentration; save wis none; later 4d10 psychic; slot 9: save wis none; later 9d10 psychic",
+      "polymorph": "4 concentration; save wis none",
+      "forcecage": "7; save cha other",
+      "magnificent-mansion": "7",
+      "mirage-arcane": "7",
+      "prismatic-spray": "7; save dex other; 10d6",
+      "project-image": "7 concentration",
+      "regenerate": "7; heal 4d8+15",
+      "resurrection": "7",
+      "symbol": "7",
+      "teleport": "7",
+      "antimagic-field": "8 always concentration",
+      "astral-projection": "9 always"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "143/143+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 6,
+    "passivePerception": 23,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["spear base spear","spear ability str","sling base sling","sling ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +5, college-of-eloquence-universal-speech +1, college-of-eloquence-infectious-inspiration +5, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/143 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "college-of-eloquence-universal-speech": "0/1", "college-of-eloquence-infectious-inspiration": "0/5" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "143/143",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "4/5 d12 short", "blocked/bonus-spent": ["every bonus"], "blocked/die-still-held": null },
+   "cast concentration": {
+    "effects": ["aura-of-life slot 4 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 2/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "aura-of-life 4",
+    "table/effects": ["concentration aura-of-life power 4 100 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/2 1/1 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/2 1/1 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/bardic-inspiration": "0/5 d12 short",
+    "resources/college-of-eloquence-universal-speech": "0/1 long",
+    "resources/college-of-eloquence-infectious-inspiration": "0/5 long",
+    "acts/college-of-eloquence-universal-speech#0": "action; college-of-eloquence-universal-speech 1; range 60ft; for 1h; stats 5; price slot 5",
+    "blocked/empty": ["bardic-inspiration-d12#0","college-of-eloquence-unsettling-words#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/bard/arms-of-hadar": "1 always; slot 5; save str half; 6d6 necrotic; slot 9: save str half; 10d6 necrotic",
+    "magic/spells/bard/augury": "2 always ritual; slot 5",
+    "magic/spells/bard/aura-of-life": "4 always concentration; slot 5; heal 1",
+    "magic/spells/bard/aura-of-purity": "4 always concentration; slot 5",
+    "magic/spells/bard/confusion": "4 concentration; slot 5; save wis none",
+    "magic/spells/bard/dimension-door": "4; slot 5; later 4d6 force",
+    "magic/spells/bard/greater-invisibility": "4 concentration; slot 5",
+    "magic/spells/bard/hallucinatory-terrain": "4; slot 5",
+    "magic/spells/bard/locate-creature": "4 concentration; slot 5",
+    "magic/spells/bard/phantasmal-killer": "4 concentration; slot 5; save wis none; later 5d10 psychic; slot 9: save wis none; later 9d10 psychic",
+    "magic/spells/bard/polymorph": "4 concentration; slot 5; save wis none",
+    "magic/blocked/no-slot": ["bard:forcecage","bard:magnificent-mansion","bard:mirage-arcane","bard:prismatic-spray","bard:project-image","bard:regenerate","bard:resurrection","bard:symbol","bard:teleport","bard:antimagic-field","bard:astral-projection"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "57/143", "table/hp": "57/143+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "slots": "2/2", "spells": ["bard 2/4 up to 1"], "acts/jack-of-all-trades#0": null, "acts/song-of-rest-d6#0": null },
+   "2": {
+    "hitDice": "2d8",
+    "slots": "3/3",
+    "spells": ["bard 2/5 up to 1"],
+    "acts/bard-expertise-1#0": null,
+    "acts/college-of-eloquence-silver-tongue#0": null,
+    "acts/college-of-eloquence-unsettling-words#0": null
+   },
+   "3": { "hitDice": "3d8", "slots": "4/4 2/2", "spells": ["bard 2/6 up to 2"], "acts/feat:athlete#0": null },
+   "4": {
+    "hitDice": "4d8",
+    "resources/bardic-inspiration": "3/3 d6 long",
+    "acts/bardic-inspiration-d6#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d6; says 10min 20",
+    "acts/college-of-eloquence-unsettling-words#0": "bonus; bardic-inspiration 1; check 1d6; range 60ft; stats -1 6; shows other 1d6",
+    "attacks/spear/hit": "1 = str -1 + prof 2",
+    "slots": "4/4 3/3",
+    "spells": ["bard 3/7 up to 2"],
+    "acts/bardic-inspiration-d8#0": null,
+    "acts/font-of-inspiration#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["bard 3/8 up to 3"],
+    "resources/college-of-eloquence-universal-speech": null,
+    "acts/countercharm#0": null,
+    "acts/college-of-eloquence-unfailing-inspiration#0": null,
+    "acts/college-of-eloquence-universal-speech#0": null,
+    "acts/college-of-eloquence-universal-speech#1": null
+   },
+   "6": { "hitDice": "6d8", "slots": "4/4 3/3 3/3", "spells": ["bard 3/9 up to 3"] },
+   "7": {
+    "hitDice": "7d8",
+    "resources/bardic-inspiration": "3/3 d8 short",
+    "acts/college-of-eloquence-universal-speech#0": "action; college-of-eloquence-universal-speech 1; range 60ft; for 1h; stats 3",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["bard 3/10 up to 4"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/jack-of-all-trades#0": "passive; stats +1",
+    "acts/song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "attacks/spear/hit": "2 = str -1 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["bard 3/11 up to 4"],
+    "acts/song-of-rest-d8#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "resources/bardic-inspiration": "4/4 d8 short",
+    "acts/bard-expertise-1#0": "passive",
+    "acts/bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "acts/college-of-eloquence-unsettling-words#0": "bonus; bardic-inspiration 1; check 1d8; range 60ft; stats -1 8; shows other 1d8",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["bard 3/12 up to 5"],
+    "acts/bard-expertise-2#0": null,
+    "acts/bardic-inspiration-d10#0": null,
+    "acts/magical-secrets-1#0": null
+   },
+   "10": { "hitDice": "10d8", "slots": "4/4 3/3 3/3 3/3 2/2", "spells": ["bard 4/12 up to 5"] },
+   "11": { "hitDice": "11d8", "acts/feat:charger#0": null },
+   "12": {
+    "hitDice": "12d8",
+    "acts/song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "attacks/spear/hit": "3 = str -1 + prof 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["bard 4/13 up to 6"],
+    "acts/song-of-rest-d10#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/magical-secrets-1#0": "passive",
+    "resources/college-of-eloquence-infectious-inspiration": null,
+    "acts/magical-secrets-2#0": null,
+    "acts/college-of-eloquence-infectious-inspiration#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/bardic-inspiration": "4/4 d10 short",
+    "acts/bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "acts/college-of-eloquence-unsettling-words#0": "bonus; bardic-inspiration 1; check 1d10; range 60ft; stats -1 10; shows other 1d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["bard 4/14 up to 7"],
+    "acts/bardic-inspiration-d12#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/bardic-inspiration": "4/4 d12 short",
+    "resources/college-of-eloquence-infectious-inspiration": "4/4 long",
+    "acts/college-of-eloquence-universal-speech#0": "action; college-of-eloquence-universal-speech 1; range 60ft; for 1h; stats 4"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/jack-of-all-trades#0": "passive; stats +2",
+    "acts/song-of-rest-d10#0": "passive; heal 1d10; stats 1d10; says 1d10",
+    "attacks/spear/hit": "4 = str -1 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["bard 4/15 up to 8"],
+    "acts/song-of-rest-d12#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/magical-secrets-2#0": "passive", "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1", "acts/magical-secrets-3#0": null },
+   "18": { "hitDice": "18d8", "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1", "acts/feat:chef#0": null, "acts/feat:chef#1": null },
+   "19": { "hitDice": "19d8", "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1", "acts/superior-inspiration#0": null }
+  },
+  "ui": {
+   "rested": {
+    "college-of-eloquence-unsettling-words#0": ["row 1d12 60ft 1","card 12 1","card 1 1d12 -1 12 60ft 5/5 3 28","used.bardic-inspiration +1, profiles.powers.unsettled.target A, profiles.powers.unsettled.face +3, turn.bonus","card -3","card 1 1d12 -1 12 60ft 4/5 3 28"],
+    "feat:charger#0": ["row +5","turn.bonus"],
+    "feat:chef#1": ["row 6","temp 6; turn.bonus","card 6 +0","hp.temp +6"],
+    "college-of-eloquence-infectious-inspiration#0": ["row 60ft 1","card 1 60ft 5/5 14 29"],
+    "spear": ["row 20 +5 1d8-1 5ft 1d8-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 -1 +6","1d8-1 piercing","card 6 8 -1 5 1d8-1 1d8 1d8"],
+    "college-of-eloquence-universal-speech#0": ["row 5 60ft 1h 1","used.college-of-eloquence-universal-speech +1, turn.action; notice 1/1 0/1"],
+    "college-of-eloquence-universal-speech#1": ["row 60ft 1h","slotsUsed.0 +1, turn.action; notice 1"],
+    "spell:forcecage": ["row 7 100ft","card 1day 100ft 1h 19 1 500 8 6 5 20ft 1/2 10ft 285 2/2 1/1","slotsUsed.6 +1, concentration forcecage, turn.action, concentrationSlot +7","slotsUsed.7 +1, concentration forcecage, turn.action, concentrationSlot +8","slotsUsed.8 +1, concentration forcecage, turn.action, concentrationSlot +9"],
+    "spell:prismatic-spray": ["row 7 10d6 19","card 1day 10d6 8 60ft 19 6 5 10d6 35 10d6 1 10d6 2 10d6 3 10d6 4 10d6 10d6 7 271 10d6 10d6 2/2 1/1","10d6 note 10d6 8","card 5 6 50 10d6 10d6 8 10d6 10d6","slotsUsed.6 +1, turn.action","slotsUsed.6 +1, concentration prismatic-spray, turn.action, concentrationSlot +7","slotsUsed.7 +1, turn.action","slotsUsed.8 +1, turn.action","slotsUsed.7 +1, concentration prismatic-spray, turn.action, concentrationSlot +8","slotsUsed.8 +1, concentration prismatic-spray, turn.action, concentrationSlot +9"],
+    "spell:project-image": ["row 7 500","card 1day 500 24h 5 268 2/2 1/1","slotsUsed.6 +1, concentration project-image, concentrationSlot +7, turn.action","slotsUsed.7 +1, concentration project-image, concentrationSlot +8, turn.action","slotsUsed.8 +1, concentration project-image, concentrationSlot +9, turn.action"],
+    "spell:teleport": ["row 7 10ft","card 1day 10ft 100 01 -100 -05 06 -13 14 -24 25 -33 34 -43 44 -53 54 -73 74 -50 51 1d10 1d10 120 5 3 10 15 18 8 1 2 3d10 282 2/2 1/1","slotsUsed.6 +1, turn.action","slotsUsed.6 +1, concentration teleport, turn.action, concentrationSlot +7","slotsUsed.7 +1, turn.action","slotsUsed.8 +1, turn.action","slotsUsed.7 +1, concentration teleport, turn.action, concentrationSlot +8","slotsUsed.8 +1, concentration teleport, turn.action, concentrationSlot +9"],
+    "spell:confusion": ["row 4 90ft","card 1day 10ft 90ft 1min 19 8 6 5 10 1 2 -6 7 -8 9 -10 5ft 4 277 3/3 2/2 1/1","card 1day 15ft 90ft 1min 19 8 6 5 10ft 10 1 2 -6 7 -8 9 -10 5ft 4 277 3/3 2/2 1/1","card 1day 20ft 90ft 1min 19 8 6 5 10ft 10 1 2 -6 7 -8 9 -10 5ft 4 277 3/3 2/2 1/1","card 1day 25ft 90ft 1min 19 8 6 5 10ft 10 1 2 -6 7 -8 9 -10 5ft 4 277 3/3 2/2 1/1","card 1day 30ft 90ft 1min 19 8 6 5 10ft 10 1 2 -6 7 -8 9 -10 5ft 4 277 3/3 2/2 1/1","card 1day 35ft 90ft 1min 19 8 6 5 10ft 10 1 2 -6 7 -8 9 -10 5ft 4 277 3/3 2/2 1/1","slotsUsed.3 +1, concentration confusion, concentrationSlot +4, turn.action, effects.confusion.id confusion, effects.confusion.slot +4, effects.confusion.remaining +60, effects.confusion.concentration, effects.confusion.target other","slotsUsed.3 +1, concentration confusion, concentrationSlot +4, turn.action","slotsUsed.4 +1, concentration confusion, concentrationSlot +5, turn.action, effects.confusion.id confusion, effects.confusion.slot +5, effects.confusion.remaining +60, effects.confusion.concentration, effects.confusion.target other","slotsUsed.5 +1, concentration confusion, concentrationSlot +6, turn.action, effects.confusion.id confusion, effects.confusion.slot +6, effects.confusion.remaining +60, effects.confusion.concentration, effects.confusion.target other","slotsUsed.6 +1, concentration confusion, concentrationSlot +7, turn.action, effects.confusion.id confusion, effects.confusion.slot +7, effects.confusion.remaining +60, effects.confusion.concentration, effects.confusion.target other"],
+    "spell:dimension-door": ["row 4 4d6 500ft","card 1day 4d6 4 24 500ft 4d6 14 4d6 200ft 45 300ft 5ft 4d6 255 4d6 4d6 3/3 2/2 1/1","4d6 force note 4d6","card 5 6 20 4d6 4d6 4d6 4d6","slotsUsed.3 +1, turn.action","slotsUsed.3 +1, concentration dimension-door, turn.action, concentrationSlot +4","slotsUsed.4 +1, turn.action","slotsUsed.5 +1, turn.action"],
+    "spell:greater-invisibility": ["row 4","card 1day 1min 218 3/3 2/2 1/1","slotsUsed.3 +1, concentration greater-invisibility, concentrationSlot +4, turn.action, effects.greater-invisibility.id greater-invisibility, effects.greater-invisibility.slot +4, effects.greater-invisibility.remaining +60, effects.greater-invisibility.concentration, effects.greater-invisibility.target other","slotsUsed.3 +1, concentration greater-invisibility, concentrationSlot +4, turn.action","slotsUsed.3 +1, conditions:invisible, concentration greater-invisibility, concentrationSlot +4, turn.action, effects.greater-invisibility.id greater-invisibility, effects.greater-invisibility.slot +4, effects.greater-invisibility.remaining +60, effects.greater-invisibility.concentration, effects.greater-invisibility.target self, effects.greater-invisibility.condition invisible","slotsUsed.4 +1, concentration greater-invisibility, concentrationSlot +5, turn.action, effects.greater-invisibility.id greater-invisibility, effects.greater-invisibility.slot +5, effects.greater-invisibility.remaining +60, effects.greater-invisibility.concentration, effects.greater-invisibility.target other"],
+    "spell:locate-creature": ["row 4","card 1day 1h 1 000ft 30ft 10ft 260 3/3 2/2 1/1","slotsUsed.3 +1, concentration locate-creature, concentrationSlot +4, turn.action, effects.locate-creature.id locate-creature, effects.locate-creature.slot +4, effects.locate-creature.remaining +3600, effects.locate-creature.concentration, effects.locate-creature.target self","slotsUsed.3 +1, concentration locate-creature, concentrationSlot +4, turn.action","slotsUsed.4 +1, concentration locate-creature, concentrationSlot +5, turn.action, effects.locate-creature.id locate-creature, effects.locate-creature.slot +5, effects.locate-creature.remaining +3600, effects.locate-creature.concentration, effects.locate-creature.target self","slotsUsed.5 +1, concentration locate-creature, concentrationSlot +6, turn.action, effects.locate-creature.id locate-creature, effects.locate-creature.slot +6, effects.locate-creature.remaining +3600, effects.locate-creature.concentration, effects.locate-creature.target self","slotsUsed.6 +1, concentration locate-creature, concentrationSlot +7, turn.action, effects.locate-creature.id locate-creature, effects.locate-creature.slot +7, effects.locate-creature.remaining +3600, effects.locate-creature.concentration, effects.locate-creature.target self"],
+    "spell:phantasmal-killer": ["row 4 4d10 120ft 19","card 1day 4d10 120ft 1min 19 8 6 5 4d10 22 4d10 4d10 1d10 4 217 4d10 4d10 3/3 2/2 1/1","4d10 psychic note 4d10","card 8 10 32 4d10 4d10 4d10 4d10","card 1day 5d10 120ft 1min 19 8 6 5 5d10 27,5 5d10 4d10 1d10 4 217 5d10 5d10 3/3 2/2 1/1","card 1day 6d10 120ft 1min 19 8 6 5 6d10 33 6d10 4d10 1d10 4 217 6d10 6d10 3/3 2/2 1/1","card 1day 7d10 120ft 1min 19 8 6 5 7d10 38,5 7d10 4d10 1d10 4 217 7d10 7d10 3/3 2/2 1/1","card 1day 8d10 120ft 1min 19 8 6 5 8d10 44 8d10 4d10 1d10 4 217 8d10 8d10 3/3 2/2 1/1","card 1day 9d10 120ft 1min 19 8 6 5 9d10 49,5 9d10 4d10 1d10 4 217 9d10 9d10 3/3 2/2 1/1","slotsUsed.3 +1, concentration phantasmal-killer, concentrationSlot +4, turn.action, effects.phantasmal-killer.id phantasmal-killer, effects.phantasmal-killer.slot +4, effects.phantasmal-killer.remaining +60, effects.phantasmal-killer.concentration, effects.phantasmal-killer.target other","slotsUsed.3 +1, concentration phantasmal-killer, concentrationSlot +4, turn.action","5d10 psychic note 5d10","card 8 10 40 5d10 5d10 5d10 5d10","slotsUsed.4 +1, concentration phantasmal-killer, concentrationSlot +5, turn.action, effects.phantasmal-killer.id phantasmal-killer, effects.phantasmal-killer.slot +5, effects.phantasmal-killer.remaining +60, effects.phantasmal-killer.concentration, effects.phantasmal-killer.target other","6d10 psychic note 6d10","card 8 10 48 6d10 6d10 6d10 6d10","slotsUsed.5 +1, concentration phantasmal-killer, concentrationSlot +6, turn.action, effects.phantasmal-killer.id phantasmal-killer, effects.phantasmal-killer.slot +6, effects.phantasmal-killer.remaining +60, effects.phantasmal-killer.concentration, effects.phantasmal-killer.target other","7d10 psychic note 7d10","card 8 10 56 7d10 7d10 7d10 7d10"],
+    "spell:polymorph": ["row 4 60ft","card 1day 60ft 1h 19 8 6 5 0hp 0 263 3/3 2/2 1/1","slotsUsed.3 +1, concentration polymorph, concentrationSlot +4, turn.action, effects.polymorph.id polymorph, effects.polymorph.slot +4, effects.polymorph.remaining +3600, effects.polymorph.concentration, effects.polymorph.target other","slotsUsed.3 +1, concentration polymorph, concentrationSlot +4, turn.action","slotsUsed.3 +1, concentration polymorph, concentrationSlot +4, turn.action, effects.polymorph.id polymorph, effects.polymorph.slot +4, effects.polymorph.remaining +3600, effects.polymorph.concentration, effects.polymorph.target self","slotsUsed.4 +1, concentration polymorph, concentrationSlot +5, turn.action, effects.polymorph.id polymorph, effects.polymorph.slot +5, effects.polymorph.remaining +3600, effects.polymorph.concentration, effects.polymorph.target other"]
+   },
+   "inspiration given": { "screen": ["no turn.bonus"] },
+   "everything spent": { "college-of-eloquence-universal-speech#0": ["row 5 60ft 1h","card 0","slotsUsed.4 +1, turn.action"] },
+   "wounded, next turn": { "screen": ["row 57 143 57/143"] },
+   "critical hit": {
+    "spear": ["row 20 +5 1d8-1 5ft 1d8-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +5 25 -1 +6","2d8-1 piercing crit","card 8 -1 15 2d8-1 2d8 2d8 2 16"]
+   },
+   "last hit points": {
+    "hits": ["card 143","card 0","hp.current +141","card 143 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 143 2 0 3","hp.current +3","card 143 2 5","hp.temp +3, vitals.tempSeconds +180","card 143 0 3 2","card 2 0","hp.current -3","card 143 140 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +6","d20+6; used.bardic-inspiration -1, fight","card 15 20 +6 21 +3"] }
+  }
+ }
+}

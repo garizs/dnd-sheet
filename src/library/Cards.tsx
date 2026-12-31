@@ -1,10 +1,12 @@
-import { NumericField } from "../ui/library/Fields";
-import { Button } from "../ui/library/Button";
+import { rollView } from "../ui/rollView";
+import { HeroBalance } from "../ui/Cost";
+import { NumericField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { useState } from "react";
-import { ApplyButton, MechanicCard, MechanicRow, type MechanicCardProps } from "../ui/library/Mechanics";
-import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
-import { Balance, SlotChoice, SlotPrice } from "../ui/Cost";
-import { Geometry } from "../ui/library/Geometry";
+import { ApplyButton, MechanicCard, MechanicRow, type MechanicCardProps } from "@garizs/dnd-ui/Mechanics";
+import { RollHistoryEntry, RollOutcome } from "@garizs/dnd-ui/Outcomes";
+import { Balance, SlotChoice, SlotPrice } from "@garizs/dnd-ui/Cost";
+import { Geometry } from "@garizs/dnd-ui/Geometry";
 import { fire, point, rolls, third, weapons, monk } from "./cases";
 
 export type Reading = Omit<MechanicCardProps,"open"|"onClose"|"mode">;
@@ -45,7 +47,7 @@ export function OutcomeExample({id,close,read,whenHit}:{
         {r.crit?"Крит":"Попал"} → Урон
       </ApplyButton>}
     </>:<Button variant="secondary" onClick={close}>Готово</Button>}>
-    <RollOutcome roll={r} animate={false} landed land={()=>{}}/>
+    <RollOutcome roll={rollView(r)} animate={false} landed land={()=>{}}/>
     {attack && !r.fumble && <div className="riders"><MechanicRow kind="ability" art="feature:stunning-strike"
       title="Ошеломляющий удар" selected={selected} onTap={()=>pick(!selected)} onInfo={()=>read(stun)} price={point}/></div>}
     {!attack && selected && <p>Оглушение · ци <Balance left={3} max={5} delta={-1}/>. Цель совершает спасбросок.</p>}
@@ -113,7 +115,7 @@ export function CardExample({id,read,outcome,onUse}:{id:string;read:Inspect;outc
       {physical ? <RollHistoryEntry roll={{...rolls.manual,total:Number(value)}}/> :
         id==="apply" ? <><SlotPrice slot={{level:3,source:"spell",left:1,max:2}} mode="stock"/><RollHistoryEntry roll={rolls.area}/></> :
         select ? <><SlotPrice slot={{level:tier,source:"spell"}} mode="cost"/> · {tier+2} стрелы</> :
-        <><b>Два удара</b><Balance {...monk} left={3} max={5} id="ki" delta={-1}/></>}
+        <><b>Два удара</b><HeroBalance {...monk} left={3} max={5} id="ki" delta={-1}/></>}
     </div> : <Button type="button" variant="secondary" data-open-card onClick={()=>show(true)}>Открыть карточку</Button>}
     <MechanicCard {...data} open={open} onClose={close} mode={mode}
       footer={canRead || blocked ? <Button type="button" variant="secondary" onClick={close}>Вернуться</Button> :

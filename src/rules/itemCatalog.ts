@@ -1,20 +1,12 @@
 import type { Catalog } from "../data/catalog";
 import type { Equipment, MagicItem } from "./types";
-import { ITEM_BASE_WEAPON } from "./itemEffects";
+import { ITEM_BASE } from "@garizs/dnd-core/skills/itemLabels";
 
-const fixed: Record<string, string> = {
-  ...ITEM_BASE_WEAPON,
-  "arrow-of-slaying": "arrow", "arrow-catching-shield": "shield", "animated-shield": "shield",
-  "shield-of-missile-attraction": "shield", "spellguard-shield": "shield",
-  "armor-of-invulnerability": "plate-armor", "armor-of-vulnerability": "plate-armor",
-  "plate-armor-of-etherealness": "plate-armor", "dwarven-plate": "plate-armor", "demon-armor": "plate-armor",
-  "elven-chain": "chain-shirt", "glamoured-studded-leather-armor": "studded-leather-armor",
-};
 const axes = ["battleaxe", "greataxe", "handaxe"];
 const blades = ["longsword", "scimitar", "greatsword"];
 
-export function magicBase(m: MagicItem) {
-  return m.id.startsWith("dragon-scale-mail-") ? "scale-mail" : fixed[m.id];
+export function magicBase(m: MagicItem): string | null {
+  return Object.hasOwn(ITEM_BASE, m.id) ? ITEM_BASE[m.id] : null;
 }
 
 export function magicOptions(cat: Catalog, m: MagicItem): Equipment[] | null {

@@ -47,7 +47,7 @@ function verifyHistory(prepare) {
 // Optional diagnostic of public historical references. It does not write
 // sources, evidence or cache files. No old URL participates in the live PWA.
 async function checkHistoricalUrls(history) {
-  const lock = json("src/data/bg3-lock.json");
+  const lock = json("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json");
   const candidates = Object.entries(history.images).filter(([name]) => !Object.hasOwn(lock,name));
   assert.equal(candidates.length,13);
   const failures = [];

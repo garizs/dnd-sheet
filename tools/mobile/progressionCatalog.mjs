@@ -9,8 +9,9 @@ import { tmpdir } from "node:os";
 
 const root = resolve(import.meta.dirname, "../..");
 const reportDir = join(root, "test-results/mobile/spellart");
+// Full catalog, SRD export. The starting tools of the bard and the monk belong to both: SRD 5.1, Bard and Monk, "Proficiencies".
 const counts = {
-  classes: [13, 12], subclasses: [108, 12], features: [1130, 407], spells: [477, 319],
+  classes: [13, 12], subclasses: [108, 12], features: [1134, 409], spells: [477, 319],
   races: [26, 9], subraces: [51, 4], traits: [148, 38], backgrounds: [25, 1], feats: [73, 1],
   equipment: [237, 237], magicItems: [362, 362],
 };

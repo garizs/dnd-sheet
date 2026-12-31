@@ -52,6 +52,8 @@
 .aa-options .aa-form button { white-space:normal; overflow-wrap:anywhere }
 
 .aa-flurry { margin-bottom: .5rem }
+.aa-flurry:has(.aa-forgo) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center }
+.aa-flurry .aa-forgo { min-width: 44px; min-height: 44px }
 .aa-flurry:has(.game-row:not([data-muted])) { border-color:var(--mobile-bonus) }
 
 .aa-head { min-width:0 }

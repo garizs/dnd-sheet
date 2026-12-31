@@ -65,7 +65,7 @@ export function scene({page,context,capture,record}) {
   const apply = async()=>{await tap(button(modal,"Применить"));await expect(modal).toHaveCount(0);await hide();};
   const rest = async(kind="short",name)=>{
     await hide();await tap("Отдых");
-    if(kind==="long")await tap("Продолжительный");
+    if(kind==="long")await tap("Долгий");
     if(name)await snap(name);
     await tap(loc(".rest-modal .sheet-footer button.primary"));
     if(await button(modal,"Готово").isVisible())await tap(button(modal,"Готово"));

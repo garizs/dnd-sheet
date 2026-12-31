@@ -1,0 +1,1163 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-celestial-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral-devils-tongue",
+   "backgroundId": "acolyte",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":1,"subclassId":"celestial","hpRolls":[]}],
+   "skills": ["history","investigation"],
+   "languages": ["abyssal","celestial"],
+   "spells": { "warlock": ["eldritch-blast","thunderclap","cause-fear","hellish-rebuke"] },
+   "inventory": [{"uid":"sickle","baseId":"sickle","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","equipped":true},{"uid":"club","baseId":"club","equipped":true,"offHand":true}],
+   "hp": { "current": 10, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + tiefling-feral-devils-tongue 2",
+    "con": "+2 · 14",
+    "int": "+0 · 11 = base 10 + tiefling-feral-devils-tongue 1",
+    "wis": "+1 · 12",
+    "cha": "+2 · 15"
+   },
+   "saves": { "wis": "prof · 3 = wis 1 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "history": "prof · 2 = int 0 + prof 2",
+    "insight": "prof · 3 = wis 1 + prof 2",
+    "investigation": "prof · 2 = int 0 + prof 2",
+    "religion": "prof · 2 = int 0 + prof 2"
+   },
+   "passive": "perception 11, insight 13, investigation 12",
+   "ac": "14 = studded-leather-armor 12 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "10 = warlock-1d8 8 + con×1 2",
+   "hp": "10/10",
+   "hitDice": "1d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 23.5/120",
+   "features": ["otherworldly-patron","pact-magic","celestial-expanded-spell-list","celestial-bonus-cantrips","celestial-healing-light"],
+   "traits": ["darkvision","hellish-resistance","devils-tongue"],
+   "profs": ["light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-history","skill-insight","skill-investigation","skill-religion"],
+   "languages": ["abyssal","celestial","common","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "celestial-healing-light": "2/2 d6 long" },
+   "attacks": {
+    "sickle": { "hit": "1 = str -1 + prof 2", "damage": "1d4-1 slashing = 1d4 sickle, -1 str", "crit": "20: 2d4-1", "at": "reach 5, str" },
+    "crossbow-light": {
+     "hit": "7 = dex 2 + prof 2 + ammunition-3 3",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "club": { "hit": "1 = str -1 + prof 2", "damage": "1d4-1 bludgeoning = 1d4 club, -1 str", "crit": "20: 2d4-1", "at": "reach 5, str, off-hand" },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "celestial-expanded-spell-list#0": "passive",
+    "celestial-bonus-cantrips#0": "passive",
+    "celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 2, 2d6; says 6",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:devils-tongue#0": "passive; says 3 2 5"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 2, known 2, up to 1, pact" },
+     "owner:celestial-bonus-cantrips": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 0, up to 0" },
+     "owner:devils-tongue": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 1 1/1",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 1d10 force",
+      "thunderclap": "0; save con none; 1d6 thunder",
+      "cause-fear": "1 concentration; save wis none",
+      "hellish-rebuke": "1; save dex half; 2d10 fire"
+     },
+     "owner:celestial-bonus-cantrips": { "light": "0 always; save dex none", "sacred-flame": "0 always; save dex none; 1d8 radiant" },
+     "owner:devils-tongue": { "vicious-mockery": "0 always; save wis none; 1d4 psychic" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "10/10+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["sickle base sickle","sickle ability str","crossbow-light base crossbow-light","crossbow-light ability dex","club base club","club ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "celestial-healing-light +2, pact +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/10 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "pact": "1/1",
+    "left": { "celestial-healing-light": "0/2" },
+    "ended": ["cause-fear","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "10/10",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "pact": "1/1",
+    "ended": ["cause-fear","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["cause-fear slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 1 0/1",
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","owner:celestial-bonus-cantrips:light","owner:celestial-bonus-cantrips:sacred-flame","warlock:thunderclap","owner:devils-tongue:vicious-mockery"],
+    "magic/blocked/no-slot": ["warlock:cause-fear","warlock:hellish-rebuke"],
+    "table/pact": "level 1 0/1",
+    "table/concentration": "cause-fear 1",
+    "table/effects": ["concentration cause-fear power 1 10 rounds"]
+   },
+   "cast highest": {
+    "attacks/sickle/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/pact": "level 1 0/1",
+    "magic/blocked/no-slot": ["warlock:cause-fear","warlock:hellish-rebuke"],
+    "table/pact": "level 1 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/other hand": ["club 1d4-1"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "celestial-healing-light#0": ["row 1d6 60ft 1","card 1d6 60ft 2 1d6 1d6 2d6 2d6 6 2/2 1/2 1","card 1 1d6 2 60ft 2/2 6 38","card 2d6 60ft 2 1d6 1d6 2d6 2d6 6 2/2 0/2","used.celestial-healing-light +1, turn.bonus","card 1d6 60ft 2 6 1/2 1","used.celestial-healing-light +2, turn.bonus","card 2d6 60ft 2 6 0/2","card 1 1d6 2 60ft 1/2 6 38"],
+    "sickle": ["row 20 +1 1d4-1 5ft 1d4-1","d20+1; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1","card 15 20 +1 16 -1 +2","1d4-1 slashing","card 3 4 -1 2 1d4-1 1d4 1d4"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-celestial-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral-hellfire",
+   "backgroundId": "charlatan",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":5,"subclassId":"celestial","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "charger" }
+   },
+   "skills": ["nature","history"],
+   "choices": {
+    "pact-boon": ["pact-of-the-tome"],
+    "eldritch-invocations": ["aspect-of-the-moon","eldritch-invocation-book-of-ancient-secrets","eldritch-invocation-far-scribe"],
+    "eldritch-invocation-book-of-ancient-secrets": ["find-familiar","floating-disk"],
+    "pact-of-the-tome": ["produce-flame","shillelagh","thorn-whip"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","true-strike","blade-ward","hex","illusory-script","unseen-servant","hunger-of-hadar","summon-lesser-demons","summon-shadowspawn"]
+   },
+   "inventory": [{"uid":"spear","baseId":"spear","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-1","equipped":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true}],
+   "hp": { "current": 45, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + tiefling-feral-hellfire 2",
+    "con": "+3 · 16 = base 14 + ioun-stone-of-fortitude 2",
+    "int": "+0 · 11 = base 10 + tiefling-feral-hellfire 1",
+    "wis": "+2 · 14 = base 12 + ioun-stone-of-insight 2",
+    "cha": "+2 · 15"
+   },
+   "saves": { "wis": "prof · 5 = wis 2 + prof 3", "cha": "prof · 5 = cha 2 + prof 3" },
+   "skills": {
+    "deception": "prof · 5 = cha 2 + prof 3",
+    "history": "prof · 3 = int 0 + prof 3",
+    "nature": "prof · 3 = int 0 + prof 3",
+    "sleight-of-hand": "prof · 5 = dex 2 + prof 3"
+   },
+   "passive": "perception 12, insight 12, investigation 10",
+   "ac": "14 = armor-1 11 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "45 = warlock-5d8 30 + con×5 15",
+   "hp": "45/45",
+   "hitDice": "5d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 16/120",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","aspect-of-the-moon","eldritch-invocation-book-of-ancient-secrets","eldritch-invocation-far-scribe","pact-boon","pact-of-the-tome","warlock-ability-score-improvement-1","celestial-expanded-spell-list","celestial-bonus-cantrips","celestial-healing-light"],
+   "traits": ["darkvision","hellish-resistance","hellfire"],
+   "feats": ["charger"],
+   "profs": ["disguise-kit","forgery-kit","light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-deception","skill-history","skill-nature","skill-sleight-of-hand"],
+   "languages": ["common","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "hellfire:burning-hands": "1/1 long", "hellfire:darkness": "1/1 long", "celestial-healing-light": "6/6 d6 long" },
+   "attacks": {
+    "spear": { "hit": "2 = str -1 + prof 3", "damage": "1d6-1 piercing = 1d6 spear, -1 str", "crit": "20: 2d6-1", "at": "reach 5, range 20/60, str" },
+    "shortbow": { "hit": "5 = dex 2 + prof 3", "damage": "1d6+2 piercing = 1d6 shortbow, +2 dex", "crit": "20: 2d6+2", "at": "range 80/320, dex, arrow 20" },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 3",
+    "aspect-of-the-moon#0": "passive; says 8h",
+    "eldritch-invocation-book-of-ancient-secrets#0": "passive; says 1 2h 50",
+    "eldritch-invocation-far-scribe#0": "action; stats 3; says 1min",
+    "pact-of-the-tome#0": "passive",
+    "celestial-expanded-spell-list#0": "passive",
+    "celestial-bonus-cantrips#0": "passive",
+    "celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 2, 6d6; says 6",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:hellfire#0": "passive; says 3 2",
+    "feat:charger#0": "bonus; stats +5; says 10ft +5 10ft"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 3, known 6, up to 3, pact" },
+     "owner:celestial-bonus-cantrips": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 0, up to 0" },
+     "owner:hellfire": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 3 2/2",
+    "spells": {
+     "warlock": {
+      "blade-ward": "0",
+      "eldritch-blast": "0; attack; 2× 1d10 force",
+      "produce-flame": "0 always; attack; later 2d8 fire",
+      "shillelagh": "0 always; rider 1d8+2 = 1d8, +2 cha",
+      "thorn-whip": "0 always; attack; 2d6 piercing",
+      "true-strike": "0 concentration",
+      "find-familiar": "1 always ritual only",
+      "floating-disk": "1 always ritual only",
+      "hex": "1 concentration; slot 3; rider 1d6 necrotic",
+      "illusory-script": "1 ritual; slot 3",
+      "unseen-servant": "1 ritual; slot 3",
+      "hunger-of-hadar": "3 concentration; save dex none; 2d6 cold + later 2d6 acid",
+      "summon-lesser-demons": "3 concentration",
+      "summon-shadowspawn": "3 concentration"
+     },
+     "owner:celestial-bonus-cantrips": { "light": "0 always; save dex none", "sacred-flame": "0 always; save dex none; 2d8 radiant" },
+     "owner:hellfire": {
+      "thaumaturgy": "0 always",
+      "burning-hands (own use)": "1 always; uses hellfire:burning-hands; save dex half; 3d6 fire",
+      "darkness (own use)": "2 always concentration; uses hellfire:darkness"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "45/45+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 12,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["spear base spear","spear ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha","warlock:produce-flame ability cha","warlock:thorn-whip ability cha","warlock:summon-shadowspawn attack 5","warlock:summon-shadowspawn dc 13"]
+   }
+  },
+  "rests": {
+   "spent": "hellfire:burning-hands +1, hellfire:darkness +1, celestial-healing-light +6, pact +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/45 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "pact": "2/2",
+    "left": { "hellfire:burning-hands": "0/1", "hellfire:darkness": "0/1", "celestial-healing-light": "0/6" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "45/45",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "pact": "2/2",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "book of shadows lost": { "magic/blocked/no-book": ["warlock:produce-flame","warlock:shillelagh","warlock:thorn-whip","warlock:find-familiar","warlock:floating-disk"] },
+   "copied ritual": {
+    "magic/spells/warlock/detect-magic": "1 always concentration ritual only",
+    "magic/spells/warlock/identify": "1 always ritual only",
+    "magic/spells/warlock/phantom-steed": "3 always ritual only"
+   },
+   "cast concentration": {
+    "effects": ["hex slot 3 other 28800s concentration"],
+    "blocked/bonus-spent": ["celestial-healing-light#0","feat:charger#0"],
+    "magic/pact": "level 3 1/2",
+    "magic/blocked/bonus-spent": ["warlock:shillelagh","warlock:hex"],
+    "magic/blocked/bonus-spell-cast": ["owner:hellfire:burning-hands (own use)","warlock:find-familiar","warlock:floating-disk","warlock:illusory-script","warlock:unseen-servant","owner:hellfire:darkness (own use)","warlock:hunger-of-hadar","warlock:summon-lesser-demons","warlock:summon-shadowspawn"],
+    "table/pact": "level 3 1/2",
+    "table/concentration": "hex 3",
+    "table/effects": ["concentration hex power 3 4800 rounds"]
+   },
+   "cast highest": {
+    "effects": ["unseen-servant slot 3 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 3 1/2",
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar","warlock:illusory-script"],
+    "magic/blocked/one-spell-per-turn": ["warlock:shillelagh","warlock:hex"],
+    "table/pact": "level 3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar","warlock:illusory-script"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "celestial-healing-light#0": ["row 1d6 60ft 1","card 1d6 60ft 2 1d6 1d6 2d6 2d6 6 6/6 5/6 1","card 1 1d6 2 60ft 6/6 6 38","card 2d6 60ft 2 1d6 1d6 2d6 2d6 6 6/6 4/6","used.celestial-healing-light +1, turn.bonus","card 1d6 60ft 2 6 5/6 1","used.celestial-healing-light +2, turn.bonus","card 2d6 60ft 2 6 4/6","card 1 1d6 2 60ft 5/6 6 38"],
+    "feat:charger#0": ["row +5","turn.bonus"],
+    "spear": ["row 20 +2 1d6-1 5ft 1d6-1","d20+2; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +2 17 -1 +3","1d6-1 piercing","card 5 6 -1 4 1d6-1 1d6 1d6"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 2 1d10 120ft 20 +5","card 1day 2 1d10 120ft 20 +5 1 +3 +2 1d10 11 1d10 1d10 5 17 239 1d10 1d10","d20+5","card 15 20 +5 +3 +2","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+5; turn.action","card 1/2 1 15 20 +5 +3 +2 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/2 2 1 15 20 +5 +3 +2 1d6","1d10 force","card 1/2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 15 20 +5 +3 +2 1d6","1d10 force + 1d6 necrotic","card 1/2 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/2 2 1 13 15 20 +5 +3 +2 1d6","card 2/2 2 1 13 8 10 1d10 1d10 1d10","card 2/2 2 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/2 2 1 13 8 10 5 6 1d10 1d6 1d10 1d6"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-celestial-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral-winged",
+   "backgroundId": "city-watch",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":11,"subclassId":"celestial","hpRolls":[]}],
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "chef" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["investigation","nature"],
+   "choices": {
+    "optional:warlock": ["warlock-eldritch-versatility"],
+    "pact-boon": ["pact-of-the-blade"],
+    "eldritch-invocations": ["eldritch-invocation-mask-of-many-faces","eldritch-invocation-minions-of-chaos","eldritch-invocation-mire-the-mind","eldritch-invocation-misty-visions","eldritch-invocation-one-with-shadows"],
+    "mystic-arcanum-6th-level": ["soul-cage"],
+    "city-watch#0": ["common","deep-speech"],
+    "feat:chef#0": ["wis"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","booming-blade","chill-touch","create-bonfire","danse-macabre","infernal-calling","negative-energy-flood","shadow-of-moil","contact-other-plane","dream","mislead","summon-aberration","summon-greater-demon","summon-undead","crown-of-madness"]
+   },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","magicId":"weapon-1","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-2","equipped":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "5 = level 4 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + tiefling-feral-winged 2",
+    "con": "+2 · 14",
+    "int": "+1 · 13 = base 10 + tiefling-feral-winged 1 + ioun-stone-of-intellect 2",
+    "wis": "+1 · 13 = base 12 + feat:chef 1",
+    "cha": "+4 · 19 = base 15 + asi-8 2 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "wis": "prof · 6 = wis 1 + prof 5", "cha": "prof · 9 = cha 4 + prof 5" },
+   "skills": {
+    "athletics": "prof · 4 = str -1 + prof 5",
+    "insight": "prof · 6 = wis 1 + prof 5",
+    "investigation": "prof · 6 = int 1 + prof 5",
+    "nature": "prof · 6 = int 1 + prof 5"
+   },
+   "passive": "perception 11, insight 16, investigation 16",
+   "ac": "15 = armor-2 11 + dex 2 + armor-magic 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "otherSpeeds": "fly 30",
+   "hpMax": "80 = warlock-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "guard": { "resist": ["fire","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 24.5/120",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-mask-of-many-faces","eldritch-invocation-minions-of-chaos","eldritch-invocation-mire-the-mind","eldritch-invocation-misty-visions","eldritch-invocation-one-with-shadows","pact-boon","pact-of-the-blade","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","celestial-expanded-spell-list","celestial-bonus-cantrips","celestial-healing-light","celestial-radiant-soul","celestial-celestial-resilience","warlock-eldritch-versatility"],
+   "traits": ["darkvision","hellish-resistance","tiefling-winged"],
+   "feats": ["chef"],
+   "profs": ["cooks-utensils","light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-athletics","skill-insight","skill-investigation","skill-nature"],
+   "languages": ["common","deep-speech","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "celestial-healing-light": "12/12 d6 long",
+    "act:eldritch-invocation-minions-of-chaos": "1/1 long",
+    "act:eldritch-invocation-mire-the-mind": "1/1 long"
+   },
+   "attacks": {
+    "greatclub": {
+     "hit": "5 = str -1 + prof 5 + weapon-magic 1",
+     "damage": "1d8 bludgeoning = 1d8 greatclub, -1 str, +1 weapon-magic",
+     "crit": "20: 2d8",
+     "at": "reach 5, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "8 = dex 2 + prof 5 + ammunition-1 1",
+     "damage": "1d8+3 piercing = 1d8 crossbow-light, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d8+3",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1"
+    },
+    "unarmed": { "hit": "4 = str -1 + prof 5", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 5",
+    "eldritch-invocation-mask-of-many-faces#0": "action",
+    "eldritch-invocation-minions-of-chaos#0": "passive; act:eldritch-invocation-minions-of-chaos 1",
+    "eldritch-invocation-mire-the-mind#0": "action; act:eldritch-invocation-mire-the-mind 1; price act:eldritch-invocation-mire-the-mind 1 + slot 5 pact",
+    "eldritch-invocation-misty-visions#0": "action",
+    "eldritch-invocation-one-with-shadows#0": "action",
+    "pact-of-the-blade#0": "action",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "celestial-expanded-spell-list#0": "passive",
+    "celestial-bonus-cantrips#0": "passive",
+    "celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 12d6; says 6",
+    "celestial-radiant-soul#0": "passive; stats +4",
+    "celestial-celestial-resilience#0": "passive; stats 15, 9",
+    "warlock-eldritch-versatility#0": "passive; says 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:tiefling-winged#0": "passive; stats 30ft",
+    "feat:chef#0": "passive; stats 9, 5; says +1 20 1d8 8h",
+    "feat:chef#1": "bonus; temp 5; stats 5"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "17 = base 8 + prof 5 + cha 4", "attack": "9 = prof 5 + cha 4", "limits": "cantrips 4, known 11, up to 5, pact" },
+     "owner:celestial-bonus-cantrips": { "ability": "cha", "dc": "17 = base 8 + prof 5 + cha 4", "attack": "9 = prof 5 + cha 4", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 5 3/3",
+    "spells": {
+     "warlock": {
+      "booming-blade": "0; attack; 2d8 thunder + 3d8 thunder",
+      "chill-touch": "0; attack; 3d8 necrotic",
+      "create-bonfire": "0 concentration; save dex none; 3d8 fire",
+      "eldritch-blast": "0; attack; 3× 1d10 force",
+      "crown-of-madness": "2 concentration; slot 5; save wis none",
+      "summon-undead": "3 concentration; slot 5",
+      "shadow-of-moil": "4 concentration; slot 5; 2d8 necrotic",
+      "summon-aberration": "4 concentration; slot 5",
+      "summon-greater-demon": "4 concentration; slot 5; save cha other",
+      "contact-other-plane": "5 ritual; save int 15 = printed 15 other; 6d6 psychic",
+      "danse-macabre": "5 concentration",
+      "dream": "5; save wis none; 3d6 psychic",
+      "infernal-calling": "5 concentration",
+      "mislead": "5 concentration",
+      "negative-energy-flood": "5; save con half; 5d12 necrotic",
+      "soul-cage (own use)": "6 always; uses act:mystic-arcanum-6th-level; heal 2d8"
+     },
+     "owner:celestial-bonus-cantrips": { "light": "0 always; save dex none", "sacred-flame": "0 always; save dex none; 3d8 radiant" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "travel": "walk 30, fly 30",
+    "resistances": ["radiant","fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "13",
+    "attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:booming-blade ability cha","warlock:chill-touch ability cha","warlock:eldritch-blast ability cha","warlock:summon-undead attack 9","warlock:summon-undead dc 17","warlock:summon-aberration attack 9","warlock:summon-aberration dc 17","warlock:contact-other-plane save {\"ability\":\"int\",\"dc\":15}"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, celestial-healing-light +12, act:eldritch-invocation-minions-of-chaos +1, act:eldritch-invocation-mire-the-mind +1, pact +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "3/3",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "celestial-healing-light": "0/12",
+     "act:eldritch-invocation-minions-of-chaos": "0/1",
+     "act:eldritch-invocation-mire-the-mind": "0/1"
+    },
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "pact": "3/3",
+    "ended": ["create-bonfire","probe","temp"]
+   }
+  },
+  "states": {
+   "pact weapon": {
+    "gear": "attuned 3, weight 31.5/120",
+    "attacks/pact:greataxe/hit": "4 = str -1 + pact-of-the-blade 5",
+    "attacks/pact:greataxe/damage": "1d12-1 slashing = 1d12 greataxe, -1 str",
+    "attacks/pact:greataxe/crit": "20: 2d12-1",
+    "attacks/pact:greataxe/at": "reach 5, str, magical",
+    "table/attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","crossbow-light base crossbow-light","crossbow-light ability dex","pact:greataxe base greataxe","pact:greataxe ability str","unarmed ability str"]
+   },
+   "cast concentration": {
+    "effects": ["crown-of-madness slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 2/3",
+    "magic/blocked/action-spent": ["every action","warlock:contact-other-plane","warlock:dream","warlock:infernal-calling"],
+    "table/pact": "level 5 2/3",
+    "table/concentration": "crown-of-madness 5",
+    "table/effects": ["concentration crown-of-madness power 5 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["soul-cage slot 6 other 28800s"],
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "attacks/greatclub/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/blocked/empty": ["warlock:soul-cage (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","warlock:contact-other-plane","warlock:dream","warlock:infernal-calling"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "celestial-healing-light#0": ["row 1d6 60ft 1","card 1d6 60ft 4 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 6 12/12 11/12 1","card 1 1d6 4 60ft 12/12 6 38","card 2d6 60ft 4 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 6 12/12 10/12 2","card 3d6 60ft 4 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 6 12/12 9/12 3","card 4d6 60ft 4 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 6 12/12 8/12","used.celestial-healing-light +1, turn.bonus","card 1d6 60ft 4 6 11/12 1","used.celestial-healing-light +2, turn.bonus","card 2d6 60ft 4 6 10/12 2","used.celestial-healing-light +3, turn.bonus","card 3d6 60ft 4 6 9/12 3"],
+    "feat:chef#1": ["row 5","temp 5; turn.bonus","card 5 +0","hp.temp +5"],
+    "greatclub": ["row +1 20 +5 1d8 5ft 1d8","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +5 -1","1d8 bludgeoning","card +1 6 8 1d8 1d8 1d8"]
+   },
+   "pact weapon": {
+    "greatclub": ["row +1 20 +5 1d8 5ft 1d8","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +5 -1","1d8 bludgeoning","card +1 6 8 1d8 1d8 1d8"],
+    "pact:greataxe": ["row 20 +4 1d12-1 5ft 1d12-1","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 -1 +5","1d12-1 slashing","card 9 12 -1 8 1d12-1 1d12 1d12"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 3 1d10 120ft 20 +9","card 1day 3 1d10 120ft 20 +9 1 2 +5 +4 1d10 16,5 1d10 1d10 5 11 17 239 1d10 1d10","d20+9","card 15 20 +9 24 +5 +4","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+9; turn.action","card 1/3 1 15 20 +9 24 +5 +4 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/3 2 1 15 20 +9 24 +5 +4 1d6","1d10 force","card 1/3 1 8 10 1d10 1d10 1d10","card 3/3 3 1 2 15 20 +9 24 +5 +4 1d6","card 2/3 2 1 8 10 1d10 1d10 1d10","card 2/3 2 1 8 15 20 +9 24 +5 +4 1d6","card 3/3 3 1 2 8 10 1d10 1d10 1d10","card 3/3 3 1 2 8 15 20 +9 24 +5 +4 1d6","card 3/3 3 1 8 2 15 20 +9 24 +5 +4 1d6","card 3/3 3 1 8 2 10 1d10 1d10 1d10","1d10 force + 1d6 necrotic","card 1/3 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/3 2 1 13 15 20 +9 24 +5 +4 1d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-celestial-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-hellfire",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":20,"subclassId":"celestial","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "crossbow-expert" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "warlock:12": { "kind": "feat", "featId": "crusher" },
+    "warlock:16": {
+     "kind": "asi",
+     "abilities": { "cha": 1, "con": 1 }
+    },
+    "warlock:19": { "kind": "feat", "featId": "defensive-duelist" }
+   },
+   "skills": ["investigation","nature"],
+   "choices": {
+    "pact-boon": ["pact-of-the-chain"],
+    "eldritch-invocations": ["eldritch-invocation-chains-of-carceri","eldritch-invocation-investment-of-the-chain-master","eldritch-invocation-master-of-myriad-forms","eldritch-invocation-otherworldly-leap","eldritch-invocation-repelling-blast","eldritch-invocation-sculptor-of-flesh","eldritch-invocation-sign-of-ill-omen","eldritch-invocation-thief-of-five-fates"],
+    "mystic-arcanum-6th-level": ["summon-fiend"],
+    "mystic-arcanum-7th-level": ["forcecage"],
+    "mystic-arcanum-8th-level": ["maddening-darkness"],
+    "mystic-arcanum-9th-level": ["weird"],
+    "clan-crafter#0": ["painters-supplies"],
+    "clan-crafter#1": ["draconic"],
+    "feat:crusher#0": ["con"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","friends","frostbite","green-flame-blade","danse-macabre","infernal-calling","negative-energy-flood","shadow-of-moil","darkness","enthrall","flaming-sphere","invisibility","mind-spike","mirror-image","misty-step","ray-of-enfeeblement","shadow-blade","shatter","spider-climb"]
+   },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"berserker-axe","equipped":true,"attuned":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3","equipped":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true}],
+   "hp": { "current": 157, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+0 · 10 = base 8 + ioun-stone-of-strength 2",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + asi-16 1 + feat:crusher 1",
+    "int": "+0 · 11 = base 10 + tiefling 1",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + tiefling 2 + asi-8 2 + asi-16 1"
+   },
+   "saves": { "wis": "prof · 7 = wis 1 + prof 6", "cha": "prof · 11 = cha 5 + prof 6" },
+   "skills": {
+    "history": "prof · 6 = int 0 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "investigation": "prof · 6 = int 0 + prof 6",
+    "nature": "prof · 6 = int 0 + prof 6"
+   },
+   "passive": "perception 11, insight 17, investigation 16",
+   "ac": "17 = armor-3 12 + dex 1 + armor-magic 3 + ioun-stone-of-protection 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "157 = warlock-20d8 97 + con×20 60",
+   "hp": "157/157",
+   "hitDice": "20d8",
+   "guard": { "resist": ["fire","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 20/150",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-chains-of-carceri","eldritch-invocation-investment-of-the-chain-master","eldritch-invocation-master-of-myriad-forms","eldritch-invocation-otherworldly-leap","eldritch-invocation-repelling-blast","eldritch-invocation-sculptor-of-flesh","eldritch-invocation-sign-of-ill-omen","eldritch-invocation-thief-of-five-fates","pact-boon","pact-of-the-chain","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","warlock-ability-score-improvement-3","mystic-arcanum-7th-level","otherworldly-patron-improvement-3","mystic-arcanum-8th-level","warlock-ability-score-improvement-4","mystic-arcanum-9th-level","warlock-ability-score-improvement-5","eldritch-master","celestial-expanded-spell-list","celestial-bonus-cantrips","celestial-healing-light","celestial-radiant-soul","celestial-celestial-resilience","celestial-searing-vengeance"],
+   "traits": ["darkvision","hellish-resistance","hellfire"],
+   "feats": ["crossbow-expert","crusher","defensive-duelist"],
+   "profs": ["light-armor","painters-supplies","saving-throw-cha","saving-throw-wis","simple-weapons","skill-history","skill-insight","skill-investigation","skill-nature"],
+   "languages": ["common","draconic","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "act:mystic-arcanum-7th-level": "1/1 long",
+    "act:mystic-arcanum-8th-level": "1/1 long",
+    "act:mystic-arcanum-9th-level": "1/1 long",
+    "hellfire:burning-hands": "1/1 long",
+    "hellfire:darkness": "1/1 long",
+    "celestial-healing-light": "21/21 d6 long",
+    "celestial-searing-vengeance": "1/1 long",
+    "act:eldritch-invocation-sculptor-of-flesh": "1/1 long",
+    "act:eldritch-invocation-sign-of-ill-omen": "1/1 long",
+    "act:eldritch-invocation-thief-of-five-fates": "1/1 long",
+    "act:eldritch-master": "1/1 long"
+   },
+   "attacks": {
+    "handaxe": {
+     "hit": "7 = str 0 + prof 6 + weapon-magic 1",
+     "damage": "1d6+1 slashing = 1d6 handaxe, +1 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, range 20/60, str, magical",
+     "riders": { "eldritch-invocation-repelling-blast#0": "card", "feat:crusher#0": "card" }
+    },
+    "shortbow": {
+     "hit": "9 = dex 1 + prof 6 + ammunition-2 2",
+     "damage": "1d6+3 piercing = 1d6 shortbow, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d6+3",
+     "at": "range 80/320, dex, magical, arrow 20 +2",
+     "riders": { "eldritch-invocation-repelling-blast#0": "card", "feat:crusher#0": "card" }
+    },
+    "javelin-of-lightning": { "hit": "6 = str 0 + prof 6", "damage": "1d6 piercing", "crit": "20: 2d6", "at": "reach 5, range 30/120, str, magical" },
+    "unarmed": { "hit": "6 = str 0 + prof 6", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 8",
+    "eldritch-invocation-chains-of-carceri#0": "action",
+    "eldritch-invocation-investment-of-the-chain-master#0": "passive; stats 19; says 40ft",
+    "eldritch-invocation-investment-of-the-chain-master#1": "bonus",
+    "eldritch-invocation-investment-of-the-chain-master#2": "reaction",
+    "eldritch-invocation-master-of-myriad-forms#0": "action",
+    "eldritch-invocation-otherworldly-leap#0": "action",
+    "eldritch-invocation-repelling-blast#0": "none; hit; stats 10ft; when hit",
+    "eldritch-invocation-sculptor-of-flesh#0": "action; act:eldritch-invocation-sculptor-of-flesh 1; price act:eldritch-invocation-sculptor-of-flesh 1 + slot 5 pact",
+    "eldritch-invocation-sign-of-ill-omen#0": "action; act:eldritch-invocation-sign-of-ill-omen 1; price act:eldritch-invocation-sign-of-ill-omen 1 + slot 5 pact",
+    "eldritch-invocation-thief-of-five-fates#0": "action; act:eldritch-invocation-thief-of-five-fates 1; price act:eldritch-invocation-thief-of-five-fates 1 + slot 5 pact",
+    "pact-of-the-chain#0": "passive",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "mystic-arcanum-7th-level#0": "passive; act:mystic-arcanum-7th-level 1; says 7",
+    "mystic-arcanum-8th-level#0": "passive; act:mystic-arcanum-8th-level 1; says 8",
+    "mystic-arcanum-9th-level#0": "passive; act:mystic-arcanum-9th-level 1; says 9",
+    "eldritch-master#0": "passive; act:eldritch-master 1; when action",
+    "celestial-expanded-spell-list#0": "passive",
+    "celestial-bonus-cantrips#0": "passive",
+    "celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 5, 21d6; says 6",
+    "celestial-radiant-soul#0": "passive; stats +5",
+    "celestial-celestial-resilience#0": "passive; stats 25, 15",
+    "celestial-searing-vengeance#0": "none; celestial-searing-vengeance 1; damage 2d8+5 radiant; area 30ft; stats 2d8+5; when save",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:hellfire#0": "passive; says 3 2",
+    "feat:crossbow-expert#0": "passive; says 5ft",
+    "feat:crossbow-expert#1": "bonus",
+    "feat:crusher#0": "none; 1/turn; hit; says 5ft; when hit",
+    "feat:crusher#1": "passive",
+    "feat:defensive-duelist#0": "reaction; stats +6"
+   },
+   "blocked": { "full": ["eldritch-master#0"] },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 4, known 15, up to 5, pact" },
+     "owner:celestial-bonus-cantrips": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 0, up to 0" },
+     "owner:hellfire": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 5 4/4",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 4× 1d10 force; eldritch-invocation-repelling-blast",
+      "friends": "0 concentration",
+      "frostbite": "0; save con none; 4d6 cold",
+      "green-flame-blade": "0; attack; 3d8 fire + 3d8+5 fire = 3d8, +5 cha",
+      "find-familiar": "1 always ritual; slot 5",
+      "darkness": "2 concentration; slot 5",
+      "enthrall": "2; slot 5; save wis none",
+      "flaming-sphere": "2 concentration; slot 5; save dex half; 5d6 fire",
+      "invisibility": "2 concentration; slot 5",
+      "mind-spike": "2 concentration; slot 5; save wis half; 3d8+3d6 psychic",
+      "mirror-image": "2; slot 5",
+      "misty-step": "2; slot 5",
+      "ray-of-enfeeblement": "2 concentration; slot 5; attack; save con none",
+      "shadow-blade": "2 concentration; slot 5; later 4d8 psychic",
+      "shatter": "2; slot 5; save con half; 6d8 thunder",
+      "spider-climb": "2 concentration; slot 5",
+      "shadow-of-moil": "4 concentration; slot 5; 2d8 necrotic",
+      "danse-macabre": "5 concentration",
+      "infernal-calling": "5 concentration",
+      "negative-energy-flood": "5; save con half; 5d12 necrotic",
+      "summon-fiend (own use)": "6 always concentration; uses act:mystic-arcanum-6th-level",
+      "forcecage (own use)": "7 always; uses act:mystic-arcanum-7th-level; save cha other",
+      "maddening-darkness (own use)": "8 always concentration; uses act:mystic-arcanum-8th-level; save wis half; 8d8 psychic",
+      "weird (own use)": "9 always concentration; uses act:mystic-arcanum-9th-level; save wis other; later 4d10 psychic"
+     },
+     "owner:celestial-bonus-cantrips": { "light": "0 always; save dex none", "sacred-flame": "0 always; save dex none; 4d8 radiant" },
+     "owner:hellfire": {
+      "thaumaturgy": "0 always",
+      "burning-hands (own use)": "1 always; uses hellfire:burning-hands; save dex half; 3d6 fire",
+      "darkness (own use)": "2 always concentration; uses hellfire:darkness"
+     }
+    },
+    "eldritch-blast hit": ["eldritch-invocation-repelling-blast"]
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "157/157+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "resistances": ["radiant","fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 4/4",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","shortbow base shortbow","shortbow ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:green-flame-blade ability cha","warlock:eldritch-blast ability cha","warlock:ray-of-enfeeblement ability cha","warlock:summon-fiend attack 11"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, act:mystic-arcanum-7th-level +1, act:mystic-arcanum-8th-level +1, act:mystic-arcanum-9th-level +1, hellfire:burning-hands +1, hellfire:darkness +1, celestial-healing-light +21, celestial-searing-vengeance +1, act:eldritch-invocation-sculptor-of-flesh +1, act:eldritch-invocation-sign-of-ill-omen +1, act:eldritch-invocation-thief-of-five-fates +1, act:eldritch-master +1, pact +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/157 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "pact": "4/4",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "act:mystic-arcanum-7th-level": "0/1",
+     "act:mystic-arcanum-8th-level": "0/1",
+     "act:mystic-arcanum-9th-level": "0/1",
+     "hellfire:burning-hands": "0/1",
+     "hellfire:darkness": "0/1",
+     "celestial-healing-light": "0/21",
+     "celestial-searing-vengeance": "0/1",
+     "act:eldritch-invocation-sculptor-of-flesh": "0/1",
+     "act:eldritch-invocation-sign-of-ill-omen": "0/1",
+     "act:eldritch-invocation-thief-of-five-fates": "0/1",
+     "act:eldritch-master": "0/1"
+    },
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "157/157",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "pact": "4/4",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["darkness slot 5 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 3/4",
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar","warlock:infernal-calling"],
+    "magic/blocked/one-spell-per-turn": ["warlock:misty-step","warlock:shadow-blade"],
+    "table/pact": "level 5 3/4",
+    "table/concentration": "darkness 5",
+    "table/effects": ["concentration darkness power 5 100 rounds"],
+    "attacks/handaxe/riders": null,
+    "attacks/shortbow/riders": null,
+    "blocked/full": null
+   },
+   "cast highest": {
+    "effects": ["forcecage slot 7 other 3600s"],
+    "limits/attacks": "0 left",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:friends","warlock:frostbite","warlock:green-flame-blade","owner:celestial-bonus-cantrips:light","owner:celestial-bonus-cantrips:sacred-flame","owner:hellfire:thaumaturgy","owner:hellfire:burning-hands (own use)","warlock:find-familiar","warlock:darkness","owner:hellfire:darkness (own use)","warlock:enthrall","warlock:flaming-sphere","warlock:invisibility","warlock:mind-spike","warlock:mirror-image","warlock:ray-of-enfeeblement","warlock:shatter","warlock:spider-climb","warlock:shadow-of-moil","warlock:danse-macabre","warlock:infernal-calling","warlock:negative-energy-flood","warlock:summon-fiend (own use)","warlock:maddening-darkness (own use)","warlock:weird (own use)"],
+    "magic/blocked/one-spell-per-turn": ["warlock:misty-step","warlock:shadow-blade"],
+    "magic/blocked/empty": ["warlock:forcecage (own use)"],
+    "attacks/handaxe/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar","warlock:infernal-calling"],
+    "attacks/handaxe/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "everything spent": {
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "resources/act:mystic-arcanum-8th-level": "0/1 long",
+    "resources/act:mystic-arcanum-9th-level": "0/1 long",
+    "resources/hellfire:burning-hands": "0/1 long",
+    "resources/hellfire:darkness": "0/1 long",
+    "resources/celestial-healing-light": "0/21 d6 long",
+    "resources/celestial-searing-vengeance": "0/1 long",
+    "resources/act:eldritch-invocation-sculptor-of-flesh": "0/1 long",
+    "resources/act:eldritch-invocation-sign-of-ill-omen": "0/1 long",
+    "resources/act:eldritch-invocation-thief-of-five-fates": "0/1 long",
+    "resources/act:eldritch-master": "0/1 long",
+    "blocked/empty": ["eldritch-invocation-sculptor-of-flesh#0","eldritch-invocation-sign-of-ill-omen#0","eldritch-invocation-thief-of-five-fates#0","celestial-healing-light#0","celestial-searing-vengeance#0"],
+    "magic/pact": "level 5 0/4",
+    "magic/blocked/empty": ["owner:hellfire:burning-hands (own use)","owner:hellfire:darkness (own use)","warlock:summon-fiend (own use)","warlock:forcecage (own use)","warlock:maddening-darkness (own use)","warlock:weird (own use)"],
+    "magic/blocked/no-slot": ["warlock:find-familiar","warlock:darkness","warlock:enthrall","warlock:flaming-sphere","warlock:invisibility","warlock:mind-spike","warlock:mirror-image","warlock:misty-step","warlock:ray-of-enfeeblement","warlock:shadow-blade","warlock:shatter","warlock:spider-climb","warlock:shadow-of-moil","warlock:danse-macabre","warlock:infernal-calling","warlock:negative-energy-flood"],
+    "table/pact": "level 5 0/4",
+    "blocked/full": null
+   },
+   "wounded, next turn": { "hp": "62/157", "table/hp": "62/157+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "resources/celestial-healing-light": "2/2 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 3, 2d6; says 6",
+    "pact": "level 1 × 1",
+    "spells": ["warlock 2/2 up to 1","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/act:eldritch-invocation-thief-of-five-fates": null,
+    "acts/eldritch-invocations#0": null,
+    "acts/eldritch-invocation-investment-of-the-chain-master#0": null,
+    "acts/eldritch-invocation-investment-of-the-chain-master#1": null,
+    "acts/eldritch-invocation-investment-of-the-chain-master#2": null,
+    "acts/eldritch-invocation-repelling-blast#0": null,
+    "acts/eldritch-invocation-thief-of-five-fates#0": null,
+    "attacks/handaxe/riders": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "resources/celestial-healing-light": "3/3 d6 long",
+    "acts/eldritch-invocation-thief-of-five-fates#0": "action; act:eldritch-invocation-thief-of-five-fates 1; price act:eldritch-invocation-thief-of-five-fates 1 + slot 1 pact",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 3, 3d6; says 6",
+    "pact": "level 1 × 2",
+    "spells": ["warlock 2/3 up to 1","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/hellfire:burning-hands": null,
+    "acts/pact-of-the-chain#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "resources/celestial-healing-light": "4/4 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 3, 4d6; says 6",
+    "spells": ["warlock 2/4 up to 2","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "acts/feat:crossbow-expert#0": null,
+    "acts/feat:crossbow-expert#1": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "resources/celestial-healing-light": "5/5 d6 long",
+    "acts/eldritch-invocations#0": "passive; stats 2",
+    "acts/eldritch-invocation-investment-of-the-chain-master#0": "passive; stats 13; says 40ft",
+    "acts/eldritch-invocation-thief-of-five-fates#0": "action; act:eldritch-invocation-thief-of-five-fates 1; price act:eldritch-invocation-thief-of-five-fates 1 + slot 2 pact",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 3, 5d6; says 6",
+    "attacks/handaxe/hit": "3 = str 0 + prof 2 + weapon-magic 1",
+    "pact": "level 2 × 2",
+    "spells": ["warlock 3/5 up to 2","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/hellfire:darkness": null,
+    "resources/act:eldritch-invocation-sign-of-ill-omen": null,
+    "acts/eldritch-invocation-sign-of-ill-omen#0": null
+   },
+   "5": {
+    "guard/resist": ["fire"],
+    "hitDice": "5d8",
+    "resources/celestial-healing-light": "6/6 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 3, 6d6; says 6",
+    "spells": ["warlock 3/6 up to 3","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "acts/celestial-radiant-soul#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "resources/celestial-healing-light": "7/7 d6 long",
+    "acts/eldritch-invocations#0": "passive; stats 3",
+    "acts/eldritch-invocation-sign-of-ill-omen#0": "action; act:eldritch-invocation-sign-of-ill-omen 1; price act:eldritch-invocation-sign-of-ill-omen 1 + slot 3 pact",
+    "acts/eldritch-invocation-thief-of-five-fates#0": "action; act:eldritch-invocation-thief-of-five-fates 1; price act:eldritch-invocation-thief-of-five-fates 1 + slot 3 pact",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 3, 7d6; says 6",
+    "pact": "level 3 × 2",
+    "spells": ["warlock 3/7 up to 3","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/act:eldritch-invocation-sculptor-of-flesh": null,
+    "acts/eldritch-invocation-sculptor-of-flesh#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "resources/celestial-healing-light": "8/8 d6 long",
+    "acts/eldritch-invocation-investment-of-the-chain-master#0": "passive; stats 14; says 40ft",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 3, 8d6; says 6",
+    "acts/celestial-radiant-soul#0": "passive; stats +3",
+    "spells": ["warlock 3/8 up to 4","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "resources/celestial-healing-light": "9/9 d6 long",
+    "acts/eldritch-invocations#0": "passive; stats 4",
+    "acts/eldritch-invocation-investment-of-the-chain-master#0": "passive; stats 15; says 40ft",
+    "acts/eldritch-invocation-sculptor-of-flesh#0": "action; act:eldritch-invocation-sculptor-of-flesh 1; price act:eldritch-invocation-sculptor-of-flesh 1 + slot 4 pact",
+    "acts/eldritch-invocation-sign-of-ill-omen#0": "action; act:eldritch-invocation-sign-of-ill-omen 1; price act:eldritch-invocation-sign-of-ill-omen 1 + slot 4 pact",
+    "acts/eldritch-invocation-thief-of-five-fates#0": "action; act:eldritch-invocation-thief-of-five-fates 1; price act:eldritch-invocation-thief-of-five-fates 1 + slot 4 pact",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 9d6; says 6",
+    "attacks/handaxe/hit": "4 = str 0 + prof 3 + weapon-magic 1",
+    "pact": "level 4 × 2",
+    "spells": ["warlock 3/9 up to 4","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "acts/eldritch-invocation-otherworldly-leap#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "resources/celestial-healing-light": "10/10 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 10d6; says 6",
+    "spells": ["warlock 3/10 up to 5","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "acts/celestial-celestial-resilience#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "resources/celestial-healing-light": "11/11 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 11d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 14, 9",
+    "pact": "level 5 × 2",
+    "spells": ["warlock 4/10 up to 5","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/act:mystic-arcanum-6th-level": null,
+    "acts/mystic-arcanum-6th-level#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "resources/celestial-healing-light": "12/12 d6 long",
+    "acts/eldritch-invocations#0": "passive; stats 5",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 12d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 15, 9",
+    "acts/feat:crusher#0": null,
+    "acts/feat:crusher#1": null,
+    "attacks/handaxe/riders/feat:crusher#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "resources/celestial-healing-light": "13/13 d6 long",
+    "acts/eldritch-invocation-investment-of-the-chain-master#0": "passive; stats 16; says 40ft",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 13d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 16, 10",
+    "attacks/handaxe/hit": "5 = str 0 + prof 4 + weapon-magic 1",
+    "spells": ["warlock 4/11 up to 5","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/act:mystic-arcanum-7th-level": null,
+    "acts/mystic-arcanum-7th-level#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "resources/celestial-healing-light": "14/14 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 14d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 17, 10",
+    "resources/celestial-searing-vengeance": null,
+    "acts/celestial-searing-vengeance#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/celestial-healing-light": "15/15 d6 long",
+    "acts/eldritch-invocations#0": "passive; stats 6",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 15d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 18, 11",
+    "spells": ["warlock 4/12 up to 5","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/act:mystic-arcanum-8th-level": null,
+    "acts/eldritch-invocation-chains-of-carceri#0": null,
+    "acts/eldritch-invocation-master-of-myriad-forms#0": null,
+    "acts/mystic-arcanum-8th-level#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/celestial-healing-light": "16/16 d6 long",
+    "acts/eldritch-invocation-investment-of-the-chain-master#0": "passive; stats 17; says 40ft",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 4, 16d6; says 6",
+    "acts/celestial-radiant-soul#0": "passive; stats +4",
+    "acts/celestial-celestial-resilience#0": "passive; stats 19, 11",
+    "acts/celestial-searing-vengeance#0": "none; celestial-searing-vengeance 1; damage 2d8+4 radiant; area 30ft; stats 2d8+4; when save"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "resources/celestial-healing-light": "17/17 d6 long",
+    "acts/eldritch-invocation-investment-of-the-chain-master#0": "passive; stats 18; says 40ft",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 5, 17d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 21, 13",
+    "attacks/handaxe/hit": "6 = str 0 + prof 5 + weapon-magic 1",
+    "pact": "level 5 × 3",
+    "spells": ["warlock 4/13 up to 5","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "resources/act:mystic-arcanum-9th-level": null,
+    "acts/mystic-arcanum-9th-level#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "resources/celestial-healing-light": "18/18 d6 long",
+    "acts/eldritch-invocations#0": "passive; stats 7",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 5, 18d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 22, 13"
+   },
+   "18": {
+    "hitDice": "18d8",
+    "resources/celestial-healing-light": "19/19 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 5, 19d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 23, 14",
+    "spells": ["warlock 4/14 up to 5","owner:celestial-bonus-cantrips 0/0 up to 0","owner:hellfire 0/0 up to 0"],
+    "acts/feat:defensive-duelist#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "resources/celestial-healing-light": "20/20 d6 long",
+    "acts/celestial-healing-light#0": "bonus; celestial-healing-light 1; heal 1d6; range 60ft; stats 5, 20d6; says 6",
+    "acts/celestial-celestial-resilience#0": "passive; stats 24, 14",
+    "resources/act:eldritch-master": null,
+    "acts/eldritch-master#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:defensive-duelist#0": ["row +6","turn.reaction"],
+    "celestial-healing-light#0": ["row 1d6 60ft 1","card 1d6 60ft 5 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 5d6 5d6 6 21/21 20/21 1","card 1 1d6 5 60ft 21/21 6 38","card 2d6 60ft 5 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 5d6 5d6 6 21/21 19/21 2","card 3d6 60ft 5 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 5d6 5d6 6 21/21 18/21 3","card 4d6 60ft 5 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 5d6 5d6 6 21/21 17/21 4","card 5d6 60ft 5 1d6 1d6 2d6 2d6 3d6 3d6 4d6 4d6 5d6 5d6 6 21/21 16/21","used.celestial-healing-light +1, turn.bonus","card 1d6 60ft 5 6 20/21 1"],
+    "feat:crossbow-expert#1": ["turn.bonus"],
+    "handaxe": ["row 20 +7 1d6+1 5ft 1d6+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +7 22 +0 +6 +1","1d6+1 slashing","card 5 6 +1 1d6+1 1d6 1d6 1","1d6+1 slashing; turn.once.feat:crusher +1"],
+    "celestial-searing-vengeance#0": ["row 2d8+5 30ft 1","2d8+5 radiant note 30ft; used.celestial-searing-vengeance +1; notice 1/1 0/1","card 6 8 +5 17 2d8+5 30ft 2d8 2d8 12 5"]
+   },
+   "wounded, next turn": { "screen": ["row 62 157 62/157"] },
+   "hexed target": {
+    "handaxe": ["row 20 +7 1d6+1 5ft 1d6+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +7 22 +0 +6 +1 1d6","1d6+1 slashing","card 5 6 +1 1d6+1 1d6 1d6 1","1d6+1 slashing; turn.once.feat:crusher +1","1d6+1 slashing + 1d6 necrotic","card 5 6 +1 11 1d6+1 1d6 1d6+1 1d6"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +11","card 1day 4 1d10 120ft 20 +11 1 2 3 +6 +5 1d10 22 1d10 10ft 1d10 5 11 17 239 1d10 1d10","d20+11","card 15 20 +11 26 +6 +5","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+11; turn.action","card 1/4 1 15 20 +11 26 +6 +5 10ft 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/4 2 1 15 20 +11 26 +6 +5 10ft 1d6","1d10 force","card 1/4 1 8 10 1d10 1d10 1d10","card 3/4 3 1 2 15 20 +11 26 +6 +5 10ft 1d6","card 2/4 2 1 8 10 1d10 1d10 1d10","card 2/4 2 1 8 15 20 +11 26 +6 +5 10ft 1d6","card 4/4 4 1 2 3 15 20 +11 26 +6 +5 10ft 1d6","card 3/4 3 1 2 8 10 1d10 1d10 1d10","card 3/4 3 1 2 8 15 20 +11 26 +6 +5 10ft 1d6","card 3/4 3 1 8 2 15 20 +11 26 +6 +5 10ft 1d6","card 4/4 4 1 2 3 8 10 1d10 1d10 1d10","card 4/4 4 1 2 3 8 15 20 +11 26 +6 +5 10ft 1d6","card 4/4 4 1 2 8 3 15 20 +11 26 +6 +5 10ft 1d6","card 4/4 4 1 8 2 3 15 20 +11 26 +6 +5 10ft 1d6","card 3/4 3 1 8 2 10 1d10 1d10 1d10"]
+   },
+   "critical blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +11","card 1day 4 1d10 120ft 20 +11 1 2 3 +6 +5 1d10 22 1d10 10ft 1d10 5 11 17 239 1d10 1d10","d20+11","card 20 +11 31 +6 +5","1d10 force note 1d10","card 10 1d10 1d10 1d10 1d10","d20+11; turn.action","card 1/4 1 20 +11 31 +6 +5 10ft 2d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","2d10 force crit note 1d10","card 10 20 2d10 1d10 2d10 2d10 2","card 2/4 2 1 20 +11 31 +6 +5 10ft 2d6","2d10 force crit","card 1/4 1 10 20 2d10 2d10 2d10 2","card 3/4 3 1 2 20 +11 31 +6 +5 10ft 2d6","card 2/4 2 1 10 20 2d10 2d10 2d10","card 4/4 4 1 2 3 20 +11 31 +6 +5 10ft 2d6","card 3/4 3 1 2 10 20 2d10 2d10 2d10","card 3/4 3 1 20 2 +11 31 +6 +5 10ft 2d6","card 2/4 2 1 20 10 2d10 2d10 2d10","card 4/4 4 1 2 3 10 20 2d10 2d10 2d10","card 4/4 4 1 2 20 3 +11 31 +6 +5 10ft 2d6","card 3/4 3 1 2 20 10 2d10 2d10 2d10","card 4/4 4 1 20 2 3 +11 31 +6 +5 10ft 2d6"]
+   },
+   "critical hit": {
+    "handaxe": ["row 20 +7 1d6+1 5ft 1d6+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 20 +7 27 +0 +6 +1","2d6+1 slashing crit","card 6 +1 13 2d6+1 2d6 2d6 2 12 1"]
+   },
+   "last hit points": {
+    "hits": ["card 157","card 0","hp.current +155","card 157 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 157 2 0 3","hp.current +3","card 157 2 5","hp.temp +3, vitals.tempSeconds +180","card 157 0 3 2","card 2 0","hp.current -3","card 157 154 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16"] }
+  }
+ }
+}

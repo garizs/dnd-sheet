@@ -222,9 +222,7 @@ await suite({
     await action(t,"cunning-action");
     assert.match(await t.dialog.innerText(),/бонусное уже потрачено/);
     await t.shot("blocked");await t.close();
-    const base=t.page.locator(".aa-base summary",{hasText:"Базовые действия"});
-    await seen(base);await base.tap();
-    await seen(t.page.locator(".aa-base [data-act]",{hasText:"Засада"}).first());
+    await seen(t.page.locator(".base-actions [data-act]",{hasText:"Засада"}).first());
     await t.shot("base");
   }
 });

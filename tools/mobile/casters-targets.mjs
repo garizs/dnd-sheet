@@ -6,6 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { seedCharacter, watchErrors, expectNoOverflow } from "../../e2e/helpers.ts";
 import { mira, thea } from "./profiles.mjs";
+import { diceMode, enterDice } from "./own-dice.mjs";
 
 const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
 const root = resolve("test-results/mobile/casters");
@@ -136,8 +137,8 @@ try{
       await scan("empowered",loc(".roll [data-reroll] :is(button,select),.roll .game-row:has("+art("empowered")+") button"),dice.first());
     });
     await probe(width,{...nara,id:"physical"},async({tap,spell,dialog,loc,scan,submit,page})=>{
-      await tap("к20 обычно");await page.getByLabel("Физические кости").check();await tap("Готово");
-      await spell("fireball");await submit();await dialog.getByRole("textbox").fill("27");await submit();
+      await tap("к20 обычно");await diceMode(page);await tap("Готово");
+      await spell("fireball");await submit();await enterDice(page,27);
       await tap(loc(".roll "+art("empowered")));await tap("Добавить к6");
       await scan("physical-reroll",loc(".roll [data-reroll] :is(button,select,input)"),page.getByLabel("Исходная грань 1"));
     });

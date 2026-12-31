@@ -1,105 +1,105 @@
 {
  "category:martial-ranged-weapons": {
   "name": "Воинское дальнобойное оружие",
-  "_src": "phb:150"
+  "_src": "phb:149"
  },
  "category:light-armor": {
   "name": "Лёгкий доспех",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "category:medium-armor": {
   "name": "Средний доспех",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "category:heavy-armor": {
   "name": "Тяжёлый доспех",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "category:shields": {
   "name": "Щит",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "category:standard-gear": {
   "name": "Стандартное снаряжение",
-  "_src": "phb:151",
+  "_src": "phb:150",
   "_name_check": "в книге нет такой категории; переведено по названию SRD"
  },
  "category:kits": {
   "name": "Наборы",
-  "_src": "phb:152",
+  "_src": "phb:151",
   "_name_check": "в книге нет такой категории; переведено по названию SRD"
  },
  "category:equipment-packs": {
   "name": "Наборы снаряжения",
-  "_src": "phb:152"
+  "_src": "phb:151"
  },
  "category:artisans-tools": {
   "name": "Инструменты ремесленников",
-  "_src": "phb:155"
+  "_src": "phb:154"
  },
  "category:gaming-sets": {
   "name": "Игровой набор",
-  "_src": "phb:155"
+  "_src": "phb:154"
  },
  "category:musical-instruments": {
   "name": "Музыкальные инструменты",
-  "_src": "phb:155"
+  "_src": "phb:154"
  },
  "category:other-tools": {
   "name": "Прочие инструменты",
-  "_src": "phb:155",
+  "_src": "phb:154",
   "_name_check": "в книге нет такой категории; переведено по названию SRD"
  },
  "category:mounts-and-other-animals": {
   "name": "Скакуны и другие животные",
-  "_src": "phb:158"
+  "_src": "phb:157"
  },
  "category:tack-harness-and-drawn-vehicles": {
   "name": "Сёдла, упряжь и транспорт",
-  "_src": "phb:158"
+  "_src": "phb:157"
  },
  "category:land-vehicles": {
   "name": "Наземный транспорт",
-  "_src": "phb:155"
+  "_src": "phb:154"
  },
  "category:waterborne-vehicles": {
   "name": "Водный транспорт",
-  "_src": "phb:158"
+  "_src": "phb:157"
  },
  "category:arcane-foci": {
   "name": "Магические фокусировки",
-  "_src": "phb:151"
+  "_src": "phb:150"
  },
  "category:druidic-foci": {
   "name": "Фокусировки друидов",
-  "_src": "phb:151"
+  "_src": "phb:150"
  },
  "category:holy-symbols": {
   "name": "Священные символы",
-  "_src": "phb:151"
+  "_src": "phb:150"
  },
  "category:wondrous-items": {
   "name": "Чудесные предметы",
-  "_src": "dmg:141"
+  "_src": "dmg:140"
  },
  "category:rod": {
   "name": "Жезл",
-  "_src": "dmg:140"
+  "_src": "dmg:139"
  },
  "category:potion": {
   "name": "Зелье",
-  "_src": "dmg:140"
+  "_src": "dmg:139"
  },
  "category:ring": {
   "name": "Кольцо",
-  "_src": "dmg:140"
+  "_src": "dmg:139"
  },
  "category:scroll": {
   "name": "Свиток",
-  "_src": "dmg:141"
+  "_src": "dmg:140"
  },
  "category:staff": {
   "name": "Посох",
-  "_src": "dmg:140"
+  "_src": "dmg:139"
  }
 }

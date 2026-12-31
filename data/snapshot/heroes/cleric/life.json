@@ -1,0 +1,1495 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-life-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "yuan-ti-pureblood",
+   "backgroundId": "charlatan",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":1,"subclassId":"life","hpRolls":[]}],
+   "skills": ["persuasion","religion"],
+   "spells": { "cleric": ["toll-the-dead","word-of-radiance","guidance","command","create-or-destroy-water","detect-evil-and-good"] },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true,"twoHanded":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"ring-mail","baseId":"ring-mail","equipped":true}],
+   "hp": { "current": 9, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 9 = base 8 + yuan-ti-pureblood 1",
+    "wis": "+2 · 15",
+    "cha": "+2 · 14 = base 12 + yuan-ti-pureblood 2"
+   },
+   "saves": { "wis": "prof · 4 = wis 2 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "deception": "prof · 4 = cha 2 + prof 2",
+    "persuasion": "prof · 4 = cha 2 + prof 2",
+    "religion": "prof · 1 = int -1 + prof 2",
+    "sleight-of-hand": "prof · 2 = dex 0 + prof 2"
+   },
+   "passive": "perception 12, insight 12, investigation 9",
+   "ac": "14 = ring-mail 14",
+   "initiative": "0 = dex 0",
+   "speed": "30 = yuan-ti-pureblood 30",
+   "walk": 30,
+   "hpMax": "9 = cleric-1d8 8 + con×1 1",
+   "hp": "9/9",
+   "hitDice": "1d8",
+   "guard": { "immune": ["poison"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 50.5/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","bonus-proficiency","disciple-of-life"],
+   "traits": ["darkvision","yuan-ti-innate-spellcasting","yuan-ti-magic-resistance","poison-immunity"],
+   "profs": ["disguise-kit","forgery-kit","heavy-armor","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-deception","skill-persuasion","skill-religion","skill-sleight-of-hand"],
+   "languages": ["abyssal","common","draconic"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "yuan-ti-innate-spellcasting:animal-friendship": "1/1 long" },
+   "attacks": {
+    "quarterstaff": { "hit": "4 = str 2 + prof 2", "damage": "1d8+2 bludgeoning = 1d8 quarterstaff, +2 str", "crit": "20: 2d8+2", "at": "reach 5, str" },
+    "crossbow-light": { "hit": "2 = dex 0 + prof 2", "damage": "1d8 piercing", "crit": "20: 2d8", "at": "range 80/320, dex, crossbow-bolt 20" },
+    "unarmed": { "hit": "4 = str 2 + prof 2", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "domain-spells-1#0": "passive",
+    "bonus-proficiency#0": "passive",
+    "disciple-of-life#0": "passive; stats +2; says 1 2",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:yuan-ti-innate-spellcasting#0": "passive; says 3",
+    "trait:yuan-ti-magic-resistance#0": "passive",
+    "trait:poison-immunity#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "12 = base 8 + prof 2 + wis 2",
+      "attack": "4 = prof 2 + wis 2",
+      "limits": "cantrips 3, prepared 3 = wis 2 + class-level 1, up to 1"
+     },
+     "owner:yuan-ti-innate-spellcasting": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "2/2",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "toll-the-dead": "0; save wis none; 1d8 necrotic",
+      "word-of-radiance": "0; save con none; 1d6 radiant",
+      "bless": "1 always concentration",
+      "command": "1; save wis none",
+      "create-or-destroy-water": "1",
+      "cure-wounds": "1 always; heal 1d8+5 = 1d8, +2 wis, +3 disciple-of-life; disciple-of-life",
+      "detect-evil-and-good": "1 concentration"
+     },
+     "owner:yuan-ti-innate-spellcasting": {
+      "poison-spray": "0 always; save con none; 1d12 poison",
+      "animal-friendship (own use)": "1 always; uses yuan-ti-innate-spellcasting:animal-friendship; save wis none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "9/9+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 12,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "9",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "yuan-ti-innate-spellcasting:animal-friendship +1, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/9 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 8",
+    "slots": "0/2",
+    "left": { "yuan-ti-innate-spellcasting:animal-friendship": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "9/9",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "slots": "2/2",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "quarterstaff": ["row 20 +4 1d8+2 5ft 1d8+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 +2","1d8+2 bludgeoning","card 6 8 +2 1d8+2 1d8 1d8 2"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-life-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aarakocra",
+   "backgroundId": "city-watch",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":5,"subclassId":"life","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "sharpshooter" }
+   },
+   "skills": ["history","medicine"],
+   "choices": { "optional:cleric": ["cleric-cantrip-versatility","cleric-harness-divine-power"], "city-watch#0": ["celestial","common"] },
+   "spells": {
+    "cleric": ["light","mending","resistance","sacred-flame","speak-with-dead","augury","protection-from-poison","silence","warding-bond","zone-of-truth","detect-magic","detect-poison-and-disease"]
+   },
+   "inventory": [{"uid":"spear","baseId":"spear","magicId":"weapon-2","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-3"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue","equipped":true,"attuned":true}],
+   "hp": { "current": 35, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+1 · 12 = base 10 + aarakocra 2",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+3 · 16 = base 15 + aarakocra 1",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 6 = wis 3 + prof 3", "cha": "prof · 4 = cha 1 + prof 3" },
+   "skills": {
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "history": "prof · 2 = int -1 + prof 3",
+    "insight": "prof · 6 = wis 3 + prof 3",
+    "medicine": "prof · 6 = wis 3 + prof 3"
+   },
+   "passive": "perception 13, insight 16, investigation 9",
+   "ac": "16 = dragon-scale-mail-blue 14 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "25 = aarakocra 25",
+   "walk": 25,
+   "hpMax": "35 = cleric-5d8 30 + con×5 5",
+   "hp": "35/35",
+   "hitDice": "5d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 173.25/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","bonus-proficiency","disciple-of-life","channel-divinity-preserve-life","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["aarakocra-flight","aarakocra-talons","aarakocra-languages"],
+   "feats": ["sharpshooter"],
+   "profs": ["heavy-armor","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-history","skill-insight","skill-medicine"],
+   "languages": ["celestial","common"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity": "1/1 short", "cleric-harness-divine-power": "1/1 long" },
+   "attacks": {
+    "spear": {
+     "hit": "7 = str 2 + prof 3 + weapon-magic 2",
+     "damage": "1d6+4 piercing = 1d6 spear, +2 str, +2 weapon-magic",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "dart": { "hit": "4 = dex 1 + prof 3", "damage": "1d4+1 piercing = 1d4 dart, +1 dex", "crit": "20: 2d4+1", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-1-rest#0": "passive; stats 1, 14",
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 14; area 30ft; for 1min; stats 14; says 30ft; price action + channel-divinity 1",
+    "domain-spells-3#0": "passive",
+    "destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "bonus-proficiency#0": "passive",
+    "disciple-of-life#0": "passive; stats +2; says 1 2",
+    "channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 25; says 30ft; price action + channel-divinity 1",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 2; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:aarakocra-flight#0": "passive; stats 50ft",
+    "trait:aarakocra-talons#0": "passive; stats 1d4; says 1d4",
+    "trait:aarakocra-languages#0": "passive",
+    "feat:sharpshooter#0": "passive",
+    "feat:sharpshooter#1": "none; stats -5, +10; says -5 10; when attack"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "14 = base 8 + prof 3 + wis 3",
+      "attack": "6 = prof 3 + wis 3",
+      "limits": "cantrips 4, prepared 8 = wis 3 + class-level 5, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "cleric": {
+      "light": "0; save dex none",
+      "mending": "0",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 2d8 radiant",
+      "bless": "1 always concentration",
+      "cure-wounds": "1 always; heal 1d8+6 = 1d8, +3 wis, +3 disciple-of-life; disciple-of-life; slot 3: heal 3d8+8 = 3d8, +3 wis, +5 disciple-of-life; disciple-of-life",
+      "detect-magic": "1 concentration ritual",
+      "detect-poison-and-disease": "1 concentration ritual",
+      "augury": "2 ritual",
+      "lesser-restoration": "2 always",
+      "protection-from-poison": "2",
+      "silence": "2 concentration ritual",
+      "spiritual-weapon": "2 always; attack; 1d8+3 force = 1d8, +3 wis",
+      "warding-bond": "2",
+      "zone-of-truth": "2; save cha other",
+      "beacon-of-hope": "3 always concentration",
+      "revivify": "3 always",
+      "speak-with-dead": "3"
+     }
+    },
+    "blocked": { "needs-choice": ["cleric:lesser-restoration"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "35/35+0",
+    "ac": 16,
+    "speed": 25,
+    "initiative": 1,
+    "passivePerception": 13,
+    "size": "medium",
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["spear marks [\"enhanced\"]","spear base spear","spear ability str","dart marks [\"sharp\"]","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:spiritual-weapon ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +1, cleric-harness-divine-power +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/35 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/2",
+    "left": { "cleric-harness-divine-power": "0/1" },
+    "ended": ["resistance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "35/35",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["resistance","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/action-spent": ["cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:bless","cleric:cure-wounds","cleric:detect-magic","cleric:detect-poison-and-disease","cleric:augury","cleric:protection-from-poison","cleric:silence","cleric:warding-bond","cleric:zone-of-truth","cleric:beacon-of-hope","cleric:revivify","cleric:speak-with-dead"],
+    "magic/blocked/one-spell-per-turn": ["cleric:spiritual-weapon"],
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["speak-with-dead slot 3 other 600s"],
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:bless","cleric:cure-wounds","cleric:detect-magic","cleric:detect-poison-and-disease","cleric:augury","cleric:protection-from-poison","cleric:silence","cleric:warding-bond","cleric:zone-of-truth","cleric:beacon-of-hope","cleric:revivify","cleric:speak-with-dead"],
+    "magic/blocked/one-spell-per-turn": ["cleric:spiritual-weapon"],
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:bless","cleric:cure-wounds","cleric:detect-magic","cleric:detect-poison-and-disease","cleric:augury","cleric:protection-from-poison","cleric:silence","cleric:warding-bond","cleric:zone-of-truth","cleric:beacon-of-hope","cleric:revivify","cleric:speak-with-dead"]
+   },
+   "aid from an ally": {
+    "hpMax": "40 = cleric-5d8 30 + con×5 5 + aid 5",
+    "hp": "40/40, before exhaustion 35",
+    "table/hp": "40/40+0",
+    "table/effects": ["aid power 2 4800 rounds"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "channel-divinity-preserve-life#0": ["row 25hp 30ft 1","card 25hp 30ft 1 0 25 choose-4","card 1hp 25 30ft 1/1 2 60","card 25hp 30ft 1 2 0 25 choose-4 choose-4","card 25hp 30ft 1 3 6 0 +0 2 25 choose-4 choose-4","card 25hp 30ft 35 38 0 +0 2 3 25 1 choose-4 choose-4","card 25hp 30ft 1 3 6 0 2 25 choose-4 choose-4"],
+    "spear": ["row +2 20 +7 1d6+4 5ft 1d6+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +7 22 +3","1d6+4 piercing","card +2 5 6 +4 9 1d6+4 1d6 1d6 4"],
+    "feat:sharpshooter#1": ["row -5 +10","card -5 +10 10 169"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-life-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar-mpmm",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "raceBonusChoice": ["wis","str"],
+   "classes": [{"classId":"cleric","level":11,"subclassId":"life","hpRolls":[]}],
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "shield-master" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["persuasion","religion"],
+   "languages": ["deep-speech"],
+   "choices": {
+    "aasimar-mpmm": ["small"],
+    "mpmm-celestial-revelation": ["mpmm-radiant-consumption"],
+    "clan-crafter#0": ["leatherworkers-tools"],
+    "clan-crafter#1": ["draconic"]
+   },
+   "spells": {
+    "cleric": ["spare-the-dying","thaumaturgy","toll-the-dead","word-of-radiance","guidance","scrying","arcane-eye","guiding-bolt","healing-word","inflict-wounds","protection-from-evil-and-good","purify-food-and-drink","sanctuary","shield-of-faith","blade-barrier","create-undead","find-the-path","forbiddance","harm","heal"]
+   },
+   "inventory": [{"uid":"club","baseId":"club","magicId":"weapon-3","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"chain-mail","baseId":"chain-mail"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper","equipped":true,"attuned":true}],
+   "hp": { "current": 69, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+2 · 15 = base 14 + aasimar-mpmm 1",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+4 · 19 = base 15 + aasimar-mpmm 2 + asi-8 2",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 8 = wis 4 + prof 4", "cha": "prof · 5 = cha 1 + prof 4" },
+   "skills": {
+    "history": "prof · 3 = int -1 + prof 4",
+    "insight": "prof · 8 = wis 4 + prof 4",
+    "persuasion": "prof · 5 = cha 1 + prof 4",
+    "religion": "prof · 3 = int -1 + prof 4"
+   },
+   "passive": "perception 14, insight 18, investigation 9",
+   "ac": "17 = dragon-scale-mail-copper 14 + armor-magic 1 + shield 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = aasimar-mpmm 30",
+   "walk": 30,
+   "hpMax": "69 = cleric-11d8 58 + con×11 11",
+   "hp": "69/69",
+   "hitDice": "11d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 201/225",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","bonus-proficiency","disciple-of-life","channel-divinity-preserve-life","blessed-healer","divine-strike"],
+   "traits": ["darkvision","celestial-resistance","mpmm-healing-hands","light-bearer","mpmm-celestial-revelation","mpmm-radiant-consumption"],
+   "feats": ["shield-master"],
+   "profs": ["heavy-armor","leatherworkers-tools","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-history","skill-insight","skill-persuasion","skill-religion"],
+   "languages": ["common","deep-speech","draconic"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "2/2 short",
+    "mpmm-healing-hands": "1/1 long",
+    "mpmm-celestial-revelation": "1/1 long",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "club": {
+     "hit": "9 = str 2 + prof 4 + weapon-magic 3",
+     "damage": "1d4+5 bludgeoning = 1d4 club, +2 str, +3 weapon-magic",
+     "crit": "20: 2d4+5",
+     "at": "reach 5, str, magical",
+     "extra": ["1d8 radiant once-per-turn"],
+     "riders": { "divine-strike#0": "+ 1d8 radiant", "trait:mpmm-radiant-consumption#1": "+ 4 radiant" }
+    },
+    "shortbow": {
+     "hit": "5 = dex 0 + prof 4 + ammunition-1 1",
+     "damage": "1d6+1 piercing = 1d6 shortbow, +1 ammunition-1",
+     "crit": "20: 2d6+1",
+     "at": "range 80/320, dex, magical, arrow 20 +1",
+     "extra": ["1d8 radiant once-per-turn"],
+     "riders": { "divine-strike#0": "+ 1d8 radiant", "trait:mpmm-radiant-consumption#1": "+ 4 radiant" }
+    },
+    "unarmed": { "hit": "6 = str 2 + prof 4", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "bonus-proficiency#0": "passive",
+    "disciple-of-life#0": "passive; stats +2; says 1 2",
+    "channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 55; says 30ft; price action + channel-divinity 1",
+    "blessed-healer#0": "passive; stats 2; says 1 2",
+    "divine-strike#0": "none; 1/turn; hit-weapon; damage 1d8 radiant; stats 1d8; says 14 2d8; when hit",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 4d4; range special; stats 4d4; says 4",
+    "trait:light-bearer#0": "passive",
+    "trait:mpmm-radiant-consumption#0": "bonus; mpmm-celestial-revelation 1; area 10ft; for 1min; stats 4, 4; says 10ft 10ft 10ft 4",
+    "trait:mpmm-radiant-consumption#1": "none; 1/turn; hit; damage 4 radiant; stats 4; when hit",
+    "trait:mpmm-radiant-consumption#2": "bonus",
+    "feat:shield-master#0": "bonus; range 5ft; says 5ft",
+    "feat:shield-master#1": "passive",
+    "feat:shield-master#2": "reaction"
+   },
+   "blocked": { "no-revelation": ["trait:mpmm-radiant-consumption#1","trait:mpmm-radiant-consumption#2"] },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "16 = base 8 + prof 4 + wis 4",
+      "attack": "8 = prof 4 + wis 4",
+      "limits": "cantrips 5, prepared 15 = wis 4 + class-level 11, up to 6"
+     },
+     "owner:light-bearer": { "ability": "cha", "dc": "13 = base 8 + prof 4 + cha 1", "attack": "5 = prof 4 + cha 1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "spare-the-dying": "0",
+      "thaumaturgy": "0",
+      "toll-the-dead": "0; save wis none; 3d8 necrotic",
+      "word-of-radiance": "0; save con none; 3d6 radiant",
+      "bless": "1 always concentration",
+      "cure-wounds": "1 always; heal 1d8+7 = 1d8, +4 wis, +3 disciple-of-life; disciple-of-life, blessed-healer; slot 6: heal 6d8+12 = 6d8, +4 wis, +8 disciple-of-life; disciple-of-life, blessed-healer",
+      "guiding-bolt": "1; attack; 4d6 radiant; slot 6: attack; 9d6 radiant",
+      "healing-word": "1; heal 1d4+7 = 1d4, +4 wis, +3 disciple-of-life; disciple-of-life, blessed-healer; slot 6: heal 6d4+12 = 6d4, +4 wis, +8 disciple-of-life; disciple-of-life, blessed-healer",
+      "inflict-wounds": "1; attack; 3d10 necrotic; slot 6: attack; 8d10 necrotic",
+      "protection-from-evil-and-good": "1 concentration",
+      "purify-food-and-drink": "1 ritual",
+      "sanctuary": "1; save wis other",
+      "shield-of-faith": "1 concentration",
+      "lesser-restoration": "2 always",
+      "spiritual-weapon": "2 always; attack; 1d8+4 force = 1d8, +4 wis; slot 6: attack; 3d8+4 force = 3d8, +4 wis",
+      "beacon-of-hope": "3 always concentration",
+      "revivify": "3 always",
+      "arcane-eye": "4 concentration",
+      "death-ward": "4 always",
+      "guardian-of-faith": "4 always; save dex half; 20 radiant",
+      "mass-cure-wounds": "5 always; heal 3d8+11 = 3d8, +4 wis, +7 disciple-of-life; disciple-of-life, blessed-healer; slot 6: heal 4d8+12 = 4d8, +4 wis, +8 disciple-of-life; disciple-of-life, blessed-healer",
+      "raise-dead": "5 always",
+      "scrying": "5 concentration; save wis none",
+      "blade-barrier": "6 concentration; save dex half; 6d10 slashing",
+      "create-undead": "6",
+      "find-the-path": "6 concentration",
+      "forbiddance": "6 ritual; 5d10",
+      "harm": "6; save con half; 14d6 necrotic",
+      "heal": "6; heal 78 = 70, +8 disciple-of-life; disciple-of-life, blessed-healer"
+     },
+     "owner:light-bearer": { "light": "0 always; save dex none" }
+    },
+    "blocked": { "needs-choice": ["cleric:lesser-restoration"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "69/69+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 14,
+    "resistances": ["necrotic","radiant"],
+    "size": "small",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["club marks [\"enhanced\"]","club base club","club ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:inflict-wounds ability wis","cleric:guiding-bolt ability wis","cleric:spiritual-weapon ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +2, mpmm-healing-hands +1, mpmm-celestial-revelation +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/69 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "mpmm-healing-hands": "0/1", "mpmm-celestial-revelation": "0/1", "act:divine-intervention": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "69/69",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "revelation": { "blocked/active": ["trait:mpmm-radiant-consumption#0"], "table/labels": ["1"], "blocked/no-revelation": null },
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/club/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","channel-divinity-preserve-life#0","trait:mpmm-healing-hands#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["cleric:guidance","owner:light-bearer:light","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:bless","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:protection-from-evil-and-good","cleric:purify-food-and-drink","cleric:beacon-of-hope","cleric:revivify","cleric:arcane-eye","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:scrying","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal"],
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["cleric:guidance","owner:light-bearer:light","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:bless","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:protection-from-evil-and-good","cleric:purify-food-and-drink","cleric:beacon-of-hope","cleric:revivify","cleric:arcane-eye","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:scrying","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"],
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["cleric:guidance","owner:light-bearer:light","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:bless","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:protection-from-evil-and-good","cleric:purify-food-and-drink","cleric:beacon-of-hope","cleric:revivify","cleric:arcane-eye","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:scrying"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "magic/blocked/no-slot": ["cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["cleric:guidance","owner:light-bearer:light","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:bless","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:protection-from-evil-and-good","cleric:purify-food-and-drink","cleric:beacon-of-hope","cleric:revivify","cleric:arcane-eye","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:scrying","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal"],
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "channel-divinity-preserve-life#0": ["row 55hp 30ft 1","card 55hp 30ft 1 0 55 choose-4","card 1hp 55 30ft 2/2 2 60","card 55hp 30ft 1 2 0 55 choose-4 choose-4","card 55hp 30ft 1 3 6 0 +0 2 55 choose-4 choose-4","card 55hp 30ft 69 72 0 +0 2 3 55 1 choose-4 choose-4","card 55hp 30ft 1 3 6 0 2 55 choose-4 choose-4"],
+    "feat:shield-master#2": ["turn.reaction"],
+    "trait:mpmm-radiant-consumption#0": ["row 4 10ft 1min 1","used.mpmm-celestial-revelation +1, turn.revelation.form mpmm-radiant-consumption, turn.revelation.rounds +10, turn.bonus; notice 10ft"],
+    "trait:mpmm-radiant-consumption#2": ["card 7 10ft"],
+    "feat:shield-master#0": ["row 5ft","turn.bonus"],
+    "club": ["row +3 20 +9 1d4+5 5ft 1d4+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:club +1","card +3 15 20 +9 24 +2 +4 1d8 4","card 4 7 10ft","1d4+5 bludgeoning","card +3 3 4 +5 8 1d4+5 1d4 1d4 +2 5","1d4+5 bludgeoning + 1d8 radiant note +1 8; turn.once.divine-strike +1","card +3 3 4 6 8 +5 14 1d4+5 1d8 +1 1d4+5 1d8"],
+    "trait:mpmm-healing-hands#0": ["row 4d4 1","heal 4d4; used.mpmm-healing-hands +1, turn.action; notice 1/1 0/1","card 3 4 +0 12 4d4 4d4 +12hp"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-life-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":20,"subclassId":"life","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "skill-expert" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:12": { "kind": "feat", "featId": "skilled" },
+    "cleric:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:19": { "kind": "feat", "featId": "slasher" }
+   },
+   "skills": ["insight","medicine"],
+   "choices": {
+    "optional:cleric": ["blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+    "cloistered-scholar#0": ["arcana"],
+    "cloistered-scholar#1": ["dwarvish","elvish"],
+    "feat:skill-expert#0": ["cha"],
+    "feat:skill-expert#1": ["sleight-of-hand"],
+    "feat:skill-expert#2": ["sleight-of-hand"],
+    "feat:skilled#0": ["acrobatics","investigation","performance"],
+    "feat:slasher#0": ["str"]
+   },
+   "spells": {
+    "cleric": ["light","mending","resistance","sacred-flame","spare-the-dying","astral-projection","gate","mass-heal","power-word-heal","true-resurrection","antimagic-field","control-weather","earthquake","holy-aura","sunburst","conjure-celestial","divine-word","etherealness","fire-storm","plane-shift","regenerate","resurrection","symbol","temple-of-the-gods","heroes-feast","planar-ally","sunbeam","true-seeing","word-of-recall"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red","equipped":true,"attuned":true}],
+   "hp": { "current": 117, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+2 · 15 = base 14 + feat:slasher 1",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "cha": "+2 · 15 = base 12 + aasimar 2 + feat:skill-expert 1"
+   },
+   "saves": { "wis": "prof · 10 = wis 4 + prof 6", "cha": "prof · 8 = cha 2 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 6 = dex 0 + prof 6",
+    "arcana": "prof · 5 = int -1 + prof 6",
+    "history": "prof · 5 = int -1 + prof 6",
+    "insight": "prof · 10 = wis 4 + prof 6",
+    "investigation": "prof · 5 = int -1 + prof 6",
+    "medicine": "prof · 10 = wis 4 + prof 6",
+    "performance": "prof · 8 = cha 2 + prof 6",
+    "sleight-of-hand": "expert · 12 = dex 0 + expertise 12"
+   },
+   "passive": "perception 14, insight 20, investigation 15",
+   "ac": "15 = dragon-scale-mail-red 14 + armor-magic 1",
+   "initiative": "0 = dex 0",
+   "speed": "30 = aasimar 30",
+   "walk": 30,
+   "hpMax": "117 = cleric-20d8 97 + con×20 20",
+   "hp": "117/117",
+   "hitDice": "20d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 202.5/225",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","cleric-ability-score-improvement-3","destroy-undead-cr-3-or-below","cleric-ability-score-improvement-4","destroy-undead-cr-4-or-below","divine-domain-improvement-4","channel-divinity-3-rest","cleric-ability-score-improvement-5","divine-intervention-improvement","bonus-proficiency","disciple-of-life","channel-divinity-preserve-life","blessed-healer","supreme-healing","blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer"],
+   "feats": ["skill-expert","skilled","slasher"],
+   "profs": ["heavy-armor","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-acrobatics","skill-arcana","skill-history","skill-insight","skill-investigation","skill-medicine","skill-performance","skill-sleight-of-hand"],
+   "expertise": ["sleight-of-hand"],
+   "languages": ["celestial","common","dwarvish","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity": "3/3 short", "cleric-harness-divine-power": "3/3 long", "healing-hands": "1/1 long", "act:divine-intervention": "1/1 long" },
+   "attacks": {
+    "dagger": {
+     "hit": "8 = str 2 + prof 6",
+     "damage": "1d4+2 piercing = 1d4 dagger, +2 str",
+     "crit": "20: 2d4+2",
+     "at": "reach 5, range 20/60, str",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant", "feat:slasher#0": "card" }
+    },
+    "sling": {
+     "hit": "8 = dex 0 + prof 6 + ammunition-2 2",
+     "damage": "1d4+2 bludgeoning = 1d4 sling, +2 ammunition-2",
+     "crit": "20: 2d4+2",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant", "feat:slasher#0": "card" }
+    },
+    "unarmed": { "hit": "8 = str 2 + prof 6", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 18; area 30ft; for 1min; stats 18; says 30ft; price action + channel-divinity 1",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 20; says 7day",
+    "destroy-undead-cr-4-or-below#0": "passive; stats 4; says 4",
+    "channel-divinity-3-rest#0": "passive; stats 3, 18",
+    "divine-intervention-improvement#0": "passive",
+    "bonus-proficiency#0": "passive",
+    "disciple-of-life#0": "passive; stats +2; says 1 2",
+    "channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 100; says 30ft; price action + channel-divinity 1",
+    "blessed-healer#0": "passive; stats 2; says 1 2",
+    "supreme-healing#0": "passive",
+    "blessed-strikes#0": "none; 1/turn; hit; damage 1d8 radiant; stats 1d8; when hit",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 3; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 20; range special; stats 20",
+    "trait:light-bearer#0": "passive",
+    "feat:skill-expert#0": "passive; says +1 20",
+    "feat:skilled#0": "passive",
+    "feat:slasher#0": "none; 1/turn; hit; stats -10ft; says 10ft; when hit",
+    "feat:slasher#1": "passive"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "18 = base 8 + prof 6 + wis 4",
+      "attack": "10 = prof 6 + wis 4",
+      "limits": "cantrips 5, prepared 24 = wis 4 + class-level 20, up to 9"
+     },
+     "owner:light-bearer": { "ability": "cha", "dc": "16 = base 8 + prof 6 + cha 2", "attack": "8 = prof 6 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "cleric": {
+      "light": "0; save dex none",
+      "mending": "0",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 4d8 radiant",
+      "spare-the-dying": "0",
+      "bless": "1 always concentration",
+      "cure-wounds": "1 always; heal 15 = 1d8, +4 wis, +3 disciple-of-life, =15 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 87 = 9d8, +4 wis, +11 disciple-of-life, =87 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "lesser-restoration": "2 always",
+      "spiritual-weapon": "2 always; attack; 1d8+4 force = 1d8, +4 wis; slot 9: attack; 4d8+4 force = 4d8, +4 wis",
+      "beacon-of-hope": "3 always concentration",
+      "revivify": "3 always",
+      "death-ward": "4 always",
+      "guardian-of-faith": "4 always; save dex half; 20 radiant",
+      "mass-cure-wounds": "5 always; heal 35 = 3d8, +4 wis, +7 disciple-of-life, =35 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 71 = 7d8, +4 wis, +11 disciple-of-life, =71 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "raise-dead": "5 always",
+      "heroes-feast": "6; hpmax 2d10",
+      "planar-ally": "6",
+      "sunbeam": "6 concentration; save con half; later 6d8 radiant",
+      "true-seeing": "6",
+      "word-of-recall": "6",
+      "conjure-celestial": "7 concentration",
+      "divine-word": "7; save cha none",
+      "etherealness": "7",
+      "fire-storm": "7; save dex half; 7d10 fire",
+      "plane-shift": "7; attack; save cha none",
+      "regenerate": "7; heal 56 = 4d8+15, +9 disciple-of-life, =56 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 58 = 4d8+15, +11 disciple-of-life, =58 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "resurrection": "7",
+      "symbol": "7",
+      "temple-of-the-gods": "7; save cha other",
+      "antimagic-field": "8 concentration",
+      "control-weather": "8 concentration",
+      "earthquake": "8 concentration; save con other",
+      "holy-aura": "8 concentration; save con other",
+      "sunburst": "8; save con half; 12d6 radiant",
+      "astral-projection": "9",
+      "gate": "9 concentration",
+      "mass-heal": "9; heal 700 = 700, =700 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "power-word-heal": "9",
+      "true-resurrection": "9"
+     },
+     "owner:light-bearer": { "light": "0 always; save dex none" }
+    },
+    "blocked": { "needs-choice": ["cleric:lesser-restoration"], "needs-shares": ["cleric:mass-heal"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "117/117+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 14,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["dagger base dagger","dagger ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:spiritual-weapon ability wis","cleric:plane-shift ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +3, cleric-harness-divine-power +3, healing-hands +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/117 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "cleric-harness-divine-power": "0/3", "healing-hands": "0/1", "act:divine-intervention": "0/1" },
+    "ended": ["resistance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "117/117",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["resistance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","channel-divinity-preserve-life#0","trait:healing-hands#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["cleric:light","owner:light-bearer:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:bless","cleric:cure-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "attacks/dagger/riders": null,
+    "attacks/sling/riders": null
+   },
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["cleric:light","owner:light-bearer:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:bless","cleric:cure-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "magic/blocked/one-spell-per-turn": ["cleric:spiritual-weapon","cleric:divine-word"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"],
+    "attacks/dagger/riders": null,
+    "attacks/sling/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["cleric:light","owner:light-bearer:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:bless","cleric:cure-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst"],
+    "magic/blocked/one-spell-per-turn": ["cleric:spiritual-weapon","cleric:divine-word"],
+    "magic/blocked/no-slot": ["cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "attacks/dagger/riders": null,
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["cleric:light","owner:light-bearer:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:bless","cleric:cure-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "attacks/dagger/riders": null,
+    "attacks/sling/riders": null
+   },
+   "everything spent": {
+    "resources/channel-divinity": "0/3 short",
+    "resources/cleric-harness-divine-power": "0/3 long",
+    "resources/healing-hands": "0/1 long",
+    "resources/act:divine-intervention": "0/1 long",
+    "blocked/empty": ["channel-divinity-turn-undead#0","divine-intervention#0","channel-divinity-preserve-life#0","cleric-harness-divine-power#0","trait:healing-hands#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/cleric/bless": "1 always concentration; slot 5",
+    "magic/spells/cleric/cure-wounds": "1 always; slot 5; heal 51 = 5d8, +4 wis, +7 disciple-of-life, =51 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 87 = 9d8, +4 wis, +11 disciple-of-life, =87 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+    "magic/spells/cleric/lesser-restoration": "2 always; slot 5",
+    "magic/spells/cleric/spiritual-weapon": "2 always; slot 5; attack; 2d8+4 force = 2d8, +4 wis; slot 9: attack; 4d8+4 force = 4d8, +4 wis",
+    "magic/spells/cleric/beacon-of-hope": "3 always concentration; slot 5",
+    "magic/spells/cleric/revivify": "3 always; slot 5",
+    "magic/spells/cleric/death-ward": "4 always; slot 5",
+    "magic/spells/cleric/guardian-of-faith": "4 always; slot 5; save dex half; 20 radiant",
+    "magic/blocked/no-slot": ["cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:conjure-celestial","cleric:divine-word","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:astral-projection","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "46/117", "table/hp": "46/117+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 1; range special; stats 1",
+    "slots": "2/2",
+    "spells": ["cleric 3/3 up to 1","owner:light-bearer 0/0 up to 0"],
+    "resources/channel-divinity": null,
+    "resources/cleric-harness-divine-power": null,
+    "acts/channel-divinity-1-rest#0": null,
+    "acts/channel-divinity-turn-undead#0": null,
+    "acts/channel-divinity-preserve-life#0": null,
+    "acts/cleric-harness-divine-power#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/domain-spells-1#0": "passive",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 10; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 2; range special; stats 2",
+    "slots": "3/3",
+    "spells": ["cleric 3/4 up to 1","owner:light-bearer 0/0 up to 0"],
+    "acts/domain-spells-2#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 15; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 3; range special; stats 3",
+    "slots": "4/4 2/2",
+    "spells": ["cleric 3/5 up to 2","owner:light-bearer 0/0 up to 0"],
+    "acts/cleric-cantrip-versatility#0": null,
+    "acts/feat:skill-expert#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 12",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 12; area 30ft; for 1min; stats 12; says 30ft; price action + channel-divinity 1",
+    "acts/domain-spells-2#0": "passive",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 20; says 30ft; price action + channel-divinity 1",
+    "acts/cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 1; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 4; range special; stats 4",
+    "attacks/dagger/hit": "4 = str 2 + prof 2",
+    "slots": "4/4 3/3",
+    "spells": ["cleric 4/6 up to 2","owner:light-bearer 0/0 up to 0"],
+    "acts/domain-spells-3#0": null,
+    "acts/destroy-undead-cr-1-2-or-below#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "resources/channel-divinity": "1/1 short",
+    "resources/cleric-harness-divine-power": "1/1 long",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 25; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 5; range special; stats 5",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["cleric 4/7 up to 3","owner:light-bearer 0/0 up to 0"],
+    "acts/channel-divinity-2-rest#0": null,
+    "acts/blessed-healer#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/domain-spells-3#0": "passive",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 30; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 6; range special; stats 6",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["cleric 4/8 up to 3","owner:light-bearer 0/0 up to 0"],
+    "acts/domain-spells-4#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "acts/destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 13",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 35; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 7; range special; stats 7",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["cleric 4/9 up to 4","owner:light-bearer 0/0 up to 0"],
+    "acts/destroy-undead-cr-1-or-below#0": null,
+    "acts/blessed-strikes#0": null,
+    "attacks/dagger/riders": null
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 14; area 30ft; for 1min; stats 14; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 14",
+    "acts/domain-spells-4#0": "passive",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 40; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 8; range special; stats 8",
+    "attacks/dagger/hit": "5 = str 2 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["cleric 4/11 up to 4","owner:light-bearer 0/0 up to 0"],
+    "acts/domain-spells-5#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 45; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 9; range special; stats 9",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["cleric 4/12 up to 5","owner:light-bearer 0/0 up to 0"],
+    "resources/act:divine-intervention": null,
+    "acts/divine-intervention#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/destroy-undead-cr-1-or-below#0": "passive; stats 1; says 1",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 10; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 50; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 10; range special; stats 10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["cleric 5/13 up to 5","owner:light-bearer 0/0 up to 0"],
+    "acts/destroy-undead-cr-2-or-below#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 55; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 11; range special; stats 11",
+    "spells": ["cleric 5/14 up to 6","owner:light-bearer 0/0 up to 0"],
+    "acts/feat:skilled#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 12; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 60; says 30ft; price action + channel-divinity 1",
+    "acts/cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 2; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 12; range special; stats 12",
+    "attacks/dagger/hit": "6 = str 2 + prof 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["cleric 5/15 up to 6","owner:light-bearer 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 13; says 7day",
+    "acts/destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 65; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 13; range special; stats 13",
+    "spells": ["cleric 5/16 up to 7","owner:light-bearer 0/0 up to 0"],
+    "acts/destroy-undead-cr-3-or-below#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 14; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 70; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 14; range special; stats 14",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["cleric 5/17 up to 7","owner:light-bearer 0/0 up to 0"]
+   },
+   "15": {
+    "hitDice": "15d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 15; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 75; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 15; range special; stats 15",
+    "spells": ["cleric 5/18 up to 8","owner:light-bearer 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 17; area 30ft; for 1min; stats 17; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 17",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 16; says 7day",
+    "acts/destroy-undead-cr-3-or-below#0": "passive; stats 3; says 3",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 80; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 16; range special; stats 16",
+    "attacks/dagger/hit": "7 = str 2 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/20 up to 8","owner:light-bearer 0/0 up to 0"],
+    "acts/destroy-undead-cr-4-or-below#0": null,
+    "acts/supreme-healing#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "resources/channel-divinity": "2/2 short",
+    "resources/cleric-harness-divine-power": "2/2 long",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 18",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 17; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 85; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 17; range special; stats 17",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/21 up to 9","owner:light-bearer 0/0 up to 0"],
+    "acts/channel-divinity-3-rest#0": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 18; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 90; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 18; range special; stats 18",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/22 up to 9","owner:light-bearer 0/0 up to 0"],
+    "acts/feat:slasher#0": null,
+    "acts/feat:slasher#1": null,
+    "attacks/dagger/riders/feat:slasher#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 19; says 7day",
+    "acts/channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 95; says 30ft; price action + channel-divinity 1",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 19; range special; stats 19",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/23 up to 9","owner:light-bearer 0/0 up to 0"],
+    "acts/divine-intervention-improvement#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "channel-divinity-preserve-life#0": ["row 100hp 30ft 1","card 100hp 30ft 1 0 100 choose-4","card 1hp 100 30ft 3/3 2 60","card 100hp 30ft 1 2 0 100 choose-4 choose-4","card 100hp 30ft 1 3 6 0 +0 2 100 choose-4 choose-4","card 100hp 30ft 117 120 0 +0 2 3 100 1 choose-4 choose-4","card 100hp 30ft 1 3 6 0 2 100 choose-4 choose-4"],
+    "dagger": ["row 20 +8 1d4+2 5ft 1d4+2","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card 15 20 +8 23 +2 +6 1d8","1d4+2 piercing","card 3 4 +2 5 1d4+2 1d4 1d4 2","1d4+2 piercing + 1d8 radiant note +1 8; turn.once.blessed-strikes +1","card 3 4 6 8 +2 11 5 1d4+2 1d8 +1 1d4+2 1d8","1d4+2 piercing; turn.once.feat:slasher +1"],
+    "trait:healing-hands#0": ["row 20 1","heal 20; used.healing-hands +1, turn.action; notice 1/1 0/1","card 20 +0 +20hp"]
+   },
+   "intervention answered": { "screen": ["no turn.action"] },
+   "wounded, next turn": { "screen": ["row 46 117 46/117"] },
+   "critical hit": {
+    "dagger": ["row 20 +8 1d4+2 5ft 1d4+2","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card 20 +8 28 +2 +6 2d8","2d4+2 piercing crit","card 4 +2 10 2d4+2 2d4 2d4 2 8","2d4+2 piercing + 2d8 radiant crit note +2 8 2; turn.once.blessed-strikes +1","card 4 8 +2 26 10 16 2d4+2 2d8 2 2d4+2 2d8"]
+   },
+   "blessed cantrip": {
+    "spell:sacred-flame": ["row 4d8 60ft 18","card 1day 4d8 4 32 60ft 18 8 6 4d8 4d8 1d8 1d8 5 2d8 11 3d8 17 4d8 275 4d8 4d8 4d8","4d8 radiant note 4d8","card 6 8 24 4d8 4d8 4d8 4d8","4d8 radiant note 18; turn.action","card 6 8 24 4d8 18 4d8 4d8 +1 1d8","concentration sacred-flame, turn.action, concentrationSlot +0","adds 6; turn.once.blessed-strikes +1","card 6 8 30 4d8+1 18 1d8 +6 4d8 1d8 4d8 24 1d8"]
+   },
+   "last hit points": {
+    "hits": ["card 117","card 0","hp.current +115","card 117 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 117 2 0 3","hp.current +3","card 117 2 5","hp.temp +3, vitals.tempSeconds +180","card 117 0 3 2","card 2 0","hp.current -3","card 117 114 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +0","d20+0; fight","card 15 20 +0"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-life-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "water-genasi",
+   "backgroundId": "urban-bounty-hunter",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":20,"subclassId":"life","hpRolls":[]}],
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "resilient" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:12": { "kind": "feat", "featId": "ritual-caster" },
+    "cleric:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:19": { "kind": "feat", "featId": "savage-attacker" }
+   },
+   "skills": ["persuasion","medicine"],
+   "choices": { "urban-bounty-hunter#0": ["stealth","deception"], "urban-bounty-hunter#1": ["thieves-tools","horn"], "feat:resilient#0": ["con"] },
+   "spells": {
+    "cleric": ["light","mending","resistance","sacred-flame","spare-the-dying","mass-heal","power-word-heal","holy-aura","conjure-celestial","divine-word","resurrection","temple-of-the-gods","create-or-destroy-water","guiding-bolt","healing-word","inflict-wounds","gate","true-resurrection","antimagic-field","control-weather","earthquake","sunburst","etherealness","fire-storm","plane-shift","regenerate","symbol","blade-barrier","create-undead","find-the-path"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-3","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-2"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 163, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 10",
+    "con": "+3 · 16 = base 13 + genasi 2 + feat:resilient 1",
+    "int": "-1 · 8",
+    "wis": "+5 · 20 = base 15 + water-genasi 1 + asi-8 2 + asi-16 2",
+    "cha": "+1 · 12"
+   },
+   "saves": { "con": "prof · 9 = con 3 + prof 6", "wis": "prof · 11 = wis 5 + prof 6", "cha": "prof · 7 = cha 1 + prof 6" },
+   "skills": {
+    "deception": "prof · 7 = cha 1 + prof 6",
+    "medicine": "prof · 11 = wis 5 + prof 6",
+    "persuasion": "prof · 7 = cha 1 + prof 6",
+    "stealth": "prof · 6 = dex 0 + prof 6"
+   },
+   "passive": "perception 15, insight 15, investigation 9",
+   "ac": "17 = dragon-scale-mail-brass 14 + armor-magic 1 + shield 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "otherSpeeds": "swim 30",
+   "hpMax": "163 = cleric-20d8 103 + con×20 60",
+   "hp": "163/163",
+   "hitDice": "20d8",
+   "guard": { "resist": ["acid"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 228/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","cleric-ability-score-improvement-3","destroy-undead-cr-3-or-below","cleric-ability-score-improvement-4","destroy-undead-cr-4-or-below","divine-domain-improvement-4","channel-divinity-3-rest","cleric-ability-score-improvement-5","divine-intervention-improvement","bonus-proficiency","disciple-of-life","channel-divinity-preserve-life","blessed-healer","divine-strike","supreme-healing"],
+   "traits": ["acid-resistance-genasi","amphibious","genasi-swimmer","call-to-the-wave"],
+   "feats": ["resilient","ritual-caster","savage-attacker"],
+   "profs": ["heavy-armor","horn","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-deception","skill-medicine","skill-persuasion","skill-stealth","thieves-tools"],
+   "languages": ["common","primordial"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity": "3/3 short", "call-to-the-wave:create-or-destroy-water": "1/1 long", "act:divine-intervention": "1/1 long" },
+   "attacks": {
+    "mace": {
+     "hit": "11 = str 2 + prof 6 + weapon-magic 3",
+     "damage": "1d6+5 bludgeoning = 1d6 mace, +2 str, +3 weapon-magic",
+     "crit": "20: 2d6+5",
+     "at": "reach 5, str, magical",
+     "extra": ["2d8 radiant once-per-turn"],
+     "riders": { "divine-strike#0": "+ 2d8 radiant", "feat:savage-attacker#0": "card" }
+    },
+    "shortbow": {
+     "hit": "7 = dex 0 + prof 6 + ammunition-1 1",
+     "damage": "1d6+1 piercing = 1d6 shortbow, +1 ammunition-1",
+     "crit": "20: 2d6+1",
+     "at": "range 80/320, dex, magical, arrow 20 +1",
+     "extra": ["2d8 radiant once-per-turn"],
+     "riders": { "divine-strike#0": "+ 2d8 radiant" }
+    },
+    "unarmed": { "hit": "8 = str 2 + prof 6", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 19; area 30ft; for 1min; stats 19; says 30ft; price action + channel-divinity 1",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 20; says 7day",
+    "destroy-undead-cr-4-or-below#0": "passive; stats 4; says 4",
+    "channel-divinity-3-rest#0": "passive; stats 3, 19",
+    "divine-intervention-improvement#0": "passive",
+    "bonus-proficiency#0": "passive",
+    "disciple-of-life#0": "passive; stats +2; says 1 2",
+    "channel-divinity-preserve-life#0": "action; channel-divinity 1; range 30ft; stats 100; says 30ft; price action + channel-divinity 1",
+    "blessed-healer#0": "passive; stats 2; says 1 2",
+    "divine-strike#0": "none; 1/turn; hit-weapon; damage 2d8 radiant; stats 2d8; says 14 2d8; when hit",
+    "supreme-healing#0": "passive",
+    "trait:acid-resistance-genasi#0": "passive",
+    "trait:amphibious#0": "passive",
+    "trait:genasi-swimmer#0": "passive; stats 30ft; says 30ft",
+    "trait:call-to-the-wave#0": "passive; says 3 2",
+    "feat:resilient#0": "passive; says +1 20",
+    "feat:ritual-caster#0": "passive; says 1 2 50",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "19 = base 8 + prof 6 + wis 5",
+      "attack": "11 = prof 6 + wis 5",
+      "limits": "cantrips 5, prepared 25 = wis 5 + class-level 20, up to 9"
+     },
+     "owner:call-to-the-wave": { "ability": "con", "dc": "17 = base 8 + prof 6 + con 3", "attack": "9 = prof 6 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "cleric": {
+      "light": "0; save dex none",
+      "mending": "0",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 4d8 radiant",
+      "spare-the-dying": "0",
+      "bless": "1 always concentration",
+      "create-or-destroy-water": "1",
+      "cure-wounds": "1 always; heal 16 = 1d8, +5 wis, +3 disciple-of-life, =16 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 88 = 9d8, +5 wis, +11 disciple-of-life, =88 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "guiding-bolt": "1; attack; 4d6 radiant; slot 9: attack; 12d6 radiant",
+      "healing-word": "1; heal 12 = 1d4, +5 wis, +3 disciple-of-life, =12 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 52 = 9d4, +5 wis, +11 disciple-of-life, =52 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "inflict-wounds": "1; attack; 3d10 necrotic; slot 9: attack; 11d10 necrotic",
+      "lesser-restoration": "2 always",
+      "spiritual-weapon": "2 always; attack; 1d8+5 force = 1d8, +5 wis; slot 9: attack; 4d8+5 force = 4d8, +5 wis",
+      "beacon-of-hope": "3 always concentration",
+      "revivify": "3 always",
+      "death-ward": "4 always",
+      "guardian-of-faith": "4 always; save dex half; 20 radiant",
+      "mass-cure-wounds": "5 always; heal 36 = 3d8, +5 wis, +7 disciple-of-life, =36 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 72 = 7d8, +5 wis, +11 disciple-of-life, =72 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "raise-dead": "5 always",
+      "blade-barrier": "6 concentration; save dex half; 6d10 slashing",
+      "create-undead": "6",
+      "find-the-path": "6 concentration",
+      "conjure-celestial": "7 concentration",
+      "divine-word": "7; save cha none",
+      "etherealness": "7",
+      "fire-storm": "7; save dex half; 7d10 fire",
+      "plane-shift": "7; attack; save cha none",
+      "regenerate": "7; heal 56 = 4d8+15, +9 disciple-of-life, =56 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 58 = 4d8+15, +11 disciple-of-life, =58 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "resurrection": "7",
+      "symbol": "7",
+      "temple-of-the-gods": "7; save cha other",
+      "antimagic-field": "8 concentration",
+      "control-weather": "8 concentration",
+      "earthquake": "8 concentration; save con other",
+      "holy-aura": "8 concentration; save con other",
+      "sunburst": "8; save con half; 12d6 radiant",
+      "gate": "9 concentration",
+      "mass-heal": "9; heal 700 = 700, =700 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+      "power-word-heal": "9",
+      "true-resurrection": "9"
+     },
+     "owner:call-to-the-wave": { "shape-water": "0 always", "create-or-destroy-water (own use)": "1 always; uses call-to-the-wave:create-or-destroy-water" }
+    },
+    "blocked": { "needs-choice": ["cleric:lesser-restoration"], "needs-shares": ["cleric:mass-heal"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "163/163+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 15,
+    "travel": "walk 30, swim 30",
+    "resistances": ["acid"],
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:inflict-wounds ability wis","cleric:guiding-bolt ability wis","cleric:spiritual-weapon ability wis","cleric:plane-shift ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +3, call-to-the-wave:create-or-destroy-water +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/163 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "call-to-the-wave:create-or-destroy-water": "0/1", "act:divine-intervention": "0/1" },
+    "ended": ["resistance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "163/163",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["resistance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","channel-divinity-preserve-life#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","owner:call-to-the-wave:shape-water","cleric:spare-the-dying","cleric:bless","cleric:create-or-destroy-water","owner:call-to-the-wave:create-or-destroy-water (own use)","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "attacks/mace/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","owner:call-to-the-wave:shape-water","cleric:spare-the-dying","cleric:bless","cleric:create-or-destroy-water","owner:call-to-the-wave:create-or-destroy-water (own use)","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"],
+    "attacks/mace/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","owner:call-to-the-wave:shape-water","cleric:spare-the-dying","cleric:bless","cleric:create-or-destroy-water","owner:call-to-the-wave:create-or-destroy-water (own use)","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "magic/blocked/no-slot": ["cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "attacks/mace/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","owner:call-to-the-wave:shape-water","cleric:spare-the-dying","cleric:bless","cleric:create-or-destroy-water","owner:call-to-the-wave:create-or-destroy-water (own use)","cleric:cure-wounds","cleric:guiding-bolt","cleric:inflict-wounds","cleric:beacon-of-hope","cleric:revivify","cleric:death-ward","cleric:guardian-of-faith","cleric:mass-cure-wounds","cleric:raise-dead","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:conjure-celestial","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "attacks/mace/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "everything spent": {
+    "resources/channel-divinity": "0/3 short",
+    "resources/call-to-the-wave:create-or-destroy-water": "0/1 long",
+    "resources/act:divine-intervention": "0/1 long",
+    "blocked/empty": ["channel-divinity-turn-undead#0","divine-intervention#0","channel-divinity-preserve-life#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/cleric/bless": "1 always concentration; slot 5",
+    "magic/spells/cleric/create-or-destroy-water": "1; slot 5",
+    "magic/spells/cleric/cure-wounds": "1 always; slot 5; heal 52 = 5d8, +5 wis, +7 disciple-of-life, =52 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 88 = 9d8, +5 wis, +11 disciple-of-life, =88 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+    "magic/spells/cleric/guiding-bolt": "1; slot 5; attack; 8d6 radiant; slot 9: attack; 12d6 radiant",
+    "magic/spells/cleric/healing-word": "1; slot 5; heal 32 = 5d4, +5 wis, +7 disciple-of-life, =32 supreme-healing; disciple-of-life, blessed-healer, supreme-healing; slot 9: heal 52 = 9d4, +5 wis, +11 disciple-of-life, =52 supreme-healing; disciple-of-life, blessed-healer, supreme-healing",
+    "magic/spells/cleric/inflict-wounds": "1; slot 5; attack; 7d10 necrotic; slot 9: attack; 11d10 necrotic",
+    "magic/spells/cleric/lesser-restoration": "2 always; slot 5",
+    "magic/spells/cleric/spiritual-weapon": "2 always; slot 5; attack; 2d8+5 force = 2d8, +5 wis; slot 9: attack; 4d8+5 force = 4d8, +5 wis",
+    "magic/spells/cleric/beacon-of-hope": "3 always concentration; slot 5",
+    "magic/spells/cleric/revivify": "3 always; slot 5",
+    "magic/spells/cleric/death-ward": "4 always; slot 5",
+    "magic/spells/cleric/guardian-of-faith": "4 always; slot 5; save dex half; 20 radiant",
+    "magic/blocked/empty": ["owner:call-to-the-wave:create-or-destroy-water (own use)"],
+    "magic/blocked/no-slot": ["cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:conjure-celestial","cleric:divine-word","cleric:etherealness","cleric:fire-storm","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods","cleric:antimagic-field","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:power-word-heal","cleric:true-resurrection"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "65/163", "table/hp": "65/163+0" }
+  },
+  "ui": {
+   "rested": {
+    "channel-divinity-preserve-life#0": ["row 100hp 30ft 1","card 100hp 30ft 1 0 100 choose-4","card 1hp 100 30ft 3/3 2 60","card 100hp 30ft 1 2 0 100 choose-4 choose-4","card 100hp 30ft 1 3 6 0 +0 2 100 choose-4 choose-4","card 100hp 30ft 163 166 0 +0 2 3 100 1 choose-4 choose-4","card 100hp 30ft 1 3 6 0 2 100 choose-4 choose-4"]
+   }
+  }
+ }
+}

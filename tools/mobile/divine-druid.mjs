@@ -1,9 +1,9 @@
 import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, swapPrepared, enablePhysical, submitPhysical } from "./divine-browser.mjs";
 
 import { phone, smallest } from "./viewports.mjs";
-import { packedName } from "../../src/data/art-url.ts";
-import art from "../../src/data/art-index.json" with {type:"json"};
-import hashes from "../../src/data/bg3-lock.json" with {type:"json"};
+import { packedName } from "@garizs/dnd-ui/drawings";
+import art from "@garizs/dnd-ui/registry/art-index.json" with {type:"json"};
+import hashes from "@garizs/dnd-ui/registry/bg3-lock.json" with {type:"json"};
 const wild="wild-shape", moon="moon-combat-wild-shape";
 const wolf={id:"dire-wolf",name:"Лютый волк",max:37,current:37,ac:14,con:2,remaining:7200,merged:["leather-armor","shield"]};
 const druid=(sub="moon",level=5,opts={})=>hero("Веда",[career("druid",level,sub)],23,{
@@ -581,8 +581,11 @@ for (const ray of [true,false]) for(const manual of [false,true]) {
  expect(r.total).toBe(17);
  expect(boosted.profiles.divine.spirit.enhanced).toBe(true);
  if(manual){
-   expect(r.faces).toBeUndefined();expect(r.groups).toBeUndefined();expect(r.declared.slice(0,2)).toEqual(base.declared);
-   expect(r.declared[2].type).toBe("fire");
+   // The own dice are entered type by type, so the die of the spirit goes to the fire alone.
+   expect(r.faces).toBeUndefined();expect(r.declared).toBeUndefined();
+   expect(r.groups).toHaveLength(2);
+   expect(r.groups[0]).toMatchObject({type:"fire", total:base.groups[0].total+5, formula:base.groups[0].formula+" + 1к8"});
+   expect(r.groups[1]).toEqual(base.groups[1]);
  }else{
    expect(r.groups.map(g=>g.total)).toEqual([14,3]);expect(r.groups.map(g=>g.count)).toEqual([3,1]);
    expect(r.faces.map(f=>f.v)).toEqual([4,5,5,3]);expect(r.groups[1]).toEqual(base.groups[1]);
@@ -594,9 +597,13 @@ for (const ray of [true,false]) for(const manual of [false,true]) {
  expect(reopened.pendingSpell.last.groups).toEqual(r.groups);
  expect(reopened.pendingSpell.last.declared).toEqual(r.declared);
  await tap("Продолжить · 1");await expect(bonus).toHaveCount(0); await expect(dialog().locator(".total")).toHaveText("17");
- // Dice mode is reset on reload, but the spell and its spent die survive.
- await face(13);await tap("Следующий луч");await rig(p,[2,6],[3,6]);
+ // The sheet remembers who throws the dice, and the spell with its spent die survives.
+ if(!manual)await face(13);
+ await tap("Следующий луч");
+ if(manual)await submitPhysical(ctx,13);
+ else await rig(p,[2,6],[3,6]);
  await tap(/^Попал/);
+ if(manual)await submitPhysical(ctx,5);
  await expect(dialog().locator(".total")).toHaveText("5");await expect(bonus).toHaveCount(0);
  const second=await snap("second");expect(second.slotsUsed[1]).toBe(1);
 });

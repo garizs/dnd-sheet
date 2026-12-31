@@ -1,3 +1,5 @@
+.res-bar .res-scale[data-scale="gauge"] { flex: 1 1 140px; }
+.res-compact .res-bands { display: none; }
 .res-header,
 .res-details,
 .res-history,

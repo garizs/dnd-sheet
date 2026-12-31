@@ -1,4 +1,4 @@
-import { type RogueProfile, isRogueProfile } from "./../rogueActs";
+import { type RogueProfile, isRogueProfile } from "./rogue";
 import { type ArtificerState, isArtificerState } from "./artificer";
 import { type RangerState, isRangerState } from "./ranger";
 import { type WarriorState, validWarriorState } from "./warrior";

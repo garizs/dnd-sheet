@@ -12,13 +12,13 @@ async function changeHp(page: Page, amount: number, kind: "Урон" | "Лече
   await entry.getByRole("textbox").fill(String(amount));
   await entry.getByRole("button", { name: kind, exact: true }).tap();
 }
-async function rest(page: Page, kind: "Короткий отдых" | "Продолжительный отдых") {
+async function rest(page: Page, kind: "Короткий отдых" | "Долгий отдых") {
   await page.getByRole("button", {name:"Отдых",exact:true}).tap();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: kind.split(" ")[0], exact: true }).tap();
   // With three sizes of Hit Dice the player chooses the distribution, up to one common limit.
   const regain = dialog.locator(".rest-regain");
-  if (kind === "Продолжительный отдых" && await regain.isVisible()) {
+  if (kind === "Долгий отдых" && await regain.isVisible()) {
     await expect(regain).toContainText("0 из 5");
     for (const [die, count] of [[10, 2], [8, 2], [12, 1]]) {
       const row = regain.locator(".rest-between", { has: page.getByText("к" + die, { exact:true }) });
@@ -48,7 +48,7 @@ test("rage ends when damage drops the barbarian to zero, including after reload 
   await expect(page.getByRole("button", {name:/Завершить ярость/})).toHaveCount(0);
 });
 
-for (const kind of ["Короткий отдых", "Продолжительный отдых"] as const) {
+for (const kind of ["Короткий отдых", "Долгий отдых"] as const) {
   test(`${kind} ends a one-minute rage and one-minute concentration`, async ({ page }) => {
     const c = fighter();
     c.classes = [{ classId: "barbarian", subclassId: null, level: 5, hpRolls: [] }];
@@ -142,7 +142,7 @@ test("80 phone actions preserve two characters, temporary HP, hit dice and class
   expect(short.hp.current).toBe(expected);
   expect(short.hitDiceUsed).toEqual({ 10: 5, 8: 3, 12: 2 });
   expect(short.used).toEqual({ rage: 2 });
-  await rest(page, "Продолжительный отдых");
+  await rest(page, "Долгий отдых");
   const long = await saved(page);
   expect(long.hp.current).toBe(100);
   expect(long.used).toEqual({});

@@ -1,0 +1,952 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-enchantment-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "forest-gnome",
+   "backgroundId": "noble",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":5,"subclassId":"enchantment","hpRolls":[1,6,5,4,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "skulker" }
+   },
+   "skills": ["medicine","insight"],
+   "choices": { "optional:wizard": ["wizard-cantrip-formulas"], "noble#0": ["dice-set"], "noble#1": ["infernal"] },
+   "spells": {
+    "wizard": ["control-flames","create-bonfire","dancing-lights","fire-bolt","detect-thoughts","dragons-breath","dust-devil","enlarge-reduce","flaming-sphere","knock","levitate","magic-mouth","-maximilians-earthen-grasp","-phantasmal-force","-pyrotechnics","-rope-trick","-scorching-ray","-see-invisibility"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-2","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true}],
+   "hp": { "current": 29, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+4 · 19 = base 8 + gauntlets-of-ogre-power 11",
+    "dex": "+2 · 15 = base 14 + forest-gnome 1",
+    "con": "+1 · 13",
+    "int": "+4 · 19 = base 15 + gnome 2 + headband-of-intellect 2",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 7 = int 4 + prof 3", "wis": "prof · 4 = wis 1 + prof 3" },
+   "skills": {
+    "history": "prof · 7 = int 4 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "medicine": "prof · 4 = wis 1 + prof 3",
+    "persuasion": "prof · 3 = cha 0 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 14",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "29 = wizard-5d6 24 + con×5 5",
+   "hp": "29/29",
+   "hitDice": "5d6",
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 1.25/285",
+   "dcs": { "enchantment-hypnotic-gaze": 15 },
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","enchantment-enchantment-savant","enchantment-hypnotic-gaze","wizard-cantrip-formulas"],
+   "traits": ["darkvision","gnome-cunning","natural-illusionist","speak-with-small-beasts"],
+   "feats": ["skulker"],
+   "profs": ["crossbows-light","daggers","darts","dice-set","quarterstaffs","saving-throw-int","saving-throw-wis","skill-history","skill-insight","skill-medicine","skill-persuasion","slings"],
+   "languages": ["common","gnomish","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long" },
+   "attacks": {
+    "dagger": {
+     "hit": "9 = str 4 + prof 3 + weapon-magic 2",
+     "damage": "1d4+6 piercing = 1d4 dagger, +4 str, +2 weapon-magic",
+     "crit": "20: 2d4+6",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "dart": { "hit": "5 = dex 2 + prof 3", "damage": "1d4+2 piercing = 1d4 dart, +2 dex", "crit": "20: 2d4+2", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "7 = str 4 + prof 3", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "enchantment-enchantment-savant#0": "passive",
+    "enchantment-hypnotic-gaze#0": "action; wis 15; range 5ft; stats 15; says 5ft",
+    "wizard-cantrip-formulas#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:natural-illusionist#0": "passive",
+    "trait:speak-with-small-beasts#0": "passive",
+    "feat:skulker#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "15 = base 8 + prof 3 + int 4",
+      "attack": "7 = prof 3 + int 4",
+      "limits": "cantrips 4, prepared 9 = int 4 + class-level 5, up to 3"
+     },
+     "owner:natural-illusionist": { "ability": "int", "dc": "15 = base 8 + prof 3 + int 4", "attack": "7 = prof 3 + int 4", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "wizard": {
+      "control-flames": "0",
+      "create-bonfire": "0 concentration; save dex none; 2d8 fire",
+      "dancing-lights": "0 concentration",
+      "fire-bolt": "0; attack; 2d10 fire",
+      "detect-thoughts": "2 concentration; save wis other",
+      "dragons-breath": "2 concentration; save dex half; later 3d6; slot 3: save dex half; later 4d6",
+      "dust-devil": "2 concentration; save str half; 1d8 bludgeoning; slot 3: save str half; 2d8 bludgeoning",
+      "enlarge-reduce": "2 concentration; save con none; rider 1d4 + later rider -1d4",
+      "flaming-sphere": "2 concentration; save dex half; 2d6 fire; slot 3: save dex half; 3d6 fire",
+      "knock": "2",
+      "levitate": "2 concentration; save con none",
+      "magic-mouth": "2 ritual",
+      "maximilians-earthen-grasp": "2 unprepared concentration; save str other; 2d6 bludgeoning",
+      "phantasmal-force": "2 unprepared concentration; save int none; later 1d6 psychic",
+      "pyrotechnics": "2 unprepared; save con none",
+      "rope-trick": "2 unprepared",
+      "scorching-ray": "2 unprepared; attack; 3× 2d6 fire; slot 3: attack; 4× 2d6 fire",
+      "see-invisibility": "2 unprepared"
+     },
+     "owner:natural-illusionist": { "minor-illusion": "0 always" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "29/29+0",
+    "ac": 12,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "small",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:fire-bolt ability int","wizard:see-invisibility absent","wizard:phantasmal-force absent","wizard:maximilians-earthen-grasp absent","wizard:scorching-ray absent","wizard:pyrotechnics absent","wizard:rope-trick absent"]
+   }
+  },
+  "rests": {
+   "spent": "slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/29 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d6",
+    "hitDie": "d6 = 6 heals 7",
+    "slots": "0/4 0/3 1/2",
+    "left": { "arcane-recovery": "0/1" },
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "29/29",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d6",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["create-bonfire","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["detect-thoughts slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "magic/blocked/one-spell-per-turn": ["wizard:dragons-breath"],
+    "table/slots": "4/4 2/3 2/2",
+    "table/concentration": "detect-thoughts 2",
+    "table/effects": ["detect-thoughts power 2 10 rounds","concentration detect-thoughts power 2 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "magic/blocked/one-spell-per-turn": ["wizard:dragons-breath"],
+    "table/slots": "4/4 2/3 2/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "dagger": ["row +2 20 +9 1d4+6 5ft 1d4+6","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +2 15 20 +9 24 +4 +3","1d4+6 piercing","card +2 3 4 +6 9 1d4+6 1d4 1d4 +4 6"],
+    "enchantment-hypnotic-gaze#0": ["row 15 5ft","card 5ft 15 0","card 5ft 15","card 15 5ft 2 118 0","turn.action, turn.once.enchantment-hypnotic-gaze +1, profiles.arcana.gazeUsed:A, profiles.arcana.gaze A","turn.action, profiles.arcana.gazeUsed:A"],
+    "feature:enchantment-hypnotic-gaze": ["row 15","card 15"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-enchantment-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "rock-gnome",
+   "backgroundId": "outlander",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":11,"subclassId":"enchantment","hpRolls":[]}],
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "slasher" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["medicine","investigation"],
+   "choices": { "outlander#0": ["viol"], "outlander#1": ["orc"], "feat:slasher#0": ["str"] },
+   "spells": {
+    "wizard": ["friends","frostbite","green-flame-blade","gust","infestation","passwall","seeming","skill-empowerment","telepathic-bond","transmute-rock","wall-of-force","wall-of-stone","black-tentacles","confusion","conjure-minor-elementals","divination","fabricate","faithful-hound","fire-shield","-greater-invisibility","-ice-storm","-polymorph","-private-sanctum","-resilient-sphere","-secret-chest","-storm-sphere","-summon-construct","-vitriolic-sphere","-wall-of-fire","-watery-sphere","-skywrite"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-3","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true}],
+   "hp": { "current": 79, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 9 = base 8 + feat:slasher 1",
+    "dex": "+3 · 16 = base 14 + ioun-stone-of-agility 2",
+    "con": "+3 · 16 = base 13 + rock-gnome 1 + ioun-stone-of-fortitude 2",
+    "int": "+4 · 19 = base 15 + gnome 2 + asi-8 2",
+    "wis": "+2 · 14 = base 12 + ioun-stone-of-insight 2",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 8 = int 4 + prof 4", "wis": "prof · 6 = wis 2 + prof 4" },
+   "skills": {
+    "athletics": "prof · 3 = str -1 + prof 4",
+    "investigation": "prof · 8 = int 4 + prof 4",
+    "medicine": "prof · 6 = wis 2 + prof 4",
+    "survival": "prof · 6 = wis 2 + prof 4"
+   },
+   "passive": "perception 12, insight 12, investigation 18",
+   "ac": "13 = unarmored 10 + dex 3",
+   "initiative": "3 = dex 3",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "79 = wizard-11d6 46 + con×11 33",
+   "hp": "79/79",
+   "hitDice": "11d6",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 5.5/135",
+   "dcs": { "enchantment-hypnotic-gaze": 16, "enchantment-instinctive-charm": 16 },
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","enchantment-enchantment-savant","enchantment-hypnotic-gaze","enchantment-instinctive-charm","enchantment-split-enchantment"],
+   "traits": ["darkvision","gnome-cunning","artificers-lore","tinker"],
+   "feats": ["slasher"],
+   "profs": ["crossbows-light","daggers","darts","quarterstaffs","saving-throw-int","saving-throw-wis","skill-athletics","skill-investigation","skill-medicine","skill-survival","slings","tinkers-tools","viol"],
+   "languages": ["common","gnomish","orc"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long", "enchantment-instinctive-charm": "1/1 long" },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "6 = str -1 + prof 4 + weapon-magic 3",
+     "damage": "1d6+2 bludgeoning = 1d6 quarterstaff, -1 str, +3 weapon-magic",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, str, magical",
+     "riders": { "feat:slasher#0": "card" }
+    },
+    "sling": {
+     "hit": "9 = dex 3 + prof 4 + ammunition-2 2",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2",
+     "riders": { "feat:slasher#0": "card" }
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "enchantment-enchantment-savant#0": "passive",
+    "enchantment-hypnotic-gaze#0": "action; wis 16; range 5ft; stats 16; says 5ft",
+    "enchantment-instinctive-charm#0": "reaction; enchantment-instinctive-charm 1; wis 16; stats 16",
+    "enchantment-split-enchantment#0": "passive; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:artificers-lore#0": "passive; stats +12",
+    "trait:tinker#0": "passive; stats 3; says 1h 10 5 1hp 24h 1h",
+    "feat:slasher#0": "none; 1/turn; hit; stats -10ft; says 10ft; when hit",
+    "feat:slasher#1": "passive"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "16 = base 8 + prof 4 + int 4",
+      "attack": "8 = prof 4 + int 4",
+      "limits": "cantrips 5, prepared 15 = int 4 + class-level 11, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "wizard": {
+      "friends": "0 concentration",
+      "frostbite": "0; save con none; 3d6 cold",
+      "green-flame-blade": "0; attack; 2d8 fire + 2d8+4 fire = 2d8, +4 int",
+      "gust": "0; save str none",
+      "infestation": "0; save con none; 3d6 poison",
+      "skywrite": "2 unprepared concentration ritual",
+      "black-tentacles": "4 concentration; save dex none; 3d6 bludgeoning",
+      "confusion": "4 concentration; save wis none",
+      "conjure-minor-elementals": "4 concentration",
+      "divination": "4 ritual",
+      "fabricate": "4",
+      "faithful-hound": "4; attack; 4d8 piercing",
+      "fire-shield": "4; 2d8 fire + later 2d8 cold",
+      "greater-invisibility": "4 unprepared concentration",
+      "ice-storm": "4 unprepared; save dex half; 2d8 bludgeoning + 4d6 cold; slot 6: save dex half; 4d8 bludgeoning + 4d6 cold",
+      "polymorph": "4 unprepared concentration; save wis none",
+      "private-sanctum": "4 unprepared",
+      "resilient-sphere": "4 unprepared concentration; save dex none",
+      "secret-chest": "4 unprepared",
+      "storm-sphere": "4 unprepared concentration; attack; save str none; 2d6 bludgeoning + 4d6 lightning; slot 6: attack; save str none; 4d6 bludgeoning + 6d6 lightning",
+      "summon-construct": "4 unprepared concentration",
+      "vitriolic-sphere": "4 unprepared; save dex half; 10d4 acid + later 5d4 acid; slot 6: save dex half; 14d4 acid + later 5d4 acid",
+      "wall-of-fire": "4 unprepared concentration; save dex half; 5d8 fire; slot 6: save dex half; 7d8 fire",
+      "watery-sphere": "4 unprepared concentration; save str none",
+      "passwall": "5",
+      "seeming": "5; save cha other",
+      "skill-empowerment": "5 concentration",
+      "telepathic-bond": "5 ritual",
+      "transmute-rock": "5; save dex half; later 4d8 bludgeoning",
+      "wall-of-force": "5 concentration",
+      "wall-of-stone": "5 concentration; save dex other"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "79/79+0",
+    "ac": 13,
+    "speed": 25,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "small",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:green-flame-blade ability int","wizard:skywrite ritualOnly true","wizard:faithful-hound ability int","wizard:watery-sphere absent","wizard:greater-invisibility absent","wizard:ice-storm absent","wizard:vitriolic-sphere absent","wizard:private-sanctum absent","wizard:secret-chest absent","wizard:wall-of-fire absent","wizard:resilient-sphere absent","wizard:polymorph absent","wizard:summon-construct absent","wizard:storm-sphere absent"]
+   }
+  },
+  "rests": {
+   "spent": "enchantment-instinctive-charm +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/79 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d6",
+    "hitDie": "d6 = 6 heals 9",
+    "slots": "1/4 0/3 0/3 0/3 1/2 0/1",
+    "left": { "arcane-recovery": "0/1", "enchantment-instinctive-charm": "0/1" },
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "79/79",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["black-tentacles slot 4 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "table/concentration": "black-tentacles 4",
+    "table/effects": ["concentration black-tentacles power 4 10 rounds"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all",
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "enchantment-instinctive-charm#0": ["row 16 1","used.enchantment-instinctive-charm +1, turn.reaction; notice 1/1 0/1 16"],
+    "quarterstaff": ["row +3 20 +6 1d6+2 5ft 1d6+2","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +6 21 -1 +4","1d6+2 bludgeoning","card +3 5 6 +2 7 1d6+2 1d6 1d6 -1 2","1d6+2 bludgeoning; turn.once.feat:slasher +1"],
+    "enchantment-hypnotic-gaze#0": ["row 16 5ft","card 5ft 16 0","card 5ft 16","card 16 5ft 2 118 0","turn.action, turn.once.enchantment-hypnotic-gaze +1, profiles.arcana.gazeUsed:A, profiles.arcana.gaze A","turn.action, profiles.arcana.gazeUsed:A"],
+    "feature:enchantment-hypnotic-gaze": ["row 16","card 16"],
+    "feature:enchantment-instinctive-charm": ["row 16","card 16"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-enchantment-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "goblin",
+   "backgroundId": "sage",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":20,"subclassId":"enchantment","hpRolls":[1,6,5,4,3,2,1,6,5,4,3,2,1,6,5,4,3,2,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "spell-sniper" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:12": { "kind": "feat", "featId": "squat-nimbleness" },
+    "wizard:16": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:19": { "kind": "feat", "featId": "tavern-brawler" }
+   },
+   "skills": ["medicine","religion"],
+   "choices": {
+    "optional:wizard": ["wizard-cantrip-formulas"],
+    "sage#0": ["primordial","sylvan"],
+    "spell-mastery#1": ["color-spray"],
+    "spell-mastery#2": ["snilloccs-snowball-swarm"],
+    "signature-spell": ["lightning-bolt","major-image"],
+    "feat:squat-nimbleness#0": ["dex"],
+    "feat:squat-nimbleness#2": ["acrobatics"],
+    "feat:tavern-brawler#0": ["con"]
+   },
+   "spells": {
+    "wizard": ["-color-spray","-snilloccs-snowball-swarm","-lightning-bolt","-major-image","lightning-lure","mage-hand","message","mind-sliver","minor-illusion","invulnerability","illusory-dragon","maze","mighty-fortress","telepathy","sequester","simulacrum","clone","tashas-mind-whip","web","disguise-self","earth-tremor","feather-fall","find-familiar","floating-disk","grease","hideous-laughter","ice-knife","identify","mage-armor","magic-missile","silent-image","-sleep","-tashas-caustic-brew","-thunderwave","-blade-of-disaster","-foresight","-imprisonment","-mass-polymorph","-meteor-swarm","-power-word-kill","-prismatic-wall","-psychic-scream","-shapechange","-time-stop","-true-polymorph","-weird","-wish","-abi-dalzims-horrid-wilting","-antipathy-sympathy"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true}],
+   "hp": { "current": 115, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "7 = level 6 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 17 = base 14 + goblin 2 + feat:squat-nimbleness 1",
+    "con": "+2 · 15 = base 13 + goblin 1 + feat:tavern-brawler 1",
+    "int": "+5 · 20 = base 15 + asi-8 2 + asi-16 2 + ioun-stone-of-intellect 1",
+    "wis": "+1 · 12",
+    "cha": "+1 · 12 = base 10 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "int": "prof · 12 = int 5 + prof 7", "wis": "prof · 8 = wis 1 + prof 7" },
+   "skills": {
+    "acrobatics": "prof · 10 = dex 3 + prof 7",
+    "arcana": "prof · 12 = int 5 + prof 7",
+    "history": "prof · 12 = int 5 + prof 7",
+    "medicine": "prof · 8 = wis 1 + prof 7",
+    "religion": "prof · 12 = int 5 + prof 7"
+   },
+   "passive": "perception 11, insight 11, investigation 15",
+   "ac": "13 = unarmored 10 + dex 3",
+   "initiative": "3 = dex 3",
+   "speed": "35 = goblin 30 + feat:squat-nimbleness 5",
+   "walk": 35,
+   "hpMax": "115 = wizard-20d6 75 + con×20 40",
+   "hp": "115/115",
+   "hitDice": "20d6",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 1.25/120",
+   "dcs": { "enchantment-hypnotic-gaze": 20, "enchantment-instinctive-charm": 20, "enchantment-alter-memories": 20 },
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","wizard-ability-score-improvement-3","arcane-tradition-improvement-3","wizard-ability-score-improvement-4","spell-mastery","wizard-ability-score-improvement-5","signature-spell","enchantment-enchantment-savant","enchantment-hypnotic-gaze","enchantment-instinctive-charm","enchantment-split-enchantment","enchantment-alter-memories","wizard-cantrip-formulas"],
+   "traits": ["darkvision","fury-of-the-small","nimble-escape"],
+   "feats": ["spell-sniper","squat-nimbleness","tavern-brawler"],
+   "profs": ["crossbows-light","daggers","darts","quarterstaffs","saving-throw-int","saving-throw-wis","skill-acrobatics","skill-arcana","skill-history","skill-medicine","skill-religion","slings"],
+   "languages": ["common","goblin","primordial","sylvan"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "arcane-recovery": "1/1 long",
+    "signature-spell:lightning-bolt": "1/1 short",
+    "signature-spell:major-image": "1/1 short",
+    "enchantment-instinctive-charm": "1/1 long",
+    "fury-of-the-small": "1/1 short"
+   },
+   "attacks": {
+    "dagger": {
+     "hit": "10 = dex 3 + prof 7",
+     "damage": "1d4+3 piercing = 1d4 dagger, +3 dex",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, range 20/60, dex",
+     "riders": { "trait:fury-of-the-small#0": "+ 20" }
+    },
+    "dart": {
+     "hit": "10 = dex 3 + prof 7",
+     "damage": "1d4+3 piercing = 1d4 dart, +3 dex",
+     "crit": "20: 2d4+3",
+     "at": "range 20/60, dex",
+     "riders": { "trait:fury-of-the-small#0": "+ 20" }
+    },
+    "unarmed": { "hit": "6 = str -1 + prof 7", "damage": "1d4-1 bludgeoning = 1d4 feat:tavern-brawler, -1 str", "crit": "20: 2d4-1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 10; says 6; when short",
+    "spell-mastery#0": "passive; says 1 2 8h",
+    "signature-spell#0": "passive; says 3 3",
+    "enchantment-enchantment-savant#0": "passive",
+    "enchantment-hypnotic-gaze#0": "action; wis 20; range 5ft; stats 20; says 5ft",
+    "enchantment-instinctive-charm#0": "reaction; enchantment-instinctive-charm 1; wis 20; stats 20",
+    "enchantment-split-enchantment#0": "passive; says 1",
+    "enchantment-alter-memories#0": "action; int 20; stats 20, 2",
+    "wizard-cantrip-formulas#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 20; stats 20; when hit",
+    "trait:nimble-escape#0": "bonus",
+    "feat:spell-sniper#0": "passive",
+    "feat:squat-nimbleness#0": "passive; stats +5ft; says +1 20",
+    "feat:tavern-brawler#0": "bonus"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "20 = base 8 + prof 7 + int 5",
+      "attack": "12 = prof 7 + int 5",
+      "limits": "cantrips 5, prepared 25 = int 5 + class-level 20, up to 9"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "wizard": {
+      "lightning-lure": "0; save str none; 4d8 lightning",
+      "mage-hand": "0",
+      "message": "0",
+      "mind-sliver": "0; save int none; 4d6 psychic",
+      "minor-illusion": "0",
+      "color-spray": "1 unprepared; pool 6d10; slot 9: pool 22d10",
+      "disguise-self": "1",
+      "earth-tremor": "1; save dex none; 1d6 bludgeoning; slot 9: save dex none; 9d6 bludgeoning",
+      "feather-fall": "1",
+      "find-familiar": "1 ritual",
+      "floating-disk": "1 ritual",
+      "grease": "1; save dex none",
+      "hideous-laughter": "1 concentration; save wis none",
+      "ice-knife": "1; attack; save dex none; 1d10 piercing + 2d6 cold; feat:spell-sniper; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold; feat:spell-sniper",
+      "identify": "1 ritual",
+      "mage-armor": "1",
+      "magic-missile": "1; 3× 1d4+1 force; slot 9: 11× 1d4+1 force",
+      "silent-image": "1 concentration",
+      "sleep": "1 unprepared; pool 5d8; slot 9: pool 21d8",
+      "tashas-caustic-brew": "1 unprepared concentration; save dex none; later 2d4 acid; slot 9: save dex none; later 18d4 acid",
+      "thunderwave": "1 unprepared; save con half; 2d8 thunder; slot 9: save con half; 10d8 thunder",
+      "snilloccs-snowball-swarm": "2 unprepared; save dex half; 3d6 cold; slot 9: save dex half; 10d6 cold",
+      "tashas-mind-whip": "2; save int half; 3d6 psychic",
+      "web": "2 concentration; save dex other",
+      "lightning-bolt": "3 always; save dex half; 8d6 lightning; slot 9: save dex half; 14d6 lightning",
+      "major-image": "3 always concentration",
+      "sequester": "7",
+      "simulacrum": "7",
+      "abi-dalzims-horrid-wilting": "8 unprepared; save con half; 12d8 necrotic",
+      "antipathy-sympathy": "8 unprepared; save wis other",
+      "clone": "8",
+      "illusory-dragon": "8 concentration; save int half; 7d6",
+      "maze": "8 concentration",
+      "mighty-fortress": "8",
+      "telepathy": "8",
+      "blade-of-disaster": "9 unprepared concentration; attack; 4d12 force; feat:spell-sniper",
+      "foresight": "9 unprepared",
+      "imprisonment": "9 unprepared; save wis none",
+      "invulnerability": "9 concentration",
+      "mass-polymorph": "9 unprepared concentration; save wis none",
+      "meteor-swarm": "9 unprepared; save dex half; 20d6 fire + 20d6 bludgeoning",
+      "power-word-kill": "9 unprepared",
+      "prismatic-wall": "9 unprepared; save dex half; 10d6 fire + 10d6 acid + 10d6 lightning + 10d6 poison + 10d6 cold",
+      "psychic-scream": "9 unprepared; save int half; 14d6 psychic",
+      "shapechange": "9 unprepared concentration",
+      "time-stop": "9 unprepared",
+      "true-polymorph": "9 unprepared concentration; save wis other",
+      "weird": "9 unprepared concentration; save wis other; later 4d10 psychic",
+      "wish": "9 unprepared"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "115/115+0",
+    "ac": 13,
+    "speed": 35,
+    "initiative": 3,
+    "passivePerception": 11,
+    "size": "small",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "20",
+    "attacks": ["dagger base dagger","dagger ability dex","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:ice-knife ability int","wizard:lightning-bolt feature signature","wizard:major-image feature signature","wizard:thunderwave absent","wizard:tashas-caustic-brew absent","wizard:color-spray absent","wizard:sleep absent","wizard:snilloccs-snowball-swarm absent","wizard:antipathy-sympathy absent","wizard:abi-dalzims-horrid-wilting absent","wizard:imprisonment absent","wizard:wish absent","wizard:true-polymorph absent","wizard:blade-of-disaster absent","wizard:meteor-swarm absent","wizard:mass-polymorph absent","wizard:time-stop absent","wizard:shapechange absent","wizard:foresight absent","wizard:psychic-scream absent","wizard:prismatic-wall absent","wizard:power-word-kill absent","wizard:weird absent"]
+   }
+  },
+  "rests": {
+   "spent": "signature-spell:lightning-bolt +1, signature-spell:major-image +1, enchantment-instinctive-charm +1, fury-of-the-small +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/115 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 0/3 0/3 2/3 0/2 0/2 0/1 0/1",
+    "left": { "arcane-recovery": "0/1", "enchantment-instinctive-charm": "0/1" },
+    "ended": ["hideous-laughter","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "115/115",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["hideous-laughter","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["hideous-laughter slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","wizard:find-familiar","wizard:identify","wizard:simulacrum","wizard:clone","wizard:mighty-fortress"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "hideous-laughter 1",
+    "table/effects": ["concentration hideous-laughter power 1 10 rounds"],
+    "attacks/dagger/riders": null,
+    "attacks/dart/riders": null
+   },
+   "cast highest": {
+    "effects": ["telepathy slot 8 other 86400s"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "magic/spells/wizard/abi-dalzims-horrid-wilting": "8 unprepared; slot 9; save con half; 12d8 necrotic",
+    "magic/spells/wizard/antipathy-sympathy": "8 unprepared; slot 9; save wis other",
+    "magic/spells/wizard/clone": "8; slot 9",
+    "magic/spells/wizard/illusory-dragon": "8 concentration; slot 9; save int half; 7d6",
+    "magic/spells/wizard/maze": "8 concentration; slot 9",
+    "magic/spells/wizard/mighty-fortress": "8; slot 9",
+    "magic/spells/wizard/telepathy": "8; slot 9",
+    "magic/blocked/action-spent": ["every action","wizard:find-familiar","wizard:identify","wizard:simulacrum","wizard:clone","wizard:mighty-fortress"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "attacks/dagger/riders": null,
+    "attacks/dart/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:find-familiar","wizard:identify","wizard:simulacrum","wizard:clone","wizard:mighty-fortress"],
+    "attacks/dagger/riders": null,
+    "attacks/dart/riders": null
+   },
+   "everything spent": {
+    "resources/arcane-recovery": "0/1 long",
+    "resources/signature-spell:lightning-bolt": "0/1 short",
+    "resources/signature-spell:major-image": "0/1 short",
+    "resources/enchantment-instinctive-charm": "0/1 long",
+    "resources/fury-of-the-small": "0/1 short",
+    "blocked/empty": ["arcane-recovery#0","enchantment-instinctive-charm#0","trait:fury-of-the-small#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/wizard/color-spray": "1 unprepared; slot 5; pool 14d10; slot 9: pool 22d10",
+    "magic/spells/wizard/disguise-self": "1; slot 5",
+    "magic/spells/wizard/earth-tremor": "1; slot 5; save dex none; 5d6 bludgeoning; slot 9: save dex none; 9d6 bludgeoning",
+    "magic/spells/wizard/feather-fall": "1; slot 5",
+    "magic/spells/wizard/find-familiar": "1 ritual; slot 5",
+    "magic/spells/wizard/floating-disk": "1 ritual; slot 5",
+    "magic/spells/wizard/grease": "1; slot 5; save dex none",
+    "magic/spells/wizard/hideous-laughter": "1 concentration; slot 5; save wis none",
+    "magic/spells/wizard/ice-knife": "1; slot 5; attack; save dex none; 1d10 piercing + 6d6 cold; feat:spell-sniper; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold; feat:spell-sniper",
+    "magic/spells/wizard/identify": "1 ritual; slot 5",
+    "magic/spells/wizard/mage-armor": "1; slot 5",
+    "magic/spells/wizard/magic-missile": "1; slot 5; 7× 1d4+1 force; slot 9: 11× 1d4+1 force",
+    "magic/spells/wizard/silent-image": "1 concentration; slot 5",
+    "magic/spells/wizard/sleep": "1 unprepared; slot 5; pool 13d8; slot 9: pool 21d8",
+    "magic/spells/wizard/tashas-caustic-brew": "1 unprepared concentration; slot 5; save dex none; later 10d4 acid; slot 9: save dex none; later 18d4 acid",
+    "magic/spells/wizard/thunderwave": "1 unprepared; slot 5; save con half; 6d8 thunder; slot 9: save con half; 10d8 thunder",
+    "magic/spells/wizard/snilloccs-snowball-swarm": "2 unprepared; slot 5; save dex half; 6d6 cold; slot 9: save dex half; 10d6 cold",
+    "magic/spells/wizard/tashas-mind-whip": "2; slot 5; save int half; 3d6 psychic",
+    "magic/spells/wizard/web": "2 concentration; slot 5; save dex other",
+    "magic/spells/wizard/lightning-bolt": "3 always; slot 5; save dex half; 10d6 lightning; slot 9: save dex half; 14d6 lightning",
+    "magic/spells/wizard/major-image": "3 always concentration; slot 5",
+    "magic/blocked/no-slot": ["wizard:sequester","wizard:simulacrum","wizard:clone","wizard:illusory-dragon","wizard:maze","wizard:mighty-fortress","wizard:telepathy","wizard:invulnerability"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "46/115", "table/hp": "46/115+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 1; stats 1; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 1",
+    "slots": "2/2",
+    "spells": ["wizard 3/4 up to 1"],
+    "dcs": null,
+    "acts/enchantment-enchantment-savant#0": null,
+    "acts/enchantment-hypnotic-gaze#0": null
+   },
+   "2": {
+    "hitDice": "2d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 1; says 6; when short",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 2; stats 2; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 2",
+    "slots": "3/3",
+    "spells": ["wizard 3/5 up to 1"],
+    "acts/wizard-cantrip-formulas#0": null
+   },
+   "3": {
+    "hitDice": "3d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 3; stats 3; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 3",
+    "slots": "4/4 2/2",
+    "spells": ["wizard 3/6 up to 2"],
+    "acts/feat:spell-sniper#0": null
+   },
+   "4": {
+    "dcs/enchantment-hypnotic-gaze": 14,
+    "hitDice": "4d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 2; says 6; when short",
+    "acts/enchantment-hypnotic-gaze#0": "action; wis 14; range 5ft; stats 14; says 5ft",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 4; stats 4; when hit",
+    "attacks/dagger/hit": "6 = dex 3 + prof 3",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 4",
+    "slots": "4/4 3/3",
+    "spells": ["wizard 4/7 up to 2"]
+   },
+   "5": {
+    "hitDice": "5d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 5; stats 5; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 5",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["wizard 4/8 up to 3"],
+    "dcs/enchantment-instinctive-charm": null,
+    "resources/enchantment-instinctive-charm": null,
+    "acts/enchantment-instinctive-charm#0": null
+   },
+   "6": {
+    "hitDice": "6d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 6; stats 6; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 6",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["wizard 4/9 up to 3"]
+   },
+   "7": {
+    "dcs/enchantment-hypnotic-gaze": 15,
+    "dcs/enchantment-instinctive-charm": 15,
+    "hitDice": "7d6",
+    "acts/enchantment-hypnotic-gaze#0": "action; wis 15; range 5ft; stats 15; says 5ft",
+    "acts/enchantment-instinctive-charm#0": "reaction; enchantment-instinctive-charm 1; wis 15; stats 15",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 7; stats 7; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 7",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["wizard 4/10 up to 4"]
+   },
+   "8": {
+    "dcs/enchantment-hypnotic-gaze": 16,
+    "dcs/enchantment-instinctive-charm": 16,
+    "hitDice": "8d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 4; says 6; when short",
+    "acts/enchantment-hypnotic-gaze#0": "action; wis 16; range 5ft; stats 16; says 5ft",
+    "acts/enchantment-instinctive-charm#0": "reaction; enchantment-instinctive-charm 1; wis 16; stats 16",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 8; stats 8; when hit",
+    "attacks/dagger/hit": "7 = dex 3 + prof 4",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 8",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["wizard 4/12 up to 4"]
+   },
+   "9": {
+    "hitDice": "9d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 9; stats 9; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 9",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["wizard 4/13 up to 5"],
+    "acts/enchantment-split-enchantment#0": null
+   },
+   "10": {
+    "hitDice": "10d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 5; says 6; when short",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 10; stats 10; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["wizard 5/14 up to 5"]
+   },
+   "11": {
+    "walk": 30,
+    "hitDice": "11d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 11; stats 11; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 11",
+    "spells": ["wizard 5/15 up to 6"],
+    "acts/feat:squat-nimbleness#0": null
+   },
+   "12": {
+    "dcs/enchantment-hypnotic-gaze": 17,
+    "dcs/enchantment-instinctive-charm": 17,
+    "hitDice": "12d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "acts/enchantment-hypnotic-gaze#0": "action; wis 17; range 5ft; stats 17; says 5ft",
+    "acts/enchantment-instinctive-charm#0": "reaction; enchantment-instinctive-charm 1; wis 17; stats 17",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 12; stats 12; when hit",
+    "attacks/dagger/hit": "8 = dex 3 + prof 5",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 12",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["wizard 5/16 up to 6"]
+   },
+   "13": {
+    "hitDice": "13d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 13; stats 13; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 13",
+    "spells": ["wizard 5/17 up to 7"],
+    "dcs/enchantment-alter-memories": null,
+    "acts/enchantment-alter-memories#0": null
+   },
+   "14": {
+    "hitDice": "14d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 7; says 6; when short",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 14; stats 14; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 14",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["wizard 5/18 up to 7"]
+   },
+   "15": {
+    "dcs/enchantment-hypnotic-gaze": 18,
+    "dcs/enchantment-instinctive-charm": 18,
+    "dcs/enchantment-alter-memories": 18,
+    "hitDice": "15d6",
+    "acts/enchantment-hypnotic-gaze#0": "action; wis 18; range 5ft; stats 18; says 5ft",
+    "acts/enchantment-instinctive-charm#0": "reaction; enchantment-instinctive-charm 1; wis 18; stats 18",
+    "acts/enchantment-alter-memories#0": "action; int 18; stats 18, 2",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 15; stats 15; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 15",
+    "spells": ["wizard 5/19 up to 8"]
+   },
+   "16": {
+    "dcs/enchantment-hypnotic-gaze": 19,
+    "dcs/enchantment-instinctive-charm": 19,
+    "dcs/enchantment-alter-memories": 19,
+    "hitDice": "16d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 8; says 6; when short",
+    "acts/enchantment-hypnotic-gaze#0": "action; wis 19; range 5ft; stats 19; says 5ft",
+    "acts/enchantment-instinctive-charm#0": "reaction; enchantment-instinctive-charm 1; wis 19; stats 19",
+    "acts/enchantment-alter-memories#0": "action; int 19; stats 19, 2",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 16; stats 16; when hit",
+    "attacks/dagger/hit": "9 = dex 3 + prof 6",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 16",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/21 up to 8"]
+   },
+   "17": {
+    "hitDice": "17d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 17; stats 17; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 17",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/22 up to 9"],
+    "acts/spell-mastery#0": null
+   },
+   "18": {
+    "hitDice": "18d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 9; says 6; when short",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 18; stats 18; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 18",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/23 up to 9"],
+    "acts/feat:tavern-brawler#0": null
+   },
+   "19": {
+    "hitDice": "19d6",
+    "acts/trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 19; stats 19; when hit",
+    "attacks/dagger/riders/trait:fury-of-the-small#0": "+ 19",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/24 up to 9"],
+    "resources/signature-spell:lightning-bolt": null,
+    "resources/signature-spell:major-image": null,
+    "acts/signature-spell#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "enchantment-instinctive-charm#0": ["row 20 1","used.enchantment-instinctive-charm +1, turn.reaction; notice 1/1 0/1 20"],
+    "dagger": ["row 20 +10 1d4+3 5ft 1d4+3","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card 15 20 +10 25 +3 +7 1","1d4+3 piercing","card 3 4 +3 6 1d4+3 1d4 1d4","1d4+3 piercing + 20 note +20; used.fury-of-the-small +1","card 3 4 +23 26 6 20 1d4+3 +20 1d4+3"],
+    "trait:nimble-escape#0": ["turn.bonus"],
+    "feat:tavern-brawler#0": ["card 167 +1 20 4","turn.bonus"],
+    "enchantment-hypnotic-gaze#0": ["row 20 5ft","card 5ft 20 0","card 5ft 20","card 20 5ft 2 118 0","turn.action, turn.once.enchantment-hypnotic-gaze +1, profiles.arcana.gazeUsed:A, profiles.arcana.gaze A","turn.action, profiles.arcana.gazeUsed:A"],
+    "enchantment-alter-memories#0": ["row 20","turn.action; notice 20"],
+    "feature:enchantment-hypnotic-gaze": ["row 20","card 20"],
+    "feature:enchantment-instinctive-charm": ["row 20","card 20"],
+    "feature:enchantment-alter-memories": ["row 20","card 20"]
+   },
+   "wounded, next turn": { "screen": ["row 46 115 46/115"] },
+   "critical hit": {
+    "dagger": ["row 20 +10 1d4+3 5ft 1d4+3","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card 20 +10 30 +3 +7 1","2d4+3 piercing crit","card 4 +3 11 2d4+3 2d4 2d4 2 8 3","2d4+3 piercing + 20 crit note +20; used.fury-of-the-small +1","card 4 +23 31 11 20 2d4+3 +20 2d4+3"]
+   },
+   "last hit points": {
+    "hits": ["card 115","card 0","hp.current +113","card 115 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 115 2 0 3","hp.current +3","card 115 2 5","hp.temp +3, vitals.tempSeconds +180","card 115 0 3 2","card 2 0","hp.current -3","card 115 112 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +3","d20+3; fight","card 15 20 +3 18"] }
+  }
+ }
+}

@@ -1,0 +1,732 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-scout-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "earth-genasi",
+   "backgroundId": "criminal",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":5,"subclassId":"scout","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "dual-wielder" }
+   },
+   "skills": ["sleight-of-hand","performance","athletics","insight"],
+   "expertise": ["stealth","athletics"],
+   "choices": { "rogue-expertise-1": ["stealth","athletics"], "scout-survivalist#1": [], "criminal#0": ["dice-set"] },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"giant-slayer","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-3","baseId":"sling-bullet","magicId":"ammunition-3","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-1","equipped":true},{"uid":"light-hammer","baseId":"light-hammer","equipped":true,"offHand":true},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true},{"uid":"mace-of-terror","magicId":"mace-of-terror","equipped":true,"attuned":true}],
+   "hp": { "current": 38, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 9 = base 8 + earth-genasi 1",
+    "dex": "+2 · 15",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+2 · 14",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "int": "prof · 5 = int 2 + prof 3" },
+   "skills": {
+    "athletics": "expert · 5 = str -1 + expertise 6",
+    "deception": "prof · 4 = cha 1 + prof 3",
+    "insight": "prof · 3 = wis 0 + prof 3",
+    "nature": "expert · 8 = int 2 + expertise 6",
+    "performance": "prof · 4 = cha 1 + prof 3",
+    "sleight-of-hand": "prof · 5 = dex 2 + prof 3",
+    "stealth": "expert · 8 = dex 2 + expertise 6",
+    "survival": "expert · 6 = wis 0 + expertise 6"
+   },
+   "passive": "perception 10, insight 13, investigation 12",
+   "ac": "16 = armor-1 12 + dex 2 + armor-magic 1 + feat:dual-wielder 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "38 = rogue-5d8 28 + con×5 10",
+   "hp": "38/38",
+   "hitDice": "5d8",
+   "fight": "attacks 1, sneak 3d6",
+   "gear": "attuned 1, weight 26.5/135",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","scout-skirmisher","scout-survivalist"],
+   "traits": ["earth-walk","merge-with-stone"],
+   "feats": ["dual-wielder"],
+   "profs": ["dice-set","hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-athletics","skill-deception","skill-insight","skill-nature","skill-performance","skill-sleight-of-hand","skill-stealth","skill-survival","thieves-tools"],
+   "expertise": ["athletics","nature","stealth","survival"],
+   "languages": ["common","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "merge-with-stone:pass-without-trace": "1/1 long" },
+   "attacks": {
+    "handaxe": {
+     "hit": "3 = str -1 + prof 3 + weapon-magic 1",
+     "damage": "1d6 slashing = 1d6 handaxe, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, range 20/60, str, magical",
+     "extra": ["2d6 slashing vs-giant"]
+    },
+    "sling": {
+     "hit": "8 = dex 2 + prof 3 + ammunition-3 3",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +3",
+     "riders": { "sneak-attack#0": "+ 3d6 bludgeoning" }
+    },
+    "light-hammer": {
+     "hit": "2 = str -1 + prof 3",
+     "damage": "1d4-1 bludgeoning = 1d4 light-hammer, -1 str",
+     "crit": "20: 2d4-1",
+     "at": "reach 5, range 20/60, str, off-hand"
+    },
+    "mace-of-smiting": {
+     "hit": "3 = str -1 + prof 3 + weapon-magic 1",
+     "damage": "1d6 bludgeoning = 1d6 mace, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical"
+    },
+    "mace-of-terror": { "hit": "2 = str -1 + prof 3", "damage": "1d6-1 bludgeoning = 1d6 mace, -1 str", "crit": "20: 2d6-1", "at": "reach 5, str, magical" },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "scout-skirmisher#0": "reaction",
+    "scout-survivalist#0": "passive",
+    "trait:earth-walk#0": "passive",
+    "trait:merge-with-stone#0": "passive",
+    "feat:dual-wielder#0": "passive; stats +1; says +1"
+   },
+   "magic": {
+    "casting": {
+     "owner:merge-with-stone": { "ability": "con", "dc": "13 = base 8 + prof 3 + con 2", "attack": "5 = prof 3 + con 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:merge-with-stone": { "pass-without-trace (own use)": "2 always concentration; uses merge-with-stone:pass-without-trace" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "38/38+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 10,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "14",
+    "attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","sling base sling","sling ability dex","light-hammer base light-hammer","light-hammer ability str","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","mace-of-terror base mace","mace-of-terror ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "merge-with-stone:pass-without-trace +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/38 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "left": { "merge-with-stone:pass-without-trace": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "38/38", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["pass-without-trace slot 2 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/merge-with-stone:pass-without-trace": "0/1 long",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "table/concentration": "pass-without-trace 2",
+    "table/effects": ["pass-without-trace power 2 600 rounds","concentration pass-without-trace power 2 600 rounds"],
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "attacks/other hand": ["light-hammer 1d4-1"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "attacks/sling/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 3d6","card 3d6 5ft 1 96 1d6"],
+    "handaxe": ["row 20 +3 1d6 5ft 1d6","d20+3; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +3 18 -1 +1 2d6","1d6 slashing","card 5 6 1d6 1d6 1d6","1d6 slashing + 2d6 slashing","card 5 6 15 10 1d6 2d6 1d6 2d6"],
+    "sling": ["row 20 +8 1d4+5 30/120ft +3 1d4+5","d20+8; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +2 +3 3d6","1d4+5 bludgeoning","card 3 4 +5 8 1d4+5 1d4 1d4 +2 +3 5","1d4+5 bludgeoning + 3d6 bludgeoning note +3 6; turn.once.sneak-attack +1","card 3 4 5 6 +5 23 8 15 1d4+5 3d6 +3 1d4+5 3d6","1d4+5 bludgeoning + 3d6 bludgeoning note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "scout-skirmisher#0": ["turn.reaction"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-scout-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "fire-genasi",
+   "backgroundId": "entertainer",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":11,"subclassId":"scout","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "dungeon-delver" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "durable" }
+   },
+   "skills": ["sleight-of-hand","deception","intimidation","investigation"],
+   "expertise": ["intimidation","investigation","acrobatics","performance"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "rogue-expertise-1": ["intimidation","investigation"],
+    "rogue-expertise-2": ["acrobatics","performance"],
+    "scout-survivalist#1": [],
+    "entertainer#0": ["horn"]
+   },
+   "inventory": [{"uid":"javelin","baseId":"javelin","magicId":"weapon-2","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-2","equipped":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true},{"uid":"ring-of-protection","magicId":"ring-of-protection","equipped":true,"attuned":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true}],
+   "hp": { "current": 86, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 17 = base 15 + asi-8 2",
+    "con": "+3 · 16 = base 13 + genasi 2 + feat:durable 1",
+    "int": "+2 · 15 = base 14 + fire-genasi 1",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": {
+    "str": "0 = str -1 + ring-of-protection 1",
+    "dex": "prof · 8 = dex 3 + prof 4 + ring-of-protection 1",
+    "con": "4 = con 3 + ring-of-protection 1",
+    "int": "prof · 7 = int 2 + prof 4 + ring-of-protection 1",
+    "wis": "1 = wis 0 + ring-of-protection 1",
+    "cha": "2 = cha 1 + ring-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + ring-of-protection 1",
+   "skills": {
+    "acrobatics": "expert · 11 = dex 3 + expertise 8",
+    "deception": "prof · 5 = cha 1 + prof 4",
+    "intimidation": "expert · 9 = cha 1 + expertise 8",
+    "investigation": "expert · 10 = int 2 + expertise 8",
+    "nature": "expert · 10 = int 2 + expertise 8",
+    "performance": "expert · 9 = cha 1 + expertise 8",
+    "sleight-of-hand": "prof · 7 = dex 3 + prof 4",
+    "survival": "expert · 8 = wis 0 + expertise 8"
+   },
+   "passive": "perception 10, insight 10, investigation 20",
+   "ac": "17 = armor-2 11 + dex 3 + armor-magic 2 + ring-of-protection 1",
+   "initiative": "3 = dex 3",
+   "speed": "40 = genasi 30 + scout-superior-mobility 10",
+   "walk": 40,
+   "hpMax": "86 = rogue-11d8 53 + con×11 33",
+   "hp": "86/86",
+   "hitDice": "11d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1, sneak 6d6",
+   "gear": "attuned 3, weight 23.5/120",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","scout-skirmisher","scout-survivalist","scout-superior-mobility","steady-aim"],
+   "traits": ["darkvision","fire-resistance-genasi","reach-to-the-blaze"],
+   "feats": ["dungeon-delver","durable"],
+   "profs": ["disguise-kit","hand-crossbows","horn","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-acrobatics","skill-deception","skill-intimidation","skill-investigation","skill-nature","skill-performance","skill-sleight-of-hand","skill-survival","thieves-tools"],
+   "expertise": ["acrobatics","intimidation","investigation","nature","performance","survival"],
+   "languages": ["common","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "reach-to-the-blaze:burning-hands": "1/1 long" },
+   "attacks": {
+    "javelin": {
+     "hit": "5 = str -1 + prof 4 + weapon-magic 2",
+     "damage": "1d6+1 piercing = 1d6 javelin, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, range 30/120, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "7 = dex 3 + prof 4",
+     "damage": "1d8+3 piercing = 1d8 crossbow-light, +3 dex",
+     "crit": "20: 2d8+3",
+     "at": "range 80/320, dex, crossbow-bolt 20",
+     "riders": { "sneak-attack#0": "+ 6d6 piercing" }
+    },
+    "oathbow": { "hit": "3 = dex 3", "damage": "1d8+3 piercing = 1d8 longbow, +3 dex", "crit": "20: 2d8+3", "at": "range 150/600, dex, magical, unproficient" },
+    "scimitar-of-speed": {
+     "hit": "5 = dex 3 + weapon-magic 2",
+     "damage": "1d6+5 slashing = 1d6 scimitar, +3 dex, +2 weapon-magic",
+     "crit": "20: 2d6+5",
+     "at": "reach 5, dex, magical, unproficient"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "scout-skirmisher#0": "reaction",
+    "scout-survivalist#0": "passive",
+    "scout-superior-mobility#0": "passive; stats +10ft",
+    "steady-aim#0": "bonus; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fire-resistance-genasi#0": "passive",
+    "trait:reach-to-the-blaze#0": "passive; says 3 1",
+    "feat:dungeon-delver#0": "passive",
+    "feat:durable#0": "passive; stats 6; says +1 20 2"
+   },
+   "magic": {
+    "casting": {
+     "owner:reach-to-the-blaze": { "ability": "con", "dc": "15 = base 8 + prof 4 + con 3", "attack": "7 = prof 4 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:reach-to-the-blaze": {
+      "produce-flame": "0 always; attack; later 3d8 fire",
+      "burning-hands (own use)": "1 always; uses reach-to-the-blaze:burning-hands; save dex half; 3d6 fire"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "86/86+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"acrobatics\",\"deception\",\"intimidation\",\"investigation\",\"nature\",\"performance\",\"sleight-of-hand\",\"survival\"]",
+    "other intelligence": "15",
+    "attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","crossbow-light base crossbow-light","crossbow-light ability dex","oathbow base longbow","oathbow ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:reach-to-the-blaze:produce-flame ability con"]
+   }
+  },
+  "rests": {
+   "spent": "reach-to-the-blaze:burning-hands +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/86 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "left": { "reach-to-the-blaze:burning-hands": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "86/86", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = genasi 30 + scout-superior-mobility 10 + steady-aim -40",
+    "effects": ["steady-aim 0s"],
+    "attacks/javelin/advantage": "steady-aim",
+    "attacks/crossbow-light/advantage": "steady-aim",
+    "blocked/bonus-spent": ["cunning-action#0","steady-aim#0"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/reach-to-the-blaze:burning-hands": "0/1 long",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:reach-to-the-blaze:produce-flame"],
+    "magic/blocked/empty": ["owner:reach-to-the-blaze:burning-hands (own use)"],
+    "attacks/crossbow-light/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)"],
+    "attacks/crossbow-light/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 6d6","card 6d6 5ft 1 96 1d6"],
+    "javelin": ["row +2 20 +5 1d6+1 5ft 1d6+1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +5 -1 +4","1d6+1 piercing","card +2 5 6 +1 1d6+1 1d6 1d6 -1 1"],
+    "crossbow-light": ["row 20 +7 1d8+3 80/320ft 1d8+3","d20+7; inventory.crossbow-bolt.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +3 +4 6d6","1d8+3 piercing","card 6 8 +3 9 1d8+3 1d8 1d8 3","1d8+3 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1","card 6 8 5 +3 39 9 30 1d8+3 6d6 +6 1d8+3 6d6","1d8+3 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "scout-skirmisher#0": ["turn.reaction"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-scout-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "water-genasi",
+   "backgroundId": "faction-agent",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":20,"subclassId":"scout","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "fey-touched" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "great-weapon-master" },
+    "rogue:12": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:16": { "kind": "feat", "featId": "gunner" },
+    "rogue:19": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["sleight-of-hand","deception","performance","perception"],
+   "expertise": ["insight","perception","sleight-of-hand","deception"],
+   "choices": {
+    "rogue-expertise-1": ["insight","perception"],
+    "rogue-expertise-2": ["sleight-of-hand","deception"],
+    "scout-survivalist#1": [],
+    "faction-agent#0": ["arcana"],
+    "faction-agent#1": ["infernal","orc"],
+    "feat:fey-touched#0": ["int"]
+   },
+   "inventory": [{"uid":"longsword","baseId":"longsword","magicId":"vorpal-sword","equipped":true,"attuned":true,"twoHanded":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-3","equipped":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true},{"uid":"sun-blade","magicId":"sun-blade","equipped":true,"attuned":true},{"uid":"trident-of-fish-command","magicId":"trident-of-fish-command","equipped":true}],
+   "hp": { "current": 143, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+5 · 20 = base 15 + asi-8 2 + asi-12 2 + feat:gunner 1",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+3 · 17 = base 14 + asi-19 2 + feat:fey-touched 1",
+    "wis": "+0 · 11 = base 10 + water-genasi 1",
+    "cha": "+1 · 12"
+   },
+   "saves": {
+    "str": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "dex": "prof · 12 = dex 5 + prof 6 + stone-of-good-luck-luckstone 1",
+    "con": "3 = con 2 + stone-of-good-luck-luckstone 1",
+    "int": "prof · 10 = int 3 + prof 6 + stone-of-good-luck-luckstone 1",
+    "wis": "prof · 7 = wis 0 + prof 6 + stone-of-good-luck-luckstone 1",
+    "cha": "2 = cha 1 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "1 = base 0 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "dex": "6 = dex 5 + stone-of-good-luck-luckstone 1",
+    "con": "3 = con 2 + stone-of-good-luck-luckstone 1",
+    "int": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "wis": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "cha": "2 = cha 1 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "6 = dex 5 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "arcana": "prof · 10 = int 3 + prof 6 + stone-of-good-luck-luckstone 1",
+    "athletics": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "deception": "expert · 14 = cha 1 + expertise 12 + stone-of-good-luck-luckstone 1",
+    "history": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "insight": "expert · 13 = wis 0 + expertise 12 + stone-of-good-luck-luckstone 1",
+    "intimidation": "2 = cha 1 + stone-of-good-luck-luckstone 1",
+    "investigation": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "medicine": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "nature": "expert · 16 = int 3 + expertise 12 + stone-of-good-luck-luckstone 1",
+    "perception": "expert · 13 = wis 0 + expertise 12 + stone-of-good-luck-luckstone 1",
+    "performance": "prof · 8 = cha 1 + prof 6 + stone-of-good-luck-luckstone 1",
+    "persuasion": "2 = cha 1 + stone-of-good-luck-luckstone 1",
+    "religion": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "expert · 18 = dex 5 + expertise 12 + stone-of-good-luck-luckstone 1",
+    "stealth": "6 = dex 5 + stone-of-good-luck-luckstone 1",
+    "survival": "expert · 13 = wis 0 + expertise 12 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 23, insight 23, investigation 14",
+   "ac": "19 = armor-3 11 + dex 5 + armor-magic 3",
+   "initiative": "6 = dex 5 + stone-of-good-luck-luckstone 1",
+   "speed": "40 = genasi 30 + scout-superior-mobility 10",
+   "walk": 40,
+   "otherSpeeds": "swim 30",
+   "hpMax": "143 = rogue-20d8 103 + con×20 40",
+   "hp": "143/143",
+   "hitDice": "20d8",
+   "guard": { "resist": ["acid"] },
+   "fight": "attacks 1, sneak 10d6",
+   "gear": "attuned 3, weight 18.25/120",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","rogue-ability-score-improvement-4","roguish-archetype-improvement-2","blindsense","slippery-mind","rogue-ability-score-improvement-5","roguish-archetype-improvement-3","elusive","rogue-ability-score-improvement-6","stroke-of-luck","scout-skirmisher","scout-survivalist","scout-superior-mobility","scout-ambush-master","scout-sudden-strike"],
+   "traits": ["acid-resistance-genasi","amphibious","genasi-swimmer","call-to-the-wave"],
+   "feats": ["fey-touched","great-weapon-master","gunner"],
+   "profs": ["hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-arcana","skill-deception","skill-insight","skill-nature","skill-perception","skill-performance","skill-sleight-of-hand","skill-survival","thieves-tools"],
+   "expertise": ["deception","insight","nature","perception","sleight-of-hand","survival"],
+   "languages": ["common","infernal","orc","primordial"],
+   "warnings": ["choose:feat:fey-touched:1","noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "call-to-the-wave:create-or-destroy-water": "1/1 long", "feat:fey-touched:misty-step": "1/1 long", "act:stroke-of-luck": "1/1 short" },
+   "attacks": {
+    "longsword": {
+     "hit": "8 = str -1 + prof 6 + weapon-magic 3",
+     "damage": "1d10+2 slashing = 1d10 longsword, -1 str, +3 weapon-magic",
+     "crit": "20: 2d10+2",
+     "at": "reach 5, str, magical",
+     "riders": { "feat:great-weapon-master#0": "card" }
+    },
+    "dart": {
+     "hit": "11 = dex 5 + prof 6",
+     "damage": "1d4+5 piercing = 1d4 dart, +5 dex",
+     "crit": "20: 2d4+5",
+     "at": "range 20/60, dex",
+     "riders": { "sneak-attack#0": "+ 10d6 piercing" }
+    },
+    "sun-blade": {
+     "hit": "13 = dex 5 + prof 6 + weapon-magic 2",
+     "damage": "1d8+7 radiant = 1d8 longsword, +5 dex, +2 weapon-magic",
+     "crit": "20: 2d8+7",
+     "at": "reach 5, dex, magical",
+     "extra": ["1d8 radiant vs-undead"]
+    },
+    "trident-of-fish-command": { "hit": "-1 = str -1", "damage": "1d6-1 piercing = 1d6 trident, -1 str", "crit": "20: 2d6-1", "at": "reach 5, range 20/60, str, unproficient" },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 10d6; stats 10d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "blindsense#0": "passive; stats 10ft; says 10ft",
+    "slippery-mind#0": "passive",
+    "elusive#0": "passive",
+    "stroke-of-luck#0": "none; act:stroke-of-luck 1; says 20 20; when miss",
+    "scout-skirmisher#0": "reaction",
+    "scout-survivalist#0": "passive",
+    "scout-superior-mobility#0": "passive; stats +10ft",
+    "scout-ambush-master#0": "passive",
+    "scout-sudden-strike#0": "bonus",
+    "trait:acid-resistance-genasi#0": "passive",
+    "trait:amphibious#0": "passive",
+    "trait:genasi-swimmer#0": "passive; stats 30ft; says 30ft",
+    "trait:call-to-the-wave#0": "passive; says 3 2",
+    "feat:fey-touched#0": "passive; says +1 20 1",
+    "feat:great-weapon-master#0": "bonus; hit-held-melee; +1 attacks",
+    "feat:great-weapon-master#1": "none; stats -5, +10; says -5 10; when attack",
+    "feat:gunner#0": "passive; says +1 20 5ft"
+   },
+   "magic": {
+    "casting": {
+     "owner:call-to-the-wave": { "ability": "con", "dc": "16 = base 8 + prof 6 + con 2", "attack": "8 = prof 6 + con 2", "limits": "cantrips 0, up to 0" },
+     "owner:feat:fey-touched": { "ability": "int", "dc": "17 = base 8 + prof 6 + int 3", "attack": "9 = prof 6 + int 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:call-to-the-wave": { "shape-water": "0 always", "create-or-destroy-water (own use)": "1 always; uses call-to-the-wave:create-or-destroy-water" },
+     "owner:feat:fey-touched": { "misty-step (own use)": "2 always; uses feat:fey-touched:misty-step" }
+    }
+   },
+   "rolls": {
+    "advantage": { "scout-ambush-master": ["initiative"] },
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "143/143+0",
+    "ac": 19,
+    "speed": 40,
+    "initiative": 6,
+    "passivePerception": 23,
+    "travel": "walk 40, swim 30",
+    "resistances": ["acid"],
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"arcana\",\"deception\",\"insight\",\"nature\",\"perception\",\"performance\",\"sleight-of-hand\",\"survival\"]",
+    "other intelligence": "17",
+    "attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","dart base dart","dart ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability dex","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "call-to-the-wave:create-or-destroy-water +1, feat:fey-touched:misty-step +1, act:stroke-of-luck +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/143 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "left": { "call-to-the-wave:create-or-destroy-water": "0/1", "feat:fey-touched:misty-step": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "143/143", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast highest": {
+    "resources/feat:fey-touched:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["owner:call-to-the-wave:create-or-destroy-water (own use)"],
+    "magic/blocked/empty": ["owner:feat:fey-touched:misty-step (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/ways": ["opportunity","ready","bonus"],
+    "attacks/longsword/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:call-to-the-wave:shape-water","owner:call-to-the-wave:create-or-destroy-water (own use)"],
+    "attacks/longsword/riders": null,
+    "attacks/dart/riders": null
+   },
+   "everything spent": {
+    "resources/call-to-the-wave:create-or-destroy-water": "0/1 long",
+    "resources/feat:fey-touched:misty-step": "0/1 long",
+    "resources/act:stroke-of-luck": "0/1 short",
+    "blocked/empty": ["stroke-of-luck#0"],
+    "magic/blocked/empty": ["owner:call-to-the-wave:create-or-destroy-water (own use)","owner:feat:fey-touched:misty-step (own use)"]
+   },
+   "wounded, next turn": { "hp": "57/143", "table/hp": "57/143+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "acts/cunning-action#0": null },
+   "2": {
+    "fight": "attacks 1, sneak 1d6",
+    "hitDice": "2d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 1d6; stats 1d6; says 5ft; when hit",
+    "resources": null,
+    "acts/scout-skirmisher#0": null,
+    "acts/scout-survivalist#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "spells": ["owner:call-to-the-wave 0/0 up to 0"],
+    "resources/feat:fey-touched:misty-step": null,
+    "acts/feat:fey-touched#0": null
+   },
+   "4": {
+    "fight": "attacks 1, sneak 2d6",
+    "hitDice": "4d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 2d6; stats 2d6; says 5ft; when hit",
+    "attacks/longsword/hit": "4 = str -1 + prof 2 + weapon-magic 3",
+    "acts/uncanny-dodge#0": null
+   },
+   "5": { "hitDice": "5d8", "acts/rogue-expertise-2#0": null },
+   "6": {
+    "fight": "attacks 1, sneak 3d6",
+    "hitDice": "6d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "acts/rogue-evasion#0": null
+   },
+   "7": { "hitDice": "7d8" },
+   "8": {
+    "fight": "attacks 1, sneak 4d6",
+    "walk": 30,
+    "hitDice": "8d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 4d6; stats 4d6; says 5ft; when hit",
+    "attacks/longsword/hit": "5 = str -1 + prof 3 + weapon-magic 3",
+    "acts/scout-superior-mobility#0": null
+   },
+   "9": { "hitDice": "9d8", "acts/feat:great-weapon-master#0": null, "acts/feat:great-weapon-master#1": null, "attacks/longsword/riders": null },
+   "10": {
+    "fight": "attacks 1, sneak 5d6",
+    "hitDice": "10d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 5d6; stats 5d6; says 5ft; when hit",
+    "acts/reliable-talent#0": null
+   },
+   "11": { "hitDice": "11d8" },
+   "12": {
+    "fight": "attacks 1, sneak 6d6",
+    "hitDice": "12d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "attacks/longsword/hit": "6 = str -1 + prof 4 + weapon-magic 3",
+    "acts/scout-ambush-master#0": null
+   },
+   "13": { "hitDice": "13d8", "acts/blindsense#0": null },
+   "14": {
+    "fight": "attacks 1, sneak 7d6",
+    "hitDice": "14d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 7d6; stats 7d6; says 5ft; when hit",
+    "acts/slippery-mind#0": null
+   },
+   "15": { "hitDice": "15d8", "acts/feat:gunner#0": null },
+   "16": {
+    "fight": "attacks 1, sneak 8d6",
+    "hitDice": "16d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 8d6; stats 8d6; says 5ft; when hit",
+    "attacks/longsword/hit": "7 = str -1 + prof 5 + weapon-magic 3",
+    "acts/scout-sudden-strike#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/elusive#0": null },
+   "18": {
+    "fight": "attacks 1, sneak 9d6",
+    "hitDice": "18d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 9d6; stats 9d6; says 5ft; when hit"
+   },
+   "19": { "hitDice": "19d8", "resources/act:stroke-of-luck": null, "acts/stroke-of-luck#0": null }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 10d6","card 10d6 5ft 1 96 1d6"],
+    "longsword": ["row 20 +8 1d10+2 5ft 1d10+2","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 -1 +6 +3 1","1d10+2 slashing","card 8 10 +2 1d10+2 1d10 1d10 -1 +3 2","used.act:stroke-of-luck +1","card 15 20 +8 23 -1 +6 +3","1d10+2 slashing; turn.bonus, turn.pool.left +1"],
+    "dart": ["row 20 +11 1d4+5 20/60ft 1d4+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 10d6","1d4+5 piercing","card 3 4 +5 8 1d4+5 1d4 1d4 5","used.act:stroke-of-luck +1","card 15 20 +11 26 +5 +6 10d6","1d4+5 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1","card 3 4 5 6 +5 58 8 50 1d4+5 10d6 +10 1d4+5 10d6"],
+    "scout-sudden-strike": ["card 17 51"],
+    "feat:great-weapon-master#0": ["card 0hp 167 -5 10"],
+    "scout-skirmisher#0": ["turn.reaction"],
+    "feat:great-weapon-master#1": ["row -5 +10","card -5 +10 10 167 0hp"]
+   },
+   "wounded, next turn": { "screen": ["row 57 143 57/143"] },
+   "critical hit": {
+    "longsword": ["row 20 +8 1d10+2 5ft 1d10+2","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +8 28 -1 +6 +3","2d10+2 slashing crit","card 10 +2 22 2d10+2 2d10 2d10 2 20 -1 +3","2d10+2 slashing crit; turn.bonus, turn.pool.left +1"]
+   },
+   "sudden strike": {
+    "feature:sneak-attack/melee": ["row 10d6","card 10d6 5ft 1 96 1d6"],
+    "screen": ["no turn.action, no turn.attacks, no turn.once.attack:attempt"],
+    "scout-sudden-strike": ["d20+11; turn.bonus","card 15 20 +11 26 +5 +6 1 10d6","1d4+5 piercing","card 3 4 +5 8 1d4+5 1d4 1d4 5","used.act:stroke-of-luck +1","card 15 20 +11 26 +5 +6 10d6","10d6+1d4+5 piercing; turn.once.scout-sudden-strike +1, turn.once.scout-target:A +1","card 5 6 3 4 +5 58 10d6+1 10d6 1d4 10d6 50 1d4 +10"]
+   },
+   "last hit points": {
+    "hits": ["card 143","card 0","hp.current +141","card 143 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 143 2 0 3","hp.current +3","card 143 2 5","hp.temp +3, vitals.tempSeconds +180","card 143 0 3 2","card 2 0","hp.current -3","card 143 140 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +6","d20+6; fight","card 15 20 +6 21 +5 +1 5 1","card 1 0/1 20 96"] }
+  }
+ }
+}

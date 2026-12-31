@@ -1,0 +1,695 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-phantom-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "firbolg",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":5,"subclassId":"phantom","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "athlete" }
+   },
+   "skills": ["sleight-of-hand","deception","performance","perception"],
+   "expertise": ["history","insight"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "rogue-expertise-1": ["history","insight"],
+    "clan-crafter#0": ["calligraphers-supplies"],
+    "clan-crafter#1": ["elvish"],
+    "feat:athlete#0": ["str"]
+   },
+   "inventory": [{"uid":"club","baseId":"club","magicId":"weapon-3","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-2","equipped":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true}],
+   "hp": { "current": 35, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+0 · 10 = base 8 + firbolg 1 + feat:athlete 1",
+    "dex": "+2 · 15",
+    "con": "+1 · 13",
+    "int": "+3 · 16 = base 14 + ioun-stone-of-intellect 2",
+    "wis": "+2 · 14 = base 10 + firbolg 2 + ioun-stone-of-insight 2",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "int": "prof · 6 = int 3 + prof 3" },
+   "skills": {
+    "deception": "prof · 4 = cha 1 + prof 3",
+    "history": "expert · 9 = int 3 + expertise 6",
+    "insight": "expert · 8 = wis 2 + expertise 6",
+    "perception": "prof · 5 = wis 2 + prof 3",
+    "performance": "prof · 4 = cha 1 + prof 3",
+    "sleight-of-hand": "prof · 5 = dex 2 + prof 3"
+   },
+   "passive": "perception 15, insight 18, investigation 13",
+   "ac": "16 = armor-2 12 + dex 2 + armor-magic 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = firbolg 30",
+   "walk": 30,
+   "hpMax": "35 = rogue-5d8 30 + con×5 5",
+   "hp": "35/35",
+   "hitDice": "5d8",
+   "fight": "attacks 1, sneak 3d6",
+   "gear": "attuned 2, weight 21.5/150",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","phantom-whispers-of-the-dead","phantom-wails-from-the-grave","steady-aim"],
+   "traits": ["firbolg-magic","hidden-step","powerful-build","speech-of-beast-and-leaf"],
+   "feats": ["athlete"],
+   "profs": ["calligraphers-supplies","hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-deception","skill-history","skill-insight","skill-perception","skill-performance","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["history","insight"],
+   "languages": ["common","elvish","giant"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "firbolg-magic:detect-magic": "1/1 long",
+    "firbolg-magic:disguise-self": "1/1 long",
+    "phantom-wails-from-the-grave": "3/3 long",
+    "hidden-step": "1/1 short"
+   },
+   "attacks": {
+    "club": {
+     "hit": "6 = str 0 + prof 3 + weapon-magic 3",
+     "damage": "1d4+3 bludgeoning = 1d4 club, +3 weapon-magic",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "6 = dex 2 + prof 3 + ammunition-1 1",
+     "damage": "1d8+3 piercing = 1d8 crossbow-light, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d8+3",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1",
+     "riders": { "sneak-attack#0": "+ 3d6 piercing" }
+    },
+    "unarmed": { "hit": "3 = str 0 + prof 3", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "phantom-whispers-of-the-dead#0": "passive",
+    "phantom-wails-from-the-grave#0": "none; phantom-wails-from-the-grave 1; damage 2d6 necrotic; range 30ft; stats 2d6; when free",
+    "steady-aim#0": "bonus; says 0",
+    "trait:firbolg-magic#0": "passive; says 3ft",
+    "trait:hidden-step#0": "bonus; hidden-step 1; for special",
+    "trait:powerful-build#0": "passive",
+    "trait:speech-of-beast-and-leaf#0": "passive",
+    "feat:athlete#0": "passive; says +1 20 5ft 5ft"
+   },
+   "blocked": { "needs-sneak-attack": ["phantom-wails-from-the-grave#0"] },
+   "magic": {
+    "casting": {
+     "owner:firbolg-magic": { "ability": "wis", "dc": "13 = base 8 + prof 3 + wis 2", "attack": "5 = prof 3 + wis 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:firbolg-magic": {
+      "detect-magic (own use)": "1 always concentration ritual; uses firbolg-magic:detect-magic",
+      "disguise-self (own use)": "1 always; uses firbolg-magic:disguise-self"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "35/35+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 15,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "16",
+    "attacks": ["club marks [\"enhanced\"]","club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "firbolg-magic:detect-magic +1, firbolg-magic:disguise-self +1, phantom-wails-from-the-grave +3, hidden-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/35 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": { "firbolg-magic:detect-magic": "0/1", "firbolg-magic:disguise-self": "0/1", "phantom-wails-from-the-grave": "0/3" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "35/35", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = firbolg 30 + steady-aim -30",
+    "effects": ["steady-aim 0s"],
+    "attacks/club/advantage": "steady-aim",
+    "attacks/crossbow-light/advantage": "steady-aim",
+    "blocked/bonus-spent": ["every bonus"]
+   },
+   "cast concentration": {
+    "effects": ["detect-magic slot 1 self 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/firbolg-magic:detect-magic": "0/1 long",
+    "attacks/club/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:firbolg-magic:detect-magic (own use)"],
+    "magic/blocked/action-spent": ["owner:firbolg-magic:disguise-self (own use)"],
+    "table/concentration": "detect-magic 1",
+    "table/effects": ["detect-magic power 1 100 rounds","concentration detect-magic power 1 100 rounds"],
+    "attacks/crossbow-light/riders": null
+   },
+   "cast highest": {
+    "effects": ["disguise-self slot 1 self 3600s"],
+    "limits/attacks": "0 left",
+    "resources/firbolg-magic:disguise-self": "0/1 long",
+    "attacks/club/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:firbolg-magic:detect-magic (own use)"],
+    "magic/blocked/empty": ["owner:firbolg-magic:disguise-self (own use)"],
+    "table/effects": ["disguise-self power 1 600 rounds"],
+    "attacks/crossbow-light/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:firbolg-magic:detect-magic (own use)","owner:firbolg-magic:disguise-self (own use)"],
+    "attacks/crossbow-light/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 3d6","card 3d6 5ft 1 96 1d6"],
+    "club": ["row +3 20 +6 1d4+3 5ft 1d4+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:club +1","card +3 15 20 +6 21 +0","1d4+3 bludgeoning","card +3 3 4 6 1d4+3 1d4 1d4"],
+    "crossbow-light": ["row 20 +6 1d8+3 80/320ft +1 1d8+3","d20+6; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +2 +3 +1 3d6","1d8+3 piercing","card 6 8 +3 9 1d8+3 1d8 1d8 +2 +1 3","1d8+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.wails-ready +1","card 6 8 5 +3 24 9 15 1d8+3 3d6 1d8+3 3d6","1d8+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1, turn.once.wails-ready +1"],
+    "trait:hidden-step#0": ["row 1","used.hidden-step +1, turn.bonus; notice 1/1 0/1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-phantom-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":11,"subclassId":"phantom","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "charger" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "chef" }
+   },
+   "skills": ["sleight-of-hand","deception","performance","perception"],
+   "expertise": ["deception","history","perception","performance"],
+   "choices": {
+    "rogue-expertise-1": ["deception","history"],
+    "rogue-expertise-2": ["perception","performance"],
+    "cloistered-scholar#0": ["arcana"],
+    "cloistered-scholar#1": ["giant","gnomish"],
+    "feat:chef#0": ["con"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-3","equipped":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true}],
+   "hp": { "current": 91, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "5 = level 4 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 17 = base 15 + asi-8 2",
+    "con": "+3 · 16 = base 13 + genasi 2 + feat:chef 1",
+    "int": "+2 · 14",
+    "wis": "+0 · 10",
+    "cha": "+2 · 14 = base 12 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "dex": "prof · 8 = dex 3 + prof 5", "int": "prof · 7 = int 2 + prof 5" },
+   "skills": {
+    "arcana": "prof · 7 = int 2 + prof 5",
+    "deception": "expert · 12 = cha 2 + expertise 10",
+    "history": "expert · 12 = int 2 + expertise 10",
+    "perception": "expert · 10 = wis 0 + expertise 10",
+    "performance": "expert · 12 = cha 2 + expertise 10",
+    "sleight-of-hand": "prof · 8 = dex 3 + prof 5"
+   },
+   "passive": "perception 20, insight 10, investigation 12",
+   "ac": "18 = armor-3 11 + dex 3 + armor-magic 3 + ioun-stone-of-protection 1",
+   "initiative": "3 = dex 3",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "91 = rogue-11d8 58 + con×11 33",
+   "hp": "91/91",
+   "hitDice": "11d8",
+   "fight": "attacks 1, sneak 6d6",
+   "gear": "attuned 3, weight 11.25/120",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","phantom-whispers-of-the-dead","phantom-wails-from-the-grave","phantom-tokens-of-the-departed"],
+   "feats": ["charger","chef"],
+   "profs": ["cooks-utensils","hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-arcana","skill-deception","skill-history","skill-perception","skill-performance","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["deception","history","perception","performance"],
+   "languages": ["common","giant","gnomish","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "phantom-wails-from-the-grave": "5/5 long" },
+   "attacks": {
+    "dagger": {
+     "hit": "8 = dex 3 + prof 5",
+     "damage": "1d4+3 piercing = 1d4 dagger, +3 dex",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, range 20/60, dex",
+     "riders": { "sneak-attack#0": "+ 6d6 piercing" }
+    },
+    "dart": {
+     "hit": "8 = dex 3 + prof 5",
+     "damage": "1d4+3 piercing = 1d4 dart, +3 dex",
+     "crit": "20: 2d4+3",
+     "at": "range 20/60, dex",
+     "riders": { "sneak-attack#0": "+ 6d6 piercing" }
+    },
+    "unarmed": { "hit": "4 = str -1 + prof 5", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "phantom-whispers-of-the-dead#0": "passive",
+    "phantom-wails-from-the-grave#0": "none; phantom-wails-from-the-grave 1; damage 3d6 necrotic; range 30ft; stats 3d6; when free",
+    "phantom-tokens-of-the-departed#0": "reaction; stats 5",
+    "phantom-tokens-of-the-departed#1": "action; price quantity",
+    "feat:charger#0": "bonus; stats +5; says 10ft +5 10ft",
+    "feat:chef#0": "passive; stats 9, 5; says +1 20 1d8 8h",
+    "feat:chef#1": "bonus; temp 5; stats 5"
+   },
+   "blocked": { "needs-sneak-attack": ["phantom-wails-from-the-grave#0"] },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "91/91+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 20,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"arcana\",\"deception\",\"history\",\"perception\",\"performance\",\"sleight-of-hand\"]",
+    "other intelligence": "14",
+    "attacks": ["dagger base dagger","dagger ability dex","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "phantom-wails-from-the-grave +5",
+   "short": {
+    "time": "60min",
+    "hp": "1/91 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "left": { "phantom-wails-from-the-grave": "0/5" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "91/91", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "attacks/dagger/riders": null,
+    "attacks/dart/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 6d6","card 6d6 5ft 1 96 1d6"],
+    "dagger": ["row 20 +8 1d4+3 5ft 1d4+3","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card 15 20 +8 23 +3 +5 6d6","1d4+3 piercing","card 3 4 +3 6 1d4+3 1d4 1d4","1d4+3 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.wails-ready +1","card 3 4 5 6 +3 36 30 1d4+3 6d6 +6 1d4+3 6d6","1d4+3 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1, turn.once.wails-ready +1"],
+    "dart": ["row 20 +8 1d4+3 20/60ft 1d4+3","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +5 6d6","1d4+3 piercing","card 3 4 +3 6 1d4+3 1d4 1d4","1d4+3 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.wails-ready +1","card 3 4 5 6 +3 36 30 1d4+3 6d6 +6 1d4+3 6d6","1d4+3 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1, turn.once.wails-ready +1"],
+    "feat:charger#0": ["row +5","turn.bonus"],
+    "feat:chef#1": ["row 5","temp 5; turn.bonus","card 5 +0","hp.temp +5"],
+    "phantom-tokens-of-the-departed#0": ["row 5","card 30ft"],
+    "phantom-tokens-of-the-departed#1": ["row 1"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-phantom-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "air-genasi",
+   "backgroundId": "courtier",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":20,"subclassId":"phantom","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "crossbow-expert" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "crusher" },
+    "rogue:12": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:16": { "kind": "feat", "featId": "defensive-duelist" },
+    "rogue:19": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["sleight-of-hand","deception","performance","perception"],
+   "expertise": ["insight","persuasion","sleight-of-hand","deception"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "rogue-expertise-1": ["insight","persuasion"],
+    "rogue-expertise-2": ["sleight-of-hand","deception"],
+    "courtier#0": ["goblin","halfling"],
+    "feat:crusher#0": ["con"]
+   },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","magicId":"weapon-1","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"padded-armor","baseId":"padded-armor","equipped":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true}],
+   "hp": { "current": 157, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+0 · 10 = base 8 + ioun-stone-of-strength 2",
+    "dex": "+5 · 20 = base 15 + air-genasi 1 + asi-8 2 + asi-12 2",
+    "con": "+3 · 16 = base 13 + genasi 2 + feat:crusher 1",
+    "int": "+3 · 16 = base 14 + asi-19 2",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 11 = dex 5 + prof 6", "int": "prof · 9 = int 3 + prof 6", "wis": "prof · 6 = wis 0 + prof 6" },
+   "skills": {
+    "deception": "expert · 13 = cha 1 + expertise 12",
+    "insight": "expert · 12 = wis 0 + expertise 12",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "performance": "prof · 7 = cha 1 + prof 6",
+    "persuasion": "expert · 13 = cha 1 + expertise 12",
+    "sleight-of-hand": "expert · 17 = dex 5 + expertise 12"
+   },
+   "passive": "perception 16, insight 22, investigation 13",
+   "ac": "16 = padded-armor 11 + dex 5",
+   "initiative": "5 = dex 5",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "157 = rogue-20d8 97 + con×20 60",
+   "hp": "157/157",
+   "hitDice": "20d8",
+   "fight": "attacks 1, sneak 10d6",
+   "gear": "attuned 2, weight 27/150",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","rogue-ability-score-improvement-4","roguish-archetype-improvement-2","blindsense","slippery-mind","rogue-ability-score-improvement-5","roguish-archetype-improvement-3","elusive","rogue-ability-score-improvement-6","stroke-of-luck","phantom-whispers-of-the-dead","phantom-wails-from-the-grave","phantom-tokens-of-the-departed","phantom-ghost-walk","phantom-deaths-friend","steady-aim"],
+   "traits": ["unending-breath","mingle-with-the-wind"],
+   "feats": ["crossbow-expert","crusher","defensive-duelist"],
+   "profs": ["hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-deception","skill-insight","skill-perception","skill-performance","skill-persuasion","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["deception","insight","persuasion","sleight-of-hand"],
+   "languages": ["common","goblin","halfling","primordial"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "mingle-with-the-wind:levitate": "1/1 long",
+    "phantom-wails-from-the-grave": "6/6 long",
+    "phantom-ghost-walk": "1/1 long",
+    "act:stroke-of-luck": "1/1 short"
+   },
+   "attacks": {
+    "greatclub": {
+     "hit": "7 = str 0 + prof 6 + weapon-magic 1",
+     "damage": "1d8+1 bludgeoning = 1d8 greatclub, +1 weapon-magic",
+     "crit": "20: 2d8+1",
+     "at": "reach 5, str, magical",
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "shortbow": {
+     "hit": "13 = dex 5 + prof 6 + ammunition-2 2",
+     "damage": "1d6+7 piercing = 1d6 shortbow, +5 dex, +2 ammunition-2",
+     "crit": "20: 2d6+7",
+     "at": "range 80/320, dex, magical, arrow 20 +2",
+     "riders": { "sneak-attack#0": "+ 10d6 piercing", "feat:crusher#0": "card" }
+    },
+    "javelin-of-lightning": { "hit": "6 = str 0 + prof 6", "damage": "1d6 piercing", "crit": "20: 2d6", "at": "reach 5, range 30/120, str, magical" },
+    "mace-of-disruption": {
+     "hit": "6 = str 0 + prof 6",
+     "damage": "1d6 bludgeoning",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "unarmed": { "hit": "6 = str 0 + prof 6", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 10d6; stats 10d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "blindsense#0": "passive; stats 10ft; says 10ft",
+    "slippery-mind#0": "passive",
+    "elusive#0": "passive",
+    "stroke-of-luck#0": "none; act:stroke-of-luck 1; says 20 20; when miss",
+    "phantom-whispers-of-the-dead#0": "passive",
+    "phantom-wails-from-the-grave#0": "none; phantom-wails-from-the-grave 1; damage 5d6 necrotic; range 30ft; stats 5d6; when free",
+    "phantom-tokens-of-the-departed#0": "reaction; stats 6",
+    "phantom-tokens-of-the-departed#1": "action; price quantity",
+    "phantom-ghost-walk#0": "bonus; phantom-ghost-walk 1; for 10min; stats 10ft; says 1d10",
+    "phantom-deaths-friend#0": "passive",
+    "steady-aim#0": "bonus; says 0",
+    "trait:unending-breath#0": "passive",
+    "trait:mingle-with-the-wind#0": "passive",
+    "feat:crossbow-expert#0": "passive; says 5ft",
+    "feat:crossbow-expert#1": "bonus",
+    "feat:crusher#0": "none; 1/turn; hit; says 5ft; when hit",
+    "feat:crusher#1": "passive",
+    "feat:defensive-duelist#0": "reaction; stats +6"
+   },
+   "blocked": { "needs-sneak-attack": ["phantom-wails-from-the-grave#0"] },
+   "magic": {
+    "casting": {
+     "owner:mingle-with-the-wind": { "ability": "con", "dc": "17 = base 8 + prof 6 + con 3", "attack": "9 = prof 6 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:mingle-with-the-wind": { "levitate (own use)": "2 always concentration; uses mingle-with-the-wind:levitate; save con none" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "157/157+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 16,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"deception\",\"insight\",\"perception\",\"performance\",\"persuasion\",\"sleight-of-hand\"]",
+    "other intelligence": "16",
+    "attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","shortbow base shortbow","shortbow ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "mingle-with-the-wind:levitate +1, phantom-wails-from-the-grave +6, phantom-ghost-walk +1, act:stroke-of-luck +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/157 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "left": { "mingle-with-the-wind:levitate": "0/1", "phantom-wails-from-the-grave": "0/6", "phantom-ghost-walk": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "157/157", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = genasi 30 + steady-aim -30",
+    "effects": ["steady-aim 0s"],
+    "attacks/greatclub/advantage": "steady-aim",
+    "attacks/shortbow/advantage": "steady-aim",
+    "blocked/bonus-spent": ["every bonus"]
+   },
+   "cast concentration": {
+    "effects": ["levitate slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/mingle-with-the-wind:levitate": "0/1 long",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "table/concentration": "levitate 2",
+    "table/effects": ["concentration levitate power 2 100 rounds"],
+    "attacks/greatclub/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "attacks/greatclub/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "everything spent": {
+    "resources/mingle-with-the-wind:levitate": "0/1 long",
+    "resources/phantom-wails-from-the-grave": "0/6 long",
+    "resources/phantom-ghost-walk": "0/1 long",
+    "resources/act:stroke-of-luck": "0/1 short",
+    "blocked/empty": ["stroke-of-luck#0","phantom-ghost-walk#0"],
+    "magic/blocked/empty": ["owner:mingle-with-the-wind:levitate (own use)"]
+   },
+   "wounded, next turn": { "hp": "62/157", "table/hp": "62/157+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "acts/cunning-action#0": null },
+   "2": {
+    "fight": "attacks 1, sneak 1d6",
+    "hitDice": "2d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 1d6; stats 1d6; says 5ft; when hit",
+    "resources/phantom-wails-from-the-grave": null,
+    "acts/phantom-whispers-of-the-dead#0": null,
+    "acts/phantom-wails-from-the-grave#0": null,
+    "acts/steady-aim#0": null
+   },
+   "3": { "hitDice": "3d8", "acts/feat:crossbow-expert#0": null, "acts/feat:crossbow-expert#1": null },
+   "4": {
+    "fight": "attacks 1, sneak 2d6",
+    "hitDice": "4d8",
+    "resources/phantom-wails-from-the-grave": "2/2 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 2d6; stats 2d6; says 5ft; when hit",
+    "acts/phantom-wails-from-the-grave#0": "none; phantom-wails-from-the-grave 1; damage 1d6 necrotic; range 30ft; stats 1d6; when free",
+    "attacks/greatclub/hit": "3 = str 0 + prof 2 + weapon-magic 1",
+    "acts/uncanny-dodge#0": null
+   },
+   "5": { "hitDice": "5d8", "acts/rogue-expertise-2#0": null },
+   "6": {
+    "fight": "attacks 1, sneak 3d6",
+    "hitDice": "6d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "acts/rogue-evasion#0": null
+   },
+   "7": { "hitDice": "7d8" },
+   "8": {
+    "fight": "attacks 1, sneak 4d6",
+    "hitDice": "8d8",
+    "resources/phantom-wails-from-the-grave": "3/3 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 4d6; stats 4d6; says 5ft; when hit",
+    "acts/phantom-wails-from-the-grave#0": "none; phantom-wails-from-the-grave 1; damage 2d6 necrotic; range 30ft; stats 2d6; when free",
+    "attacks/greatclub/hit": "4 = str 0 + prof 3 + weapon-magic 1",
+    "acts/phantom-tokens-of-the-departed#0": null,
+    "acts/phantom-tokens-of-the-departed#1": null
+   },
+   "9": { "hitDice": "9d8", "acts/feat:crusher#0": null, "acts/feat:crusher#1": null, "attacks/greatclub/riders": null },
+   "10": {
+    "fight": "attacks 1, sneak 5d6",
+    "hitDice": "10d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 5d6; stats 5d6; says 5ft; when hit",
+    "acts/reliable-talent#0": null
+   },
+   "11": { "hitDice": "11d8" },
+   "12": {
+    "fight": "attacks 1, sneak 6d6",
+    "hitDice": "12d8",
+    "resources/phantom-wails-from-the-grave": "4/4 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "acts/phantom-wails-from-the-grave#0": "none; phantom-wails-from-the-grave 1; damage 3d6 necrotic; range 30ft; stats 3d6; when free",
+    "acts/phantom-tokens-of-the-departed#0": "reaction; stats 4",
+    "attacks/greatclub/hit": "5 = str 0 + prof 4 + weapon-magic 1",
+    "resources/phantom-ghost-walk": null,
+    "acts/phantom-ghost-walk#0": null
+   },
+   "13": { "hitDice": "13d8", "acts/blindsense#0": null },
+   "14": {
+    "fight": "attacks 1, sneak 7d6",
+    "hitDice": "14d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 7d6; stats 7d6; says 5ft; when hit",
+    "acts/slippery-mind#0": null
+   },
+   "15": { "hitDice": "15d8", "acts/feat:defensive-duelist#0": null },
+   "16": {
+    "fight": "attacks 1, sneak 8d6",
+    "hitDice": "16d8",
+    "resources/phantom-wails-from-the-grave": "5/5 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 8d6; stats 8d6; says 5ft; when hit",
+    "acts/phantom-wails-from-the-grave#0": "none; phantom-wails-from-the-grave 1; damage 4d6 necrotic; range 30ft; stats 4d6; when free",
+    "acts/phantom-tokens-of-the-departed#0": "reaction; stats 5",
+    "acts/feat:defensive-duelist#0": "reaction; stats +5",
+    "attacks/greatclub/hit": "6 = str 0 + prof 5 + weapon-magic 1",
+    "acts/phantom-deaths-friend#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/elusive#0": null },
+   "18": {
+    "fight": "attacks 1, sneak 9d6",
+    "hitDice": "18d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 9d6; stats 9d6; says 5ft; when hit"
+   },
+   "19": { "hitDice": "19d8", "resources/act:stroke-of-luck": null, "acts/stroke-of-luck#0": null }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 10d6","card 10d6 5ft 1 96 1d6"],
+    "greatclub": ["row +1 20 +7 1d8+1 5ft 1d8+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +7 22 +0 +6 1","1d8+1 bludgeoning","card +1 6 8 7 1d8+1 1d8 1d8 1","used.act:stroke-of-luck +1","card +1 15 20 +7 22 +0 +6","1d8+1 bludgeoning; turn.once.feat:crusher +1"],
+    "shortbow": ["row 20 +13 1d6+7 80/320ft +2 1d6+7","d20+13; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +13 28 +5 +6 +2 1 10d6","1d6+7 piercing","card 5 6 +7 12 1d6+7 1d6 1d6 +5 +2 7","used.act:stroke-of-luck +1","card 15 20 +13 28 +5 +6 +2 10d6","1d6+7 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1, turn.once.wails-ready +1","card 5 6 +7 62 12 50 1d6+7 10d6 +10 1d6+7 10d6","1d6+7 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1, turn.once.wails-ready +1","1d6+7 piercing; turn.once.feat:crusher +1"],
+    "phantom-ghost-walk#0": ["row 10ft 10min 1","card 1 10ft 10min","used.phantom-ghost-walk +1, turn.bonus, features.phantom-ghost-walk.id phantom-ghost-walk, features.phantom-ghost-walk.remaining +600"],
+    "feat:crossbow-expert#1": ["turn.bonus"],
+    "phantom-tokens-of-the-departed#0": ["row 6","card 30ft"],
+    "feat:defensive-duelist#0": ["row +6","turn.reaction"],
+    "phantom-tokens-of-the-departed#1": ["row 1"]
+   },
+   "steady aim": { "screen": ["no turn.bonus","row 0","card 30 -30 0"], "feature:steady-aim": ["row 0ft","card 0ft 0"] },
+   "wounded, next turn": { "screen": ["row 62 157 62/157"] },
+   "critical hit": {
+    "greatclub": ["row +1 20 +7 1d8+1 5ft 1d8+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 20 +7 27 +0 +6","2d8+1 bludgeoning crit","card +1 8 17 2d8+1 2d8 2d8 2 16 1","2d8+1 bludgeoning crit; turn.once.feat:crusher +1"]
+   },
+   "last hit points": {
+    "hits": ["card 157","card 0","hp.current +155","card 157 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 157 2 0 3","hp.current +3","card 157 2 5","hp.temp +3, vitals.tempSeconds +180","card 157 0 3 2","card 2 0","hp.current -3","card 157 154 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5 1","card 1 0/1 20 96"] }
+  }
+ }
+}

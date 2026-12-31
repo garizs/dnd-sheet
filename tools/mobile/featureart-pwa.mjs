@@ -9,9 +9,9 @@ import { readdir, mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { seedCharacter, watchErrors, expectNoOverflow } from "../../e2e/helpers.ts";
 import spells from "../../src/data/gen/spells.json" with { type: "json" };
-import lock from "../../src/data/bg3-lock.json" with { type: "json" };
+import lock from "@garizs/dnd-ui/registry/bg3-lock.json" with { type: "json" };
 import { catalogArt } from "./catalog-art.mjs";
-import { packedName } from "../../src/data/art-url.ts";
+import { packedName } from "@garizs/dnd-ui/drawings";
 
 const { index, files } = catalogArt();
 const dest = resolve("test-results/mobile/featureart");

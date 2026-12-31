@@ -1,7 +1,7 @@
 {
   "backgrounds": [
     {
-      "id": "charlatan", "name": "Шарлатан", "en": "Charlatan", "page": 129,
+      "id": "charlatan", "name": "Шарлатан", "en": "Charlatan", "page": 128,
       "profs": ["skill-sleight-of-hand", "skill-deception", "disguise-kit", "forgery-kit"],
       "equipment": [{"id": "clothes-fine", "qty": 1}, {"id": "disguise-kit", "qty": 1}], "gold": 15,
       "feature": {"name": "Поддельная личность", "desc": [
@@ -11,7 +11,7 @@
                "К снаряжению также входит приспособление для жульничества на выбор: десять запечатанных бутылочек с подкрашенной жидкостью, шулерские кости, крапленая колода или кольцо-печатка воображаемого дворянина."]
     },
     {
-      "id": "criminal", "name": "Преступник", "en": "Criminal", "page": 130,
+      "id": "criminal", "name": "Преступник", "en": "Criminal", "page": 129,
       "profs": ["skill-deception", "skill-stealth", "thieves-tools"],
       "effects": [{"k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set"]}],
       "equipment": [{"id": "crowbar", "qty": 1}, {"id": "clothes-common", "qty": 1}], "gold": 15,
@@ -22,7 +22,7 @@
                "Вариант «Шпион»: те же навыки, но вы специализируетесь на шпионаже — либо как агент короны, либо продавая сведения тому, кто заплатит больше."]
     },
     {
-      "id": "entertainer", "name": "Артист", "en": "Entertainer", "page": 131,
+      "id": "entertainer", "name": "Артист", "en": "Entertainer", "page": 130,
       "profs": ["skill-acrobatics", "skill-performance", "disguise-kit"],
       "effects": [{"k": "toolChoice", "n": 1, "from": ["bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol"]}],
       "equipment": [{"id": "clothes-costume", "qty": 1}], "gold": 15,
@@ -34,7 +34,7 @@
                "Вариант «Гладиатор»: ваша специализация — зрелищные поединки. Умение «По многочисленным просьбам» позволяет найти место на арене гладиаторов или в тайном бойцовском клубе, а инструмент в снаряжении можно заменить недорогим необычным оружием вроде трезубца или сети."]
     },
     {
-      "id": "folk-hero", "name": "Народный герой", "en": "Folk Hero", "page": 132,
+      "id": "folk-hero", "name": "Народный герой", "en": "Folk Hero", "page": 131,
       "profs": ["skill-animal-handling", "skill-survival", "land-vehicles"],
       "effects": [{"k": "toolChoice", "n": 1, "from": ["alchemists-supplies", "brewers-supplies", "calligraphers-supplies", "carpenters-tools", "cartographers-tools", "cobblers-tools", "cooks-utensils", "glassblowers-tools", "jewelers-tools", "leatherworkers-tools", "masons-tools", "painters-supplies", "potters-tools", "smiths-tools", "tinkers-tools", "weavers-tools", "woodcarvers-tools"]}],
       "equipment": [{"id": "shovel", "qty": 1}, {"id": "pot-iron", "qty": 1}, {"id": "clothes-common", "qty": 1}], "gold": 10,
@@ -45,7 +45,7 @@
                "В снаряжение входит один набор ремесленных инструментов на выбор."]
     },
     {
-      "id": "guild-artisan", "name": "Гильдейский ремесленник", "en": "Guild Artisan", "page": 133,
+      "id": "guild-artisan", "name": "Гильдейский ремесленник", "en": "Guild Artisan", "page": 132,
       "profs": ["skill-insight", "skill-persuasion"],
       "effects": [
         {"k": "toolChoice", "n": 1, "from": ["alchemists-supplies", "brewers-supplies", "calligraphers-supplies", "carpenters-tools", "cartographers-tools", "cobblers-tools", "cooks-utensils", "glassblowers-tools", "jewelers-tools", "leatherworkers-tools", "masons-tools", "painters-supplies", "potters-tools", "smiths-tools", "tinkers-tools", "weavers-tools", "woodcarvers-tools"]},
@@ -61,7 +61,7 @@
                "Вариант «Гильдейский купец»: вы состоите в гильдии торговцев. Вместо владения ремесленными инструментами можно взять инструменты навигатора или ещё один язык, а вместо ремесленных инструментов в снаряжении можно начать с мулом и телегой."]
     },
     {
-      "id": "hermit", "name": "Отшельник", "en": "Hermit", "page": 135,
+      "id": "hermit", "name": "Отшельник", "en": "Hermit", "page": 134,
       "profs": ["skill-medicine", "skill-religion", "herbalism-kit"],
       "effects": [{"k": "languageChoice", "n": 1}],
       "equipment": [{"id": "case-map-or-scroll", "qty": 1}, {"id": "blanket", "qty": 1}, {"id": "clothes-common", "qty": 1}, {"id": "herbalism-kit", "qty": 1}], "gold": 5,
@@ -72,7 +72,7 @@
                "Контейнер для свитков в снаряжении набит вашими записями и молитвами."]
     },
     {
-      "id": "noble", "name": "Благородный", "en": "Noble", "page": 136,
+      "id": "noble", "name": "Благородный", "en": "Noble", "page": 135,
       "profs": ["skill-history", "skill-persuasion"],
       "effects": [
         {"k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set"]},
@@ -87,7 +87,7 @@
                "Вариант «Рыцарь»: вместо «Привилегированности» берётся умение «Слуги» — вам служат трое преданных семье слуг (помощники, лакеи, возможно дворецкий). Это обычные люди: они не сражаются, не идут в опасные места вроде подземелий и уходят, если им грозит опасность или с ними дурно обращаются. Для рыцаря один слуга — оруженосец, двое других ухаживают за конём и доспехами. В снаряжение можно добавить знамя или дар дамы сердца."]
     },
     {
-      "id": "outlander", "name": "Чужеземец", "en": "Outlander", "page": 137,
+      "id": "outlander", "name": "Чужеземец", "en": "Outlander", "page": 136,
       "profs": ["skill-athletics", "skill-survival"],
       "effects": [
         {"k": "toolChoice", "n": 1, "from": ["bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol"]},
@@ -101,7 +101,7 @@
                "В снаряжение входит трофей с убитого зверя."]
     },
     {
-      "id": "sage", "name": "Мудрец", "en": "Sage", "page": 138,
+      "id": "sage", "name": "Мудрец", "en": "Sage", "page": 137,
       "profs": ["skill-arcana", "skill-history"],
       "effects": [{"k": "languageChoice", "n": 2}],
       "equipment": [{"id": "ink-1-ounce-bottle", "qty": 1}, {"id": "ink-pen", "qty": 1}, {"id": "small-knife", "qty": 1}, {"id": "clothes-common", "qty": 1}], "gold": 10,
@@ -112,7 +112,7 @@
                "В снаряжение входит письмо от умершего коллеги с вопросом, на который вы пока не нашли ответа."]
     },
     {
-      "id": "sailor", "name": "Моряк", "en": "Sailor", "page": 140,
+      "id": "sailor", "name": "Моряк", "en": "Sailor", "page": 139,
       "profs": ["skill-athletics", "skill-perception", "navigators-tools", "water-vehicles"],
       "equipment": [{"id": "club", "qty": 1}, {"id": "rope-silk-50-feet", "qty": 1}, {"id": "clothes-common", "qty": 1}], "gold": 10,
       "feature": {"name": "Поездка на корабле", "desc": [
@@ -123,7 +123,7 @@
                "Вариант «Пират»: вы провели молодость среди пиратов. Вместо «Поездки на корабле» можно взять умение «Дурная репутация»: вас боятся там, где знают вашу славу, и в цивилизованных местах вы можете безнаказанно совершать мелкие проступки (не платить в таверне, выбить дверь лавки), потому что жители не решаются жаловаться властям."]
     },
     {
-      "id": "soldier", "name": "Солдат", "en": "Soldier", "page": 141,
+      "id": "soldier", "name": "Солдат", "en": "Soldier", "page": 140,
       "profs": ["skill-athletics", "skill-intimidation", "land-vehicles"],
       "effects": [{"k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set"]}],
       "equipment": [{"id": "clothes-common", "qty": 1}], "gold": 10,
@@ -134,7 +134,7 @@
                "В снаряжение входят знак отличия, трофей с убитого врага (кинжал, обломок клинка или лоскут знамени) и набор игровых костей или колода карт (по выбору игрового набора)."]
     },
     {
-      "id": "urchin", "name": "Беспризорник", "en": "Urchin", "page": 142,
+      "id": "urchin", "name": "Беспризорник", "en": "Urchin", "page": 141,
       "profs": ["skill-sleight-of-hand", "skill-stealth", "disguise-kit", "thieves-tools"],
       "equipment": [{"id": "small-knife", "qty": 1}, {"id": "clothes-common", "qty": 1}], "gold": 10,
       "feature": {"name": "Городские тайны", "desc": [

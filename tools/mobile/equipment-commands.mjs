@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { packedName } from "../../src/data/art-url.ts";
+import lockedArt from "@garizs/dnd-ui/registry/bg3-lock.json" with { type: "json" };
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { collect, item, launch, results, career, data, keyboard, usable, reserved } from "./equipment-guide.mjs";
 import { smallest, referencePhone } from "./viewports.mjs";
 import { leo } from "./profiles.mjs";
@@ -27,7 +28,7 @@ try {
       assert.ok(file,"У переносной дыры нет утверждённого рисунка");
       assert.notEqual(file,"Black_Hole_Icon.webp");
       assert.equal(data("mobile-art")[key].file,file);
-      const hash=data("bg3-lock")[file];
+      const hash=lockedArt[file];
       assert.match(hash,/^[0-9a-f]{64}$/);
       const path="/assets/"+packedName(file,hash);
       const views=[];

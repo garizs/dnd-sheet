@@ -1,0 +1,29 @@
+/* Страница примеров боевого экрана. Сами части приходят из @garizs/dnd-ui. */
+.stand-phone { position:fixed; inset:0; overflow:hidden; background:var(--bg) }
+.stand-stage {
+  position:absolute; inset:0; overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:none;
+  --line:color-mix(in srgb,var(--ui-side-neutral) 7%,transparent);
+  background:
+    repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 52.75px),
+    repeating-linear-gradient(var(--line) 0 1px,transparent 1px 52.75px),
+    radial-gradient(circle at 42% 38%,color-mix(in srgb,var(--ui-map-bush) 17%,var(--ui-panel)),var(--ui-shade) 78%);
+}
+.stand-field { position:absolute; inset:0 }
+.stand-panel {
+  position:absolute; left:max(12px,env(safe-area-inset-left)); bottom:10px; width:fit-content; min-width:340px; max-width:min(440px,calc(100% - 24px));
+  max-height:calc(100% - 20px); overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; padding:10px 14px;
+  background:var(--ui-panel-glass); border:1px solid var(--ui-edge); border-radius:16px;
+}
+.stand-corner { position:absolute; left:max(12px,env(safe-area-inset-left)); top:12px; display:flex; gap:8px }
+.stand-page { height:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; gap:12px; padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left)) }
+.stand-page > p { grid-column:1/-1; margin:0 }
+
+.stand-desk { display:flex; flex-wrap:wrap; align-items:flex-start; gap:24px; padding:20px }
+.stand-list { flex:0 0 250px; max-height:calc(100dvh - 40px); overflow-y:auto; display:grid; gap:16px }
+.stand-list section { display:grid; justify-items:stretch; gap:2px }
+.stand-list h2 { font-size:1rem; color:var(--mobile-gold) }
+.stand-list button { text-align:start }
+.stand-list button[aria-pressed=true] { background:var(--accent-bg); color:var(--accent-text) }
+.stand-frame { flex:0 0 844px; min-width:0; display:grid; gap:10px }
+.stand-frame iframe { display:block; border:0; border-radius:22px; box-shadow:0 0 0 1px var(--border) }
+.stand-frame p { margin:0; color:var(--text-2); max-width:70ch }

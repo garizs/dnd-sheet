@@ -1,0 +1,869 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-necromancy-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-moon-weapon-training",
+   "backgroundId": "acolyte",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "raceBonusChoice": ["int","dex"],
+   "classes": [{"classId":"wizard","level":5,"subclassId":"necromancy","hpRolls":[]}],
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "charger" }
+   },
+   "skills": ["history","investigation"],
+   "languages": ["giant","gnomish","goblin"],
+   "spells": {
+    "wizard": ["minor-illusion","prestidigitation","ray-of-frost","shape-water","disguise-self","earth-tremor","expeditious-retreat","false-life","feather-fall","find-familiar","floating-disk","fog-cloud","-grease","-hideous-laughter","-ice-knife","-identify","-illusory-script","-jump"]
+   },
+   "inventory": [{"uid":"longsword","baseId":"longsword","magicId":"defender","equipped":true,"attuned":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true}],
+   "hp": { "current": 42, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+4 · 19 = base 13 + amulet-of-health 6",
+    "int": "+3 · 16 = base 15 + half-elf-choice 1",
+    "wis": "+1 · 12",
+    "cha": "+1 · 12 = base 10 + half-elf 2"
+   },
+   "saves": { "int": "prof · 6 = int 3 + prof 3", "wis": "prof · 4 = wis 1 + prof 3" },
+   "skills": {
+    "history": "prof · 6 = int 3 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "investigation": "prof · 6 = int 3 + prof 3",
+    "religion": "prof · 6 = int 3 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 16",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "42 = wizard-5d6 22 + con×5 20",
+   "hp": "42/42",
+   "hitDice": "5d6",
+   "fight": "attacks 1, spell attack items 3",
+   "gear": "attuned 3, weight 6/120",
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","necromancy-necromancy-savant","necromancy-grim-harvest"],
+   "traits": ["darkvision","fey-ancestry","elf-weapon-training"],
+   "feats": ["charger"],
+   "profs": ["crossbows-light","daggers","darts","longbows","longswords","quarterstaffs","saving-throw-int","saving-throw-wis","shortbows","shortswords","skill-history","skill-insight","skill-investigation","skill-religion","slings"],
+   "languages": ["common","elvish","giant","gnomish","goblin"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long" },
+   "attacks": {
+    "longsword": {
+     "hit": "5 = str -1 + prof 3 + weapon-magic 3",
+     "damage": "1d8+2 slashing = 1d8 longsword, -1 str, +3 weapon-magic",
+     "crit": "20: 2d8+2",
+     "at": "reach 5, str, magical"
+    },
+    "longbow": {
+     "hit": "7 = dex 2 + prof 3 + ammunition-2 2",
+     "damage": "1d8+4 piercing = 1d8 longbow, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d8+4",
+     "at": "range 150/600, dex, magical, arrow 20 +2"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "necromancy-necromancy-savant#0": "passive",
+    "necromancy-grim-harvest#0": "passive; stats 2 3; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "feat:charger#0": "bonus; stats +5; says 10ft +5 10ft"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "14 = base 8 + prof 3 + int 3",
+      "attack": "9 = prof 3 + int 3 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 4, prepared 8 = int 3 + class-level 5, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "wizard": {
+      "minor-illusion": "0",
+      "prestidigitation": "0",
+      "ray-of-frost": "0; attack; 2d8 cold",
+      "shape-water": "0",
+      "disguise-self": "1",
+      "earth-tremor": "1; save dex none; 1d6 bludgeoning; slot 3: save dex none; 3d6 bludgeoning",
+      "expeditious-retreat": "1 concentration",
+      "false-life": "1; temp 1d4+4; slot 3: temp 1d4+14",
+      "feather-fall": "1",
+      "find-familiar": "1 ritual",
+      "floating-disk": "1 ritual",
+      "fog-cloud": "1 concentration",
+      "grease": "1 unprepared; save dex none",
+      "hideous-laughter": "1 unprepared concentration; save wis none",
+      "ice-knife": "1 unprepared; attack; save dex none; 1d10 piercing + 2d6 cold; slot 3: attack; save dex none; 1d10 piercing + 4d6 cold",
+      "identify": "1 unprepared ritual",
+      "illusory-script": "1 unprepared ritual",
+      "jump": "1 unprepared"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "42/42+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "16",
+    "attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:ray-of-frost ability int","wizard:illusory-script ritualOnly true","wizard:identify ritualOnly true","wizard:hideous-laughter absent","wizard:ice-knife absent","wizard:jump absent","wizard:grease absent"]
+   }
+  },
+  "rests": {
+   "spent": "slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/42 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d6",
+    "hitDie": "d6 = 6 heals 10",
+    "slots": "0/4 0/3 1/2",
+    "left": { "arcane-recovery": "0/1" },
+    "ended": ["expeditious-retreat","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "42/42",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d6",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["expeditious-retreat","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["expeditious-retreat slot 1 self 600s concentration"],
+    "blocked/bonus-spent": ["feat:charger#0"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/bonus-spell-cast": ["wizard:disguise-self","wizard:earth-tremor","wizard:false-life","wizard:feather-fall","wizard:find-familiar","wizard:floating-disk","wizard:fog-cloud"],
+    "magic/blocked/bonus-spent": ["wizard:expeditious-retreat"],
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "expeditious-retreat 1",
+    "table/effects": ["expeditious-retreat power 1 100 rounds","concentration expeditious-retreat power 1 100 rounds"]
+   },
+   "cast highest": {
+    "effects": ["floating-disk slot 1 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/action-spent": ["every action","wizard:find-familiar"],
+    "magic/blocked/one-spell-per-turn": ["wizard:expeditious-retreat"],
+    "table/slots": "3/4 3/3 2/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:find-familiar"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "longsword": ["row 20 +5 1d8+2 5ft 1d8+2","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 -1 +3","1d8+2 slashing","card 6 8 +2 1d8+2 1d8 1d8 -1 +3 2"],
+    "feat:charger#0": ["row +5","turn.bonus"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-necromancy-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-fleet-of-foot",
+   "backgroundId": "charlatan",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "raceBonusChoice": ["int","dex"],
+   "classes": [{"classId":"wizard","level":11,"subclassId":"necromancy","hpRolls":[1,6,5,4,3,2,1,6,5,4,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "chef" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["medicine","religion"],
+   "languages": ["halfling"],
+   "choices": { "optional:wizard": ["wizard-cantrip-formulas"], "feat:chef#0": ["con"] },
+   "spells": {
+    "wizard": ["shocking-grasp","sword-burst","thunderclap","true-strike","acid-splash","longstrider","mage-armor","magic-missile","ray-of-sickness","shield","silent-image","sleep","snare","tashas-caustic-brew","thunderwave","unseen-servant","witch-bolt","arcane-gate","chain-lightning","-circle-of-death","-contingency","-create-homunculus","-create-undead","-disintegrate","-eyebite","-flesh-to-stone","-freezing-sphere","-globe-of-invulnerability","-guards-and-wards","-instant-summons","-investiture-of-flame"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-3","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-3","baseId":"sling-bullet","magicId":"ammunition-3","qty":20},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true}],
+   "hp": { "current": 67, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+8 · 27 = base 8 + belt-of-giant-strength-cloud 19",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+2 · 14 = base 13 + feat:chef 1",
+    "int": "+4 · 18 = base 15 + half-elf-choice 1 + asi-8 2",
+    "wis": "+1 · 12",
+    "cha": "+1 · 12 = base 10 + half-elf 2"
+   },
+   "saves": { "int": "prof · 8 = int 4 + prof 4", "wis": "prof · 5 = wis 1 + prof 4" },
+   "skills": {
+    "deception": "prof · 5 = cha 1 + prof 4",
+    "medicine": "prof · 5 = wis 1 + prof 4",
+    "religion": "prof · 8 = int 4 + prof 4",
+    "sleight-of-hand": "prof · 6 = dex 2 + prof 4"
+   },
+   "passive": "perception 11, insight 11, investigation 14",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "35 = half-elf-wood-fleet-of-foot 35",
+   "walk": 35,
+   "hpMax": "67 = wizard-11d6 45 + con×11 22",
+   "hp": "67/67",
+   "hitDice": "11d6",
+   "guard": { "resist": ["necrotic"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 2.5/405",
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","necromancy-necromancy-savant","necromancy-grim-harvest","necromancy-undead-thralls","necromancy-inured-to-undeath","wizard-cantrip-formulas"],
+   "traits": ["darkvision","fey-ancestry","fleet-of-foot"],
+   "feats": ["chef"],
+   "profs": ["cooks-utensils","crossbows-light","daggers","darts","disguise-kit","forgery-kit","quarterstaffs","saving-throw-int","saving-throw-wis","skill-deception","skill-medicine","skill-religion","skill-sleight-of-hand","slings"],
+   "languages": ["common","elvish","halfling"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long" },
+   "attacks": {
+    "dagger": {
+     "hit": "15 = str 8 + prof 4 + weapon-magic 3",
+     "damage": "1d4+11 piercing = 1d4 dagger, +8 str, +3 weapon-magic",
+     "crit": "20: 2d4+11",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "sling": {
+     "hit": "9 = dex 2 + prof 4 + ammunition-3 3",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +3"
+    },
+    "unarmed": { "hit": "12 = str 8 + prof 4", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "necromancy-necromancy-savant#0": "passive",
+    "necromancy-grim-harvest#0": "passive; stats 2 3; says 1",
+    "necromancy-undead-thralls#0": "passive; stats +11, +4",
+    "necromancy-inured-to-undeath#0": "passive",
+    "wizard-cantrip-formulas#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:fleet-of-foot#0": "passive; stats 35ft; says 35ft",
+    "feat:chef#0": "passive; stats 8, 4; says +1 20 1d8 8h",
+    "feat:chef#1": "bonus; temp 4; stats 4"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "16 = base 8 + prof 4 + int 4",
+      "attack": "8 = prof 4 + int 4",
+      "limits": "cantrips 5, prepared 15 = int 4 + class-level 11, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "wizard": {
+      "acid-splash": "0; save dex none; 3d6 acid",
+      "shocking-grasp": "0; attack; 3d8 lightning",
+      "sword-burst": "0; save dex none; 3d6 force",
+      "thunderclap": "0; save con none; 3d6 thunder",
+      "true-strike": "0 concentration",
+      "longstrider": "1",
+      "mage-armor": "1",
+      "magic-missile": "1; 3× 1d4+1 force; slot 6: 8× 1d4+1 force",
+      "ray-of-sickness": "1; attack; save con other; 2d8 poison; slot 6: attack; save con other; 7d8 poison",
+      "shield": "1",
+      "silent-image": "1 concentration",
+      "sleep": "1; pool 5d8; slot 6: pool 15d8",
+      "snare": "1; save dex none",
+      "tashas-caustic-brew": "1 concentration; save dex none; later 2d4 acid; slot 6: save dex none; later 12d4 acid",
+      "thunderwave": "1; save con half; 2d8 thunder; slot 6: save con half; 7d8 thunder",
+      "unseen-servant": "1 ritual",
+      "witch-bolt": "1 concentration; attack; 1d12 lightning; slot 6: attack; 6d12 lightning + later 1d12 lightning",
+      "arcane-gate": "6 concentration",
+      "chain-lightning": "6; save dex half; 10d8 lightning",
+      "circle-of-death": "6 unprepared; save con half; 8d6 necrotic",
+      "contingency": "6 unprepared",
+      "create-homunculus": "6 unprepared",
+      "create-undead": "6 unprepared",
+      "disintegrate": "6 unprepared; save dex none; 10d6+40 force",
+      "eyebite": "6 unprepared concentration; save wis none",
+      "flesh-to-stone": "6 unprepared concentration; save con none",
+      "freezing-sphere": "6 unprepared; save con half; 10d6 cold",
+      "globe-of-invulnerability": "6 unprepared concentration",
+      "guards-and-wards": "6 unprepared",
+      "instant-summons": "6 unprepared ritual",
+      "investiture-of-flame": "6 unprepared concentration; save dex half; 1d10 fire + later 4d8 fire"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "67/67+0",
+    "ac": 12,
+    "speed": 35,
+    "initiative": 2,
+    "passivePerception": 11,
+    "resistances": ["necrotic"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "18",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:shocking-grasp ability int","wizard:witch-bolt ability int","wizard:ray-of-sickness ability int","wizard:instant-summons ritualOnly true","wizard:circle-of-death absent","wizard:investiture-of-flame absent","wizard:flesh-to-stone absent","wizard:freezing-sphere absent","wizard:contingency absent","wizard:eyebite absent","wizard:disintegrate absent","wizard:create-homunculus absent","wizard:create-undead absent","wizard:guards-and-wards absent","wizard:globe-of-invulnerability absent"]
+   }
+  },
+  "rests": {
+   "spent": "slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/67 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "1/4 0/3 0/3 0/3 1/2 0/1",
+    "left": { "arcane-recovery": "0/1" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "67/67",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["silent-image slot 1 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action","wizard:snare"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "silent-image 1",
+    "table/effects": ["concentration silent-image power 1 100 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["wizard:acid-splash","wizard:shocking-grasp","wizard:sword-burst","wizard:thunderclap","wizard:true-strike","wizard:longstrider","wizard:mage-armor","wizard:magic-missile","wizard:ray-of-sickness","wizard:silent-image","wizard:sleep","wizard:snare","wizard:tashas-caustic-brew","wizard:thunderwave","wizard:unseen-servant","wizard:witch-bolt"],
+    "magic/blocked/no-slot": ["wizard:arcane-gate","wizard:chain-lightning"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:snare"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "dagger": ["row +3 20 +15 1d4+11 5ft 1d4+11","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +3 15 20 +15 30 +8 +4","1d4+11 piercing","card +3 3 4 +11 14 1d4+11 1d4 1d4 +8 11"],
+    "feat:chef#1": ["row 4","temp 4; turn.bonus","card 4 +0","hp.temp +4"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-necromancy-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-mask-of-the-wild",
+   "backgroundId": "city-watch",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "raceBonusChoice": ["int","dex"],
+   "classes": [{"classId":"wizard","level":20,"subclassId":"necromancy","hpRolls":[]}],
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "crossbow-expert" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:12": { "kind": "feat", "featId": "crusher" },
+    "wizard:16": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:19": { "kind": "feat", "featId": "defensive-duelist" }
+   },
+   "skills": ["arcana","history"],
+   "languages": ["infernal"],
+   "choices": {
+    "city-watch#0": ["orc","primordial"],
+    "spell-mastery#1": ["burning-hands"],
+    "spell-mastery#2": ["aganazzars-scorcher"],
+    "signature-spell": ["catnap","clairvoyance"],
+    "feat:crusher#0": ["con"]
+   },
+   "spells": {
+    "wizard": ["-burning-hands","-aganazzars-scorcher","-catnap","-clairvoyance","blade-ward","booming-blade","chill-touch","control-flames","create-bonfire","astral-projection","blade-of-disaster","foresight","gate","imprisonment","invulnerability","mass-polymorph","meteor-swarm","power-word-kill","prismatic-wall","psychic-scream","shapechange","time-stop","true-polymorph","weird","wish","abi-dalzims-horrid-wilting","antimagic-field","antipathy-sympathy","clone","control-weather","demiplane","dominate-monster","-feeblemind","-illusory-dragon","-incendiary-cloud","-maddening-darkness","-maze","-mighty-fortress","-mind-blank","-power-word-stun","-sunburst","-telepathy","-arcane-sword","-crown-of-stars","-delayed-blast-fireball","-dream-of-the-blue-veil","-etherealness","-finger-of-death","-forcecage"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true}],
+   "hp": { "current": 122, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+9 · 29 = base 8 + belt-of-giant-strength-hill 13 + belt-of-giant-strength-stone 2 + belt-of-giant-strength-storm 6",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+2 · 14 = base 13 + feat:crusher 1",
+    "int": "+5 · 20 = base 15 + half-elf-choice 1 + asi-8 2 + asi-16 2",
+    "wis": "+1 · 12",
+    "cha": "+1 · 12 = base 10 + half-elf 2"
+   },
+   "saves": { "int": "prof · 11 = int 5 + prof 6", "wis": "prof · 7 = wis 1 + prof 6" },
+   "skills": {
+    "arcana": "prof · 11 = int 5 + prof 6",
+    "athletics": "prof · 15 = str 9 + prof 6",
+    "history": "prof · 11 = int 5 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 11, insight 17, investigation 15",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "122 = wizard-20d6 82 + con×20 40",
+   "hp": "122/122",
+   "hitDice": "20d6",
+   "guard": { "resist": ["necrotic"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 4.25/435",
+   "dcs": { "necromancy-command-undead": 19 },
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","wizard-ability-score-improvement-3","arcane-tradition-improvement-3","wizard-ability-score-improvement-4","spell-mastery","wizard-ability-score-improvement-5","signature-spell","necromancy-necromancy-savant","necromancy-grim-harvest","necromancy-undead-thralls","necromancy-inured-to-undeath","necromancy-command-undead"],
+   "traits": ["darkvision","fey-ancestry","mask-of-the-wild"],
+   "feats": ["crossbow-expert","crusher","defensive-duelist"],
+   "profs": ["crossbows-light","daggers","darts","quarterstaffs","saving-throw-int","saving-throw-wis","skill-arcana","skill-athletics","skill-history","skill-insight","slings"],
+   "languages": ["common","elvish","infernal","orc","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long", "signature-spell:catnap": "1/1 short", "signature-spell:clairvoyance": "1/1 short" },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "15 = str 9 + prof 6",
+     "damage": "1d6+9 bludgeoning = 1d6 quarterstaff, +9 str",
+     "crit": "20: 2d6+9",
+     "at": "reach 5, str",
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "dart": {
+     "hit": "8 = dex 2 + prof 6",
+     "damage": "1d4+2 piercing = 1d4 dart, +2 dex",
+     "crit": "20: 2d4+2",
+     "at": "range 20/60, dex",
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "unarmed": { "hit": "15 = str 9 + prof 6", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 10; says 6; when short",
+    "spell-mastery#0": "passive; says 1 2 8h",
+    "signature-spell#0": "passive; says 3 3",
+    "necromancy-necromancy-savant#0": "passive",
+    "necromancy-grim-harvest#0": "passive; stats 2 3; says 1",
+    "necromancy-undead-thralls#0": "passive; stats +20, +6",
+    "necromancy-inured-to-undeath#0": "passive",
+    "necromancy-command-undead#0": "action; cha 19; range 60ft; stats 19; says 8 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:mask-of-the-wild#0": "passive",
+    "feat:crossbow-expert#0": "passive; says 5ft",
+    "feat:crossbow-expert#1": "bonus",
+    "feat:crusher#0": "none; 1/turn; hit; says 5ft; when hit",
+    "feat:crusher#1": "passive",
+    "feat:defensive-duelist#0": "reaction; stats +6"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "19 = base 8 + prof 6 + int 5",
+      "attack": "11 = prof 6 + int 5",
+      "limits": "cantrips 5, prepared 25 = int 5 + class-level 20, up to 9"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "wizard": {
+      "blade-ward": "0",
+      "booming-blade": "0; attack; 3d8 thunder + 4d8 thunder",
+      "chill-touch": "0; attack; 4d8 necrotic",
+      "control-flames": "0",
+      "create-bonfire": "0 concentration; save dex none; 4d8 fire",
+      "burning-hands": "1 unprepared; save dex half; 3d6 fire; slot 9: save dex half; 11d6 fire",
+      "aganazzars-scorcher": "2 unprepared; save dex half; 3d8 fire; slot 9: save dex half; 10d8 fire",
+      "catnap": "3 always",
+      "clairvoyance": "3 always concentration",
+      "arcane-sword": "7 unprepared concentration; attack; 3d10 force",
+      "crown-of-stars": "7 unprepared; attack; 4d12 radiant",
+      "delayed-blast-fireball": "7 unprepared concentration; save dex half; 12d6 fire; slot 9: save dex half; 14d6 fire",
+      "dream-of-the-blue-veil": "7 unprepared",
+      "etherealness": "7 unprepared",
+      "finger-of-death": "7 unprepared; save con half; 7d8+30 necrotic",
+      "forcecage": "7 unprepared; save cha other",
+      "abi-dalzims-horrid-wilting": "8; save con half; 12d8 necrotic",
+      "antimagic-field": "8 concentration",
+      "antipathy-sympathy": "8; save wis other",
+      "clone": "8",
+      "control-weather": "8 concentration",
+      "demiplane": "8",
+      "dominate-monster": "8 concentration; save wis none",
+      "feeblemind": "8 unprepared; save int other; 4d6 psychic",
+      "illusory-dragon": "8 unprepared concentration; save int half; 7d6",
+      "incendiary-cloud": "8 unprepared concentration; save dex half; 10d8 fire",
+      "maddening-darkness": "8 unprepared concentration; save wis half; 8d8 psychic",
+      "maze": "8 unprepared concentration",
+      "mighty-fortress": "8 unprepared",
+      "mind-blank": "8 unprepared",
+      "power-word-stun": "8 unprepared; save con other",
+      "sunburst": "8 unprepared; save con half; 12d6 radiant",
+      "telepathy": "8 unprepared",
+      "astral-projection": "9",
+      "blade-of-disaster": "9 concentration; attack; 4d12 force",
+      "foresight": "9",
+      "gate": "9 concentration",
+      "imprisonment": "9; save wis none",
+      "invulnerability": "9 concentration",
+      "mass-polymorph": "9 concentration; save wis none",
+      "meteor-swarm": "9; save dex half; 20d6 fire + 20d6 bludgeoning",
+      "power-word-kill": "9",
+      "prismatic-wall": "9; save dex half; 10d6 fire + 10d6 acid + 10d6 lightning + 10d6 poison + 10d6 cold",
+      "psychic-scream": "9; save int half; 14d6 psychic",
+      "shapechange": "9 concentration",
+      "time-stop": "9",
+      "true-polymorph": "9 concentration; save wis other",
+      "weird": "9 concentration; save wis other; later 4d10 psychic",
+      "wish": "9"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "122/122+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "resistances": ["necrotic"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "20",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","dart marks [\"finesse\"]","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:booming-blade ability int","wizard:chill-touch ability int","wizard:catnap feature signature","wizard:clairvoyance feature signature","wizard:blade-of-disaster ability int","wizard:burning-hands absent","wizard:aganazzars-scorcher absent","wizard:delayed-blast-fireball absent","wizard:crown-of-stars absent","wizard:arcane-sword absent","wizard:finger-of-death absent","wizard:dream-of-the-blue-veil absent","wizard:forcecage absent","wizard:etherealness absent","wizard:incendiary-cloud absent","wizard:illusory-dragon absent","wizard:maze absent","wizard:mighty-fortress absent","wizard:maddening-darkness absent","wizard:feeblemind absent","wizard:power-word-stun absent","wizard:mind-blank absent","wizard:sunburst absent","wizard:telepathy absent"]
+   }
+  },
+  "rests": {
+   "spent": "signature-spell:catnap +1, signature-spell:clairvoyance +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/122 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 0/3 0/3 2/3 0/2 0/2 0/1 0/1",
+    "left": { "arcane-recovery": "0/1" },
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "122/122",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["create-bonfire","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["antimagic-field slot 8 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "magic/spells/wizard/abi-dalzims-horrid-wilting": "8; slot 9; save con half; 12d8 necrotic",
+    "magic/spells/wizard/antimagic-field": "8 concentration; slot 9",
+    "magic/spells/wizard/antipathy-sympathy": "8; slot 9; save wis other",
+    "magic/spells/wizard/clone": "8; slot 9",
+    "magic/spells/wizard/control-weather": "8 concentration; slot 9",
+    "magic/spells/wizard/demiplane": "8; slot 9",
+    "magic/spells/wizard/dominate-monster": "8 concentration; slot 9; save wis none",
+    "magic/spells/wizard/feeblemind": "8 unprepared; slot 9; save int other; 4d6 psychic",
+    "magic/spells/wizard/illusory-dragon": "8 unprepared concentration; slot 9; save int half; 7d6",
+    "magic/spells/wizard/incendiary-cloud": "8 unprepared concentration; slot 9; save dex half; 10d8 fire",
+    "magic/spells/wizard/maddening-darkness": "8 unprepared concentration; slot 9; save wis half; 8d8 psychic",
+    "magic/spells/wizard/maze": "8 unprepared concentration; slot 9",
+    "magic/spells/wizard/mighty-fortress": "8 unprepared; slot 9",
+    "magic/spells/wizard/mind-blank": "8 unprepared; slot 9",
+    "magic/spells/wizard/power-word-stun": "8 unprepared; slot 9; save con other",
+    "magic/spells/wizard/sunburst": "8 unprepared; slot 9; save con half; 12d6 radiant",
+    "magic/spells/wizard/telepathy": "8 unprepared; slot 9",
+    "magic/blocked/action-spent": ["every action","wizard:clairvoyance","wizard:antipathy-sympathy","wizard:clone","wizard:control-weather","wizard:astral-projection","wizard:foresight","wizard:imprisonment"],
+    "magic/blocked/one-spell-per-turn": ["wizard:blade-of-disaster"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "table/concentration": "antimagic-field 8",
+    "table/effects": ["antimagic-field power 8 600 rounds","concentration antimagic-field power 8 600 rounds"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/dart/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["wizard:blade-ward","wizard:booming-blade","wizard:chill-touch","wizard:control-flames","wizard:create-bonfire","wizard:catnap","wizard:clairvoyance","wizard:abi-dalzims-horrid-wilting","wizard:antimagic-field","wizard:antipathy-sympathy","wizard:clone","wizard:control-weather","wizard:demiplane","wizard:dominate-monster"],
+    "magic/blocked/no-slot": ["wizard:astral-projection","wizard:blade-of-disaster","wizard:foresight","wizard:gate","wizard:imprisonment","wizard:invulnerability","wizard:mass-polymorph","wizard:meteor-swarm","wizard:power-word-kill","wizard:prismatic-wall","wizard:psychic-scream","wizard:shapechange","wizard:time-stop","wizard:true-polymorph","wizard:weird","wizard:wish"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "attacks/quarterstaff/riders": null,
+    "attacks/dart/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:clairvoyance","wizard:antipathy-sympathy","wizard:clone","wizard:control-weather","wizard:astral-projection","wizard:foresight","wizard:imprisonment"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/dart/riders": null
+   },
+   "everything spent": {
+    "resources/arcane-recovery": "0/1 long",
+    "resources/signature-spell:catnap": "0/1 short",
+    "resources/signature-spell:clairvoyance": "0/1 short",
+    "blocked/empty": ["arcane-recovery#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/wizard/burning-hands": "1 unprepared; slot 5; save dex half; 7d6 fire; slot 9: save dex half; 11d6 fire",
+    "magic/spells/wizard/aganazzars-scorcher": "2 unprepared; slot 5; save dex half; 6d8 fire; slot 9: save dex half; 10d8 fire",
+    "magic/spells/wizard/catnap": "3 always; slot 5",
+    "magic/spells/wizard/clairvoyance": "3 always concentration; slot 5",
+    "magic/blocked/no-slot": ["wizard:abi-dalzims-horrid-wilting","wizard:antimagic-field","wizard:antipathy-sympathy","wizard:clone","wizard:control-weather","wizard:demiplane","wizard:dominate-monster","wizard:astral-projection","wizard:blade-of-disaster","wizard:foresight","wizard:gate","wizard:imprisonment","wizard:invulnerability","wizard:mass-polymorph","wizard:meteor-swarm","wizard:power-word-kill","wizard:prismatic-wall","wizard:psychic-scream","wizard:shapechange","wizard:time-stop","wizard:true-polymorph","wizard:weird","wizard:wish"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "48/122", "table/hp": "48/122+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d6",
+    "slots": "2/2",
+    "spells": ["wizard 3/4 up to 1"],
+    "acts/necromancy-necromancy-savant#0": null,
+    "acts/necromancy-grim-harvest#0": null
+   },
+   "2": {
+    "hitDice": "2d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 1; says 6; when short",
+    "slots": "3/3",
+    "spells": ["wizard 3/5 up to 1"]
+   },
+   "3": {
+    "hitDice": "3d6",
+    "slots": "4/4 2/2",
+    "spells": ["wizard 3/6 up to 2"],
+    "acts/feat:crossbow-expert#0": null,
+    "acts/feat:crossbow-expert#1": null
+   },
+   "4": {
+    "hitDice": "4d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 2; says 6; when short",
+    "attacks/quarterstaff/hit": "11 = str 9 + prof 2",
+    "slots": "4/4 3/3",
+    "spells": ["wizard 4/7 up to 2"]
+   },
+   "5": { "hitDice": "5d6", "slots": "4/4 3/3 2/2", "spells": ["wizard 4/8 up to 3"], "acts/necromancy-undead-thralls#0": null },
+   "6": {
+    "hitDice": "6d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "acts/necromancy-undead-thralls#0": "passive; stats +6, +3",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["wizard 4/9 up to 3"]
+   },
+   "7": { "hitDice": "7d6", "acts/necromancy-undead-thralls#0": "passive; stats +7, +3", "slots": "4/4 3/3 3/3 1/1", "spells": ["wizard 4/10 up to 4"] },
+   "8": {
+    "hitDice": "8d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 4; says 6; when short",
+    "acts/necromancy-undead-thralls#0": "passive; stats +8, +3",
+    "attacks/quarterstaff/hit": "12 = str 9 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["wizard 4/12 up to 4"]
+   },
+   "9": {
+    "hitDice": "9d6",
+    "acts/necromancy-undead-thralls#0": "passive; stats +9, +4",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["wizard 4/13 up to 5"],
+    "guard": null,
+    "acts/necromancy-inured-to-undeath#0": null
+   },
+   "10": {
+    "hitDice": "10d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 5; says 6; when short",
+    "acts/necromancy-undead-thralls#0": "passive; stats +10, +4",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["wizard 5/14 up to 5"]
+   },
+   "11": {
+    "hitDice": "11d6",
+    "acts/necromancy-undead-thralls#0": "passive; stats +11, +4",
+    "spells": ["wizard 5/15 up to 6"],
+    "acts/feat:crusher#0": null,
+    "acts/feat:crusher#1": null,
+    "attacks/quarterstaff/riders": null
+   },
+   "12": {
+    "hitDice": "12d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "acts/necromancy-undead-thralls#0": "passive; stats +12, +4",
+    "attacks/quarterstaff/hit": "13 = str 9 + prof 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["wizard 5/16 up to 6"]
+   },
+   "13": {
+    "hitDice": "13d6",
+    "acts/necromancy-undead-thralls#0": "passive; stats +13, +5",
+    "spells": ["wizard 5/17 up to 7"],
+    "dcs": null,
+    "acts/necromancy-command-undead#0": null
+   },
+   "14": {
+    "hitDice": "14d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 7; says 6; when short",
+    "acts/necromancy-undead-thralls#0": "passive; stats +14, +5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["wizard 5/18 up to 7"]
+   },
+   "15": {
+    "dcs/necromancy-command-undead": 17,
+    "hitDice": "15d6",
+    "acts/necromancy-undead-thralls#0": "passive; stats +15, +5",
+    "acts/necromancy-command-undead#0": "action; cha 17; range 60ft; stats 17; says 8 12",
+    "spells": ["wizard 5/19 up to 8"]
+   },
+   "16": {
+    "dcs/necromancy-command-undead": 18,
+    "hitDice": "16d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 8; says 6; when short",
+    "acts/necromancy-undead-thralls#0": "passive; stats +16, +5",
+    "acts/necromancy-command-undead#0": "action; cha 18; range 60ft; stats 18; says 8 12",
+    "attacks/quarterstaff/hit": "14 = str 9 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/21 up to 8"]
+   },
+   "17": {
+    "hitDice": "17d6",
+    "acts/necromancy-undead-thralls#0": "passive; stats +17, +6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/22 up to 9"],
+    "acts/spell-mastery#0": null
+   },
+   "18": {
+    "hitDice": "18d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 9; says 6; when short",
+    "acts/necromancy-undead-thralls#0": "passive; stats +18, +6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/23 up to 9"],
+    "acts/feat:defensive-duelist#0": null
+   },
+   "19": {
+    "hitDice": "19d6",
+    "acts/necromancy-undead-thralls#0": "passive; stats +19, +6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/24 up to 9"],
+    "resources/signature-spell:catnap": null,
+    "resources/signature-spell:clairvoyance": null,
+    "acts/signature-spell#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:defensive-duelist#0": ["row +6","turn.reaction"],
+    "quarterstaff": ["row 20 +15 1d6+9 5ft 1d6+9","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +15 30 +9 +6","1d6+9 bludgeoning","card 5 6 +9 14 1d6+9 1d6 1d6 9","1d6+9 bludgeoning; turn.once.feat:crusher +1"],
+    "feat:crossbow-expert#1": ["turn.bonus"],
+    "necromancy-command-undead#0": ["row 19 60ft","turn.action; notice 19"],
+    "feature:necromancy-command-undead": ["row 19","card 19"]
+   },
+   "wounded, next turn": { "screen": ["row 48 122 48/122"] },
+   "critical hit": {
+    "quarterstaff": ["row 20 +15 1d6+9 5ft 1d6+9","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +15 35 +9 +6","2d6+9 bludgeoning crit","card 6 +9 21 2d6+9 2d6 2d6 2 12 9","2d6+9 bludgeoning crit; turn.once.feat:crusher +1"]
+   },
+   "last hit points": {
+    "hits": ["card 122","card 0","hp.current +120","card 122 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 122 2 0 3","hp.current +3","card 122 2 5","hp.temp +3, vitals.tempSeconds +180","card 122 0 3 2","card 2 0","hp.current -3","card 122 119 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"] }
+  }
+ }
+}

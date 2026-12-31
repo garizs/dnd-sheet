@@ -3,6 +3,7 @@
 // mechanisms; actual focus, input, ARIA relations and geometry need phone tests.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { sourceOf } from "./asset-audit.mjs";
 import { definition, inspect, inventory, names, root, sources, summarize } from "./fields-inventory.mjs";
 
 const { controls, bypasses }=inventory();
@@ -20,7 +21,7 @@ for(const tag of ["input","textarea","select","fieldset"]){
 for(const b of bypasses){
   // A checkmark in the separate action column of the shared spell row is
   // a toggle button for preparation and an add/remove command in pick mode.
-  if(b.file==="src/ui/library/RowChoice.tsx"&&b.type==="role"&&b.tag==="Button"
+  if(b.file==="node_modules/@garizs/dnd-ui/src/RowChoice.tsx"&&b.type==="role"&&b.tag==="Button"
     &&b.role==='{prep?"checkbox":undefined}')exceptions.push(b);
   else issues.push(b);
 }
@@ -29,7 +30,7 @@ for(const r of controls) {
   const a=r.attr;
   const fail=type=>issues.push({...location(r),type});
   if(r.native)fail("native");
-  if(!r.module||resolve(root,dirname(r.file),r.module.replace(/\.tsx$/,"")+".tsx")!==resolve(root,definition))fail("origin");
+  if(!r.module||sourceOf(r.file,r.module)!==definition)fail("origin");
   if(r.spreads.length)fail("unverified-spread");
   const label=a.label?"field":a.legend?"legend":a["aria-label"]?"aria-label":a["aria-labelledby"]?"aria-labelledby":
     r.linked?"for":r.wrapped?"label":r.wrappedBy?"label via "+r.wrappedBy:r.kind==="Counter"&&r.grouped?"group":null;

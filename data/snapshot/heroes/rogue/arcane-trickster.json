@@ -1,0 +1,1186 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-arcane-trickster-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dwarf",
+   "subraceId": "hill-dwarf",
+   "backgroundId": "noble",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":5,"subclassId":"arcane-trickster","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "dwarven-fortitude" }
+   },
+   "skills": ["sleight-of-hand","deception","performance","acrobatics"],
+   "expertise": ["history","sleight-of-hand"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "tool-proficiency": ["smiths-tools"],
+    "rogue-expertise-1": ["history","sleight-of-hand"],
+    "noble#0": ["playing-card-set"],
+    "noble#1": ["elvish"]
+   },
+   "spells": { "rogue": ["mage-hand","green-flame-blade","lightning-lure","ray-of-sickness","shield","witch-bolt","burning-hands"] },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"defender","equipped":true,"attuned":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-2","equipped":true},{"uid":"dwarven-thrower","magicId":"dwarven-thrower","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true}],
+   "hp": { "current": 50, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15",
+    "con": "+3 · 16 = base 13 + dwarf 2 + feat:dwarven-fortitude 1",
+    "int": "+2 · 14",
+    "wis": "+0 · 11 = base 10 + hill-dwarf 1",
+    "cha": "+2 · 14 = base 12 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "int": "prof · 5 = int 2 + prof 3" },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 2 + prof 3",
+    "deception": "prof · 5 = cha 2 + prof 3",
+    "history": "expert · 8 = int 2 + expertise 6",
+    "performance": "prof · 5 = cha 2 + prof 3",
+    "persuasion": "prof · 5 = cha 2 + prof 3",
+    "sleight-of-hand": "expert · 8 = dex 2 + expertise 6"
+   },
+   "passive": "perception 10, insight 10, investigation 12",
+   "ac": "15 = armor-2 11 + dex 2 + armor-magic 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = dwarf 25",
+   "walk": 25,
+   "hpMax": "50 = rogue-5d8 30 + con×5 15 + dwarven-toughness 5",
+   "hp": "50/50",
+   "hitDice": "5d8",
+   "guard": { "resist": ["poison"] },
+   "fight": "attacks 1, sneak 3d6",
+   "gear": "attuned 3, weight 17/120",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim"],
+   "traits": ["darkvision","dwarven-resilience","stonecunning","dwarven-combat-training","tool-proficiency","dwarven-toughness"],
+   "feats": ["dwarven-fortitude"],
+   "profs": ["battleaxes","hand-crossbows","handaxes","light-armor","light-hammers","longswords","playing-card-set","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-acrobatics","skill-deception","skill-history","skill-performance","skill-persuasion","skill-sleight-of-hand","smiths-tools","thieves-tools","warhammers"],
+   "expertise": ["history","sleight-of-hand"],
+   "languages": ["common","dwarvish","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "attacks": {
+    "rapier": {
+     "hit": "8 = dex 2 + prof 3 + weapon-magic 3",
+     "damage": "1d8+5 piercing = 1d8 rapier, +2 dex, +3 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, dex, magical",
+     "riders": { "sneak-attack#0": "+ 3d6 piercing" }
+    },
+    "shortbow": {
+     "hit": "8 = dex 2 + prof 3 + ammunition-3 3",
+     "damage": "1d6+5 piercing = 1d6 shortbow, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d6+5",
+     "at": "range 80/320, dex, magical, arrow 20 +3",
+     "riders": { "sneak-attack#0": "+ 3d6 piercing" }
+    },
+    "dwarven-thrower": {
+     "hit": "5 = str -1 + prof 3 + weapon-magic 3",
+     "damage": "1d8+2 bludgeoning = 1d8 warhammer, -1 str, +3 weapon-magic",
+     "crit": "20: 2d8+2",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "arcane-trickster-spellcasting#0": "passive; stats 13, +5",
+    "arcane-trickster-mage-hand-legerdemain#0": "bonus",
+    "steady-aim#0": "bonus; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:dwarven-resilience#0": "passive",
+    "trait:stonecunning#0": "passive; stats +8",
+    "trait:dwarven-combat-training#0": "passive",
+    "trait:tool-proficiency#0": "passive",
+    "trait:dwarven-toughness#0": "passive; stats +5; says 1",
+    "feat:dwarven-fortitude#0": "none; says +1 20 1; when free"
+   },
+   "blocked": { "needs-mage-hand": ["arcane-trickster-mage-hand-legerdemain#0"] },
+   "magic": {
+    "casting": {
+     "rogue": { "ability": "int", "dc": "13 = base 8 + prof 3 + int 2", "attack": "5 = prof 3 + int 2", "limits": "list wizard, cantrips 3, known 4, up to 1" }
+    },
+    "slots": "3/3",
+    "spells": {
+     "rogue": {
+      "green-flame-blade": "0; attack; 1d8 fire + 1d8+2 fire = 1d8, +2 int",
+      "lightning-lure": "0; save str none; 2d8 lightning",
+      "mage-hand": "0",
+      "burning-hands": "1; save dex half; 3d6 fire",
+      "ray-of-sickness": "1; attack; save con other; 2d8 poison",
+      "shield": "1",
+      "witch-bolt": "1 concentration; attack; 1d12 lightning"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "50/50+0",
+    "ac": 15,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 10,
+    "resistances": ["poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "14",
+    "attacks": ["rapier marks [\"enhanced\"]","rapier base rapier","rapier ability dex","shortbow base shortbow","shortbow ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["rogue:green-flame-blade ability int","rogue:witch-bolt ability int","rogue:ray-of-sickness ability int"]
+   }
+  },
+  "rests": {
+   "spent": "slot-1 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/50 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "slots": "0/3",
+    "ended": ["witch-bolt","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "50/50",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "3/3",
+    "ended": ["witch-bolt","probe","temp"]
+   }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = dwarf 25 + steady-aim -25",
+    "effects": ["steady-aim 0s"],
+    "attacks/rapier/advantage": "steady-aim",
+    "attacks/shortbow/advantage": "steady-aim",
+    "blocked/bonus-spent": ["cunning-action#0","steady-aim#0"]
+   },
+   "cast concentration": {
+    "effects": ["witch-bolt slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "table/slots": "2/3",
+    "table/concentration": "witch-bolt 1",
+    "table/effects": ["concentration witch-bolt power 1 10 rounds"],
+    "attacks/rapier/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "ac": "20 = armor-2 11 + dex 2 + armor-magic 2 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "attacks/rapier/ways": ["none"],
+    "blocked/reaction-spent": ["uncanny-dodge#0","base:opportunity-attack#0"],
+    "magic/slots": "2/3",
+    "magic/blocked/reaction-spent": ["rogue:shield"],
+    "table/slots": "2/3",
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/rapier/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 3d6","card 3d6 5ft 1 96 1d6"],
+    "rapier": ["row 20 +8 1d8+5 5ft 1d8+5","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +2 +3 3d6","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +2 +3 5","1d8+5 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 6 8 5 +5 26 11 15 1d8+5 3d6 +3 1d8+5 3d6","1d8+5 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "shortbow": ["row 20 +8 1d6+5 80/320ft +3 1d6+5","d20+8; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +2 +3 3d6","1d6+5 piercing","card 5 6 +5 10 1d6+5 1d6 1d6 +2 +3","1d6+5 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 5 6 +5 25 10 15 1d6+5 3d6 +3 1d6+5 3d6","1d6+5 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "cunning-action#0": ["card 20 +2","turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","d20+2; turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","card 15 20 +2 17"],
+    "arcane-trickster-mage-hand-legerdemain#0": ["card 3 98"],
+    "steady-aim#0": ["card 0ft","turn.bonus, turn.once.steady-aim +1, features.steady-aim.id steady-aim, features.steady-aim.remaining +0"],
+    "feat:dwarven-fortitude#0": ["card +1 20 1 73"],
+    "spell:burning-hands": ["row 1 3d6 13","card 1day 3d6 3 18 15ft 13 8 2 3d6 10,5 3d6 3d6 1d6 1 248 3d6 3d6 3d6","3d6 fire note 3d6","card 5 6 15 3d6 3d6 3d6 3d6","3d6 fire says 7 note 13; slotsUsed.0 +1, turn.action","card 5 6 15 7 3d6 13 3d6 3d6","slotsUsed.0 +1, concentration burning-hands, turn.action, concentrationSlot +1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-arcane-trickster-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dwarf",
+   "subraceId": "mountain-dwarf",
+   "backgroundId": "outlander",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":11,"subclassId":"arcane-trickster","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "ritual-caster" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "savage-attacker" }
+   },
+   "skills": ["sleight-of-hand","deception","performance","acrobatics"],
+   "expertise": ["survival","acrobatics","athletics","deception"],
+   "choices": {
+    "tool-proficiency": ["brewers-supplies"],
+    "rogue-expertise-1": ["survival","acrobatics"],
+    "rogue-expertise-2": ["athletics","deception"],
+    "outlander#0": ["bagpipes"],
+    "outlander#1": ["giant"]
+   },
+   "spells": {
+    "rogue": ["mage-hand","mind-sliver","ray-of-frost","shocking-grasp","snilloccs-snowball-swarm","tashas-mind-whip","acid-arrow","aganazzars-scorcher","arcanists-magic-aura","darkness","dragons-breath","levitate"]
+   },
+   "inventory": [{"uid":"warhammer","baseId":"warhammer","magicId":"weapon-1","equipped":true,"twoHanded":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"sling-bullet","baseId":"sling-bullet","qty":20},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-3","equipped":true},{"uid":"dwarven-thrower","magicId":"dwarven-thrower","equipped":true,"attuned":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "5 = level 4 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+0 · 10 = base 8 + mountain-dwarf 2",
+    "dex": "+3 · 17 = base 15 + asi-8 2",
+    "con": "+2 · 15 = base 13 + dwarf 2",
+    "int": "+2 · 14",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 8 = dex 3 + prof 5", "int": "prof · 7 = int 2 + prof 5" },
+   "skills": {
+    "acrobatics": "expert · 13 = dex 3 + expertise 10",
+    "athletics": "expert · 10 = str 0 + expertise 10",
+    "deception": "expert · 11 = cha 1 + expertise 10",
+    "performance": "prof · 6 = cha 1 + prof 5",
+    "sleight-of-hand": "prof · 8 = dex 3 + prof 5",
+    "survival": "expert · 10 = wis 0 + expertise 10"
+   },
+   "passive": "perception 10, insight 10, investigation 12",
+   "ac": "20 = armor-3 14 + dex 2 + armor-magic 3 + ioun-stone-of-protection 1",
+   "initiative": "3 = dex 3",
+   "speed": "25 = dwarf 25",
+   "walk": 25,
+   "hpMax": "80 = rogue-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "guard": { "resist": ["poison"] },
+   "fight": "attacks 1, sneak 6d6",
+   "gear": "attuned 3, weight 50.5/150",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","arcane-trickster-magical-ambush"],
+   "traits": ["darkvision","dwarven-resilience","stonecunning","dwarven-combat-training","tool-proficiency","dwarven-armor-training"],
+   "feats": ["ritual-caster","savage-attacker"],
+   "profs": ["bagpipes","battleaxes","brewers-supplies","hand-crossbows","handaxes","light-armor","light-hammers","longswords","medium-armor","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-acrobatics","skill-athletics","skill-deception","skill-performance","skill-sleight-of-hand","skill-survival","thieves-tools","warhammers"],
+   "expertise": ["acrobatics","athletics","deception","survival"],
+   "languages": ["common","dwarvish","giant"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "attacks": {
+    "warhammer": {
+     "hit": "6 = str 0 + prof 5 + weapon-magic 1",
+     "damage": "1d10+1 bludgeoning = 1d10 warhammer, +1 weapon-magic",
+     "crit": "20: 2d10+1",
+     "at": "reach 5, str, magical",
+     "riders": { "feat:savage-attacker#0": "card" }
+    },
+    "sling": {
+     "hit": "8 = dex 3 + prof 5",
+     "damage": "1d4+3 bludgeoning = 1d4 sling, +3 dex",
+     "crit": "20: 2d4+3",
+     "at": "range 30/120, dex, sling-bullet 20",
+     "riders": { "sneak-attack#0": "+ 6d6 bludgeoning" }
+    },
+    "dwarven-thrower": {
+     "hit": "8 = str 0 + prof 5 + weapon-magic 3",
+     "damage": "1d8+3 bludgeoning = 1d8 warhammer, +3 weapon-magic",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "5 = str 0 + prof 5", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "arcane-trickster-spellcasting#0": "passive; stats 15, +7",
+    "arcane-trickster-mage-hand-legerdemain#0": "bonus",
+    "arcane-trickster-magical-ambush#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:dwarven-resilience#0": "passive",
+    "trait:stonecunning#0": "passive; stats +12",
+    "trait:dwarven-combat-training#0": "passive",
+    "trait:tool-proficiency#0": "passive",
+    "trait:dwarven-armor-training#0": "passive",
+    "feat:ritual-caster#0": "passive; says 1 2 50",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit"
+   },
+   "blocked": { "needs-mage-hand": ["arcane-trickster-mage-hand-legerdemain#0"] },
+   "magic": {
+    "casting": {
+     "rogue": { "ability": "int", "dc": "15 = base 8 + prof 5 + int 2", "attack": "7 = prof 5 + int 2", "limits": "list wizard, cantrips 4, known 8, up to 2" }
+    },
+    "slots": "4/4 3/3",
+    "spells": {
+     "rogue": {
+      "mage-hand": "0",
+      "mind-sliver": "0; save int none; 3d6 psychic",
+      "ray-of-frost": "0; attack; 3d8 cold",
+      "shocking-grasp": "0; attack; 3d8 lightning",
+      "acid-arrow": "2; attack; 4d4 acid + later 2d4 acid",
+      "aganazzars-scorcher": "2; save dex half; 3d8 fire",
+      "arcanists-magic-aura": "2",
+      "darkness": "2 concentration",
+      "dragons-breath": "2 concentration; save dex half; later 3d6",
+      "levitate": "2 concentration; save con none",
+      "snilloccs-snowball-swarm": "2; save dex half; 3d6 cold",
+      "tashas-mind-whip": "2; save int half; 3d6 psychic"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 20,
+    "speed": 25,
+    "initiative": 3,
+    "passivePerception": 10,
+    "resistances": ["poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"acrobatics\",\"athletics\",\"deception\",\"performance\",\"sleight-of-hand\",\"survival\"]",
+    "other intelligence": "14",
+    "attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","sling base sling","sling ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["rogue:ray-of-frost ability int","rogue:shocking-grasp ability int","rogue:acid-arrow ability int"]
+   }
+  },
+  "rests": {
+   "spent": "slot-1 +4, slot-2 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3",
+    "ended": ["darkness","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3",
+    "ended": ["darkness","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["rogue:dragons-breath"],
+    "table/slots": "4/4 2/3",
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/warhammer/riders": null,
+    "attacks/sling/riders": null
+   },
+   "cast highest": {
+    "effects": ["tashas-mind-whip slot 2 other 6s"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["rogue:dragons-breath"],
+    "table/slots": "4/4 2/3",
+    "attacks/warhammer/riders": null,
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/warhammer/riders": null,
+    "attacks/sling/riders": null
+   },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": { "speed": "0 = dwarf 25 + grappled -25", "conditions": ["grappled"], "table/travel": "walk 25, grappled", "table/effects": ["grappled"] },
+   "incapacitated": {
+    "conditions": ["incapacitated"],
+    "blocked/incapacitated": ["every action","sneak-attack#0","cunning-action#0","uncanny-dodge#0","feat:savage-attacker#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "table/effects": ["incapacitated"]
+   },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = dwarf 25 + paralyzed -25",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": ["every action","sneak-attack#0","cunning-action#0","uncanny-dodge#0","feat:savage-attacker#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 25, paralyzed",
+    "table/effects": ["paralyzed"]
+   },
+   "petrified": {
+    "speed": "0 = dwarf 25 + petrified -25",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": ["every action","sneak-attack#0","cunning-action#0","uncanny-dodge#0","feat:savage-attacker#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 25, petrified",
+    "table/effects": ["petrified"]
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = dwarf 25 + restrained -25",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 25, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = dwarf 25 + stunned -25",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": ["every action","sneak-attack#0","cunning-action#0","uncanny-dodge#0","feat:savage-attacker#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 25, stunned",
+    "table/effects": ["stunned"]
+   },
+   "unconscious": {
+    "speed": "0 = dwarf 25 + unconscious -25",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": ["every action","sneak-attack#0","cunning-action#0","uncanny-dodge#0","feat:savage-attacker#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 25, unconscious",
+    "table/effects": ["unconscious"]
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 25, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "12 = dwarf 25 + exhaustion -13",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 12,
+    "table/travel": "walk 25, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "12 = dwarf 25 + exhaustion -13",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 12,
+    "table/travel": "walk 25, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "12 = dwarf 25 + exhaustion -13",
+    "hpMax": "40 = rogue-11d8 58 + con×11 22 + exhaustion-4 -40",
+    "hp": "40/40, before exhaustion 80",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "40/40+0",
+    "table/speed": 12,
+    "table/travel": "walk 25, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = dwarf 25 + exhaustion -25",
+    "hpMax": "40 = rogue-11d8 58 + con×11 22 + exhaustion-4 -40",
+    "hp": "40/40, before exhaustion 80",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "40/40+0",
+    "table/speed": 0,
+    "table/travel": "walk 25, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "speed": "0 = dwarf 25 + exhaustion -25",
+    "hpMax": "40 = rogue-11d8 58 + con×11 22 + exhaustion-4 -40",
+    "hp": "0/40, before exhaustion 80",
+    "exhaustion": 6,
+    "blocked/dead": ["every action","sneak-attack#0","cunning-action#0","uncanny-dodge#0","feat:savage-attacker#0","base:opportunity-attack#0"],
+    "magic/blocked/dead": "all",
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/40+0",
+    "table/speed": 0,
+    "table/travel": "walk 25, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"]
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "22 = armor-3 14 + dex 2 + armor-magic 3 + ioun-stone-of-protection 1 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": {
+    "ac": "25 = armor-3 14 + dex 2 + armor-magic 3 + ioun-stone-of-protection 1 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "haste": {
+    "ac": "22 = armor-3 14 + dex 2 + armor-magic 3 + ioun-stone-of-protection 1 + haste 2",
+    "speed": "50 = dwarf 25 + haste 25",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/warhammer/payment": "haste",
+    "attacks/sling/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/warhammer/extra": ["1d6 bludgeoning hunters-mark"],
+    "attacks/sling/extra": ["1d6 bludgeoning hunters-mark"],
+    "attacks/dwarven-thrower/extra": ["1d6 bludgeoning hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/warhammer/riders": null,
+    "attacks/sling/riders": null
+   },
+   "bonus spent": { "blocked/bonus-spent": ["cunning-action#0"], "magic/blocked/bonus-spent": ["rogue:dragons-breath"] },
+   "reaction spent": { "attacks/warhammer/ways": ["none"], "blocked/reaction-spent": ["uncanny-dodge#0","base:opportunity-attack#0"] },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "not-my-turn",
+    "attacks/sling/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","cunning-action#0"],
+    "magic/blocked/not-my-turn": "all",
+    "attacks/warhammer/riders": null,
+    "attacks/sling/riders": null
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "40/80", "table/hp": "40/80+0" },
+   "zero hit points": {
+    "speed": "0 = dwarf 25 + zero-hp -25",
+    "hp": "0/80",
+    "conditions": ["prone"],
+    "blocked/zero-hp": ["every action","sneak-attack#0","cunning-action#0","uncanny-dodge#0","feat:savage-attacker#0","base:opportunity-attack#0"],
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/80+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"]
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+7 · 25 = base 8 + mountain-dwarf 2 + belt-of-giant-strength-hill 11 + hammer-of-thunderbolts 4",
+    "skills/athletics": "expert · 17 = str 7 + expertise 10",
+    "gear": "attuned 6, weight 60.5/375",
+    "warnings": ["attunement-over","noisy-armor"],
+    "attacks/warhammer/hit": "13 = str 7 + prof 5 + weapon-magic 1",
+    "attacks/warhammer/damage": "1d10+8 bludgeoning = 1d10 warhammer, +7 str, +1 weapon-magic",
+    "attacks/warhammer/crit": "20: 2d10+8",
+    "attacks/dwarven-thrower/hit": "15 = str 7 + prof 5 + weapon-magic 3",
+    "attacks/dwarven-thrower/damage": "1d8+10 bludgeoning = 1d8 warhammer, +7 str, +3 weapon-magic",
+    "attacks/dwarven-thrower/crit": "20: 2d8+10",
+    "attacks/extra-hammer-of-thunderbolts/hit": "8 = str 7 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+8 bludgeoning = 2d6 maul, +7 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 4d6+8",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical, unproficient",
+    "attacks/unarmed/hit": "12 = str 7 + prof 5",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "table/attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","sling base sling","sling ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+1 · 12 = base 10 + signet-ring 2",
+    "scores/cha": "+3 · 16 = base 12 + signet-ring 4",
+    "skills/deception": "expert · 13 = cha 3 + expertise 10",
+    "skills/performance": "prof · 8 = cha 3 + prof 5",
+    "skills/survival": "expert · 11 = wis 1 + expertise 10",
+    "passive": "perception 11, insight 11, investigation 12",
+    "ac": "23 = armor-3 15 + dex 2 + armor-magic 3 + ioun-stone-of-protection 1 + armor-3 1 + signet-ring 1",
+    "gear": "attuned 3, weight 55.5/150",
+    "attacks/warhammer/hit": "10 = cha 3 + prof 5 + weapon-magic 2",
+    "attacks/warhammer/damage": "1d10+6 force = 1d10 weapon-1, +3 cha, +3 weapon-magic",
+    "attacks/warhammer/crit": "20: 2d10+6 + 2d4",
+    "attacks/warhammer/at": "reach 5, cha, magical, effect 1d12",
+    "attacks/warhammer/always": ["1d4 acid"],
+    "attacks/warhammer/extra": ["1d4 acid"],
+    "attacks/dwarven-thrower/damage": "1d8+3 bludgeoning = 1d8 weapon-1, +3 weapon-magic",
+    "table/ac": 23,
+    "table/passivePerception": 11,
+    "table/attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability cha","sling base sling","sling ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","unarmed ability str"]
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "80/99", "table/hp": "80/99+0" },
+   "all abilities 1": {
+    "scores/str": "-4 · 3 = base 1 + mountain-dwarf 2",
+    "scores/dex": "-4 · 3 = base 1 + asi-8 2",
+    "scores/con": "-4 · 3 = base 1 + dwarf 2",
+    "scores/int": "-5 · 1",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-5 · 1",
+    "saves/dex": "prof · 1 = dex -4 + prof 5",
+    "saves/int": "prof · 0 = int -5 + prof 5",
+    "skills/acrobatics": "expert · 6 = dex -4 + expertise 10",
+    "skills/athletics": "expert · 6 = str -4 + expertise 10",
+    "skills/deception": "expert · 5 = cha -5 + expertise 10",
+    "skills/performance": "prof · 0 = cha -5 + prof 5",
+    "skills/sleight-of-hand": "prof · 1 = dex -4 + prof 5",
+    "skills/survival": "expert · 5 = wis -5 + expertise 10",
+    "passive": "perception 5, insight 5, investigation 5",
+    "ac": "14 = armor-3 14 + dex -4 + armor-magic 3 + ioun-stone-of-protection 1",
+    "initiative": "-4 = dex -4",
+    "hpMax": "14 = rogue-11d8 18 + con×11 -44 + minimum 40",
+    "hp": "80/14",
+    "gear": "attuned 3, weight 50.5/45",
+    "warnings": ["noisy-armor","overloaded"],
+    "attacks/warhammer/hit": "2 = str -4 + prof 5 + weapon-magic 1",
+    "attacks/warhammer/damage": "1d10-3 bludgeoning = 1d10 warhammer, -4 str, +1 weapon-magic",
+    "attacks/warhammer/crit": "20: 2d10-3",
+    "attacks/sling/hit": "1 = dex -4 + prof 5",
+    "attacks/sling/damage": "1d4-4 bludgeoning = 1d4 sling, -4 dex",
+    "attacks/sling/crit": "20: 2d4-4",
+    "attacks/dwarven-thrower/hit": "4 = str -4 + prof 5 + weapon-magic 3",
+    "attacks/dwarven-thrower/damage": "1d8-1 bludgeoning = 1d8 warhammer, -4 str, +3 weapon-magic",
+    "attacks/dwarven-thrower/crit": "20: 2d8-1",
+    "attacks/unarmed/hit": "1 = str -4 + prof 5",
+    "attacks/unarmed/damage": "-3 bludgeoning = 1 unarmed, -4 str",
+    "attacks/unarmed/crit": "20: -3",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 8, text",
+    "acts/trait:stonecunning#0": "passive; stats +5",
+    "magic/casting/rogue/dc": "8 = base 8 + prof 5 + int -5",
+    "magic/casting/rogue/attack": "0 = prof 5 + int -5",
+    "table/hp": "14/14+0",
+    "table/ac": 14,
+    "table/initiative": -4,
+    "table/passivePerception": 5,
+    "table/other intelligence": "1"
+   },
+   "shield without armor": {
+    "ac": "16 = unarmored 10 + dex 3 + shield 2 + ioun-stone-of-protection 1",
+    "gear": "attuned 3, weight 56.5/150",
+    "warnings": ["unproficient-shield"],
+    "attacks/warhammer/damage": "1d8+1 bludgeoning = 1d8 warhammer, +1 weapon-magic",
+    "attacks/warhammer/crit": "20: 2d8+1",
+    "magic/blocked/unproficient-shield": "all",
+    "rolls/disadvantage/shield": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 16,
+    "table/spells": ["rogue:mage-hand absent","rogue:ray-of-frost absent","rogue:mind-sliver absent","rogue:shocking-grasp absent","rogue:dragons-breath absent","rogue:levitate absent","rogue:acid-arrow absent","rogue:arcanists-magic-aura absent","rogue:aganazzars-scorcher absent","rogue:tashas-mind-whip absent","rogue:snilloccs-snowball-swarm absent","rogue:darkness absent"],
+    "rolls/disadvantage/scale-mail": null
+   },
+   "no armor": { "ac": "14 = unarmored 10 + dex 3 + ioun-stone-of-protection 1", "table/ac": 14, "warnings": null, "rolls": null },
+   "plate and shield": {
+    "ac": "21 = plate-armor 18 + shield 2 + ioun-stone-of-protection 1",
+    "gear": "attuned 3, weight 121.5/150",
+    "warnings": ["noisy-armor","unproficient-armor","unproficient-shield"],
+    "attacks/warhammer/damage": "1d8+1 bludgeoning = 1d8 warhammer, +1 weapon-magic",
+    "attacks/warhammer/crit": "20: 2d8+1",
+    "magic/blocked/unproficient-armor": "all",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 21,
+    "table/spells": ["rogue:mage-hand absent","rogue:ray-of-frost absent","rogue:mind-sliver absent","rogue:shocking-grasp absent","rogue:dragons-breath absent","rogue:levitate absent","rogue:acid-arrow absent","rogue:arcanists-magic-aura absent","rogue:aganazzars-scorcher absent","rogue:tashas-mind-whip absent","rogue:snilloccs-snowball-swarm absent","rogue:darkness absent"],
+    "rolls/disadvantage/scale-mail": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 6d6","card 6d6 5ft 1 96 1d6"],
+    "warhammer": ["row +1 20 +6 1d10+1 5ft 1d10+1","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +6 21 +0 +5","1d10+1 bludgeoning","card +1 8 10 9 1d10+1 1d10 1d10 1","1d10+1 bludgeoning; turn.once.feat:savage-attacker +1"],
+    "sling": ["row 20 +8 1d4+3 30/120ft 1d4+3","d20+8; inventory.sling-bullet.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +5 6d6","1d4+3 bludgeoning","card 3 4 +3 6 1d4+3 1d4 1d4","1d4+3 bludgeoning + 6d6 bludgeoning note +6 6; turn.once.sneak-attack +1","card 3 4 5 6 +3 36 30 1d4+3 6d6 +6 1d4+3 6d6","1d4+3 bludgeoning + 6d6 bludgeoning note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "cunning-action#0": ["card 20 +3","turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","d20+3; turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","card 15 20 +3 18 3"],
+    "arcane-trickster-mage-hand-legerdemain#0": ["card 3 98"],
+    "spell:acid-arrow": ["row 2 4d4 90ft 20 +7 2d4","card 1day 4d4 2d4 90ft 20 +7 +5 +2 4d4 10 4d4 2d4 5 2d4 4d4 2d4 3 1d4 2 237 4d4 4d4 2d4 2d4","d20+7","card 15 20 +7 22 +5 +2","4d4 acid note 4d4","card 3 4 12 4d4 4d4 4d4 4d4","2d4 acid note 2d4","card 3 4 6 2d4 2d4 2d4 2d4","d20+7; slotsUsed.1 +1, turn.action","slotsUsed.1 +1, concentration acid-arrow, turn.action, concentrationSlot +2","4d4 acid says 6","card 3 4 12 6 4d4 4d4 4d4","4d4 acid","card 3 4 12 4d4 4d4 4d4"],
+    "spell:aganazzars-scorcher": ["row 2 3d8 30ft 15","card 1day 3d8 3 24 30ft 5ft 15 8 5 2 3d8 13,5 3d8 3d8 1d8 158 3d8 3d8 3d8","3d8 fire note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","3d8 fire says 9 note 15; slotsUsed.1 +1, turn.action","card 6 8 18 9 3d8 15 3d8 3d8","slotsUsed.1 +1, concentration aganazzars-scorcher, turn.action, concentrationSlot +2"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-arcane-trickster-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "backgroundId": "sage",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":20,"subclassId":"arcane-trickster","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "elven-accuracy" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "sentinel" },
+    "rogue:12": {
+     "kind": "asi",
+     "abilities": { "dex": 1, "int": 1 }
+    },
+    "rogue:16": { "kind": "feat", "featId": "shadow-touched" },
+    "rogue:19": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["sleight-of-hand","deception","performance","acrobatics"],
+   "expertise": ["arcana","perception","history","performance"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "rogue-expertise-1": ["arcana","perception"],
+    "rogue-expertise-2": ["history","performance"],
+    "sage#0": ["gnomish","goblin"],
+    "feat:elven-accuracy#0": ["int"],
+    "feat:shadow-touched#0": ["wis"]
+   },
+   "spells": {
+    "rogue": ["mage-hand","sword-burst","acid-splash","booming-blade","summon-undead","thunder-step","vampiric-touch","wall-of-sand","black-tentacles","sickening-radiance","storm-sphere","summon-aberration","summon-greater-demon","vitriolic-sphere","counterspell","fireball","gaseous-form"]
+   },
+   "inventory": [{"uid":"longsword","baseId":"longsword","magicId":"dragon-slayer","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"padded-armor","baseId":"padded-armor","equipped":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true}],
+   "hp": { "current": 117, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+0 · 10 = base 8 + ioun-stone-of-strength 2",
+    "dex": "+5 · 20 = base 15 + elf 2 + asi-8 2 + asi-12 1",
+    "con": "+1 · 13",
+    "int": "+4 · 18 = base 14 + asi-12 1 + asi-19 2 + feat:elven-accuracy 1",
+    "wis": "+0 · 11 = base 10 + feat:shadow-touched 1",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 11 = dex 5 + prof 6", "int": "prof · 10 = int 4 + prof 6", "wis": "prof · 6 = wis 0 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 11 = dex 5 + prof 6",
+    "arcana": "expert · 16 = int 4 + expertise 12",
+    "deception": "prof · 7 = cha 1 + prof 6",
+    "history": "expert · 16 = int 4 + expertise 12",
+    "perception": "expert · 12 = wis 0 + expertise 12",
+    "performance": "expert · 13 = cha 1 + expertise 12",
+    "sleight-of-hand": "prof · 11 = dex 5 + prof 6"
+   },
+   "passive": "perception 22, insight 10, investigation 14",
+   "ac": "16 = padded-armor 11 + dex 5",
+   "initiative": "5 = dex 5",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "117 = rogue-20d8 97 + con×20 20",
+   "hp": "117/117",
+   "hitDice": "20d8",
+   "fight": "attacks 1, sneak 10d6",
+   "gear": "attuned 2, weight 23.5/150",
+   "dcs": { "arcane-trickster-spell-thief": 18 },
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","rogue-ability-score-improvement-4","roguish-archetype-improvement-2","blindsense","slippery-mind","rogue-ability-score-improvement-5","roguish-archetype-improvement-3","elusive","rogue-ability-score-improvement-6","stroke-of-luck","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","arcane-trickster-magical-ambush","arcane-trickster-versatile-trickster","arcane-trickster-spell-thief","steady-aim"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses"],
+   "feats": ["elven-accuracy","sentinel","shadow-touched"],
+   "profs": ["hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-acrobatics","skill-arcana","skill-deception","skill-history","skill-perception","skill-performance","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["arcana","history","perception","performance"],
+   "languages": ["common","elvish","gnomish","goblin"],
+   "warnings": ["choose:feat:shadow-touched:1","noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": { "feat:shadow-touched:invisibility": "1/1 long", "arcane-trickster-spell-thief": "1/1 long", "act:stroke-of-luck": "1/1 short" },
+   "attacks": {
+    "longsword": {
+     "hit": "7 = str 0 + prof 6 + weapon-magic 1",
+     "damage": "1d8+1 slashing = 1d8 longsword, +1 weapon-magic",
+     "crit": "20: 2d8+1",
+     "at": "reach 5, str, magical",
+     "extra": ["3d6 slashing vs-dragon"]
+    },
+    "crossbow-light": {
+     "hit": "12 = dex 5 + prof 6 + ammunition-1 1",
+     "damage": "1d8+6 piercing = 1d8 crossbow-light, +5 dex, +1 ammunition-1",
+     "crit": "20: 2d8+6",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1",
+     "riders": { "sneak-attack#0": "+ 10d6 piercing" }
+    },
+    "javelin-of-lightning": { "hit": "6 = str 0 + prof 6", "damage": "1d6 piercing", "crit": "20: 2d6", "at": "reach 5, range 30/120, str, magical" },
+    "mace-of-disruption": {
+     "hit": "6 = str 0 + prof 6",
+     "damage": "1d6 bludgeoning",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "unarmed": { "hit": "6 = str 0 + prof 6", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 10d6; stats 10d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "blindsense#0": "passive; stats 10ft; says 10ft",
+    "slippery-mind#0": "passive",
+    "elusive#0": "passive",
+    "stroke-of-luck#0": "none; act:stroke-of-luck 1; says 20 20; when miss",
+    "arcane-trickster-spellcasting#0": "passive; stats 18, +10",
+    "arcane-trickster-mage-hand-legerdemain#0": "bonus",
+    "arcane-trickster-magical-ambush#0": "passive",
+    "arcane-trickster-versatile-trickster#0": "bonus; range 5ft",
+    "arcane-trickster-spell-thief#0": "reaction; arcane-trickster-spell-thief 1; stats 18, 8h; says 8h 1",
+    "steady-aim#0": "bonus; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "feat:elven-accuracy#0": "passive; says +1 20",
+    "feat:sentinel#0": "passive; says 0",
+    "feat:sentinel#1": "reaction",
+    "feat:shadow-touched#0": "passive; says +1 20 1"
+   },
+   "blocked": { "needs-mage-hand": ["arcane-trickster-mage-hand-legerdemain#0"] },
+   "magic": {
+    "casting": {
+     "rogue": {
+      "ability": "int",
+      "dc": "18 = base 8 + prof 6 + int 4",
+      "attack": "10 = prof 6 + int 4",
+      "limits": "list wizard, cantrips 4, known 13, up to 4"
+     },
+     "owner:feat:shadow-touched": { "ability": "wis", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": {
+     "rogue": {
+      "acid-splash": "0; save dex none; 4d6 acid",
+      "booming-blade": "0; attack; 3d8 thunder + 4d8 thunder",
+      "mage-hand": "0",
+      "sword-burst": "0; save dex none; 4d6 force",
+      "counterspell": "3",
+      "fireball": "3; save dex half; 8d6 fire; slot 4: save dex half; 9d6 fire",
+      "gaseous-form": "3 concentration",
+      "summon-undead": "3 concentration",
+      "thunder-step": "3; save con half; 3d10 thunder; slot 4: save con half; 4d10 thunder",
+      "vampiric-touch": "3 concentration; attack; 3d6 necrotic; slot 4: attack; 4d6 necrotic",
+      "wall-of-sand": "3 concentration",
+      "black-tentacles": "4 concentration; save dex none; 3d6 bludgeoning",
+      "sickening-radiance": "4 concentration; save con none; 4d10 radiant",
+      "storm-sphere": "4 concentration; attack; save str none; 2d6 bludgeoning + 4d6 lightning",
+      "summon-aberration": "4 concentration",
+      "summon-greater-demon": "4 concentration; save cha other",
+      "vitriolic-sphere": "4; save dex half; 10d4 acid + later 5d4 acid"
+     },
+     "owner:feat:shadow-touched": { "invisibility (own use)": "2 always concentration; uses feat:shadow-touched:invisibility", "invisibility": "2 always concentration" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "117/117+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 22,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"acrobatics\",\"arcana\",\"deception\",\"history\",\"perception\",\"performance\",\"sleight-of-hand\"]",
+    "other intelligence": "18",
+    "attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","crossbow-light base crossbow-light","crossbow-light ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["rogue:booming-blade ability int","rogue:counterspell check 4","rogue:summon-undead attack 10","rogue:summon-undead dc 18","rogue:vampiric-touch ability int","rogue:summon-aberration attack 10","rogue:summon-aberration dc 18","rogue:storm-sphere ability int"]
+   }
+  },
+  "rests": {
+   "spent": "feat:shadow-touched:invisibility +1, arcane-trickster-spell-thief +1, act:stroke-of-luck +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/117 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/1",
+    "left": { "feat:shadow-touched:invisibility": "0/1", "arcane-trickster-spell-thief": "0/1" },
+    "ended": ["invisibility","probe"]
+   },
+   "long": {
+    "time": "240min",
+    "hp": "117/117",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 1/1",
+    "ended": ["invisibility","probe","temp"]
+   }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = elf 30 + steady-aim -30",
+    "effects": ["steady-aim 0s"],
+    "attacks/longsword/advantage": "steady-aim",
+    "attacks/crossbow-light/advantage": "steady-aim",
+    "blocked/bonus-spent": ["cunning-action#0","arcane-trickster-versatile-trickster#0","steady-aim#0"]
+   },
+   "cast concentration": {
+    "effects": ["invisibility slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "attacks/longsword/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["rogue:acid-splash","rogue:booming-blade","rogue:mage-hand","rogue:sword-burst","owner:feat:shadow-touched:invisibility","rogue:fireball","rogue:gaseous-form","rogue:summon-undead","rogue:thunder-step","rogue:vampiric-touch","rogue:wall-of-sand","rogue:black-tentacles","rogue:sickening-radiance","rogue:storm-sphere","rogue:summon-aberration","rogue:summon-greater-demon","rogue:vitriolic-sphere"],
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "table/concentration": "invisibility 2",
+    "table/effects": ["concentration invisibility power 2 600 rounds"],
+    "attacks/crossbow-light/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 0/1",
+    "magic/blocked/action-spent": ["rogue:acid-splash","rogue:booming-blade","rogue:mage-hand","rogue:sword-burst","owner:feat:shadow-touched:invisibility (own use)","owner:feat:shadow-touched:invisibility","rogue:fireball","rogue:gaseous-form","rogue:summon-undead","rogue:thunder-step","rogue:vampiric-touch","rogue:wall-of-sand"],
+    "magic/blocked/no-slot": ["rogue:black-tentacles","rogue:sickening-radiance","rogue:storm-sphere","rogue:summon-aberration","rogue:summon-greater-demon","rogue:vitriolic-sphere"],
+    "table/slots": "4/4 3/3 3/3 0/1",
+    "attacks/crossbow-light/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/crossbow-light/riders": null
+   },
+   "everything spent": {
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "resources/arcane-trickster-spell-thief": "0/1 long",
+    "resources/act:stroke-of-luck": "0/1 short",
+    "blocked/empty": ["stroke-of-luck#0","arcane-trickster-spell-thief#0"],
+    "magic/slots": "0/4 0/3 0/3 0/1",
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "magic/blocked/no-slot": ["owner:feat:shadow-touched:invisibility","rogue:counterspell","rogue:fireball","rogue:gaseous-form","rogue:summon-undead","rogue:thunder-step","rogue:vampiric-touch","rogue:wall-of-sand","rogue:black-tentacles","rogue:sickening-radiance","rogue:storm-sphere","rogue:summon-aberration","rogue:summon-greater-demon","rogue:vitriolic-sphere"],
+    "table/slots": "0/4 0/3 0/3 0/1"
+   },
+   "wounded, next turn": { "hp": "46/117", "table/hp": "46/117+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "acts/cunning-action#0": null },
+   "2": {
+    "fight": "attacks 1, sneak 1d6",
+    "hitDice": "2d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 1d6; stats 1d6; says 5ft; when hit",
+    "slots": "0/0",
+    "acts/arcane-trickster-spellcasting#0": null,
+    "acts/arcane-trickster-mage-hand-legerdemain#0": null,
+    "acts/steady-aim#0": null,
+    "spells": null
+   },
+   "3": { "hitDice": "3d8", "slots": "2/2", "spells": ["rogue 3/3 up to 1"], "acts/feat:elven-accuracy#0": null },
+   "4": {
+    "fight": "attacks 1, sneak 2d6",
+    "hitDice": "4d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 2d6; stats 2d6; says 5ft; when hit",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 12, +4",
+    "attacks/longsword/hit": "3 = str 0 + prof 2 + weapon-magic 1",
+    "acts/uncanny-dodge#0": null
+   },
+   "5": { "hitDice": "5d8", "acts/rogue-expertise-2#0": null },
+   "6": {
+    "fight": "attacks 1, sneak 3d6",
+    "hitDice": "6d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "slots": "3/3",
+    "spells": ["rogue 3/4 up to 1"],
+    "acts/rogue-evasion#0": null
+   },
+   "7": { "hitDice": "7d8", "spells": ["rogue 3/5 up to 2"] },
+   "8": {
+    "fight": "attacks 1, sneak 4d6",
+    "hitDice": "8d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 4d6; stats 4d6; says 5ft; when hit",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 13, +5",
+    "attacks/longsword/hit": "4 = str 0 + prof 3 + weapon-magic 1",
+    "acts/arcane-trickster-magical-ambush#0": null
+   },
+   "9": { "hitDice": "9d8", "slots": "4/4 2/2", "spells": ["rogue 3/6 up to 2"], "acts/feat:sentinel#0": null, "acts/feat:sentinel#1": null },
+   "10": {
+    "fight": "attacks 1, sneak 5d6",
+    "hitDice": "10d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 5d6; stats 5d6; says 5ft; when hit",
+    "spells": ["rogue 4/7 up to 2"],
+    "acts/reliable-talent#0": null
+   },
+   "11": { "hitDice": "11d8", "acts/arcane-trickster-spellcasting#0": "passive; stats 14, +6" },
+   "12": {
+    "fight": "attacks 1, sneak 6d6",
+    "hitDice": "12d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 15, +7",
+    "attacks/longsword/hit": "5 = str 0 + prof 4 + weapon-magic 1",
+    "slots": "4/4 3/3",
+    "spells": ["rogue 4/8 up to 2"],
+    "acts/arcane-trickster-versatile-trickster#0": null
+   },
+   "13": { "hitDice": "13d8", "spells": ["rogue 4/9 up to 3"], "acts/blindsense#0": null },
+   "14": {
+    "fight": "attacks 1, sneak 7d6",
+    "hitDice": "14d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 7d6; stats 7d6; says 5ft; when hit",
+    "acts/slippery-mind#0": null
+   },
+   "15": { "hitDice": "15d8", "slots": "4/4 3/3 2/2", "spells": ["rogue 4/10 up to 3"], "resources": null, "acts/feat:shadow-touched#0": null },
+   "16": {
+    "fight": "attacks 1, sneak 8d6",
+    "hitDice": "16d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 8d6; stats 8d6; says 5ft; when hit",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 16, +8",
+    "attacks/longsword/hit": "6 = str 0 + prof 5 + weapon-magic 1",
+    "dcs": null,
+    "resources/arcane-trickster-spell-thief": null,
+    "acts/arcane-trickster-spell-thief#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/elusive#0": null },
+   "18": {
+    "fight": "attacks 1, sneak 9d6",
+    "dcs/arcane-trickster-spell-thief": 17,
+    "hitDice": "18d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 9d6; stats 9d6; says 5ft; when hit",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 17, +9",
+    "acts/arcane-trickster-spell-thief#0": "reaction; arcane-trickster-spell-thief 1; stats 17, 8h; says 8h 1",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["rogue 4/11 up to 3","owner:feat:shadow-touched 0/0 up to 0"]
+   },
+   "19": {
+    "hitDice": "19d8",
+    "spells": ["rogue 4/12 up to 4","owner:feat:shadow-touched 0/0 up to 0"],
+    "resources/act:stroke-of-luck": null,
+    "acts/stroke-of-luck#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 10d6","card 10d6 5ft 1 96 1d6"],
+    "longsword": ["row 20 +7 1d8+1 5ft 1d8+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +0 +6 +1 1 3d6","1d8+1 slashing","card 6 8 +1 7 1d8+1 1d8 1d8 1","used.act:stroke-of-luck +1","card 15 20 +7 22 +0 +6 +1 3d6","1d8+1 slashing + 3d6 slashing","card 6 8 5 +1 22 7 15 1d8+1 3d6 1d8+1 3d6"],
+    "crossbow-light": ["row 20 +12 1d8+6 80/320ft +1 1d8+6","d20+12; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +6 +1 1 10d6","1d8+6 piercing","card 6 8 +6 12 1d8+6 1d8 1d8 +5 +1","used.act:stroke-of-luck +1","card 15 20 +12 27 +5 +6 +1 10d6","1d8+6 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1","card 6 8 5 +6 62 12 50 1d8+6 10d6 +10 1d8+6 10d6","1d8+6 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "cunning-action#0": ["card 20 +5","turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","d20+5; turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","card 15 20 +5 5 1","adds 5; used.act:stroke-of-luck +1","card 20 +5 25 15"],
+    "arcane-trickster-mage-hand-legerdemain#0": ["card 3 98"],
+    "arcane-trickster-versatile-trickster#0": ["row 5ft","turn.bonus"],
+    "steady-aim#0": ["card 0ft","turn.bonus, turn.once.steady-aim +1, features.steady-aim.id steady-aim, features.steady-aim.remaining +0"],
+    "arcane-trickster-spell-thief#0": ["row 18 1","used.arcane-trickster-spell-thief +1, turn.reaction; notice 1/1 0/1"],
+    "feat:sentinel#1": ["turn.reaction"],
+    "feature:arcane-trickster-spell-thief": ["row 18","card 18"],
+    "spell:thunder-step": ["row 3 3d10 90ft 18","card 1day 3d10 10ft 90ft 18 8 6 4 3d10 16,5 3d10 300ft 3d10 5ft 3 1d10 149 3d10 3d10 2/3 3/3 1/1 3d10","3d10 thunder note 3d10","card 8 10 24 3d10 3d10 3d10 3d10","card 1day 4d10 10ft 90ft 18 8 6 4 4d10 22 4d10 300ft 3d10 5ft 3 1d10 149 4d10 4d10 0/1 3/3 1/1 4d10","3d10 thunder says 12 note 18; slotsUsed.2 +1, turn.action","card 8 10 24 12 3d10 18 3d10 3d10","card 1day 4d10 10ft 90ft 18 8 6 4 4d10 22 4d10 300ft 3d10 5ft 3 1d10 149 4d10 4d10 0/1 3/3 1/1","slotsUsed.2 +1, concentration thunder-step, turn.action, concentrationSlot +3","4d10 thunder note 4d10","card 8 10 32 4d10 4d10 4d10 4d10","4d10 thunder says 16 note 18; slotsUsed.3 +1, turn.action","card 8 10 32 16 4d10 18 4d10 4d10","slotsUsed.3 +1, concentration thunder-step, turn.action, concentrationSlot +4"],
+    "spell:vampiric-touch": ["row 3 3d6 20 +10","card 1day 3d6 20 +10 1min +6 +4 3d6 10,5 3d6 3d6 4 1d6 3 267 3d6 3d6 2/3 3/3 1/1","d20+10","card 15 20 +10 25 +6 +4 1","3d6 necrotic note 3d6","card 5 6 15 3d6 3d6 3d6 3d6","card 1day 4d6 20 +10 1min +6 +4 4d6 14 4d6 3d6 4 1d6 3 267 4d6 4d6 0/1 3/3 1/1","d20+10; slotsUsed.2 +1, concentration vampiric-touch, concentrationSlot +3, turn.action, effects.vampiric-touch.id vampiric-touch, effects.vampiric-touch.slot +3, effects.vampiric-touch.remaining +60, effects.vampiric-touch.concentration, effects.vampiric-touch.target self","card 1day 4d6 20 +10 1min +6 +4 4d6 14 4d6 95% 13,3 3d6 4 1d6 3 267 4d6 4d6 0/1 3/3 1/1","slotsUsed.2 +1, concentration vampiric-touch, concentrationSlot +3, turn.action","3d6 necrotic","card 5 6 15 3d6 3d6 3d6","4d6 necrotic note 4d6","card 5 6 20 4d6 4d6 4d6 4d6","d20+10; slotsUsed.3 +1, concentration vampiric-touch, concentrationSlot +4, turn.action, effects.vampiric-touch.id vampiric-touch, effects.vampiric-touch.slot +4, effects.vampiric-touch.remaining +60, effects.vampiric-touch.concentration, effects.vampiric-touch.target self","4d6 necrotic","card 5 6 20 4d6 4d6 4d6","slotsUsed.3 +1, concentration vampiric-touch, concentrationSlot +4, turn.action","used.act:stroke-of-luck +1","card 15 20 +10 25 +6 +4"],
+    "spell:wall-of-sand": ["row 3 90ft","card 1day 90ft 10min 30ft 10 10ft 3ft 158 2/3 3/3 1/1","card 1day 90ft 10min 30ft 10 10ft 3ft 158 0/1 3/3 1/1","slotsUsed.2 +1, concentration wall-of-sand, concentrationSlot +3, turn.action, effects.wall-of-sand.id wall-of-sand, effects.wall-of-sand.slot +3, effects.wall-of-sand.remaining +600, effects.wall-of-sand.concentration, effects.wall-of-sand.target other","slotsUsed.2 +1, concentration wall-of-sand, concentrationSlot +3, turn.action","slotsUsed.3 +1, concentration wall-of-sand, concentrationSlot +4, turn.action, effects.wall-of-sand.id wall-of-sand, effects.wall-of-sand.slot +4, effects.wall-of-sand.remaining +600, effects.wall-of-sand.concentration, effects.wall-of-sand.target other","slotsUsed.3 +1, concentration wall-of-sand, concentrationSlot +4, turn.action"]
+   },
+   "steady aim": { "screen": ["no turn.bonus","row 0","card 30 -30 0"], "feature:steady-aim": ["row 0ft","card 0ft 0"] },
+   "wounded, next turn": { "screen": ["row 46 117 46/117"] },
+   "critical hit": {
+    "longsword": ["row 20 +7 1d8+1 5ft 1d8+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +7 27 +0 +6 +1 6d6","2d8+1 slashing crit","card 8 +1 17 2d8+1 2d8 2d8 2 16 1","2d8+1 slashing + 6d6 slashing crit","card 8 6 +1 53 17 36 2d8+1 6d6 2d8+1 6d6"]
+   },
+   "last hit points": {
+    "hits": ["card 117","card 0","hp.current +115","card 117 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 117 2 0 3","hp.current +3","card 117 2 5","hp.temp +3, vitals.tempSeconds +180","card 117 0 3 2","card 2 0","hp.current -3","card 117 114 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5 1","card 1 0/1 20 96"] }
+  }
+ }
+}

@@ -1,24 +1,22 @@
-import type { MechanicRowProps } from "../library/Mechanics";
-import { visibleFacts, type FactList } from "../library/model";
-import { Button, IconButton } from "../library/Button";
+import { type MechanicRowProps, ApplyButton, MechanicCard, MechanicPrice, MechanicRow, type Price } from "@garizs/dnd-ui/Mechanics";
+import { visibleFacts, type FactList } from "@garizs/dnd-ui/model";
+import { Button, IconButton } from "@garizs/dnd-ui/Button";
 import { create } from "zustand";
 import { useId, useState } from "react";
-import { HelpTrigger } from "../library/Help";
-import { SystemSymbol } from "../library/SystemSymbol";
+import { HelpTrigger } from "@garizs/dnd-ui/Help";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
 import { catalogFor } from "../../data/personal";
 import { abilityShort, type SpellcastingInfo } from "../../rules/derive";
-import { computeSpell } from "../../rules/spellcalc";
 import { numeral } from "../../rules/spellPlan";
 import type { ListedSpell } from "../../rules/listedSpells";
 import { listedSpells } from "../../rules/listedSpells";
 import { formatMod } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
-import { PassiveScore } from "../library/StatScore";
-import { CalcEquation } from "../library/Dice";
-import { SlotPrice } from "../Cost";
-import { ApplyButton, MechanicCard, MechanicPrice, MechanicRow, type Price } from "../library/Mechanics";
-import { spellMechanics } from "./spellMechanics";
+import { PassiveScore } from "@garizs/dnd-ui/StatScore";
+import { CalcEquation } from "@garizs/dnd-ui/Dice";
+import { SlotPrice } from "@garizs/dnd-ui/Cost";
+import { spellSummary } from "./spellMechanics";
 import { ResourceHistory } from "../Resources";
 import { rollCheck } from "../roll";
 import type { Hero } from "./SpellView";
@@ -28,30 +26,16 @@ export const casterLabel = (k:SpellcastingInfo) => k.className + " · " + abilit
 export const differentCastingStats = (casters:SpellcastingInfo[]) => casters.some(caster =>
   caster.attack.value !== casters[0].attack.value || caster.dc.value !== casters[0].dc.value);
 
-// Short cues for the battle list. The full trigger remains in the spell card.
-const triggers: Partial<Record<string, string[]>> = {
-  "hellish-rebuke":["Получен урон"],
-  shield:["Попадание по вам", "или «Волшебная стрела»"],
-  counterspell:["Видите, как накладывают заклинание"],
-  "feather-fall":["Падаете вы или другое существо"],
-  "absorb-elements":["Получен урон кислотой, холодом, огнём, электричеством или звуком"],
-  "soul-cage":["На ваших глазах умирает гуманоид"],
-};
-
-export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source, hideInfo, reason }: Hero & {
+export function SpellRow({ sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source, hideInfo, reason }: Hero & {
   l: ListedSpell; onTap: () => void; onInfo: () => void; control?: MechanicRowProps["control"]; price?: Price | null;
   combat?: boolean; status?: FactList; source?: string; muted?: boolean; label?: string;
   hideInfo?: boolean; reason?: string|null;
 }) {
   const s = l.spell;
-  const r = computeSpell(s, c, sheet, { classId: l.classId, slot: l.fixedSlot });
-  const { effects, detail, meta } = spellMechanics(r, combat ? "row" : "book");
-  const cue = combat && triggers[s.id];
-  // Shield's trigger already names the caster. Use that space for both triggers.
-  const facts = cue && s.id === "shield" ? detail.filter(f=>typeof f !== "object" || f.kind !== "range") : detail;
+  const { effects, detail, meta } = spellSummary(s, sheet, l.classId);
   return <MechanicRow kind="spell" art={"spell:" + s.id} title={s.name} label={label} muted={muted}
     whenUnavailable={combat && !hideInfo ? "preview" : "read"}
-    source={source} effects={effects} detail={cue ? [...facts,...cue] : facts}
+    source={source} effects={effects} detail={detail}
     meta={[...meta,...visibleFacts(typeof status === "string" ? {kind:"note",text:status} : status)]}
     price={price} control={control} onTap={onTap} onInfo={onInfo} hideInfo={hideInfo ?? (!combat && price != null)} reason={reason} />;
 }
@@ -112,7 +96,7 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
   const [open, show] = useState(false);
   const bridge = useTable();
   const pact = sheet.pact;
-  const extra = bridge?.Spell ? [] : c.resourceEffects?.createdSlots ?? [];
+  const extra = bridge?.seated ? [] : c.resourceEffects?.createdSlots ?? [];
   const ordinary = sheet.slots.map((max, i) => max - (extra[i] ?? 0));
   const conventional = sheet.casting.filter(k => k.list && !k.pact);
   const entries = conventional.map(k => {
@@ -158,7 +142,7 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
       <p>Ручной учёт без наложения заклинания.</p>
       {ordinary.map((n, i) => n > 0 && control(i, c.slotsUsed[i] ?? 0, n, i + 1))}
       {pact && control(-1, c.pactUsed, pact.count, pact.level)}
-      <p className="faint"><SystemSymbol id="system:moon" size={15}/> {sheet.slots.some(Boolean) && "Продолжительный отдых восстанавливает обычные ячейки."}
+      <p className="faint"><SystemSymbol id="system:moon" size={15}/> {sheet.slots.some(Boolean) && "Долгий отдых восстанавливает обычные ячейки."}
         {c.resourceEffects?.createdSlots?.some(Boolean) && " Созданные пропадают."}
         {sheet.pact && " Договор восстанавливается и после короткого отдыха."}</p>
       <ResourceHistory c={c} id="slots" />

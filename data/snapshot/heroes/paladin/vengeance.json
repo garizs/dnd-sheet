@@ -1,0 +1,1043 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-vengeance-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tabaxi",
+   "backgroundId": "hermit",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "classes": [{"classId":"paladin","level":5,"subclassId":"vengeance","hpRolls":[]}],
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "actor" }
+   },
+   "skills": ["persuasion","athletics"],
+   "choices": {
+    "paladin-fighting-style": ["fighting-style-blessed-warrior"],
+    "tabaxi-language#0": ["common"],
+    "hermit#0": ["deep-speech"],
+    "fighting-style-blessed-warrior": ["sacred-flame","spare-the-dying"]
+   },
+   "spells": { "paladin": ["wrathful-smite","aid","branding-smite","find-steed","gentle-repose"] },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-2","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-3","equipped":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true}],
+   "hp": { "current": 39, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+6 · 23 = base 15 + belt-of-giant-strength-hill 6 + belt-of-giant-strength-stone 2",
+    "dex": "+1 · 12 = base 10 + tabaxi 2",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+3 · 16 = base 14 + tabaxi 1 + feat:actor 1"
+   },
+   "saves": { "wis": "prof · 4 = wis 1 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "skills": {
+    "athletics": "prof · 9 = str 6 + prof 3",
+    "medicine": "prof · 4 = wis 1 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "persuasion": "prof · 6 = cha 3 + prof 3",
+    "religion": "prof · 2 = int -1 + prof 3",
+    "stealth": "prof · 4 = dex 1 + prof 3"
+   },
+   "passive": "perception 14, insight 11, investigation 9",
+   "ac": "21 = armor-3 18 + armor-magic 3",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tabaxi 30",
+   "walk": 30,
+   "otherSpeeds": "climb 20",
+   "hpMax": "39 = paladin-5d10 34 + con×5 5",
+   "hp": "39/39",
+   "hitDice": "5d10",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 86/345",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-blessed-warrior","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","vengeance-abjure-enemy","vengeance-vow-of-enmity"],
+   "traits": ["darkvision","feline-agility","cats-claws","cats-talent","tabaxi-language"],
+   "feats": ["actor"],
+   "profs": ["all-armor","herbalism-kit","martial-weapons","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-medicine","skill-perception","skill-persuasion","skill-religion","skill-stealth"],
+   "languages": ["common","deep-speech"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity-paladin": "1/1 short", "divine-sense": "4/4 long", "lay-on-hands": "25/25 long" },
+   "attacks": {
+    "pike": {
+     "hit": "11 = str 6 + prof 3 + weapon-magic 2",
+     "damage": "1d10+8 piercing = 1d10 pike, +6 str, +2 weapon-magic",
+     "crit": "20: 2d10+8",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "longbow": {
+     "hit": "7 = dex 1 + prof 3 + ammunition-3 3",
+     "damage": "1d8+4 piercing = 1d8 longbow, +1 dex, +3 ammunition-3",
+     "crit": "20: 2d8+4",
+     "at": "range 150/600, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "9 = str 6 + prof 3", "damage": "7 bludgeoning = 1 unarmed, +6 str", "crit": "20: 7", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 25; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-blessed-warrior#0": "passive",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 14",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "vengeance-abjure-enemy#0": "action; channel-divinity-paladin 1; wis 14; range 60ft; for 1min; stats 14",
+    "vengeance-vow-of-enmity#0": "bonus; channel-divinity-paladin 1; range 10ft; for 1min; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:feline-agility#0": "none; says 0ft; when free",
+    "trait:cats-claws#0": "passive; stats 20ft, 1d4+6",
+    "trait:cats-talent#0": "passive",
+    "trait:tabaxi-language#0": "passive",
+    "feat:actor#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "14 = base 8 + prof 3 + cha 3",
+      "attack": "6 = prof 3 + cha 3",
+      "limits": "cantrips 0, prepared 5 = cha 3 + half-class-level 2, up to 2"
+     }
+    },
+    "slots": "4/4 2/2",
+    "spells": {
+     "paladin": {
+      "sacred-flame": "0 always; save dex none; 2d8 radiant",
+      "spare-the-dying": "0 always",
+      "bane": "1 always concentration; save cha none",
+      "hunters-mark": "1 always concentration; rider 1d6",
+      "wrathful-smite": "1 concentration; save wis none; rider 1d6 psychic",
+      "aid": "2; hpmax 5",
+      "branding-smite": "2 concentration; rider 2d6 radiant",
+      "find-steed": "2",
+      "gentle-repose": "2 ritual",
+      "hold-person": "2 always concentration; save wis none",
+      "misty-step": "2 always"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "39/39+0",
+    "ac": 21,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 14,
+    "travel": "walk 30, climb 20",
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +25, slot-1 +4, slot-2 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/39 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/2",
+    "left": { "divine-sense": "0/4", "lay-on-hands": "0/25" },
+    "ended": ["bane","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "39/39",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d10",
+    "slots": "4/4 2/2",
+    "ended": ["bane","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "vow of enmity": {
+    "effects": ["vengeance-vow-of-enmity 60s"],
+    "attacks/pike/advantage": "vow-of-enmity",
+    "attacks/longbow/advantage": "vow-of-enmity",
+    "table/labels": ["1"]
+   },
+   "cast concentration": {
+    "effects": ["bane slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/pike/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 2/2",
+    "magic/blocked/action-spent": ["every action","paladin:find-steed"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 2/2",
+    "table/concentration": "bane 1",
+    "table/effects": ["concentration bane power 1 10 rounds"],
+    "attacks/pike/payment": null,
+    "attacks/pike/riders": null,
+    "attacks/longbow/payment": null
+   },
+   "cast highest": {
+    "blocked/bonus-spent": ["vengeance-vow-of-enmity#0"],
+    "magic/slots": "4/4 1/2",
+    "magic/blocked/bonus-spell-cast": ["paladin:bane","paladin:aid","paladin:find-steed","paladin:gentle-repose","paladin:hold-person"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "table/slots": "4/4 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/pike/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","paladin:find-steed"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "pike": ["row +2 20 +11 1d10+8 10ft 1d10+8","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +11 26 +6 +3 1 2","card +2 15 20 +11 26 +6 +3 1 2 4","1d10+8 piercing","card +2 8 10 +8 16 1d10+8 1d10 1d10 +6"],
+    "vengeance-abjure-enemy#0": ["row 14 60ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "vengeance-vow-of-enmity#0": ["row 10ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.bonus, features.vengeance-vow-of-enmity.id vengeance-vow-of-enmity, features.vengeance-vow-of-enmity.remaining +60, profiles.paladin.enemy A, profiles.paladin.targetSelected"],
+    "trait:feline-agility#0": ["card 0ft 115"]
+   },
+   "wrathful smite": {
+    "pike": ["row +2 20 +11 1d10+8 10ft 1d10+8","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +11 26 +6 +3 1 2","card +2 15 20 +11 26 +6 +3 1 2 4","1d10+8 piercing + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card +2 8 10 5 6 +8 21 16 1d10+8 1d6 1d10+8 1d6 14","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 14","card +2 8 10 5 6 +8 21 16 1d10+8 1d6 1d10+8 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 14","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 14"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-vengeance-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "backgroundId": "inheritor",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "classes": [{"classId":"paladin","level":11,"subclassId":"vengeance","hpRolls":[1,6,1,6,1,6,1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "flames-of-phlegethos" },
+    "paladin:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["insight","intimidation"],
+   "choices": {
+    "optional:paladin": ["paladin-harness-divine-power","paladin-martial-versatility"],
+    "paladin-fighting-style": ["fighting-style-blind-fighting"],
+    "inheritor#0": ["arcana"],
+    "inheritor#1": ["drum"],
+    "inheritor#2": ["draconic"],
+    "feat:flames-of-phlegethos#0": ["int"]
+   },
+   "spells": {
+    "paladin": ["aura-of-vitality","blinding-smite","create-food-and-water","crusaders-mantle","daylight","dispel-magic","elemental-weapon","magic-circle"]
+   },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"holy-avenger","equipped":true,"attuned":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"ring-mail","baseId":"ring-mail","equipped":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true,"attuned":true},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true}],
+   "hp": { "current": 56, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+9 · 29 = base 15 + asi-8 2 + belt-of-giant-strength-storm 12",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "+0 · 10 = base 8 + tiefling 1 + feat:flames-of-phlegethos 1",
+    "wis": "+1 · 12",
+    "cha": "+3 · 16 = base 14 + tiefling 2"
+   },
+   "saves": {
+    "str": "12 = str 9 + aura-of-protection 3",
+    "dex": "3 = dex 0 + aura-of-protection 3",
+    "con": "4 = con 1 + aura-of-protection 3",
+    "int": "3 = int 0 + aura-of-protection 3",
+    "wis": "prof · 8 = wis 1 + prof 4 + aura-of-protection 3",
+    "cha": "prof · 10 = cha 3 + prof 4 + aura-of-protection 3"
+   },
+   "skills": {
+    "arcana": "prof · 4 = int 0 + prof 4",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "intimidation": "prof · 7 = cha 3 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 11, insight 15, investigation 10",
+   "ac": "14 = ring-mail 14",
+   "initiative": "0 = dex 0",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "56 = paladin-11d10 45 + con×11 11",
+   "hp": "56/56",
+   "hitDice": "11d10",
+   "guard": { "resist": ["fire"] },
+   "senses": "blindsight 10",
+   "fight": "attacks 2",
+   "gear": "attuned 3, weight 43.4/435",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-blind-fighting","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","aura-of-protection","sacred-oath-improvement-1","paladin-ability-score-improvement-2","aura-of-courage","improved-divine-smite","vengeance-abjure-enemy","vengeance-vow-of-enmity","vengeance-relentless-avenger","paladin-harness-divine-power","paladin-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","infernal-legacy"],
+   "feats": ["flames-of-phlegethos"],
+   "profs": ["all-armor","drum","martial-weapons","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-arcana","skill-insight","skill-intimidation","skill-survival"],
+   "languages": ["common","draconic","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity-paladin": "1/1 short",
+    "divine-sense": "4/4 long",
+    "lay-on-hands": "55/55 long",
+    "infernal-hellish-rebuke": "1/1 long",
+    "infernal-darkness": "1/1 long",
+    "paladin-harness-divine-power": "2/2 long"
+   },
+   "attacks": {
+    "rapier": {
+     "hit": "16 = str 9 + prof 4 + weapon-magic 3",
+     "damage": "1d8+12 piercing = 1d8 rapier, +9 str, +3 weapon-magic",
+     "crit": "20: 2d8+12 + 2d8",
+     "at": "reach 5, str, magical",
+     "always": ["1d8 radiant"],
+     "extra": ["2d10 radiant vs-fiend-undead","1d8 radiant every-hit"],
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "blowgun": { "hit": "4 = dex 0 + prof 4", "damage": "1 piercing", "crit": "20: 1", "at": "range 25/100, dex, blowgun-needle 20", "payment": "attack-1-of-2" },
+    "unarmed": { "hit": "13 = str 9 + prof 4", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 55; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 15",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "aura-of-protection#0": "passive; area 10ft; stats +3; says +1",
+    "aura-of-courage#0": "passive; area 10ft",
+    "improved-divine-smite#0": "passive; stats 1d8; says 1d8",
+    "vengeance-abjure-enemy#0": "action; channel-divinity-paladin 1; wis 15; range 60ft; for 1min; stats 15",
+    "vengeance-vow-of-enmity#0": "bonus; channel-divinity-paladin 1; range 10ft; for 1min; says 0",
+    "vengeance-relentless-avenger#0": "none; when hit",
+    "paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 2; says 2; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "paladin-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:infernal-legacy#0": "passive; says 3 2 5",
+    "feat:flames-of-phlegethos#0": "passive; says +1 20",
+    "feat:flames-of-phlegethos#1": "none; damage 1d4 fire; for special; stats 1d4; says 30ft 30ft 5ft; when spell"
+   },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "15 = base 8 + prof 4 + cha 3",
+      "attack": "7 = prof 4 + cha 3",
+      "limits": "cantrips 0, prepared 8 = cha 3 + half-class-level 5, up to 3"
+     },
+     "race": { "ability": "cha", "dc": "15 = base 8 + prof 4 + cha 3", "attack": "7 = prof 4 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3",
+    "spells": {
+     "race": {
+      "thaumaturgy": "0 always",
+      "hellish-rebuke (own use)": "1 always; slot 2; uses infernal-hellish-rebuke; save dex half; 3d10 fire",
+      "darkness (own use)": "2 always concentration; uses infernal-darkness"
+     },
+     "paladin": {
+      "bane": "1 always concentration; save cha none",
+      "hunters-mark": "1 always concentration; rider 1d6",
+      "hold-person": "2 always concentration; save wis none",
+      "misty-step": "2 always",
+      "aura-of-vitality": "3 concentration; heal 2d6",
+      "blinding-smite": "3 concentration; save con none; rider 3d8 radiant",
+      "create-food-and-water": "3",
+      "crusaders-mantle": "3 concentration; rider 1d4 radiant",
+      "daylight": "3",
+      "dispel-magic": "3",
+      "elemental-weapon": "3 concentration; rider 1d4",
+      "haste": "3 always concentration",
+      "magic-circle": "3; save cha other",
+      "protection-from-energy": "3 always concentration"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "56/56+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["rapier marks [\"enhanced\"]","rapier base rapier","rapier ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["paladin:dispel-magic check 3"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +55, infernal-hellish-rebuke +1, infernal-darkness +1, paladin-harness-divine-power +2, slot-1 +4, slot-2 +3, slot-3 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/56 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/3 0/3",
+    "left": {
+     "divine-sense": "0/4",
+     "lay-on-hands": "0/55",
+     "infernal-hellish-rebuke": "0/1",
+     "infernal-darkness": "0/1",
+     "paladin-harness-divine-power": "0/2"
+    },
+    "ended": ["bane","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "56/56",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d10",
+    "slots": "4/4 3/3 3/3",
+    "ended": ["bane","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "vow of enmity": {
+    "effects": ["vengeance-vow-of-enmity 60s"],
+    "attacks/rapier/advantage": "vow-of-enmity",
+    "attacks/blowgun/advantage": "vow-of-enmity",
+    "table/labels": ["1"]
+   },
+   "cast concentration": {
+    "effects": ["bane slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3",
+    "magic/blocked/action-spent": ["every action","paladin:magic-circle"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3",
+    "table/concentration": "bane 1",
+    "table/effects": ["concentration bane power 1 10 rounds"],
+    "attacks/rapier/payment": null,
+    "attacks/rapier/riders": null,
+    "attacks/blowgun/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3",
+    "magic/blocked/action-spent": ["every action","paladin:magic-circle"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 2/3",
+    "attacks/rapier/payment": null,
+    "attacks/rapier/riders": null,
+    "attacks/blowgun/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/rapier/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","paladin:magic-circle"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "rapier": ["row 20 +16 1d8+12 1d8 5ft 1d8+12 1d8","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +16 31 +9 +4 +3 1 2 2d10","card 15 20 +16 31 +9 +4 +3 1 2 4 3 2d10","1d8+12 piercing + 1d8 radiant","card 6 8 +12 24 18 1d8+12 1d8 1d8+12 1d8","1d8+12 piercing + 1d8 radiant + 2d10 radiant","card 6 8 10 +12 40 18 16 1d8+12 1d8 2d10 1d8+12 1d8 2d10"],
+    "vengeance-abjure-enemy#0": ["row 15 60ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "vengeance-vow-of-enmity#0": ["row 10ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.bonus, features.vengeance-vow-of-enmity.id vengeance-vow-of-enmity, features.vengeance-vow-of-enmity.remaining +60, profiles.paladin.enemy A, profiles.paladin.targetSelected"],
+    "feat:flames-of-phlegethos#1": ["row 1d4","1d4 fire","card 3 4 1d4 1d4 1d4"]
+   },
+   "wrathful smite": {
+    "rapier": ["row 20 +16 1d8+12 1d8 5ft 1d8+12 1d8","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +16 31 +9 +4 +3 1 2 2d10","card 15 20 +16 31 +9 +4 +3 1 2 4 3 2d10","1d8+12 piercing + 1d8 radiant + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card 6 8 5 +12 29 18 1d8+12 1d8 1d6 1d8+12 1d8 1d6 15","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 15","card 6 8 5 +12 29 18 1d8+12 1d8 1d6 1d8+12 1d8 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 15","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 15","1d8+12 piercing + 1d8 radiant + 2d10 radiant + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card 6 8 10 5 +12 45 18 16 1d8+12 1d8 2d10 1d6 1d8+12 1d8 2d10 1d6 15","card 6 8 10 5 +12 45 18 16 1d8+12 1d8 2d10 1d6 1d8+12 1d8 2d10 1d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-vengeance-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "baalzebul-tiefling",
+   "backgroundId": "knight-of-the-order",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "classes": [{"classId":"paladin","level":20,"subclassId":"vengeance","hpRolls":[]}],
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "infernal-constitution" },
+    "paladin:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "paladin:12": { "kind": "feat", "featId": "alert" },
+    "paladin:16": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "paladin:19": { "kind": "feat", "featId": "artificer-initiate" }
+   },
+   "skills": ["medicine","religion"],
+   "choices": {
+    "paladin-fighting-style": ["fighting-style-defense"],
+    "knight-of-the-order#0": ["arcana"],
+    "knight-of-the-order#1": ["dulcimer"],
+    "knight-of-the-order#2": ["dwarvish"],
+    "feat:artificer-initiate#0": ["potters-tools"]
+   },
+   "spells": {
+    "paladin": ["circle-of-power","destructive-wave","find-greater-steed","staggering-smite","banishing-smite","dispel-evil-and-good","geas","holy-weapon","raise-dead","summon-celestial","aura-of-life","aura-of-purity","death-ward"]
+   },
+   "inventory": [{"uid":"trident","baseId":"trident","magicId":"weapon-3","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-1"},{"uid":"dagger-of-venom","magicId":"dagger-of-venom","equipped":true},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black","equipped":true,"attuned":true}],
+   "hp": { "current": 164, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "dex": "+0 · 10",
+    "con": "+2 · 14 = base 13 + feat:infernal-constitution 1",
+    "int": "-1 · 9 = base 8 + baalzebul-tiefling 1",
+    "wis": "+1 · 12",
+    "cha": "+3 · 16 = base 14 + baalzebul-tiefling 2"
+   },
+   "saves": {
+    "str": "7 = str 4 + aura-of-protection 3",
+    "dex": "3 = dex 0 + aura-of-protection 3",
+    "con": "5 = con 2 + aura-of-protection 3",
+    "int": "2 = int -1 + aura-of-protection 3",
+    "wis": "prof · 10 = wis 1 + prof 6 + aura-of-protection 3",
+    "cha": "prof · 12 = cha 3 + prof 6 + aura-of-protection 3"
+   },
+   "skills": {
+    "arcana": "prof · 5 = int -1 + prof 6",
+    "medicine": "prof · 7 = wis 1 + prof 6",
+    "persuasion": "prof · 9 = cha 3 + prof 6",
+    "religion": "prof · 5 = int -1 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "16 = dragon-scale-mail-black 14 + armor-magic 1 + style-defense 1",
+   "initiative": "5 = dex 0 + feat:alert 5",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "164 = paladin-20d10 124 + con×20 40",
+   "hp": "164/164",
+   "hitDice": "20d10",
+   "guard": { "resist": ["cold","fire","poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 164.5/285",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-defense","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","aura-of-protection","sacred-oath-improvement-1","paladin-ability-score-improvement-2","aura-of-courage","improved-divine-smite","paladin-ability-score-improvement-3","cleansing-touch","sacred-oath-improvement-2","paladin-ability-score-improvement-4","aura-improvements","paladin-ability-score-improvement-5","sacred-oath-improvement-3","vengeance-abjure-enemy","vengeance-vow-of-enmity","vengeance-relentless-avenger","vengeance-soul-of-vengeance","vengeance-avenging-angel"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-maladomini"],
+   "feats": ["infernal-constitution","alert","artificer-initiate"],
+   "profs": ["all-armor","dulcimer","martial-weapons","potters-tools","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-arcana","skill-medicine","skill-persuasion","skill-religion"],
+   "languages": ["common","dwarvish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity-paladin": "1/1 short",
+    "divine-sense": "4/4 long",
+    "lay-on-hands": "100/100 long",
+    "legacy-of-maladomini:ray-of-sickness": "1/1 long",
+    "legacy-of-maladomini:crown-of-madness": "1/1 long",
+    "vengeance-avenging-angel": "1/1 long",
+    "act:cleansing-touch": "3/3 long"
+   },
+   "attacks": {
+    "trident": {
+     "hit": "13 = str 4 + prof 6 + weapon-magic 3",
+     "damage": "1d6+7 piercing = 1d6 trident, +4 str, +3 weapon-magic",
+     "crit": "20: 2d6+7 + 2d8",
+     "at": "reach 5, range 20/60, str, magical",
+     "always": ["1d8 radiant"],
+     "extra": ["1d8 radiant every-hit"],
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "crossbow-hand": {
+     "hit": "7 = dex 0 + prof 6 + ammunition-1 1",
+     "damage": "1d6+1 piercing = 1d6 crossbow-hand, +1 ammunition-1",
+     "crit": "20: 2d6+1",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "dagger-of-venom": {
+     "hit": "11 = str 4 + prof 6 + weapon-magic 1",
+     "damage": "1d4+5 piercing = 1d4 dagger, +4 str, +1 weapon-magic",
+     "crit": "20: 2d4+5 + 2d8",
+     "at": "reach 5, range 20/60, str, magical",
+     "always": ["1d8 radiant"],
+     "extra": ["1d8 radiant every-hit"]
+    },
+    "unarmed": { "hit": "10 = str 4 + prof 6", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 100; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-defense#0": "passive; stats +1; says +1",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 17",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "aura-of-protection#0": "passive; area 30ft; stats +3; says +1",
+    "aura-of-courage#0": "passive; area 30ft",
+    "improved-divine-smite#0": "passive; stats 1d8; says 1d8",
+    "cleansing-touch#0": "action; act:cleansing-touch 1; range special; price act:cleansing-touch",
+    "aura-improvements#0": "passive; stats 30ft; says 30ft",
+    "vengeance-abjure-enemy#0": "action; channel-divinity-paladin 1; wis 17; range 60ft; for 1min; stats 17",
+    "vengeance-vow-of-enmity#0": "bonus; channel-divinity-paladin 1; range 10ft; for 1min; says 0",
+    "vengeance-relentless-avenger#0": "none; when hit",
+    "vengeance-soul-of-vengeance#0": "reaction",
+    "vengeance-avenging-angel#0": "action; vengeance-avenging-angel 1; for 1h; stats 60ft, 30ft; says 1min",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-maladomini#0": "passive; says 3 2 5",
+    "feat:infernal-constitution#0": "passive; says +1 20",
+    "feat:alert#0": "passive; stats +5",
+    "feat:artificer-initiate#0": "passive; says 1"
+   },
+   "blocked": { "needs-vow": ["vengeance-soul-of-vengeance#0"] },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "17 = base 8 + prof 6 + cha 3",
+      "attack": "9 = prof 6 + cha 3",
+      "limits": "cantrips 0, prepared 13 = cha 3 + half-class-level 10, up to 5"
+     },
+     "owner:legacy-of-maladomini": { "ability": "cha", "dc": "17 = base 8 + prof 6 + cha 3", "attack": "9 = prof 6 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": {
+     "owner:legacy-of-maladomini": {
+      "thaumaturgy": "0 always",
+      "ray-of-sickness (own use)": "1 always; uses legacy-of-maladomini:ray-of-sickness; attack; save con other; 2d8 poison",
+      "crown-of-madness (own use)": "2 always concentration; uses legacy-of-maladomini:crown-of-madness; save wis none"
+     },
+     "paladin": {
+      "bane": "1 always concentration; save cha none",
+      "hunters-mark": "1 always concentration; rider 1d6",
+      "hold-person": "2 always concentration; save wis none",
+      "misty-step": "2 always",
+      "haste": "3 always concentration",
+      "protection-from-energy": "3 always concentration",
+      "aura-of-life": "4 concentration; heal 1",
+      "aura-of-purity": "4 concentration",
+      "banishment": "4 always concentration; save cha none",
+      "death-ward": "4",
+      "dimension-door": "4 always; later 4d6 force",
+      "find-greater-steed": "4",
+      "staggering-smite": "4 concentration; save wis none; rider 4d6 psychic",
+      "banishing-smite": "5 concentration; rider 5d10 force",
+      "circle-of-power": "5 concentration",
+      "destructive-wave": "5; save con half; 5d6 thunder + 5d6",
+      "dispel-evil-and-good": "5 concentration; save cha other",
+      "geas": "5; save wis none; 5d10 psychic",
+      "hold-monster": "5 always concentration; save wis none",
+      "holy-weapon": "5 concentration; save con half; rider 2d8 radiant + later 4d8 radiant",
+      "raise-dead": "5",
+      "scrying": "5 always concentration; save wis none",
+      "summon-celestial": "5 concentration"
+     }
+    },
+    "blocked": { "needs-choice": ["paladin:destructive-wave"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "164/164+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 11,
+    "resistances": ["fire","cold","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "attacks": ["trident marks [\"enhanced\"]","trident base trident","trident ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:legacy-of-maladomini:ray-of-sickness ability cha","paladin:summon-celestial attack 9","paladin:dispel-evil-and-good attack 9"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +100, legacy-of-maladomini:ray-of-sickness +1, legacy-of-maladomini:crown-of-madness +1, vengeance-avenging-angel +1, act:cleansing-touch +3, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/164 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3 0/3 0/3 0/2",
+    "left": {
+     "divine-sense": "0/4",
+     "lay-on-hands": "0/100",
+     "legacy-of-maladomini:ray-of-sickness": "0/1",
+     "legacy-of-maladomini:crown-of-madness": "0/1",
+     "vengeance-avenging-angel": "0/1",
+     "act:cleansing-touch": "0/3"
+    },
+    "ended": ["bane","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "164/164",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "ended": ["bane","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "vow of enmity": {
+    "effects": ["vengeance-vow-of-enmity 60s"],
+    "attacks/trident/advantage": "vow-of-enmity",
+    "attacks/crossbow-hand/advantage": "vow-of-enmity",
+    "blocked/at-attack": ["vengeance-soul-of-vengeance#0"],
+    "table/labels": ["1"],
+    "blocked/needs-vow": null
+   },
+   "vengeance-avenging-angel": { "otherSpeeds": "fly 60", "effects": ["vengeance-avenging-angel 60s"], "table/effects": ["vengeance-avenging-angel 10 rounds"] },
+   "cast concentration": {
+    "effects": ["bane slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/trident/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2",
+    "magic/blocked/action-spent": ["owner:legacy-of-maladomini:thaumaturgy","paladin:bane","owner:legacy-of-maladomini:ray-of-sickness (own use)","owner:legacy-of-maladomini:crown-of-madness (own use)","paladin:hold-person","paladin:haste","paladin:protection-from-energy","paladin:aura-of-life","paladin:aura-of-purity","paladin:banishment","paladin:death-ward","paladin:dimension-door","paladin:find-greater-steed","paladin:circle-of-power","paladin:dispel-evil-and-good","paladin:geas","paladin:hold-monster","paladin:raise-dead","paladin:scrying","paladin:summon-celestial"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2",
+    "table/concentration": "bane 1",
+    "table/effects": ["concentration bane power 1 10 rounds"],
+    "attacks/trident/payment": null,
+    "attacks/trident/riders": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/trident/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2",
+    "magic/blocked/action-spent": ["owner:legacy-of-maladomini:thaumaturgy","paladin:bane","owner:legacy-of-maladomini:ray-of-sickness (own use)","owner:legacy-of-maladomini:crown-of-madness (own use)","paladin:hold-person","paladin:haste","paladin:protection-from-energy","paladin:aura-of-life","paladin:aura-of-purity","paladin:banishment","paladin:death-ward","paladin:dimension-door","paladin:find-greater-steed","paladin:circle-of-power","paladin:dispel-evil-and-good","paladin:geas","paladin:hold-monster","paladin:raise-dead","paladin:scrying","paladin:summon-celestial"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 3/3 2/3 2/2",
+    "attacks/trident/payment": null,
+    "attacks/trident/riders": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/trident/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-maladomini:thaumaturgy","paladin:bane","owner:legacy-of-maladomini:ray-of-sickness (own use)","owner:legacy-of-maladomini:crown-of-madness (own use)","paladin:hold-person","paladin:haste","paladin:protection-from-energy","paladin:aura-of-life","paladin:aura-of-purity","paladin:banishment","paladin:death-ward","paladin:dimension-door","paladin:find-greater-steed","paladin:circle-of-power","paladin:dispel-evil-and-good","paladin:geas","paladin:hold-monster","paladin:raise-dead","paladin:scrying","paladin:summon-celestial"]
+   },
+   "everything spent": {
+    "resources/channel-divinity-paladin": "0/1 short",
+    "resources/divine-sense": "0/4 long",
+    "resources/lay-on-hands": "0/100 long",
+    "resources/legacy-of-maladomini:ray-of-sickness": "0/1 long",
+    "resources/legacy-of-maladomini:crown-of-madness": "0/1 long",
+    "resources/vengeance-avenging-angel": "0/1 long",
+    "resources/act:cleansing-touch": "0/3 long",
+    "blocked/empty": ["divine-sense#0","lay-on-hands#0","lay-on-hands#1","cleansing-touch#0","vengeance-abjure-enemy#0","vengeance-vow-of-enmity#0","vengeance-avenging-angel#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/2",
+    "magic/spells/paladin/bane": "1 always concentration; slot 5; save cha none",
+    "magic/spells/paladin/hunters-mark": "1 always concentration; slot 5; rider 1d6",
+    "magic/spells/paladin/hold-person": "2 always concentration; slot 5; save wis none",
+    "magic/spells/paladin/misty-step": "2 always; slot 5",
+    "magic/spells/paladin/haste": "3 always concentration; slot 5",
+    "magic/spells/paladin/protection-from-energy": "3 always concentration; slot 5",
+    "magic/spells/paladin/aura-of-life": "4 concentration; slot 5; heal 1",
+    "magic/spells/paladin/aura-of-purity": "4 concentration; slot 5",
+    "magic/spells/paladin/banishment": "4 always concentration; slot 5; save cha none",
+    "magic/spells/paladin/death-ward": "4; slot 5",
+    "magic/spells/paladin/dimension-door": "4 always; slot 5; later 4d6 force",
+    "magic/spells/paladin/find-greater-steed": "4; slot 5",
+    "magic/spells/paladin/staggering-smite": "4 concentration; slot 5; save wis none; rider 4d6 psychic",
+    "magic/blocked/empty": ["owner:legacy-of-maladomini:ray-of-sickness (own use)","owner:legacy-of-maladomini:crown-of-madness (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/2"
+   },
+   "wounded, next turn": { "hp": "65/164", "table/hp": "65/164+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "resources/lay-on-hands": "5/5 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 5; price lay-on-hands",
+    "slots": "0/0",
+    "spells": ["owner:legacy-of-maladomini 0/0 up to 0"],
+    "acts/paladin-fighting-style#0": null,
+    "acts/fighting-style-defense#0": null,
+    "acts/divine-smite#0": null,
+    "attacks/trident/riders": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "resources/lay-on-hands": "10/10 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 10; price lay-on-hands",
+    "slots": "2/2",
+    "resources/channel-divinity-paladin": null,
+    "resources/legacy-of-maladomini:ray-of-sickness": null,
+    "acts/divine-health#0": null,
+    "acts/oath-spells#0": null,
+    "acts/channel-divinity#0": null,
+    "acts/vengeance-abjure-enemy#0": null,
+    "acts/vengeance-vow-of-enmity#0": null
+   },
+   "3": {
+    "guard/resist": ["fire"],
+    "hitDice": "3d10",
+    "resources/lay-on-hands": "15/15 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 15; price lay-on-hands",
+    "spells": ["paladin 0/4 up to 1","owner:legacy-of-maladomini 0/0 up to 0"],
+    "acts/feat:infernal-constitution#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "resources/lay-on-hands": "20/20 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 20; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 13",
+    "acts/vengeance-abjure-enemy#0": "action; channel-divinity-paladin 1; wis 13; range 60ft; for 1min; stats 13",
+    "attacks/trident/hit": "7 = str 2 + prof 2 + weapon-magic 3",
+    "slots": "3/3",
+    "spells": ["paladin 0/5 up to 1","owner:legacy-of-maladomini 0/0 up to 0"],
+    "resources/legacy-of-maladomini:crown-of-madness": null,
+    "acts/paladin-extra-attack#0": null,
+    "attacks/trident/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "resources/lay-on-hands": "25/25 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 25; price lay-on-hands",
+    "spells": ["paladin 0/5 up to 2","owner:legacy-of-maladomini 0/0 up to 0"],
+    "acts/aura-of-protection#0": null
+   },
+   "6": {
+    "hitDice": "6d10",
+    "resources/lay-on-hands": "30/30 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 30; price lay-on-hands",
+    "slots": "4/4 2/2",
+    "acts/vengeance-relentless-avenger#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "resources/lay-on-hands": "35/35 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 35; price lay-on-hands",
+    "attacks/trident/hit": "8 = str 2 + prof 3 + weapon-magic 3",
+    "attacks/trident/damage": "1d6+5 piercing = 1d6 trident, +2 str, +3 weapon-magic",
+    "attacks/trident/crit": "20: 2d6+5",
+    "spells": ["paladin 0/6 up to 2","owner:legacy-of-maladomini 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d10",
+    "resources/lay-on-hands": "40/40 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 40; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 14",
+    "acts/vengeance-abjure-enemy#0": "action; channel-divinity-paladin 1; wis 14; range 60ft; for 1min; stats 14",
+    "attacks/trident/hit": "9 = str 3 + prof 3 + weapon-magic 3",
+    "slots": "4/4 3/3",
+    "spells": ["paladin 0/7 up to 2","owner:legacy-of-maladomini 0/0 up to 0"]
+   },
+   "9": {
+    "hitDice": "9d10",
+    "resources/lay-on-hands": "45/45 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 45; price lay-on-hands",
+    "spells": ["paladin 0/7 up to 3","owner:legacy-of-maladomini 0/0 up to 0"],
+    "acts/aura-of-courage#0": null
+   },
+   "10": {
+    "hitDice": "10d10",
+    "resources/lay-on-hands": "50/50 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 50; price lay-on-hands",
+    "attacks/trident/crit": "20: 2d6+6",
+    "slots": "4/4 3/3 2/2",
+    "acts/improved-divine-smite#0": null,
+    "attacks/trident/always": null,
+    "attacks/trident/extra": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "resources/lay-on-hands": "55/55 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 55; price lay-on-hands",
+    "spells": ["paladin 0/8 up to 3","owner:legacy-of-maladomini 0/0 up to 0"],
+    "acts/feat:alert#0": null
+   },
+   "12": {
+    "hitDice": "12d10",
+    "resources/lay-on-hands": "60/60 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 60; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 15",
+    "acts/vengeance-abjure-enemy#0": "action; channel-divinity-paladin 1; wis 15; range 60ft; for 1min; stats 15",
+    "attacks/trident/hit": "10 = str 3 + prof 4 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["paladin 0/9 up to 3","owner:legacy-of-maladomini 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d10",
+    "resources/lay-on-hands": "65/65 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 65; price lay-on-hands",
+    "spells": ["paladin 0/9 up to 4","owner:legacy-of-maladomini 0/0 up to 0"],
+    "resources/act:cleansing-touch": null,
+    "acts/cleansing-touch#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "resources/lay-on-hands": "70/70 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 70; price lay-on-hands",
+    "slots": "4/4 3/3 3/3 1/1",
+    "acts/vengeance-soul-of-vengeance#0": null
+   },
+   "15": {
+    "hitDice": "15d10",
+    "resources/lay-on-hands": "75/75 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 75; price lay-on-hands",
+    "attacks/trident/hit": "11 = str 3 + prof 5 + weapon-magic 3",
+    "attacks/trident/damage": "1d6+6 piercing = 1d6 trident, +3 str, +3 weapon-magic",
+    "attacks/trident/crit": "20: 2d6+6 + 2d8",
+    "spells": ["paladin 0/10 up to 4","owner:legacy-of-maladomini 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d10",
+    "resources/lay-on-hands": "80/80 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 80; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 16",
+    "acts/vengeance-abjure-enemy#0": "action; channel-divinity-paladin 1; wis 16; range 60ft; for 1min; stats 16",
+    "attacks/trident/hit": "12 = str 4 + prof 5 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["paladin 0/11 up to 4","owner:legacy-of-maladomini 0/0 up to 0"]
+   },
+   "17": {
+    "hitDice": "17d10",
+    "resources/lay-on-hands": "85/85 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 85; price lay-on-hands",
+    "acts/aura-of-protection#0": "passive; area 10ft; stats +3; says +1",
+    "acts/aura-of-courage#0": "passive; area 10ft",
+    "spells": ["paladin 0/11 up to 5","owner:legacy-of-maladomini 0/0 up to 0"],
+    "acts/aura-improvements#0": null
+   },
+   "18": {
+    "hitDice": "18d10",
+    "resources/lay-on-hands": "90/90 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 90; price lay-on-hands",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "acts/feat:artificer-initiate#0": null
+   },
+   "19": {
+    "hitDice": "19d10",
+    "resources/lay-on-hands": "95/95 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 95; price lay-on-hands",
+    "spells": ["paladin 0/12 up to 5","owner:legacy-of-maladomini 0/0 up to 0"],
+    "resources/vengeance-avenging-angel": null,
+    "acts/vengeance-avenging-angel#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "trident": ["row +3 20 +13 1d6+7 1d8 5ft 1d6+7 1d8","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +13 28 +4 +6 1 2","card +3 15 20 +13 28 +4 +6 1 2 4 3","1d6+7 piercing + 1d8 radiant","card +3 5 6 8 +7 18 12 1d6+7 1d8 1d6+7 1d8"],
+    "vengeance-abjure-enemy#0": ["row 17 60ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "vengeance-avenging-angel#0": ["row 60ft 1h 1","card 1 1h 1min 60ft 30ft 17 0","used.vengeance-avenging-angel +1, turn.action, features.vengeance-avenging-angel.id vengeance-avenging-angel, features.vengeance-avenging-angel.remaining +3600; notice 60ft 30ft 17"],
+    "vengeance-vow-of-enmity#0": ["row 10ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.bonus, features.vengeance-vow-of-enmity.id vengeance-vow-of-enmity, features.vengeance-vow-of-enmity.remaining +60, profiles.paladin.enemy A, profiles.paladin.targetSelected"]
+   },
+   "wrathful smite": {
+    "trident": ["row +3 20 +13 1d6+7 1d8 5ft 1d6+7 1d8","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +13 28 +4 +6 1 2","card +3 15 20 +13 28 +4 +6 1 2 4 3","1d6+7 piercing + 1d8 radiant + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card +3 5 6 8 +7 23 12 1d6+7 1d8 1d6 1d6+7 1d8 1d6 17","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 17","card +3 5 6 8 +7 23 12 1d6+7 1d8 1d6 1d6+7 1d8 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 17","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 17"]
+   },
+   "vow of enmity": {
+    "feature:vengeance-vow-of-enmity": ["row 1min","card 10ft 1min 0"],
+    "screen": ["profiles.paladin.targetSelected false","row 0hp","no vitals.features.vengeance-vow-of-enmity, no profiles.paladin.enemy, no profiles.paladin.targetSelected; notice 0hp"]
+   },
+   "vengeance-avenging-angel": { "feature:vengeance-avenging-angel": ["row 1min","card 1h 60ft 30ft 1min"] },
+   "wounded, next turn": { "screen": ["row 65 164 65/164"] },
+   "critical hit": {
+    "trident": ["row +3 20 +13 1d6+7 1d8 5ft 1d6+7 1d8","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 20 +13 33 +4 +6 1 2","card +3 20 +13 33 +4 +6 1 2 4 3","2d6+7 piercing + 2d8 radiant crit","card +3 6 8 +7 35 19 16 2d6+7 2d8 2d6+7 2d8"]
+   },
+   "last hit points": {
+    "hits": ["card 164","card 0","hp.current +162","card 164 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 164 2 0 3","hp.current +3","card 164 2 5","hp.temp +3, vitals.tempSeconds +180","card 164 0 3 2","card 2 0","hp.current -3","card 164 161 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5 +0"] }
+  }
+ }
+}

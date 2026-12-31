@@ -5,8 +5,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { seedCharacter, waitRoll, expectNoOverflow } from "../../e2e/helpers.ts";
-import { packedName } from "../../src/data/art-url.ts";
-import lock from "../../src/data/bg3-lock.json" with {type:"json"};
+import { packedName } from "@garizs/dnd-ui/drawings";
+import lock from "@garizs/dnd-ui/registry/bg3-lock.json" with {type:"json"};
 
 const root=resolve("test-results/mobile/whip");
 await mkdir(root,{recursive:true});

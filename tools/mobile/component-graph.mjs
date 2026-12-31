@@ -3,10 +3,9 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import { readFileSync } from "node:fs";
-import { moduleGraph } from "./asset-audit.mjs";
+import { moduleGraph, sourceOf, uiSource } from "./asset-audit.mjs";
 
-const rootFiles = new Set(["src/ui/Art.tsx","src/ui/Sheet.tsx","src/ui/Cost.tsx","src/ui/Dice.tsx"]);
-export const library = p=>p.startsWith("src/ui/library/") || rootFiles.has(p);
+export const library = p=>p.startsWith(uiSource);
 const shell = "src/ui/tabs/CombatTab.tsx";
 const sha = path=>createHash("sha256").update(readFileSync(path)).digest("hex");
 const intrinsic = {
@@ -14,7 +13,7 @@ const intrinsic = {
   details:"Disclosure", summary:"Disclosure", dialog:"Sheet", nav:"Navigation",
 };
 const responsibility = Object.fromEntries(Object.entries(intrinsic).map(([tag,name])=>[tag,
-  name==="Sheet" ? "src/ui/Sheet.tsx" : "src/ui/library/"+name+".tsx"]));
+  name==="Sheet" ? "node_modules/@garizs/dnd-ui/src/Sheet.tsx" : "node_modules/@garizs/dnd-ui/src/"+name+".tsx"]));
 const behavior = /^(?:variant|disabled|reason|muted|view|pending|pressed|expanded|mode|selected|kind|checked|empty|layout|intent|type|size|shape|compact|remaining|error|status|hidden|active|state|loading|level|critical|source|role|value|open|on[A-Z].*)$/;
 function propValue(prop) {
   if(!prop.value)return true;
@@ -30,8 +29,8 @@ function bindings(path,program,graph) {
   const local=new Map(), outward=new Map(), star=[], definitions=new Map();
   for(const node of program.body) {
     const spec=node.source?.value;
-    const base=spec?.startsWith(".")&&posix.join(posix.dirname(path),spec);
-    const target=base&&["",".ts",".tsx","/index.ts","/index.tsx"].map(s=>base+s).find(p=>graph.has(p));
+    const own=/^(?:\.|@garizs\/dnd-ui\/)/.test(spec ?? "")&&!/\.(?:css|json)$/.test(spec)&&sourceOf(path,spec);
+    const target=own&&graph.has(own)?own:undefined;
     if(node.type==="ImportDeclaration"&&node.importKind!=="type") {
       for(const s of node.specifiers)if(s.importKind!=="type")local.set(s.local.name,{
         path:target,name:s.imported?.name??(s.type==="ImportNamespaceSpecifier"?"*":"default"),

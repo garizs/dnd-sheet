@@ -1,45 +1,56 @@
-import { describe, expect, it } from "vitest";
-import { addAction, attackStep, economyBlocked, spendEconomy, type Turn } from "./turn";
+import { expect, it } from "vitest";
+import { resolve } from "@garizs/dnd-core/engine/battle";
+import { adventurer, field, take } from "../test/round";
 
-describe("turn economy", () => {
-  it("a spent slot blocks the same economy until a new turn", () => {
-    const t: Turn = {};
-    expect(economyBlocked(t, "bonus")).toBeNull();
-    spendEconomy(t, "bonus", "Шквал ударов");
-    expect(economyBlocked(t, "bonus")).toBe("бонусное уже потрачено: Шквал ударов");
-    expect(economyBlocked(t, "action")).toBeNull();
-    expect(economyBlocked(t, "reaction")).toBeNull();
-    expect(economyBlocked(t, "none")).toBeNull();
-    spendEconomy(t, "reaction", "Отражение снарядов");
-    expect(economyBlocked(t, "reaction")).toMatch(/^реакция уже потрачена/);
-  });
+const armed = () => field(adventurer("fighter",5,"champion"));
+const punch={weapon:"unarmed-strike",targets:["other"]};
 
-  it("Action Surge gives one more action, then it is spent again", () => {
-    const t: Turn = {};
-    attackStep(t, 2);
-    attackStep(t, 2);
-    expect(economyBlocked(t, "action")).toMatch(/^действие уже потрачено/);
-    addAction(t);
-    expect(economyBlocked(t, "action")).toBeNull();
-    spendEconomy(t, "action", "Рывок");
-    expect(economyBlocked(t, "action")).toMatch(/Атака, Рывок/);
-  });
+it("PHB 189–190. Действие, бонус и реакция тратятся независимо до начала своего хода",()=>{
+  const f=armed();
+  for (const what of ["bonus","action","reaction"] as const) {
+    const cmd={type:"manual",actor:f.self,change:{op:"pay",what}} as const;
+    const before=f.world.state.actors.self!.turn;
+    const out=f.act(cmd);
+    expect(out.hero.turn[what]).toBe(0);
+    for (const k of ["action","bonus","reaction"] as const) if (what!==k) expect(out.hero.turn[k]).toBe(before[k]);
+    expect(()=>f.act(cmd)).toThrow();
+  }
+  f.act({type:"next",actor:f.self});
+  expect(f.world.state.actors.self!.turn.reaction).toBe(0);
+  const renewed=f.act({type:"next",actor:f.other});
+  expect(renewed.hero.turn).toMatchObject({action:1,bonus:1,reaction:1});
+});
 
-  it("attacks after the action is spent don't count in the turn", () => {
-    const t: Turn = {};
-    spendEconomy(t, "action", "Уклонение");
-    const s = attackStep(t, 2);
-    expect(s.from).toBe("none");
-    expect(t.attacks).toBeUndefined();
-    expect(t.action).toBe("Уклонение");
-  });
+it("PHB 72. Всплеск даёт одно действие после пары атак, Рывок его тратит",()=>{
+  const f=armed();
+  const initial=f.world.state;
+  const card=f.menu().find(k=>k.art==="strike" && k.command.weapon===punch.weapon)!;
+  expect(resolve(f.world,{...card.command,...punch}).kind).toBe("ask");
+  expect(initial.actors.self!.turn).toMatchObject({action:1,attacks:0});
+  expect(f.use("strike",punch,take()).hero.turn).toMatchObject({action:0,attacks:1});
+  expect(f.use("strike",punch,take()).hero.turn).toMatchObject({action:0,attacks:0});
+  expect(f.use("action-surge-1-use").hero.turn.action).toBe(1);
+  expect(f.use("dash").hero.turn.action).toBe(0);
+  expect(()=>f.use("dash")).toThrow();
+  expect(()=>f.use("action-surge-1-use")).toThrow();
+});
 
-  it("granted attacks (Flurry) still roll after the Attack action is over", () => {
-    const t: Turn = {};
-    attackStep(t, 1);
-    t.pool = { label: "Шквал ударов", left: 2 };
-    expect(attackStep(t, 1).from).toBe("pool");
-    expect(attackStep(t, 1).from).toBe("pool");
-    expect(attackStep(t, 1).from).toBe("none");
-  });
+it("PHB 192. После Уклонения отказ в атаке не добавляет ударов",()=>{
+  const f=armed();
+  const first=f.menu().find(k=>k.command.weapon===punch.weapon)!;
+  f.use("dodge");
+  const before=structuredClone(f.world.state);
+  expect(()=>f.act({...first.command,...punch})).toThrow();
+  expect(f.world.state).toEqual(before);
+  expect(before.actors.self!.turn).toMatchObject({action:0,attacks:0});
+});
+
+it("PHB 78. После потраченного действия Шквал оплачивает оба удара, третьего нет",()=>{
+  const f=field(adventurer("monk",3,"open-hand"));
+  const used=f.use("strike",punch,take());
+  expect(used.hero.turn.action).toBe(0);
+  const out=f.use("flurry-of-blows",{},q=>q.kind==="choose" && !q.min?q.options[0].id:take()(q));
+  expect(out.rolls.filter(q=>q.purpose==="attack")).toHaveLength(2);
+  expect(out.hero.turn).toMatchObject({action:0,attacks:0,bonus:0});
+  expect(()=>f.use("strike",punch)).toThrow();
 });

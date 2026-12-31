@@ -4,7 +4,7 @@
    "id": "conjure-barrage",
    "name": "Призыв заграждения",
    "en": "Conjure Barrage",
-   "page": 266,
+   "page": 265,
    "level": 3,
    "school": "conjuration",
    "cast": "1 действие",
@@ -26,7 +26,16 @@
     "ability": "dex",
     "success": "half"
    },
-   "dmg": null,
+   "dmg": [
+    {
+     "type": null,
+     "slot": {
+      "3": "3d8"
+     },
+     "char": null,
+     "note": "Вид урона как у оружия или боеприпаса"
+    }
+   ],
    "heal": null,
    "aoe": {
     "type": "cone",
@@ -41,7 +50,7 @@
    "id": "conjure-volley",
    "name": "Призыв залпа",
    "en": "Conjure Volley",
-   "page": 266,
+   "page": 265,
    "level": 5,
    "school": "conjuration",
    "cast": "1 действие",
@@ -63,7 +72,16 @@
     "ability": "dex",
     "success": "half"
    },
-   "dmg": null,
+   "dmg": [
+    {
+     "type": null,
+     "slot": {
+      "5": "8d8"
+     },
+     "char": null,
+     "note": "Вид урона как у оружия или боеприпаса"
+    }
+   ],
    "heal": null,
    "aoe": {
     "type": "cylinder",
@@ -78,7 +96,7 @@
    "id": "cordon-of-arrows",
    "name": "Завеса стрел",
    "en": "Cordon of Arrows",
-   "page": 226,
+   "page": 225,
    "level": 2,
    "school": "transmutation",
    "cast": "1 действие",
@@ -126,7 +144,7 @@
    "id": "crown-of-madness",
    "name": "Корона безумия",
    "en": "Crown of Madness",
-   "page": 234,
+   "page": 233,
    "level": 2,
    "school": "enchantment",
    "cast": "1 действие",
@@ -164,7 +182,7 @@
    "id": "crusaders-mantle",
    "name": "Мантия крестоносца",
    "en": "Crusader's Mantle",
-   "page": 238,
+   "page": 237,
    "level": 3,
    "school": "evocation",
    "cast": "1 действие",
@@ -204,7 +222,7 @@
    "id": "destructive-wave",
    "name": "Разрушительная волна",
    "en": "Destructive Wave",
-   "page": 273,
+   "page": 272,
    "level": 5,
    "school": "evocation",
    "cast": "1 действие",
@@ -247,7 +265,7 @@
    "id": "dissonant-whispers",
    "name": "Диссонирующий шёпот",
    "en": "Dissonant Whispers",
-   "page": 223,
+   "page": 222,
    "level": 1,
    "school": "enchantment",
    "cast": "1 действие",
@@ -297,7 +315,7 @@
    "id": "elemental-weapon",
    "name": "Стихийное оружие",
    "en": "Elemental Weapon",
-   "page": 281,
+   "page": 280,
    "level": 3,
    "school": "transmutation",
    "cast": "1 действие",
@@ -315,7 +333,18 @@
    ],
    "attack": null,
    "save": null,
-   "dmg": null,
+   "dmg": [
+    {
+     "type": null,
+     "slot": {
+      "3": "1d4",
+      "5": "2d4",
+      "7": "3d4"
+     },
+     "char": null,
+     "note": "К каждому попаданию этим оружием, вид на выбор"
+    }
+   ],
    "heal": null,
    "aoe": null,
    "desc": [
@@ -329,7 +358,7 @@
    "id": "ensnaring-strike",
    "name": "Опутывающий удар",
    "en": "Ensnaring Strike",
-   "page": 251,
+   "page": 250,
    "level": 1,
    "school": "conjuration",
    "cast": "1 бонусное действие",
@@ -380,7 +409,7 @@
    "id": "feign-death",
    "name": "Притворная смерть",
    "en": "Feign Death",
-   "page": 268,
+   "page": 267,
    "level": 3,
    "school": "necromancy",
    "cast": "1 действие",
@@ -414,7 +443,7 @@
    "id": "friends",
    "name": "Дружба",
    "en": "Friends",
-   "page": 225,
+   "page": 224,
    "level": 0,
    "school": "enchantment",
    "cast": "1 действие",
@@ -447,7 +476,7 @@
    "id": "grasping-vine",
    "name": "Цепкая лоза",
    "en": "Grasping Vine",
-   "page": 288,
+   "page": 287,
    "level": 4,
    "school": "conjuration",
    "cast": "1 бонусное действие",
@@ -482,7 +511,7 @@
    "id": "hail-of-thorns",
    "name": "Град шипов",
    "en": "Hail of Thorns",
-   "page": 221,
+   "page": 220,
    "level": 1,
    "school": "conjuration",
    "cast": "1 бонусное действие",
@@ -535,7 +564,7 @@
    "id": "hex",
    "name": "Сглаз",
    "en": "Hex",
-   "page": 276,
+   "page": 275,
    "level": 1,
    "school": "enchantment",
    "cast": "1 бонусное действие",

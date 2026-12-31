@@ -1,0 +1,877 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "monk-kensei-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "high-elf",
+   "backgroundId": "urchin",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":5,"subclassId":"kensei","hpRolls":[]}],
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "fey-teleportation" }
+   },
+   "skills": ["athletics","history"],
+   "choices": {
+    "high-elf-cantrip": ["light"],
+    "monk-starting-tools#0": ["calligraphers-supplies"],
+    "kensei-path-of-the-kensei#0": ["painters-supplies"],
+    "feat:fey-teleportation#0": ["int"]
+   },
+   "inventory": [{"uid":"longsword","baseId":"longsword","magicId":"nine-lives-stealer","equipped":true,"attuned":true,"twoHanded":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true}],
+   "hp": { "current": 33, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+8 · 27 = base 12 + belt-of-giant-strength-cloud 15",
+    "dex": "+3 · 17 = base 15 + elf 2",
+    "con": "+1 · 13",
+    "int": "+1 · 12 = base 10 + high-elf 1 + feat:fey-teleportation 1",
+    "wis": "+2 · 14",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 11 = str 8 + prof 3", "dex": "prof · 6 = dex 3 + prof 3" },
+   "skills": {
+    "athletics": "prof · 11 = str 8 + prof 3",
+    "history": "prof · 4 = int 1 + prof 3",
+    "perception": "prof · 5 = wis 2 + prof 3",
+    "sleight-of-hand": "prof · 6 = dex 3 + prof 3",
+    "stealth": "prof · 6 = dex 3 + prof 3"
+   },
+   "passive": "perception 15, insight 12, investigation 11",
+   "ac": "15 = monk-unarmored-defense 10 + dex 3 + wis 2",
+   "initiative": "3 = dex 3",
+   "speed": "40 = elf 30 + unarmored-movement 10",
+   "walk": 40,
+   "hpMax": "33 = monk-5d8 28 + con×5 5",
+   "hp": "33/33",
+   "hitDice": "5d8",
+   "fight": "attacks 2",
+   "gear": "attuned 3, weight 6/405",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","kensei-path-of-the-kensei"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","elf-weapon-training","high-elf-cantrip","extra-language"],
+   "feats": ["fey-teleportation"],
+   "profs": ["calligraphers-supplies","disguise-kit","longbows","longswords","painters-supplies","saving-throw-dex","saving-throw-str","shortbows","shortswords","simple-weapons","skill-athletics","skill-history","skill-perception","skill-sleight-of-hand","skill-stealth","thieves-tools"],
+   "languages": ["common","elvish"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "ki": "5/5 short", "feat:fey-teleportation:misty-step": "1/1 long" },
+   "attacks": {
+    "longsword": {
+     "hit": "13 = str 8 + prof 3 + weapon-magic 2",
+     "damage": "1d10+10 slashing = 1d10 longsword, +8 str, +2 weapon-magic",
+     "crit": "20: 2d10+10",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "longbow": {
+     "hit": "6 = dex 3 + prof 3",
+     "damage": "1d8+3 piercing = 1d8 longbow, +3 dex",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, arrow 20",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": {
+     "hit": "11 = str 8 + prof 3",
+     "damage": "1d6+8 bludgeoning = 1d6 martial-arts, +8 str",
+     "crit": "20: 2d6+8",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 15; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d6+8, +11; shows 1× 1d6+8 bludgeoning",
+    "ki#0": "passive; stats 5, 13; says 30min 13",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +11, 1d6+8; shows 2× 1d6+8 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +10ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+8; stats 1d10+8; says 0; shows other 1d10+8",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +11",
+    "slow-fall#0": "reaction; stats 25",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 13; stats 13; when hit",
+    "kensei-path-of-the-kensei#0": "passive; stats +2; says 6/11/17 +2",
+    "kensei-path-of-the-kensei#1": "bonus; damage 1d4; for special; stats 1d4",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "trait:high-elf-cantrip#0": "passive",
+    "trait:extra-language#0": "passive",
+    "feat:fey-teleportation#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"] },
+   "magic": {
+    "casting": {
+     "owner:feat:fey-teleportation": { "ability": "int", "dc": "12 = base 8 + prof 3 + int 1", "attack": "4 = prof 3 + int 1", "limits": "cantrips 0, up to 0" },
+     "race": { "ability": "int", "dc": "12 = base 8 + prof 3 + int 1", "attack": "4 = prof 3 + int 1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "race": { "light": "0 always; save dex none" },
+     "owner:feat:fey-teleportation": { "misty-step (own use)": "2 always; uses feat:fey-teleportation:misty-step" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "33/33+0",
+    "ac": 15,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "12",
+    "attacks": ["longsword marks [\"kensei\",\"enhanced\"]","longsword base longsword","longsword ability str","longbow marks [\"kensei\"]","longbow base longbow","longbow ability dex","unarmed martial true","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +5, feat:fey-teleportation:misty-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/33 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": { "feat:fey-teleportation:misty-step": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "33/33", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "agile parry": { "ac": "17 = monk-unarmored-defense 10 + dex 3 + wis 2 + agile-parry 2", "table/bare": 0 },
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:light"],
+    "magic/blocked/bonus-spent": ["owner:feat:fey-teleportation:misty-step (own use)"],
+    "attacks/longsword/payment": null,
+    "attacks/longsword/riders": null,
+    "attacks/longbow/payment": null,
+    "blocked/needs-attack": null
+   },
+   "cast highest": {
+    "resources/feat:fey-teleportation:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/empty": ["owner:feat:fey-teleportation:misty-step (own use)"],
+    "blocked/needs-attack": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/longsword/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:light"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "longsword": ["row 20 +13 1d10+10 5ft 1d10+10","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +13 28 +8 +3 +2 1 2","1d10+10 slashing","card 8 10 +10 18 1d10+10 1d10 1d10 +8 +2","1d10+10 slashing note 13; used.ki +1, turn.kiAction; notice -1","card 8 10 +10 18 1d10+10 13 1d10 1d10 +8 +2"],
+    "longbow": ["row 20 +6 1d8+3 150/600ft 1d8+3","d20+6; inventory.arrow.qty -1, used.gear:shot:arrow +1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 1 2","1d8+3 piercing","card 6 8 +3 9 1d8+3 1d8 1d8 3"],
+    "kensei-path-of-the-kensei#1": ["row 1d4","1d4; turn.bonus","card 3 4 1d4 1d4 1d4"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "monk-kensei-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "sea-elf",
+   "backgroundId": "uthgardt-tribe-member",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":11,"subclassId":"kensei","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "dual-wielder" },
+    "monk:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    }
+   },
+   "skills": ["stealth","insight"],
+   "choices": {
+    "optional:monk": ["dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+    "monk-starting-tools#0": ["carpenters-tools"],
+    "kensei-path-of-the-kensei#0": ["calligraphers-supplies"],
+    "uthgardt-tribe-member#0": ["cartographers-tools"],
+    "uthgardt-tribe-member#1": ["orc"]
+   },
+   "inventory": [{"uid":"trident","baseId":"trident","magicId":"weapon-2","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true}],
+   "hp": { "current": 75, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+6 · 23 = base 12 + belt-of-giant-strength-frost 11",
+    "dex": "+4 · 19 = base 15 + elf 2 + asi-8 2",
+    "con": "+2 · 14 = base 13 + sea-elf 1",
+    "int": "+0 · 10",
+    "wis": "+2 · 14",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 10 = str 6 + prof 4", "dex": "prof · 8 = dex 4 + prof 4" },
+   "skills": {
+    "athletics": "prof · 10 = str 6 + prof 4",
+    "insight": "prof · 6 = wis 2 + prof 4",
+    "perception": "prof · 6 = wis 2 + prof 4",
+    "stealth": "prof · 8 = dex 4 + prof 4",
+    "survival": "prof · 6 = wis 2 + prof 4"
+   },
+   "passive": "perception 16, insight 16, investigation 10",
+   "ac": "16 = monk-unarmored-defense 10 + dex 4 + wis 2",
+   "initiative": "4 = dex 4",
+   "speed": "50 = elf 30 + unarmored-movement 20",
+   "walk": 50,
+   "otherSpeeds": "swim 30",
+   "hpMax": "75 = monk-11d8 53 + con×11 22",
+   "hp": "75/75",
+   "hitDice": "11d8",
+   "guard": { "immune": ["poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 3, weight 10.5/345",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","ki-empowered-strikes","monastic-tradition-improvement-1","monk-evasion","stillness-of-mind","monk-ability-score-improvement-2","unarmored-movement-2","purity-of-body","monastic-tradition-improvement-2","kensei-path-of-the-kensei","kensei-one-with-the-blade","kensei-sharpen-the-blade","dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","sea-elf-training","child-of-the-sea","friend-of-the-sea","sea-elf-language"],
+   "feats": ["dual-wielder"],
+   "profs": ["calligraphers-supplies","carpenters-tools","cartographers-tools","crossbows-light","nets","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-athletics","skill-insight","skill-perception","skill-stealth","skill-survival","spears","tridents"],
+   "languages": ["common","elvish","orc"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "ki": "11/11 short" },
+   "attacks": {
+    "trident": {
+     "hit": "12 = str 6 + prof 4 + weapon-magic 2",
+     "damage": "1d6+8 piercing = 1d6 trident, +6 str, +2 weapon-magic",
+     "crit": "20: 2d6+8",
+     "at": "reach 5, range 20/60, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card", "kensei-one-with-the-blade#1": "+ 1d8" }
+    },
+    "crossbow-light": {
+     "hit": "9 = dex 4 + prof 4 + ammunition-1 1",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +4 dex, +1 ammunition-1",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2",
+     "riders": { "kensei-one-with-the-blade#1": "+ 1d8" }
+    },
+    "unarmed": {
+     "hit": "10 = str 6 + prof 4",
+     "damage": "1d8+6 bludgeoning = 1d8 martial-arts, +6 str",
+     "crit": "20: 2d8+6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 16; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d8+6, +10; shows 1× 1d8+6 bludgeoning",
+    "ki#0": "passive; stats 11, 14; says 30min 14",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +10, 1d8+6; shows 2× 1d8+6 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +20ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+15; stats 1d10+15; says 0; shows other 1d10+15",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +10",
+    "slow-fall#0": "reaction; stats 55",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 14; stats 14; when hit",
+    "ki-empowered-strikes#0": "passive",
+    "monk-evasion#0": "passive",
+    "stillness-of-mind#0": "action",
+    "unarmored-movement-2#0": "passive",
+    "purity-of-body#0": "passive",
+    "kensei-path-of-the-kensei#0": "passive; stats +2; says 6/11/17 +2",
+    "kensei-path-of-the-kensei#1": "bonus; damage 1d4; for special; stats 1d4",
+    "kensei-one-with-the-blade#0": "passive",
+    "kensei-one-with-the-blade#1": "none; ki 1; 1/turn; hit-weapon; damage 1d8; stats 1d8; when hit",
+    "kensei-sharpen-the-blade#0": "bonus; ki 1; for 1min; stats +1; says +1 3",
+    "dedicated-weapon#0": "passive",
+    "focused-aim#0": "none; ki 1; stats +2; says 1 3 +2; when miss",
+    "ki-fueled-attack#0": "bonus; +1 attacks; stats +10, 1d8+6",
+    "quickened-healing#0": "action; ki 2; heal 1d8+4; stats 1d8+4",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:sea-elf-training#0": "passive",
+    "trait:child-of-the-sea#0": "passive; stats 30ft",
+    "trait:friend-of-the-sea#0": "passive",
+    "trait:sea-elf-language#0": "passive",
+    "feat:dual-wielder#0": "passive; stats +1; says +1"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"], "needs-ki": ["ki-fueled-attack#0"] },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "75/75+0",
+    "ac": 16,
+    "speed": 50,
+    "initiative": 4,
+    "passivePerception": 16,
+    "travel": "walk 50, swim 30",
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["trident marks [\"kensei\",\"enhanced\"]","trident base trident","trident ability str","crossbow-light marks [\"kensei\"]","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed martial true","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +11",
+   "short": {
+    "time": "60min",
+    "hp": "1/75 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "75/75", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "agile parry": { "ac": "18 = monk-unarmored-defense 10 + dex 4 + wis 2 + agile-parry 2", "table/bare": 0 },
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/trident/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "attacks/trident/payment": null,
+    "attacks/trident/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "attacks/crossbow-light/riders": null,
+    "blocked/needs-attack": null,
+    "blocked/needs-ki": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/trident/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "trident": ["row +2 20 +12 1d6+8 5ft 1d6+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +12 27 +6 +4 1 2 1d8","card +2 15 20 +12 27 +6 +4 1 2 3 29 1d8","1d6+8 piercing","card +2 5 6 +8 13 1d6+8 1d6 1d6 +6 8","adds 2; used.ki +1, turn.kiAction","card +2 15 20 +14 29 +6 +4 1 2 1d8","1d6+8 piercing note 14; used.ki +1, turn.kiAction; notice -1","card +2 5 6 +8 13 1d6+8 14 1d6 1d6 +6 8","1d6+8 piercing + 1d8 note +1 8; used.ki +1, turn.once.kensei-one-with-the-blade +1, turn.kiAction; notice -1","card +2 5 6 8 +8 19 13 1d6+8 1d8 +1 1d6+8 1d8","card 1 +2 10/11 3 5 48","adds -2; used.ki -1"],
+    "crossbow-light": ["row 20 +9 1d8+5 80/320ft +1 1d8+5","d20+9; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +4 +1 1 2 +2 1d8","card 15 20 +9 24 +4 +1 1 2 +2 3 26 1d8","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +4 +1 5","adds 2; used.ki +1, turn.kiAction","card 15 20 +11 26 +4 +1 +2 1 2 1d8","1d8+5 piercing + 1d8 note +1 8; used.ki +1, turn.once.kensei-one-with-the-blade +1, turn.kiAction; notice -1","card 6 8 +5 17 11 1d8+5 1d8 +1 1d8+5 1d8","adds -2; used.ki -1"],
+    "kensei-path-of-the-kensei#1": ["row 1d4","1d4; turn.bonus","card 3 4 1d4 1d4 1d4"],
+    "kensei-sharpen-the-blade#0": ["row +1 1min 1","card 1 +1 1min 11/11 3 11 42","turn.bonus","used.ki +1, turn.bonus; notice -1"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "monk-kensei-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "shadar-kai",
+   "backgroundId": "waterdhavian-noble",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":20,"subclassId":"kensei","hpRolls":[]}],
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "dungeon-delver" },
+    "monk:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "monk:12": { "kind": "feat", "featId": "durable" },
+    "monk:16": {
+     "kind": "asi",
+     "abilities": { "dex": 1, "wis": 1 }
+    },
+    "monk:19": { "kind": "feat", "featId": "elven-accuracy" }
+   },
+   "skills": ["stealth","religion"],
+   "choices": {
+    "monk-starting-tools#0": ["cobblers-tools"],
+    "kensei-path-of-the-kensei#0": ["painters-supplies"],
+    "waterdhavian-noble#0": ["drum"],
+    "waterdhavian-noble#1": ["primordial"],
+    "feat:elven-accuracy#0": ["wis"]
+   },
+   "inventory": [{"uid":"light-hammer","baseId":"light-hammer","magicId":"weapon-3","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true,"attuned":true},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true,"attuned":true}],
+   "hp": { "current": 143, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+9 · 29 = base 12 + belt-of-giant-strength-storm 17",
+    "dex": "+5 · 20 = base 15 + elf 2 + asi-8 2 + asi-16 1",
+    "con": "+2 · 15 = base 13 + shadar-kai 1 + feat:durable 1",
+    "int": "+0 · 10",
+    "wis": "+3 · 16 = base 14 + asi-16 1 + feat:elven-accuracy 1",
+    "cha": "-1 · 8"
+   },
+   "saves": {
+    "str": "prof · 16 = str 9 + prof 6 + cloak-of-protection 1",
+    "dex": "prof · 12 = dex 5 + prof 6 + cloak-of-protection 1",
+    "con": "prof · 9 = con 2 + prof 6 + cloak-of-protection 1",
+    "int": "prof · 7 = int 0 + prof 6 + cloak-of-protection 1",
+    "wis": "prof · 10 = wis 3 + prof 6 + cloak-of-protection 1",
+    "cha": "prof · 6 = cha -1 + prof 6 + cloak-of-protection 1"
+   },
+   "deathSave": "7 = base 0 + diamond-soul 6 + cloak-of-protection 1",
+   "skills": {
+    "history": "prof · 6 = int 0 + prof 6",
+    "perception": "prof · 9 = wis 3 + prof 6",
+    "persuasion": "prof · 5 = cha -1 + prof 6",
+    "religion": "prof · 6 = int 0 + prof 6",
+    "stealth": "prof · 11 = dex 5 + prof 6"
+   },
+   "passive": "perception 19, insight 13, investigation 10",
+   "ac": "21 = monk-unarmored-defense 10 + dex 5 + wis 3 + bracers-of-defense 2 + cloak-of-protection 1",
+   "initiative": "5 = dex 5",
+   "speed": "60 = elf 30 + unarmored-movement 30",
+   "walk": 60,
+   "hpMax": "143 = monk-20d8 103 + con×20 40",
+   "hp": "143/143",
+   "hitDice": "20d8",
+   "guard": { "resist": ["necrotic"], "immune": ["poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 3, weight 5/435",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","ki-empowered-strikes","monastic-tradition-improvement-1","monk-evasion","stillness-of-mind","monk-ability-score-improvement-2","unarmored-movement-2","purity-of-body","monastic-tradition-improvement-2","monk-ability-score-improvement-3","tongue-of-the-sun-and-moon","diamond-soul","monk-timeless-body","monk-ability-score-improvement-4","monastic-tradition-improvement-3","empty-body","monk-ability-score-improvement-5","perfect-self","kensei-path-of-the-kensei","kensei-one-with-the-blade","kensei-sharpen-the-blade","kensei-unerring-accuracy"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","shadar-kai-necrotic-resistance","blessing-of-the-raven-queen"],
+   "feats": ["dungeon-delver","durable","elven-accuracy"],
+   "profs": ["cobblers-tools","drum","painters-supplies","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-history","skill-perception","skill-persuasion","skill-religion","skill-stealth"],
+   "languages": ["common","elvish","primordial"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "ki": "20/20 short", "blessing-of-the-raven-queen": "1/1 long" },
+   "attacks": {
+    "light-hammer": {
+     "hit": "18 = str 9 + prof 6 + weapon-magic 3",
+     "damage": "1d10+12 bludgeoning = 1d10 light-hammer, +9 str, +3 weapon-magic",
+     "crit": "20: 2d10+12",
+     "at": "reach 5, range 20/60, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card", "kensei-one-with-the-blade#1": "+ 1d10" }
+    },
+    "shortbow": {
+     "hit": "13 = dex 5 + prof 6 + ammunition-2 2",
+     "damage": "1d6+7 piercing = 1d6 shortbow, +5 dex, +2 ammunition-2",
+     "crit": "20: 2d6+7",
+     "at": "range 80/320, dex, magical, arrow 20 +2",
+     "payment": "attack-1-of-2",
+     "riders": { "kensei-one-with-the-blade#1": "+ 1d10" }
+    },
+    "unarmed": {
+     "hit": "15 = str 9 + prof 6",
+     "damage": "1d10+9 bludgeoning = 1d10 martial-arts, +9 str",
+     "crit": "20: 2d10+9",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 18; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d10+9, +15; shows 1× 1d10+9 bludgeoning",
+    "ki#0": "passive; stats 20, 17; says 30min 17",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +15, 1d10+9; shows 2× 1d10+9 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +30ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+25; stats 1d10+25; says 0; shows other 1d10+25",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +15",
+    "slow-fall#0": "reaction; stats 100",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 17; stats 17; when hit",
+    "ki-empowered-strikes#0": "passive",
+    "monk-evasion#0": "passive",
+    "stillness-of-mind#0": "action",
+    "unarmored-movement-2#0": "passive",
+    "purity-of-body#0": "passive",
+    "tongue-of-the-sun-and-moon#0": "passive",
+    "diamond-soul#0": "passive",
+    "diamond-soul#1": "none; ki 1; when save",
+    "monk-timeless-body#0": "passive",
+    "empty-body#0": "action; ki 4; for 1min",
+    "empty-body#1": "action; ki 8",
+    "perfect-self#0": "passive; says 4",
+    "kensei-path-of-the-kensei#0": "passive; stats +2; says 6/11/17 +2",
+    "kensei-path-of-the-kensei#1": "bonus; damage 1d4; for special; stats 1d4",
+    "kensei-one-with-the-blade#0": "passive",
+    "kensei-one-with-the-blade#1": "none; ki 1; 1/turn; hit-weapon; damage 1d10; stats 1d10; when hit",
+    "kensei-sharpen-the-blade#0": "bonus; ki 1; for 1min; stats +1; says +1 3",
+    "kensei-unerring-accuracy#0": "none; 1/turn; when miss",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:shadar-kai-necrotic-resistance#0": "passive",
+    "trait:blessing-of-the-raven-queen#0": "bonus; blessing-of-the-raven-queen 1; range 30ft; says 30ft 3",
+    "feat:dungeon-delver#0": "passive",
+    "feat:durable#0": "passive; stats 4; says +1 20 2",
+    "feat:elven-accuracy#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"] },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "143/143+0",
+    "ac": 21,
+    "speed": 60,
+    "initiative": 5,
+    "passivePerception": 19,
+    "resistances": ["necrotic"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["light-hammer martial true","light-hammer marks [\"kensei\",\"enhanced\"]","light-hammer base light-hammer","light-hammer ability str","shortbow marks [\"kensei\"]","shortbow base shortbow","shortbow ability dex","unarmed martial true","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +20, blessing-of-the-raven-queen +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/143 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "left": { "blessing-of-the-raven-queen": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "143/143", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "agile parry": { "ac": "23 = monk-unarmored-defense 10 + dex 5 + wis 3 + bracers-of-defense 2 + cloak-of-protection 1 + agile-parry 2", "table/bare": 3 },
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "attacks/light-hammer/payment": null,
+    "attacks/light-hammer/riders": null,
+    "attacks/shortbow/payment": null,
+    "attacks/shortbow/riders": null,
+    "blocked/needs-attack": null
+   },
+   "empty body": {
+    "guard/resist": ["acid","bludgeoning","cold","fire","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["invisible"],
+    "effects": ["empty-body 60s"],
+    "attacks/light-hammer/advantage": "empty-body",
+    "attacks/shortbow/advantage": "empty-body",
+    "attacks/unarmed/advantage": "empty-body",
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/labels": ["1"],
+    "table/effects": ["invisible"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/light-hammer/payment": "attack-2-of-2",
+    "attacks/shortbow/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/ki": "0/20 short",
+    "resources/blessing-of-the-raven-queen": "0/1 long",
+    "blocked/needs-attack": ["martial-arts#0"],
+    "blocked/empty": ["flurry-of-blows#0","patient-defense#0","step-of-the-wind#0","stunning-strike#0","diamond-soul#1","empty-body#0","empty-body#1","kensei-one-with-the-blade#1","kensei-sharpen-the-blade#0","trait:blessing-of-the-raven-queen#0"]
+   },
+   "wounded, next turn": { "hp": "57/143", "table/hp": "57/143+0" }
+  },
+  "steps": {
+   "1": {
+    "walk": 30,
+    "hitDice": "1d8",
+    "resources/ki": null,
+    "acts/ki#0": null,
+    "acts/flurry-of-blows#0": null,
+    "acts/patient-defense#0": null,
+    "acts/step-of-the-wind#0": null,
+    "acts/unarmored-movement-1#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "resources/ki": "2/2 short",
+    "acts/ki#0": "passive; stats 2, 12; says 30min 12",
+    "acts/deflect-missiles#0": null,
+    "acts/deflect-missiles#1": null,
+    "acts/kensei-path-of-the-kensei#0": null,
+    "acts/kensei-path-of-the-kensei#1": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "resources/ki": "3/3 short",
+    "acts/ki#0": "passive; stats 3, 12; says 30min 12",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+6; stats 1d10+6; says 0; shows other 1d10+6",
+    "acts/slow-fall#0": null,
+    "acts/feat:dungeon-delver#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d8",
+    "limits/attacks": "1 left",
+    "resources/ki": "4/4 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d4+9, +11; shows 1× 1d4+9 bludgeoning",
+    "acts/ki#0": "passive; stats 4, 12; says 30min 12",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +11, 1d4+9; shows 2× 1d4+9 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+7; stats 1d10+7; says 0; shows other 1d10+7",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +11",
+    "acts/slow-fall#0": "reaction; stats 20",
+    "attacks/light-hammer/hit": "14 = str 9 + prof 2 + weapon-magic 3",
+    "attacks/light-hammer/damage": "1d4+12 bludgeoning = 1d4 light-hammer, +9 str, +3 weapon-magic",
+    "attacks/light-hammer/crit": "20: 2d4+12",
+    "attacks/unarmed/hit": "11 = str 9 + prof 2",
+    "attacks/unarmed/damage": "1d4+9 bludgeoning = 1d4 martial-arts, +9 str",
+    "attacks/unarmed/crit": "20: 2d4+9",
+    "acts/monk-extra-attack#0": null,
+    "acts/stunning-strike#0": null,
+    "attacks/light-hammer/payment": null,
+    "attacks/light-hammer/riders": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders": null
+   },
+   "5": {
+    "walk": 40,
+    "hitDice": "5d8",
+    "resources/ki": "5/5 short",
+    "acts/ki#0": "passive; stats 5, 13; says 30min 13",
+    "acts/unarmored-movement-1#0": "passive; stats +10ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+8; stats 1d10+8; says 0; shows other 1d10+8",
+    "acts/slow-fall#0": "reaction; stats 25",
+    "attacks/unarmed/at": "reach 5, str",
+    "acts/ki-empowered-strikes#0": null,
+    "acts/kensei-one-with-the-blade#0": null,
+    "acts/kensei-one-with-the-blade#1": null,
+    "attacks/light-hammer/riders/kensei-one-with-the-blade#1": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "resources/ki": "6/6 short",
+    "acts/ki#0": "passive; stats 6, 13; says 30min 13",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+9; stats 1d10+9; says 0; shows other 1d10+9",
+    "acts/slow-fall#0": "reaction; stats 30",
+    "acts/monk-evasion#0": null,
+    "acts/stillness-of-mind#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "resources/ki": "7/7 short",
+    "acts/monk-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/ki#0": "passive; stats 7, 13; says 30min 13",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+10; stats 1d10+10; says 0; shows other 1d10+10",
+    "acts/slow-fall#0": "reaction; stats 35"
+   },
+   "8": {
+    "hitDice": "8d8",
+    "resources/ki": "8/8 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+9, +12; shows 1× 1d6+9 bludgeoning",
+    "acts/ki#0": "passive; stats 8, 13; says 30min 13",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +12, 1d6+9; shows 2× 1d6+9 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+12; stats 1d10+12; says 0; shows other 1d10+12",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +12",
+    "acts/slow-fall#0": "reaction; stats 40",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 13; stats 13; when hit",
+    "attacks/light-hammer/hit": "15 = str 9 + prof 3 + weapon-magic 3",
+    "attacks/unarmed/hit": "12 = str 9 + prof 3",
+    "acts/unarmored-movement-2#0": null
+   },
+   "9": {
+    "walk": 45,
+    "hitDice": "9d8",
+    "resources/ki": "9/9 short",
+    "acts/ki#0": "passive; stats 9, 14; says 30min 14",
+    "acts/unarmored-movement-1#0": "passive; stats +15ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+13; stats 1d10+13; says 0; shows other 1d10+13",
+    "acts/slow-fall#0": "reaction; stats 45",
+    "guard/immune": null,
+    "acts/purity-of-body#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "resources/ki": "10/10 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+9, +13; shows 1× 1d6+9 bludgeoning",
+    "acts/ki#0": "passive; stats 10, 14; says 30min 14",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +13, 1d6+9; shows 2× 1d6+9 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+14; stats 1d10+14; says 0; shows other 1d10+14",
+    "acts/slow-fall#0": "reaction; stats 50",
+    "acts/kensei-one-with-the-blade#1": "none; ki 1; 1/turn; hit-weapon; damage 1d6; stats 1d6; when hit",
+    "attacks/light-hammer/damage": "1d6+12 bludgeoning = 1d6 light-hammer, +9 str, +3 weapon-magic",
+    "attacks/light-hammer/crit": "20: 2d6+12",
+    "attacks/light-hammer/riders/kensei-one-with-the-blade#1": "+ 1d6",
+    "attacks/unarmed/damage": "1d6+9 bludgeoning = 1d6 martial-arts, +9 str",
+    "attacks/unarmed/crit": "20: 2d6+9",
+    "acts/kensei-sharpen-the-blade#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "resources/ki": "11/11 short",
+    "acts/ki#0": "passive; stats 11, 14; says 30min 14",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+15; stats 1d10+15; says 0; shows other 1d10+15",
+    "acts/slow-fall#0": "reaction; stats 55",
+    "acts/feat:durable#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "resources/ki": "12/12 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+9, +13; shows 1× 1d8+9 bludgeoning",
+    "acts/ki#0": "passive; stats 12, 14; says 30min 14",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +13, 1d8+9; shows 2× 1d8+9 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+16; stats 1d10+16; says 0; shows other 1d10+16",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +13",
+    "acts/slow-fall#0": "reaction; stats 60",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 14; stats 14; when hit",
+    "attacks/light-hammer/hit": "16 = str 9 + prof 4 + weapon-magic 3",
+    "attacks/unarmed/hit": "13 = str 9 + prof 4",
+    "acts/tongue-of-the-sun-and-moon#0": null
+   },
+   "13": {
+    "walk": 50,
+    "hitDice": "13d8",
+    "resources/ki": "13/13 short",
+    "acts/ki#0": "passive; stats 13, 15; says 30min 15",
+    "acts/unarmored-movement-1#0": "passive; stats +20ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+17; stats 1d10+17; says 0; shows other 1d10+17",
+    "acts/slow-fall#0": "reaction; stats 65",
+    "acts/diamond-soul#0": null,
+    "acts/diamond-soul#1": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/ki": "14/14 short",
+    "acts/ki#0": "passive; stats 14, 15; says 30min 15",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+18; stats 1d10+18; says 0; shows other 1d10+18",
+    "acts/slow-fall#0": "reaction; stats 70",
+    "acts/monk-timeless-body#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/ki": "15/15 short",
+    "acts/monk-unarmored-defense#0": "passive; stats 16; says 10",
+    "acts/ki#0": "passive; stats 15, 15; says 30min 15",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+19; stats 1d10+19; says 0; shows other 1d10+19",
+    "acts/slow-fall#0": "reaction; stats 75"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "resources/ki": "16/16 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+9, +14; shows 1× 1d8+9 bludgeoning",
+    "acts/ki#0": "passive; stats 16, 15; says 30min 15",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +14, 1d8+9; shows 2× 1d8+9 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+21; stats 1d10+21; says 0; shows other 1d10+21",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +14",
+    "acts/slow-fall#0": "reaction; stats 80",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 15; stats 15; when hit",
+    "acts/kensei-one-with-the-blade#1": "none; ki 1; 1/turn; hit-weapon; damage 1d8; stats 1d8; when hit",
+    "attacks/light-hammer/hit": "17 = str 9 + prof 5 + weapon-magic 3",
+    "attacks/light-hammer/damage": "1d8+12 bludgeoning = 1d8 light-hammer, +9 str, +3 weapon-magic",
+    "attacks/light-hammer/crit": "20: 2d8+12",
+    "attacks/light-hammer/riders/kensei-one-with-the-blade#1": "+ 1d8",
+    "attacks/unarmed/hit": "14 = str 9 + prof 5",
+    "attacks/unarmed/damage": "1d8+9 bludgeoning = 1d8 martial-arts, +9 str",
+    "attacks/unarmed/crit": "20: 2d8+9",
+    "acts/kensei-unerring-accuracy#0": null
+   },
+   "17": {
+    "walk": 55,
+    "hitDice": "17d8",
+    "resources/ki": "17/17 short",
+    "acts/ki#0": "passive; stats 17, 16; says 30min 16",
+    "acts/unarmored-movement-1#0": "passive; stats +25ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+22; stats 1d10+22; says 0; shows other 1d10+22",
+    "acts/slow-fall#0": "reaction; stats 85",
+    "acts/empty-body#0": null,
+    "acts/empty-body#1": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "resources/ki": "18/18 short",
+    "acts/monk-unarmored-defense#0": "passive; stats 17; says 10",
+    "acts/ki#0": "passive; stats 18, 16; says 30min 16",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+23; stats 1d10+23; says 0; shows other 1d10+23",
+    "acts/slow-fall#0": "reaction; stats 90",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 16; stats 16; when hit",
+    "acts/feat:elven-accuracy#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "resources/ki": "19/19 short",
+    "acts/ki#0": "passive; stats 19, 17; says 30min 17",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+24; stats 1d10+24; says 0; shows other 1d10+24",
+    "acts/slow-fall#0": "reaction; stats 95",
+    "acts/perfect-self#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "light-hammer": ["row +3 20 +18 1d10+12 5ft 1d10+12","d20+18; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1, turn.once.attack:light +1, turn.once.attack:light:light-hammer +1","card +3 15 20 +18 33 +9 +6 1 2 1d10","1d10+12 bludgeoning","card +3 8 10 +12 20 1d10+12 1d10 1d10 +9 12","1d10+12 bludgeoning note 17; used.ki +1, turn.kiAction; notice -1","card +3 8 10 +12 20 1d10+12 17 1d10 1d10 +9 12","1d10+12 bludgeoning + 1d10 note +1 10; used.ki +1, turn.once.kensei-one-with-the-blade +1, turn.kiAction; notice -1","card +3 8 10 +12 28 20 1d10+12 1d10 +1 1d10+12 1d10"],
+    "shortbow": ["row 20 +13 1d6+7 80/320ft +2 1d6+7","d20+13; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +13 28 +5 +6 +2 1 2 1d10","1d6+7 piercing","card 5 6 +7 12 1d6+7 1d6 1d6 +5 +2 7","1d6+7 piercing + 1d10 note +1 10; used.ki +1, turn.once.kensei-one-with-the-blade +1, turn.kiAction; notice -1","card 5 6 8 10 +7 20 12 1d6+7 1d10 +1 1d6+7 1d10"],
+    "kensei-path-of-the-kensei#1": ["row 1d4","1d4; turn.bonus","card 3 4 1d4 1d4 1d4"],
+    "kensei-sharpen-the-blade#0": ["row +1 1min 1","card 1 +1 1min 20/20 3 20 11 42","turn.bonus","used.ki +1, turn.bonus; notice -1"],
+    "trait:blessing-of-the-raven-queen#0": ["row 30ft 1","used.blessing-of-the-raven-queen +1, turn.bonus; notice 1/1 0/1"]
+   },
+   "agile parry": { "screen": ["row 23","card 23 10 +5 +3 +2 +1 20 1"], "agile-parry": ["row +2 1turn","card +2 23"] },
+   "flurry of blows": {
+    "screen": ["no turn.action, no turn.attacks, no turn.once.attack:attempt, no turn.once.attack:unarmed, no turn.once.attack:monk","no turn.bonus, no turn.pool.left, no turn.pool.kind"],
+    "flurry-of-blows#0": ["row 1 1d10+9 20 +15","d20+15; turn.pool.left -1","card 1 2 15 20 +15 30 +9 +6","1d10+9 bludgeoning","card 8 10 +9 17 1d10+9 1d10 1d10 9","1d10+9 bludgeoning note 17; used.ki +1; notice -1"],
+    "agile-parry": ["card +2","choices.kensei-melee:light-hammer, turn.once.agile-parry +1"]
+   },
+   "empty body": {
+    "condition:invisible": ["row 60ft","card 60ft 143/143 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 2 120ft 40ft","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on monk-kensei-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn monk-kensei-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on monk-kensei-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn monk-kensei-20, vitals.active.received:feign-death:1.since.n +1","card 0ft 143/143 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on monk-kensei-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn monk-kensei-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on monk-kensei-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn monk-kensei-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on monk-kensei-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn monk-kensei-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on monk-kensei-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn monk-kensei-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on monk-kensei-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn monk-kensei-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on monk-kensei-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn monk-kensei-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on monk-kensei-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn monk-kensei-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on monk-kensei-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn monk-kensei-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on monk-kensei-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn monk-kensei-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on monk-kensei-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn monk-kensei-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on monk-kensei-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn monk-kensei-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on monk-kensei-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn monk-kensei-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on monk-kensei-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn monk-kensei-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on monk-kensei-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn monk-kensei-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on monk-kensei-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn monk-kensei-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on monk-kensei-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn monk-kensei-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on monk-kensei-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn monk-kensei-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on monk-kensei-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn monk-kensei-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on monk-kensei-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn monk-kensei-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on monk-kensei-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn monk-kensei-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on monk-kensei-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn monk-kensei-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on monk-kensei-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn monk-kensei-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A","vitals.active.received:blink:2.key blink, vitals.active.received:blink:2.until.0.minutes +1, vitals.active.received:blink:2.tick.outcome.0.kind table, vitals.active.received:blink:2.tick.outcome.0.die +20, vitals.active.received:blink:2.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:2.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:2.uid received:blink:2, vitals.active.received:blink:2.on monk-kensei-20, vitals.active.received:blink:2.rule blink, vitals.active.received:blink:2.power +3, vitals.active.received:blink:2.since.round +0, vitals.active.received:blink:2.since.turn monk-kensei-20, vitals.active.received:blink:2.since.n +2","vitals.active.received:feign-death:2.key feign-death, vitals.active.received:feign-death:2.mods.0.stat speed, vitals.active.received:feign-death:2.mods.0.times +0, vitals.active.received:feign-death:2.mods.1.damage:acid, vitals.active.received:feign-death:2.mods.1.damage:bludgeoning, vitals.active.received:feign-death:2.mods.1.damage:cold, vitals.active.received:feign-death:2.mods.1.damage:fire, vitals.active.received:feign-death:2.mods.1.damage:force, vitals.active.received:feign-death:2.mods.1.damage:lightning, vitals.active.received:feign-death:2.mods.1.damage:necrotic, vitals.active.received:feign-death:2.mods.1.damage:piercing, vitals.active.received:feign-death:2.mods.1.damage:poison, vitals.active.received:feign-death:2.mods.1.damage:radiant, vitals.active.received:feign-death:2.mods.1.damage:slashing, vitals.active.received:feign-death:2.mods.1.damage:thunder, vitals.active.received:feign-death:2.mods.1.how resist, vitals.active.received:feign-death:2.conditions:blinded, vitals.active.received:feign-death:2.conditions:incapacitated, vitals.active.received:feign-death:2.until.0.minutes +60, vitals.active.received:feign-death:2.uid received:feign-death:2, vitals.active.received:feign-death:2.on monk-kensei-20, vitals.active.received:feign-death:2.rule feign-death, vitals.active.received:feign-death:2.power +3, vitals.active.received:feign-death:2.since.round +0, vitals.active.received:feign-death:2.since.turn monk-kensei-20, vitals.active.received:feign-death:2.since.n +2","vitals.active.received:tree-stride:2.key tree-stride, vitals.active.received:tree-stride:2.until.0.minutes +1, vitals.active.received:tree-stride:2.until.1.concentration, vitals.active.received:tree-stride:2.tick.outcome.0.kind apply, vitals.active.received:tree-stride:2.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:2.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:2.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:2.uid received:tree-stride:2, vitals.active.received:tree-stride:2.on monk-kensei-20, vitals.active.received:tree-stride:2.rule tree-stride, vitals.active.received:tree-stride:2.power +5, vitals.active.received:tree-stride:2.since.round +0, vitals.active.received:tree-stride:2.since.turn monk-kensei-20, vitals.active.received:tree-stride:2.since.n +2","vitals.active.received:raise-dead:2.key raise-dead:ordeal, vitals.active.received:raise-dead:2.mods.0.to:attack, vitals.active.received:raise-dead:2.mods.0.to:save, vitals.active.received:raise-dead:2.mods.0.to:check, vitals.active.received:raise-dead:2.mods.0.flat -4, vitals.active.received:raise-dead:2.until.0.manual, vitals.active.received:raise-dead:2.wanes, vitals.active.received:raise-dead:2.uid received:raise-dead:2, vitals.active.received:raise-dead:2.on monk-kensei-20, vitals.active.received:raise-dead:2.rule raise-dead, vitals.active.received:raise-dead:2.power +5, vitals.active.received:raise-dead:2.since.round +0, vitals.active.received:raise-dead:2.since.turn monk-kensei-20, vitals.active.received:raise-dead:2.since.n +2","vitals.active.received:heroes-feast:2.key heroes-feast, vitals.active.received:heroes-feast:2.mods.0.damage:poison, vitals.active.received:heroes-feast:2.mods.0.how immune, vitals.active.received:heroes-feast:2.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:2.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:2.mods.2.to:save, vitals.active.received:heroes-feast:2.mods.2.ability wis, vitals.active.received:heroes-feast:2.mods.2.mode advantage, vitals.active.received:heroes-feast:2.until.0.minutes +1440, vitals.active.received:heroes-feast:2.uid received:heroes-feast:2, vitals.active.received:heroes-feast:2.on monk-kensei-20, vitals.active.received:heroes-feast:2.rule heroes-feast, vitals.active.received:heroes-feast:2.power +6, vitals.active.received:heroes-feast:2.since.round +0, vitals.active.received:heroes-feast:2.since.turn monk-kensei-20, vitals.active.received:heroes-feast:2.since.n +2","vitals.active.received:word-of-recall:2.key word-of-recall, vitals.active.received:word-of-recall:2.mods.0.away, vitals.active.received:word-of-recall:2.until.0.manual, vitals.active.received:word-of-recall:2.uid received:word-of-recall:2, vitals.active.received:word-of-recall:2.on monk-kensei-20, vitals.active.received:word-of-recall:2.rule word-of-recall, vitals.active.received:word-of-recall:2.power +6, vitals.active.received:word-of-recall:2.since.round +0, vitals.active.received:word-of-recall:2.since.turn monk-kensei-20, vitals.active.received:word-of-recall:2.since.n +2","vitals.active.received:resurrection:2.key resurrection:ordeal, vitals.active.received:resurrection:2.mods.0.to:attack, vitals.active.received:resurrection:2.mods.0.to:save, vitals.active.received:resurrection:2.mods.0.to:check, vitals.active.received:resurrection:2.mods.0.flat -4, vitals.active.received:resurrection:2.until.0.manual, vitals.active.received:resurrection:2.wanes, vitals.active.received:resurrection:2.uid received:resurrection:2, vitals.active.received:resurrection:2.on monk-kensei-20, vitals.active.received:resurrection:2.rule resurrection, vitals.active.received:resurrection:2.power +7, vitals.active.received:resurrection:2.since.round +0, vitals.active.received:resurrection:2.since.turn monk-kensei-20, vitals.active.received:resurrection:2.since.n +2","vitals.active.received:feeblemind:2.key feeblemind, vitals.active.received:feeblemind:2.mods.0.forbid:cast, vitals.active.received:feeblemind:2.until.0.manual, vitals.active.received:feeblemind:2.uid received:feeblemind:2, vitals.active.received:feeblemind:2.on monk-kensei-20, vitals.active.received:feeblemind:2.rule feeblemind, vitals.active.received:feeblemind:2.power +8, vitals.active.received:feeblemind:2.since.round +0, vitals.active.received:feeblemind:2.since.turn monk-kensei-20, vitals.active.received:feeblemind:2.since.n +2","vitals.active.received:shillelagh:2.key shillelagh, vitals.active.received:shillelagh:2.mods.0.weapon.die +8, vitals.active.received:shillelagh:2.mods.0.weapon.ability casting, vitals.active.received:shillelagh:2.mods.0.weapon.magical, vitals.active.received:shillelagh:2.mods.0.weapon.only:club, vitals.active.received:shillelagh:2.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:2.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:2.until.0.minutes +1, vitals.active.received:shillelagh:2.single, vitals.active.received:shillelagh:2.uid received:shillelagh:2, vitals.active.received:shillelagh:2.on monk-kensei-20, vitals.active.received:shillelagh:2.rule shillelagh, vitals.active.received:shillelagh:2.power +0, vitals.active.received:shillelagh:2.since.round +0, vitals.active.received:shillelagh:2.since.turn monk-kensei-20, vitals.active.received:shillelagh:2.since.n +2","vitals.active.received:light:2.key light, vitals.active.received:light:2.mods.0.light.bright +20, vitals.active.received:light:2.mods.0.light.dim +20, vitals.active.received:light:2.until.0.minutes +60, vitals.active.received:light:2.single, vitals.active.received:light:2.uid received:light:2, vitals.active.received:light:2.on monk-kensei-20, vitals.active.received:light:2.rule light, vitals.active.received:light:2.power +0, vitals.active.received:light:2.since.round +0, vitals.active.received:light:2.since.turn monk-kensei-20, vitals.active.received:light:2.since.n +2"],
+    "feature:empty-body": ["row 1min","card 18 4 1min 8"]
+   },
+   "everything spent": { "screen": ["row 0 20 30min 0/20","card 0/20 30min 17"] },
+   "wounded, next turn": { "screen": ["row 57 143 57/143"] },
+   "critical hit": {
+    "light-hammer": ["row +3 20 +18 1d10+12 5ft 1d10+12","d20+18; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1, turn.once.attack:light +1, turn.once.attack:light:light-hammer +1","card +3 20 +18 38 +9 +6 1 2 2d10","2d10+12 bludgeoning crit","card +3 10 +12 32 2d10+12 2d10 2d10 2 20 +9 12","2d10+12 bludgeoning crit note 17; used.ki +1, turn.kiAction; notice -1","card +3 10 +12 32 2d10+12 17 2d10 2d10 2 20 +9 12"]
+   },
+   "last hit points": {
+    "hits": ["card 143","card 0","hp.current +141","card 143 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 143 2 0 3","hp.current +3","card 143 2 5","hp.temp +3, vitals.tempSeconds +180","card 143 0 3 2","card 2 0","hp.current -3","card 143 140 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; used.ki -4, fight","card 15 20 +5"] }
+  }
+ }
+}

@@ -1,41 +1,27 @@
-import { incapacitates, speedAfterExhaustion } from "@garizs/dnd-core/character";
-import { calc, type Sheet } from "@garizs/dnd-core/derive";
-import { setCondition } from "@garizs/dnd-core/conditions";
+import { formerStates } from "@garizs/dnd-core/skills/heroes/grants";
+import { no } from "@garizs/dnd-core/refusals";
+import { incapacitates } from "@garizs/dnd-core/character";
+import { type Sheet } from "@garizs/dnd-core/derive";
+import { isEffectList } from "@garizs/dnd-core/legacy";
+import type { ActiveEffect } from "@garizs/dnd-core/mechanic";
 import { catalogFor } from "../data/personal";
-import { onPatronTurn, onPatronTurnEnd } from "./profiles/warlock";
-import { onBardTurn } from "./profiles/bard";
-import { extraTurn } from "./profiles/fighter";
-import { endRage } from "./profiles/barbarian";
-import { applyBody, formArmor } from "./profiles/beast";
-import { clearDivineChoices, expireDivine } from "./profiles/divineState";
-import { clearUnresolvedHarvest } from "./profiles/arcana";
 import type { Character } from "./character";
-import { ABILITIES, type Ability } from "./types";
+import { duration, heldSpells, type HeldSpell } from "./heldSpells";
+import { setCondition, adjustCurrent, heroEffects, keepsCondition, passReceived } from "./heroEffects";
+import { ABILITIES } from "./types";
+export { duration, heldSpells, type HeldSpell };
 
 /** The in-game clock advances only on explicit events. Time spent in a UI never counts. */
-export interface SpellEffect {
-  id: string;
-  target: "self" | "other";
-  slot: number;
-  remaining?: number;
-  concentration?: boolean;
-  condition?: string;
-  cast?: number;
-  targetName?: string;
-  hexAbility?: Ability;
-  flameType?: string;
-  featureName?: string;
-  detail?: string;
-  storm?: boolean;
-  classId?: string;
-}
 export interface FeatureEffect {
   id: string;
   name: string;
   remaining: number;
+  /** An effect of this round, distinct from the last seconds of a longer effect. */
+  thisRound?: true;
   detail?: string;
 }
 export interface BeastForm {
+  polymorph?: true;
   id?: string;
   merged?: string[];
   diceUsed?: number;
@@ -49,7 +35,9 @@ export interface BeastForm {
 export interface VitalState {
   elapsed?: number;
   lastLongRest?: number;
-  effects?: SpellEffect[];
+  effects?: HeldSpell[];
+  /** Cast on the hero by others. Two spells with the same id are fine here, unlike in effects. */
+  active?: ActiveEffect[];
   manual?: string[];
   features?: FeatureEffect[];
   events?: { at: number; label: string; changes: string[] }[];
@@ -85,68 +73,49 @@ export function isVitalState(x: unknown): x is VitalState {
     && (x.deathRolled === undefined || typeof x.deathRolled === "boolean")
     && (x.effects === undefined || Array.isArray(x.effects) && x.effects.every(validEffect)
       && new Set(x.effects.map(e => e.id)).size === x.effects.length)
+    && (x.active === undefined || isEffectList(x.active))
     && (x.manual === undefined || Array.isArray(x.manual) && x.manual.every(id))
     && (x.sources === undefined || object(x.sources) && Object.values(x.sources).every(s => typeof s === "string"))
     && (x.events === undefined || Array.isArray(x.events) && x.events.length <= 50 && x.events.every(
       e => object(e) && count(e.at) && typeof e.label === "string" && Array.isArray(e.changes) && e.changes.every((s: unknown) => typeof s === "string")))
     && (x.features === undefined || Array.isArray(x.features) && x.features.every(
-      e => object(e) && id(e.id) && typeof e.name === "string" && count(e.remaining)
+      e => object(e) && id(e.id) && typeof e.name === "string" && count(e.remaining) && (e.thisRound === undefined || e.thisRound === true && e.remaining <= 6)
         && (e.detail === undefined || typeof e.detail === "string")))
     && (f === undefined || object(f) && id(f.name) && count(f.current) && f.current > 0 && count(f.max)
       && f.current <= f.max && count(f.ac) && count(f.remaining)
-      && (f.id === undefined || id(f.id)) && optionalCount(f.diceUsed)
+      && (f.id === undefined || id(f.id)) && optionalCount(f.diceUsed) && (f.polymorph === undefined || f.polymorph === true)
       && (f.merged === undefined || Array.isArray(f.merged) && f.merged.every(id))
       && (f.con === undefined || typeof f.con === "number" && Number.isSafeInteger(f.con)));
 }
 
-export function duration(c: Character, id: string, slot: number) {
-  if (id === "bestow-curse") return slot >= 9 ? undefined : slot >= 7 ? 86400 : slot >= 5 ? 28800 : slot >= 4 ? 600 : 60;
-  if (["hunters-mark", "hex"].includes(id) && slot >= 3) return (slot >= 5 ? 24 : 8) * 3600;
-  const match = catalogFor(c).spells[id]?.dur?.match(/(\d+)\s*(раунд|минут|час|дн)/i);
-  if (!match) return;
-  const unit = match[2];
-  return +match[1] * (unit === "час" ? 3600 : unit === "минут" ? 60 : unit === "раунд" ? 6 : 86400);
-}
-
-export function effectTime(seconds?: number): string {
+export function effectTime(seconds?: number, rounds = true): string {
   if (seconds === undefined) return "Срок определяет мастер";
   const h = Math.floor(seconds / 3600);
   const m = Math.floor(seconds % 3600 / 60);
   const s = seconds % 60;
-  if (s && !h && !m && s % 6 === 0) return `${s / 6} раунд.`;
+  if (rounds && s && !h && !m && s % 6 === 0) return `${s / 6} раунд.`;
   return [h && h + " ч", m && m + " мин", s && s + " с"].filter(Boolean).join(" ") || "Истекло";
 }
 
-export function activeEffects(c: Character): SpellEffect[] {
-  const effects = (c.vitals?.effects ?? []).filter(e => !e.concentration || c.concentration === e.id);
-  const id = c.concentration;
-  if (id && !effects.some(e => e.id === id)) {
-    const slot = c.concentrationSlot ?? catalogFor(c).spells[id]?.level ?? 0;
-    const pending = c.pendingSpell?.spellId === id && ["ready", "casting"].includes(c.pendingSpell.stage);
-    effects.push({ id, slot, target: pending ? c.pendingSpell!.target : "other", concentration: true, remaining: pending ? undefined : duration(c, id, slot) });
-  }
-  return effects;
-}
-
-export const getSpellEffect = (c: Character, id: string) => activeEffects(c).find(e => e.id === id);
+export const getSpellEffect = (c: Character, id: string) => heldSpells(c).find(e => e.id === id);
 
 function dropCondition(c: Character, id: string) {
-  if (id === "invisible" && c.vitals?.features?.some(f => f.id === "empty-body")) return;
-  if (!c.vitals?.manual?.includes(id) && !activeEffects(c).some(e => e.condition === id)) setCondition(c, id, false);
+  if (!keepsCondition(c, id)) setCondition(c, id, false);
 }
 
 export function endSpellEffect(c: Character, id: string) {
+  const before = heroEffects(c);
   const old = c.vitals?.effects?.find(e => e.id === id) ?? getSpellEffect(c, id);
   if (c.concentration === id) {
     c.concentration = null;
     delete c.concentrationSlot;
   }
   if (c.pendingSpell?.spellId === id && ["ready", "casting"].includes(c.pendingSpell.stage)) {
-    clearUnresolvedHarvest(c);
     delete c.pendingSpell;
   }
   if (c.vitals?.effects) c.vitals.effects = c.vitals.effects.filter(e => e.id !== id);
   if (old?.condition) dropCondition(c, old.condition);
+  adjustCurrent(c, before);
 }
 export function endMageArmor(c: Character) {
   if (getSpellEffect(c, "mage-armor")?.target === "self") endSpellEffect(c, "mage-armor");
@@ -156,26 +125,19 @@ export function markSpellEffect(c: Character, id: string, slot: number, target: 
   const remaining = duration(c, id, slot);
   const concentration = c.concentration === id;
   if (!concentration && !remaining) return;
+  const before = heroEffects(c);
   const v = c.vitals ??= {};
-  const effects = activeEffects(c).filter(e => e.id !== id);
+  const effects = heldSpells(c).filter(e => e.id !== id);
   const condition = target === "self" && ["invisibility", "greater-invisibility"].includes(id) ? "invisible" : undefined;
   v.cast = (v.cast ?? 0) + 1;
   if (condition && !effects.some(e => e.condition === condition)) {
-    if (c.conditions.includes(condition) && !v.features?.some(f => f.id === "empty-body")) v.manual = [...new Set([...(v.manual ?? []), condition])];
+    if (c.conditions.includes(condition) && !keepsCondition(c, condition)) v.manual = [...new Set([...(v.manual ?? []), condition])];
     setCondition(c, condition, true);
   }
   v.effects = [...effects, { id, slot, remaining, concentration, target, condition, cast: v.cast }];
+  adjustCurrent(c, before);
 }
 
-export function endIncapacitatedFeatures(c: Character) {
-  const d = c.profiles?.divine;
-  if (d) { delete d.twilight; delete d.stars; delete d.healing; delete d.totem; delete d.orders; delete d.balm; }
-  if (c.toggles.bladesong) c.toggles.bladesong = false;
-  if (c.vitals?.features) c.vitals.features = c.vitals.features.filter(f =>
-    !["psi-warrior-bulwark-of-force", "astral-self-arms-of-the-astral-self", "agile-parry", "patient-defense", "bladesinging-bladesong"].includes(f.id));
-  if (c.profiles?.warrior) { delete c.profiles.warrior.marked; delete c.profiles.warrior.reprisal; }
-  if (c.turn?.once) delete c.turn.once["agile-parry"];
-}
 export function setManualCondition(c: Character, id: string, on: boolean) {
   const prior = c.concentration;
   const v = c.vitals ??= {};
@@ -183,20 +145,26 @@ export function setManualCondition(c: Character, id: string, on: boolean) {
   if (on) v.manual.push(id);
   if (on && incapacitates(id)) {
     if (prior) endSpellEffect(c, prior);
-    endIncapacitatedFeatures(c);
   }
-  setCondition(c, id, on || activeEffects(c).some(e => e.condition === id) || !!(id === "invisible" && v.features?.some(f => f.id === "empty-body")));
+  setCondition(c, id, keepsCondition(c, id));
   if (on && id === "unconscious") {
     delete v.form;
-    if (v.rageSeconds) endRage(c, "zero");
   }
+}
+
+/** A feature may need concentration without being a spell. Its key is not in the spell list. */
+export const featureConcentration = (c: Character) => c.concentration?.startsWith("feature:") ? c.concentration : undefined;
+
+export function concentrationName(c: Character) {
+  const id = c.concentration;
+  return id ? catalogFor(c).spells[id]?.name ?? getSpellEffect(c, id)?.featureName ?? "Действующий эффект" : "";
 }
 
 export function markFeatureConcentration(c: Character, id: string, name: string, seconds: number, detail?: string) {
   if (c.concentration) endSpellEffect(c, c.concentration);
   const v = c.vitals ??= {};
   const key = "feature:" + id;
-  const effects = activeEffects(c);
+  const effects = heldSpells(c);
   v.cast = (v.cast ?? 0) + 1;
   c.concentration = key;
   v.effects = [...effects, { id: key, target: "self", slot: 0, remaining: seconds, concentration: true, cast: v.cast, featureName: name, detail }];
@@ -204,32 +172,23 @@ export function markFeatureConcentration(c: Character, id: string, name: string,
 
 export function markFeatureEffect(c: Character, id: string, name: string, seconds: number, detail?: string) {
   const v = c.vitals ??= {};
-  if (id === "empty-body") {
-    if (c.conditions.includes("invisible") && !activeEffects(c).some(e => e.condition === "invisible")
-      && !v.features?.some(f => f.id === id)) v.manual = [...new Set([...(v.manual ?? []), "invisible"])];
-    setCondition(c,"invisible",true);
+  if (Object.hasOwn(formerStates,id)) {
+    const condition = formerStates[id];
+    if (c.conditions.includes(condition) && !keepsCondition(c,condition))
+      v.manual = [...new Set([...(v.manual ?? []), condition])];
+    setCondition(c,condition,true);
   }
-  v.features = [...(v.features ?? []).filter(f => f.id !== id), { id, name, remaining: seconds, detail }];
+  v.features = [...(v.features ?? []).filter(f => f.id !== id), { id, name, remaining: seconds, detail, ...(seconds === 6 ? { thisRound: true as const } : {}) }];
 }
-export function endOwnTurnEffects(c: Character) {
-  onPatronTurnEnd(c);
-  const d = c.profiles?.divine;
-  if (d?.path?.nextTurn) delete d.path;
-  clearDivineChoices(c);
-  if (d?.stars) { delete d.stars.initial; delete d.stars.change; }
-  const v = c.vitals;
-  if (v?.features) v.features = v.features.filter(f => f.remaining !== 0);
-}
-
 export function advanceTime(c: Character, seconds: number) {
   if (!count(seconds) || !seconds) return;
   const v = c.vitals ??= {};
   v.elapsed = (v.elapsed ?? 0) + seconds;
-  if (v.features?.some(f => f.id === "bladesinging-bladesong" && f.remaining <= seconds)) c.toggles.bladesong = false;
-  const reveal = v.features?.some(f => f.id === "empty-body" && f.remaining <= seconds);
+  passReceived(c);
+  const ended = (v.features ?? []).filter(f => f.remaining <= seconds).map(f => f.id);
   if (v.features) v.features = v.features.filter(f => f.remaining > seconds).map(f => ({ ...f, remaining: f.remaining - seconds }));
-  if (reveal) dropCondition(c,"invisible");
-  v.effects = activeEffects(c).map(e => e.remaining === undefined ? e : { ...e, remaining: Math.max(0, e.remaining - seconds) });
+  for (const key of ended) if (Object.hasOwn(formerStates,key)) dropCondition(c,formerStates[key]);
+  v.effects = heldSpells(c).map(e => e.remaining === undefined ? e : { ...e, remaining: Math.max(0, e.remaining - seconds) });
   for (const e of v.effects) if (e.remaining === 0) endSpellEffect(c, e.id);
   if (v.form && (v.form.remaining -= seconds) <= 0) delete v.form;
   if (v.tempSeconds !== undefined && (v.tempSeconds -= seconds) <= 0) {
@@ -237,135 +196,39 @@ export function advanceTime(c: Character, seconds: number) {
     delete v.tempSeconds;
   }
   if (v.stableSeconds !== undefined) v.stableSeconds = Math.max(v.stableSeconds - seconds, 0);
-  clearDivineChoices(c);
-  expireDivine(c);
-  if (v.rageSeconds !== undefined && (v.rageSeconds -= seconds) <= 0) endRage(c, "expired");
 }
-export function startOwnTurnEffects(c: Character, interrupt = false) {
-  if (!interrupt) advanceTime(c, 6);
-  onPatronTurn(c);
-  onBardTurn(c);
-  const d = c.profiles?.divine;
-  if (d?.spirit) delete d.spirit.order;
-  if (d?.stars && c.classes.some(cl => cl.classId === "druid" && cl.level >= 10)) d.stars.change = true;
-  if (d?.path) d.path.nextTurn = true;
-  if (c.vitals) delete c.vitals.deathRolled;
-  endSpellEffect(c, "shield");
-}
-
-export const rageBeyondDeath = (c: Character) => !!c.toggles.rage && c.classes.some(
-  cl => cl.classId === "barbarian" && cl.subclassId === "zealot" && cl.level >= 14);
 export const dead = (c: Character) => c.exhaustion >= 6 ||
-  (c.hp.current === 0 && c.deathSaves.fail >= 3 && !rageBeyondDeath(c));
-export function blockedTurn(c: Character): string | null {
-  if (dead(c)) return "Персонаж погиб";
-  if (c.hp.current === 0 && !rageBeyondDeath(c) && !extraTurn(c)) return "Нет хитов, персонаж без сознания";
-  if (c.conditions.some(incapacitates)) return "Недееспособность исключает действия и реакции";
+  (c.hp.current === 0 && c.deathSaves.fail >= 3);
+/** able: what is asked about is neither an action nor a reaction, see whileIncapacitated in Core. down: nor do zero hit points stop it, see whileDown. */
+export function blockedTurn(c: Character, able = false, down = false): string | null {
+  if (dead(c)) return no.dead;
+  if (c.hp.current === 0 && !down) return no.down;
+  if (!able && c.conditions.some(incapacitates)) return no.incapacitated;
   return null;
 }
 export function replaceTemp(c: Character, amount: number, seconds?: number) {
   if (!count(amount) || (seconds != null && !count(seconds))) return;
-  if (c.profiles?.divine) delete c.profiles.divine.symbiosis;
-  if (c.profiles?.warrior) delete c.profiles.warrior.abandon;
   if (c.profiles?.artificer) delete c.profiles.artificer.field;
   c.hp.temp = amount;
   if (seconds && amount) (c.vitals ??= {}).tempSeconds = seconds;
   else if (c.vitals) delete c.vitals.tempSeconds;
 }
 
+/** Вне действия, при чтении прежней записи отдыха, сохраняем активное тело. */
 export function healCharacter(c: Character, sheet: Sheet, amount: number) {
   if (!count(amount) || !amount || dead(c)) return 0;
-  const hp = c.vitals?.form ?? c.hp;
-  const start = hp.current;
-  hp.current = Math.min(c.vitals?.form?.max ?? sheet.hpMax.value, start + amount);
+  const target = c.vitals?.form ?? c.hp;
+  const old = target.current;
+  target.current = Math.min(c.vitals?.form?.max ?? sheet.hpMax.value, old + amount);
   if (c.hp.current > 0) {
     c.deathSaves = { ok: 0, fail: 0 };
     if (c.vitals) delete c.vitals.stableSeconds;
   }
-  return hp.current - start;
+  return target.current - old;
 }
-
-// VTT computes its own movement restrictions against an unimpeded, exhausted profile.
-type Movement = Pick<Sheet, "speed" | "otherSpeeds">;
-const baseline = new WeakMap<Sheet, Movement>();
-export const speedsBeforeConditions = (s: Sheet): Movement => baseline.get(s) ?? s;
-
-export function adjustSheetEffects(c: Character, sheet: Sheet): Sheet {
-  sheet = applyBody(c, sheet);
-  const out = { ...sheet };
-  baseline.set(out, { speed: sheet.speed, otherSpeeds: sheet.otherSpeeds });
-  const spells = activeEffects(c).filter(e => e.target === "self");
-  const has = (id: string) => spells.some(e => e.id === id);
-  const armored = sheet.items.some(x => x.item.equipped && x.base?.armor && x.base.armor.cat !== "shield");
-  const form = c.vitals?.form;
-  if (form) {
-    out.ac = formArmor(c, sheet);
-    out.acNote = null;
-  }
-  if ((!form || form.id) && !armored && has("mage-armor")) {
-    // Replace just the base expression. Shields and other additive bonuses still apply once.
-    const parts = out.ac.parts.slice(1);
-    while (parts[0]?.label.startsWith("Модификатор ")) parts.shift();
-    const option = calc([{ label: "Доспехи мага", value: 13 }, { label: "Модификатор ЛОВ", value: sheet.mods.dex }, ...parts]);
-    if (option.value >= out.ac.value) out.ac = option;
-  }
-  if (out.ac.parts[0]?.label === "Защита без доспехов") {
-    const first = c.classes.find(cl => cl.classId === "barbarian" || cl.classId === "monk");
-    if (first) out.ac = calc(out.ac.parts.map((p, i) => i > 0 ? p : {
-      ...p, label: p.label + (first.classId === "monk" ? " (монах)" : " (варвар)"),
-    }));
-  }
-  for (const [id, value] of [["shield", 5], ["shield-of-faith", 2], ["haste", 2]] as const) {
-    if (has(id)) out.ac = calc([...out.ac.parts, { label: catalogFor(c).spells[id]?.name ?? id, value }]);
-  }
-  if (c.turn?.once?.["agile-parry"] && c.hp.current > 0 && !blockedTurn(c)
-    && c.inventory.some(i => i.equipped && c.choices["kensei-melee"]?.includes(i.uid))) {
-    out.ac = calc([...out.ac.parts, { label: "Ловкое парирование", value: 2 }]);
-  }
-  if (c.turn?.once?.["drunken-technique"] && !c.turn.outsideTurn) {
-    out.speed = calc([...out.speed.parts, { label: "Техника пьяницы", value: speedAfterExhaustion(10, c.exhaustion) }]);
-  }
-  let other = { ...sheet.otherSpeeds };
-  const stars = c.profiles?.divine?.stars;
-  const druidLevel = c.classes.find(k => k.classId === "druid")?.level ?? 0;
-  if (stars?.type === "dragon" && druidLevel >= 10) other.fly = Math.max(other.fly ?? 0, speedAfterExhaustion(20, c.exhaustion));
-  if (stars && druidLevel >= 14) out.resists = [...new Set([...out.resists, "bludgeoning","piercing","slashing"])];
-  if (has("fly") || c.vitals?.features?.some(f => f.id === "vengeance-avenging-angel")) other.fly = Math.max(other.fly ?? 0, speedAfterExhaustion(60, c.exhaustion));
-  if (has("haste")) {
-    out.speed = calc([...out.speed.parts, { label: "Ускорение", value: out.speed.value }]);
-    other = Object.fromEntries(Object.entries(other).map(([k, n]) => [k, n * 2]));
-  }
-  const aimed = !!c.turn?.once?.["steady-aim"] && !c.turn.outsideTurn;
-  const immobile = c.conditions.find(id => ["grappled", "restrained", "paralyzed", "petrified", "stunned", "unconscious"].includes(id));
-  if (aimed || immobile || (c.created && !c.hp.current && !rageBeyondDeath(c) && (!extraTurn(c) || dead(c))) || c.exhaustion >= 5) {
-    const label = aimed ? "Точное прицеливание" : immobile ? catalogFor(c).ref.conditions.find(cd => cd.id === immobile)?.name : c.exhaustion >= 5 ? "Истощение" : "Нет хитов";
-    out.speed = calc([...out.speed.parts, { label: label ?? "Состояние", value: -out.speed.value }]);
-    other = Object.fromEntries(Object.keys(other).map(k => [k, 0]));
-  }
-  out.otherSpeeds = other;
-  if (out.speed.value !== sheet.speed.value) out.actVars = { ...sheet.actVars, walk: out.speed.value };
-  return out;
-}
-
 export function recordVitalChanges(before: Character, after: Character, label?: string) {
   const changes: string[] = [];
   const cat = catalogFor(after);
-  const d = after.profiles?.divine;
-  if (d?.ground) {
-    const dropped = d.ground.filter(uid => after.inventory.some(item => item.uid === uid && !item.equipped));
-    if (dropped.length) d.ground = dropped;
-    else delete d.ground;
-  }
-  if (d && dead(after)) {
-    if (d.forge) changes.push("Завершено · Благословение кузницы");
-    if (d.spirit) changes.push("Завершено · Дух дикого огня");
-    delete d.forge;
-    delete d.spirit;
-    delete d.totem;
-  }
-  if (d?.last && JSON.stringify(d.last) !== JSON.stringify(before.profiles?.divine?.last)) {
-    changes.push(d.last.name, ...d.last.lines);
-  }
   const delta = (name: string, a: string | number, b: string | number) => {
     if (a !== b) changes.push(`${name} ${a} → ${b}`);
   };
@@ -385,6 +248,10 @@ export function recordVitalChanges(before: Character, after: Character, label?: 
   for (const id of new Set([...prior, ...now])) {
     if (prior.has(id) !== now.has(id)) changes.push((now.has(id) ? "Действует · " : "Завершено · ") + (cat.spells[id]?.name ?? id));
   }
+  const received = [before, after].map(c => c.vitals?.active ?? []);
+  received.forEach((list, i) => list.forEach(e => {
+    if (!received[1 - i].some(o => o.uid === e.uid)) changes.push((i ? "Действует · " : "Завершено · ") + e.name + (e.from ? " · " + e.from : ""));
+  }));
   if (!changes.length) return;
   const v = after.vitals ??= {};
   v.events = [{ at: Date.now(), label: label || "Состояние героя", changes }, ...(before.vitals?.events ?? [])].slice(0, 50);

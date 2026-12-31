@@ -61,26 +61,18 @@ test("private notes and an enchanted weapon survive reload and can be used in co
   await expect((await waitRoll(page)).locator(".die")).toHaveCount(2);
 });
 
-test("the game file shares weapon mechanics while private fields stay in the personal download", async ({ page }) => {
+test("the game file carries the hero whole, with the diary, the note and the name of his sword", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true }));
   const stats = { name: "Светоч", effectDice: "2d6", attackBonus: 1, damageBonus: 1, magical: true,
     extraDamage: [{ dice: "3d6", type: "psychic" }] };
   const item = { uid: "sun", baseId: "longsword", magicId: null, custom: null, qty: 1, equipped: true, attuned: false, stats, notes: "Заказчик" };
   await seedCharacter(page, { ...fighter, notes: "Пароль", inventory: [item] });
   await page.getByRole("button", { name: "Меню" }).click();
-  const personal = page.waitForEvent("download");
-  await page.getByRole("button", { name: /Сохранить героя/ }).click();
-  const local = JSON.parse(await readFile(await (await personal).path(), "utf8"));
-  expect(local).toMatchObject({ notes: "Пароль", inventory: [item] });
-  await expect(page.getByText(/Для изменённых предметов нужен обновлённый стол/)).toBeVisible();
   const game = page.waitForEvent("download");
-  await page.getByTestId("game-export").click();
+  await page.getByTestId("hero-save").click();
   const file = JSON.parse(await readFile(await (await game).path(), "utf8"));
-  expect(file.character.inventory[0].baseId).toBe("longsword");
-  expect(file.profileVersion).toBe(3);
-  expect(file.character.inventory[0].stats).toEqual({ magical: true, attackBonus: 1, damageBonus: 1, extraDamage: stats.extraDamage });
-  expect(file.profile.attacks[0]).toMatchObject({ magical: true, extraDamage: stats.extraDamage });
-  expect(JSON.stringify(file)).not.toMatch(/Пароль|Заказчик|Светоч|effectDice/);
+  expect(file).toMatchObject({ kind: "dnd-hero", character: { notes: "Пароль", inventory: [item] } });
+  expect(file.character.inventory[0]).toMatchObject({ baseId: "longsword", stats, notes: "Заказчик" });
 });
 
 test("editing one catalogue copy preserves its sibling and handles cancellation", async ({ page }) => {
@@ -158,9 +150,9 @@ test("a preset dagger opens as a draft and rolls both damage types on a hit", as
   await button("+ Дополнительный урон").click();
   await form.getByLabel("Дополнительный урон 1", { exact: true }).fill("3d6");
   await button("Добавить").click();
-  await expect(form.getByRole("alert")).toHaveText("Выберите тип урона.");
+  await expect(form.getByRole("alert")).toHaveText("Выберите вид урона");
   await expect(form.getByLabel("Тип дополнительного урона 1")).toBeFocused();
-  await expect(form.getByLabel("Тип дополнительного урона 1")).toHaveAccessibleDescription("Выберите тип урона.");
+  await expect(form.getByLabel("Тип дополнительного урона 1")).toHaveAccessibleDescription("Выберите вид урона");
   await form.getByLabel("Тип дополнительного урона 1").selectOption("psychic");
   await expect(form.getByRole("alert")).toHaveCount(0);
   await button("+ Дополнительный урон").click();

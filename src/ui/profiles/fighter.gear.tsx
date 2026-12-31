@@ -1,9 +1,16 @@
-import { CheckboxField } from "../library/Fields";
-import { runeOf } from "../../rules/profiles/fighter";
+import { CheckboxField } from "@garizs/dnd-ui/Fields";
+import type { Character } from "../../rules/character";
+import { useStore } from "../../state/store";
 import { fighter, warrior } from "../../rules/profiles/warrior";
-import { MechanicRow, MechanicSummary } from "../library/Mechanics";
+import { MechanicRow, MechanicSummary } from "@garizs/dnd-ui/Mechanics";
 import type { GearProfile } from "../gearProfiles";
-import { change } from "./WarriorControls";
+const runeOf = (c: Character, uid: string) => Object.keys(c.profiles?.warrior?.runes ?? {}).find(id => c.profiles?.warrior?.runes?.[id] === uid);
+
+function change(c: Character, label: string, apply: (x: Character) => void) {
+  const st = useStore.getState();
+  if (st.currentId !== c.id || st.chars[c.id] !== c) return;
+  return st.update(c.id, apply, label);
+}
 
 export default {
   classId: "fighter",
@@ -25,7 +32,7 @@ export default {
     const known = sheet.features.filter(f => f.feature.id.startsWith("rune-") && !f.feature.id.startsWith("rune-knight-"));
     const current = runeOf(c, item.uid);
     return <div className="aa-form">
-      <b>Резчик рун · после продолжительного отдыха</b>
+      <b>Резчик рун · после долгого отдыха</b>
       <p>Одна руна на предмет. Смена места не возвращает потраченные пробуждения.</p>
       <div className="game-group">{known.map(({ feature }) => {
         const prev = c.inventory.find(i => i.uid === c.profiles?.warrior?.runes?.[feature.id]);

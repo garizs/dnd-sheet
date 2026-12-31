@@ -2,6 +2,7 @@
 import { expect } from "@playwright/test";
 import { smallest, largest } from "./viewports.mjs";
 import { leo, mira } from "./profiles.mjs";
+import { diceMode, enterDice } from "./own-dice.mjs";
 export const gear = (baseId, extra={}) => ({uid:baseId,baseId,magicId:null,custom:null,qty:1,equipped:true,attuned:false,...extra});
 const paths = {
   "ancestral-guardian":"Руна", "berserker":"Олаф", "totem-warrior":"Гуннар", "battlerager":"Хельга",
@@ -91,7 +92,7 @@ export async function barbarianChecks(run) {
   const hp = current=>({current,temp:0,maxOverride:null});
   const stop = /^▲ Завершить ярость/;
   const rest=async({tap,btn,reload},long=false)=>{
-    await tap(btn("Отдых")); if(long)await tap(btn("Продолжительный"));
+    await tap(btn("Отдых")); if(long)await tap(btn("Долгий"));
     await tap(".rest-modal .sheet-footer button.primary"); await reload();
   };
   const typeDamage=async({tap,btn,page},values,total)=>{
@@ -402,12 +403,11 @@ export async function barbarianChecks(run) {
     await expect(loc(".vital-ac")).toContainText("16");
   });
   await run("barbarian-12-physical",["barbarian-12"],rune("path-of-wild-magic",14),async({page,loc,tap,btn,close,snap,reload})=>{
-    await tap(".mode-btn");await page.getByLabel("Физические кости").check();await tap(btn("Готово"));await tap(battle);
-    const input=loc("dialog[open] input").last();
-    await input.fill("5");await tap(btn("Подтвердить"));await close();await reload();
+    await tap(".mode-btn");await diceMode(page);await tap(btn("Готово"));await tap(battle);
+    await enterDice(page,5);await close();await reload();
     expect((await snap("first")).warrior.surgeChoice).toEqual([5]);
-    await tap(".mode-btn");await page.getByLabel("Физические кости").check();await tap(btn("Готово"));
-    await tap(btn(/Ввести вторую к8/));await input.fill("5");await tap(btn("Подтвердить"));await close();await reload();
+    await tap(".mode-btn");await diceMode(page);await tap(btn("Готово"));
+    await tap(btn(/Ввести вторую к8/));await enterDice(page,5);await close();await reload();
     const both=await snap("second");expect(both.warrior.surgeChoice).toEqual([5,5]);expect(both.history).toHaveLength(2);
     await tap(btn(/^6 · КД/));expect((await snap("result")).warrior.surge).toBe(6);
   });

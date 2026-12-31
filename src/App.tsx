@@ -1,15 +1,16 @@
-import { SystemSymbol, symbolText } from "./ui/library/SystemSymbol";
-import { Disclosure, DisclosureSummary } from "./ui/library/Disclosure";
-import { CheckboxField } from "./ui/library/Fields";
-import { Button, IconButton } from "./ui/library/Button";
+import { heroLevelLimit } from "@garizs/dnd-core/progression";
+import { SystemSymbol, symbolText } from "@garizs/dnd-ui/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { CheckboxField } from "@garizs/dnd-ui/Fields";
+import { Button, IconButton } from "@garizs/dnd-ui/Button";
 import { RollDialog } from "./ui/RollDialog";
+import { OwnDiceMode } from "./ui/OwnDice";
 import { OfflineStatus, Credits, UpdateProgress } from "./ui/OfflineStatus";
-import { RollResourceControls } from "./ui/Resources";
-import { RollHistoryEntry } from "./ui/library/Outcomes";
-import { MechanicCard } from "./ui/library/Mechanics";
-import { DiePicker, FormulaRoll, RollModeButton, RollModePicker } from "./ui/library/DiceControls";
+import { RollHistoryEntry } from "@garizs/dnd-ui/Outcomes";
+import { MechanicCard } from "@garizs/dnd-ui/Mechanics";
+import { DiePicker, FormulaRoll, RollModeButton, RollModePicker } from "@garizs/dnd-ui/DiceControls";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useCurrent, useStore } from "./state/store";
+import { ownHeroes, useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
 
 import { catalogFor } from "./data/personal";
@@ -29,19 +30,23 @@ import { LoreTab } from "./ui/tabs/LoreTab";
 import { NotesTab } from "./ui/tabs/NotesTab";
 import { Editor } from "./ui/Editor";
 import { LevelUp } from "./ui/LevelUp";
-import { SystemMessage, Notice } from "./ui/library/Notice";
-import { SectionNav, SheetTabs, SHEET_TABS, type SheetTabId as Tab } from "./ui/library/Navigation";
+import { levelBegun } from "./ui/levelMemory";
+import { SystemMessage, Notice } from "@garizs/dnd-ui/Notice";
+import { Aside, openWindows, putAside, useAside, useNoWindows } from "@garizs/dnd-ui/Sheet";
+import { SurfaceContext } from "@garizs/dnd-ui/surface";
+import { SectionNav, SheetTabs } from "@garizs/dnd-ui/Navigation";
+import { SHEET_TABS, type SheetTabId as Tab } from "./ui/sheetTabs";
 import { backupJson } from "./state/saves";
 import { exportFile } from "./state/download";
-import { useTable } from "./table/bridge";
-import { LoadHero, SaveHero } from "./ui/PortableHero";
-import { TakeToGame } from "./ui/GameFiles";
+import { TableProvider, useOwnDice, useTable, type TableBridge } from "./table/bridge";
+import { EarlierHeroes, LoadHero, SaveHero } from "./ui/PortableHero";
+import { Refusal } from "./ui/Refusal";
+import { homeReason, tableReason, wayToTable } from "./table/catalogWarnings";
 
 const NONMAGIC_TABS = SHEET_TABS.filter(t => t.id !== "magic");
 
 const connectionTitles = {
   connected: "За столом",
-  waiting: "Заявка у мастера",
   offline: "Нет связи со столом",
   paused: "Стол на паузе",
   attention: "Проверьте подключение к столу",
@@ -59,24 +64,26 @@ export function classLine(c: Character) {
 }
 
 export default function App() {
-  const c = useCurrent();
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const c = useCurrent(), Waiting = useTable()?.Waiting;
+  const [sessionId, setSessionId] = useState<string | null>(null), [onMap, showMap] = useState(false);
   return (
     <Appearance>
       <div className="app">
         <StorageWarning />
         <UpdateProgress />
-        {c ? <CharacterView key={c.id} local={c} openTable={sessionId === c.id} /> : <CharacterList onPick={setSessionId} />}
-        <RollDialog />
+        {Waiting ? <Waiting /> : c ? <HeroPages key={c.id} c={c} openTable={sessionId === c.id} onMap={showMap} /> : <CharacterList onPick={setSessionId} />}
+        {/* A roll thrown from the map opens over it like every other card of the fight. */}
+        <SurfaceContext.Provider value={onMap ? "play" : undefined}><RollDialog /></SurfaceContext.Provider>
         <NoticeToast />
+        <Refusal />
       </div>
     </Appearance>
   );
 }
 
 function exportBackup() {
-  const { chars, quarantined } = useStore.getState();
-  exportFromList(backupJson(chars, quarantined), `dnd-герои-${new Date().toISOString().slice(0, 10)}.json`);
+  const state = useStore.getState();
+  exportFromList(backupJson(ownHeroes(state), state.quarantined), `dnd-герои-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
 function exportFromList(text: string, filename: string) {
@@ -151,7 +158,8 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
             </div>
           );
         })}
-        <Button variant="primary" onClick={() => create()}>{symbolText("system:increase")} Новый персонаж</Button>
+        {/* On the page of a table the main button is one of the ways in, above. */}
+        <Button variant={table?.GameImport ? undefined : "primary"} onClick={() => create()}>{symbolText("system:increase")} Новый персонаж</Button>
         <LoadHero />
         <Button onClick={exportBackup}><SystemSymbol id="system:download"/> Резервная копия всех героев</Button>
         {quarantined.length > 0 && (
@@ -161,7 +169,8 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
             {quarantined.map((q) => (
               <Disclosure key={q.id} style={{ marginTop: 10 }}>
                 <DisclosureSummary>{q.name}</DisclosureSummary>
-                <p>{q.reason}</p>
+                <p>{(table?.GameImport ? tableReason : homeReason)(q.reason, q.raw)}</p>
+                {table?.GameImport && <p>{wayToTable}</p>}
                 <Button onClick={() => exportFromList(typeof q.raw === "string" ? q.raw : JSON.stringify(q.raw, null, 2), `${q.name}-исходник.json`)}>Скачать исходник</Button>
               </Disclosure>
             ))}
@@ -169,8 +178,8 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
         )}
         <div className="faint" style={{ textAlign: "center" }}>
           {table?.GameImport
-            ? "Вернитесь к герою по нику из приглашения мастера. Итоги можно забрать в личный лист после игры."
-            : `Чтобы взять героя на игру, откройте его меню ${symbolText("system:menu-text")} и выберите «Взять на игру». Резервная копия хранит всех героев вместе с заметками.`}
+            ? "Героя можно забрать домой в любой момент: меню героя, «Сохранить в файл»."
+            : `Чтобы взять героя на игру, откройте его меню ${symbolText("system:menu-text")} и выберите «Сохранить в файл». Резервная копия хранит всех героев вместе с заметками.`}
         </div>
         <OfflineStatus />
         <div className="faint sheet-credits">
@@ -189,20 +198,137 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
   );
 }
 
-function CharacterView({ local, openTable }: { local: Character; openTable: boolean }) {
-  const table = useTable();
-  const project = table?.project;
-  const c = useMemo(() => project?.(local) ?? local, [project, local]);
-  const [tab, setTab] = useState<Tab>("main");
+/** What has to outlive a fight on the page itself, windows aside: the editor with its draft. The map never leaves the screen. */
+type Held = "edit" | "map" | undefined;
+/** What a fight or a question of the table has taken off the screen. sheet: the page as it was, unless it was the map.
+ * asked: only for a question, so the answer brings it back in the middle of a fight too. */
+interface Put { windows: HTMLDialogElement[]; back?: () => void; sheet?: { id: number; c: Character; table: TableBridge | null; y: number }; asked?: boolean }
+/** The windows that the map opens for a question itself: the own dice, and the study they belong to. */
+const ofMap = ".ui-dice-screen, .ui-study";
+
+/** What the fight is at: 1 the call to it or its last word, 2 a new call while something of the former fight still holds
+ * the screen, 3 the turns. */
+const stageOf = (table: TableBridge | null) => !table?.called ? 0 : table.fighting ? 3 : table.gathering ? 2 : 1;
+/** Takes the screen: each step up, and a call that the phone hears right after the turns of the former fight. */
+const comes = (was: number, stage: number) => stage > was || was === 3 && stage === 2;
+
+/** The fight takes the screen at once, whatever is open. An open window or the editor stays as it is, off the screen, and the
+ * player goes on with a fresh page. After the fight, when nothing else is open, the former page comes back in its place.
+ * A question of the table does the same till it is answered, see TableBridge.asked. */
+function HeroPages({ c, openTable, onMap }: { c: Character; openTable: boolean; /** Whether the map has the screen, and not a page of the sheet. */ onMap: (on: boolean) => void }) {
+  const table = useTable(), stage = stageOf(table);
+  // A page opened in a fight is on the map from the start: whatever window is there already, it is a question of the table.
+  const [was, turn] = useState(stage), [live, setLive] = useState(0), [count, add] = useState(1), [put, keep] = useState<Put[]>([]);
+  const [held, hold] = useState<Record<number, Held>>({});
+  const mapOn = held[live] === "map";
+  useLayoutEffect(() => {
+    onMap(mapOn);
+    return () => onMap(false);
+  }, [mapOn]);
+  // The page the player has asked for his things on the way from the map.
+  const [bag, seek] = useState<number>();
+  // A question that is there already when the page opens has the map from the start, like a fight.
+  const asked = table?.asked, [heard, hear] = useState(asked ?? 0);
+  // Before the fight, as nobody has told the page about it yet.
+  const before = useRef({ c, table }), returned = useRef<Put>(undefined), read = useRef<Tab>(undefined);
+  // The card that is being aimed on the map waits behind it as it is. mapped: the page opened for that, or for a question.
+  const aiming = table?.aiming, [aside, shelve] = useState<Put & { no: number }>(), [mapped, open] = useState<number>();
+  const rises = stage !== was && comes(was, stage), calls = !!asked && asked > heard;
+  if (stage !== was) turn(stage);
+  if (calls) hear(asked);
+  if (rises || calls) {
+    // A player who is on the map already is not disturbed by the first turn, nor by a question.
+    const page = held[live], map = page === "map", takes = rises && !(was && map);
+    const windows = takes || calls ? openWindows().filter(one => !map || !one.matches(ofMap)) : [];
+    // The fight has begun in the middle of an aim: the card is there again after it, like everything that was being read.
+    if (takes && aside) {
+      aiming?.back?.();
+      keep(all => [...all, aside]);
+      shelve(undefined);
+    }
+    // What a question has put aside waits for the end of the fight too, once a fight has begun.
+    if (rises) keep(all => all.map(one => one.asked ? { ...one, asked: false } : one));
+    // The window of the table itself has nothing to lose, the page closes it. For a question the page only waits a little, so it is kept whole.
+    if (takes ? page === "edit" || windows.some(one => !one.matches(".sheet-session-dialog")) : calls && (!map || windows.length > 0)) {
+      const one: Put = { windows, asked: !takes };
+      if (map) keep(all => [...all, one]);
+      else {
+        keep(all => [...all, { ...one, sheet: { id: live, ...before.current, y: window.scrollY } }]);
+        open(count);
+        setLive(count);
+        add(count + 1);
+      }
+    }
+  }
+  useLayoutEffect(() => { before.current = { c, table }; });
+  useLayoutEffect(() => {
+    if (aiming?.state === "on" && aside?.no !== aiming.no) {
+      const windows = openWindows(), back = putAside(windows);
+      if (held[live] === "map") return shelve({ no: aiming.no, windows, back });
+      shelve({ no: aiming.no, windows, back, sheet: { id: live, c, table, y: window.scrollY } });
+      open(count);
+      setLive(count);
+      add(count + 1);
+    } else if (aside && aiming?.state !== "on") {
+      // Given up: the same card with everything chosen on it. Done: the player stays on the map and sees what comes of it.
+      if (aiming?.state === "back") {
+        returned.current = aside;
+        if (aside.sheet) setLive(aside.sheet.id);
+      }
+      shelve(undefined);
+    }
+  }, [aiming?.no, aiming?.state]);
+
+  const bring = (one: Put) => {
+    returned.current = one;
+    keep(all => all.filter(other => other !== one));
+    if (one.sheet) setLive(one.sheet.id);
+  };
+  useLayoutEffect(() => {
+    const last = put.at(-1), one = returned.current;
+    if (last) last.back ??= putAside(last.windows);
+    if (!one) return;
+    returned.current = undefined;
+    one.back?.();
+    if (one.sheet) window.scrollTo(0, one.sheet.y);
+  }, [put, aside]);
+  // The last word of a fight is read first, whatever comes back.
+  const last = put.at(-1), over = last?.asked ? !asked && (!stage || stage === 3) : !stage;
+  const free = useNoWindows(!!last && over) && held[live] !== "edit";
+  useLayoutEffect(() => {
+    // The page that has just come back may have brought its windows with it.
+    if (free && !openWindows().length) bring(put.at(-1)!);
+  }, [free, put]);
+
+  // The player goes to the sheet without an answer: it is the same page he has been called from.
+  const left = last?.asked && last.sheet && held[live] === "map" ? last : undefined;
+  const draft = put.findLast(({ sheet }) => sheet && held[sheet.id] === "edit");
+  const pages = [{ id: live, c, table }, ...[...put, ...aside ? [aside] : []].flatMap(({ sheet }) => sheet ?? [])];
+  return pages.map(page => <TableProvider key={page.id} value={page.table}>
+    <div className="hero-page" data-testid="hero-page" hidden={page.id !== live}>
+      <Aside on={page.id !== live}>
+        <CharacterView c={page.c} read={read} openTable={openTable && !page.id} onMap={page.id === mapped} hold={what => hold(all => ({ ...all, [page.id]: what }))}
+          back={left && page.id === live ? () => bring(left) : undefined} recall={draft && page.id === live ? () => bring(draft) : undefined}
+          fetch={left && page.id === live ? () => { bring(left); seek(left.sheet!.id); } : undefined} bag={page.id === bag} fetched={() => seek(undefined)} />
+      </Aside>
+    </div>
+  </TableProvider>);
+}
+
+/** hold: what of this page is not a window. read: the tab the player has read last, the fight goes back to it from any page. back: from the map to the page that waits behind it. recall: there is an editor with a draft behind a fight.
+ * fetch: the same way as back, for his things. bag: this page is to show them, fetched: it has, or the player has gone elsewhere. */
+function CharacterView({ c, openTable, onMap: mapped, read, hold, back, recall, fetch, bag, fetched }: { c: Character; openTable: boolean; /** Opened for an aim or a question, on the map from the start. */ onMap: boolean; read: { current?: Tab }; hold: (what: Held) => void; back?: () => void; recall?: () => void; fetch?: () => void; bag: boolean; fetched: () => void }) {
+  const table = useTable(), away = useAside();
+  const [tab, setTab] = useState<Tab>(table?.called || table?.asked || mapped ? "combat" : "main");
   const [refill, setRefill] = useState<{ ammoId: string; weaponUid: string }>();
   const [sessionOpen, setSessionOpen] = useState(openTable);
-  const [levelUp, setLevelUp] = useState(false);
+  const [levelUp, setLevelUp] = useState(() => !table?.seated && levelBegun(c));
   const [menu, setMenu] = useState(false);
   const [edit, setEdit] = useState<false | true | "new">(false);
   const [diceOpen, setDiceOpen] = useState(false);
   const select = useStore((s) => s.select);
   const [modeOpen, showMode] = useState(false);
-  const physical = useStore(s => s.physicalDice);
+  const physical = useOwnDice();
   const mode = useStore((s) => s.rollMode);
   const special = c.resourceEffects?.pending;
   const setMode = useStore((s) => s.setRollMode);
@@ -229,71 +355,94 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
       (el.querySelector<HTMLElement>("button") ?? el).focus({preventScroll:true});
     });
   }, [tab]);
+  const [entries, count] = useState(0);
+  // An open card of this page would be lost with its tab, so the things wait till it is closed.
+  const clear = useNoWindows(bag), aimed = table?.aiming?.state === "on";
+  useEffect(() => {
+    if (!bag || away) return;
+    if (!aimed) {
+      // Asked anew: the windows that have just come back are on the screen only now.
+      if (openWindows().length) return;
+      setRefill(undefined);
+      setTab("items");
+    }
+    fetched();
+  }, [bag, clear, away, aimed]);
   const enter = () => {
+    if (bag) fetched();
     setSessionOpen(false);
+    count(n => n + 1);
     if (tab === "combat") window.scrollTo(0, 0);
     else setTab("combat");
   };
-  const linked = !!project;
-  const fighting = !!table?.fighting;
-  const previous = useRef({ linked: false, fighting: false });
-  const returnTab = useRef<Tab | undefined>(undefined);
+  const linked = !!table?.seated;
+  const stage = stageOf(table);
+  const [onMap, setOnMap] = useState(false);
+  useLayoutEffect(() => hold(edit ? "edit" : onMap ? "map" : undefined), [edit, onMap]);
+  // The draft that a fight has put aside comes back from the menu too.
+  const open = (how: true | "new") => { if (recall) recall(); else setEdit(how); };
+  const previous = useRef({ linked: false, stage: 0 });
+  const returnTab = useRef(table?.called || table?.asked || mapped ? read.current : undefined);
+  useLayoutEffect(() => { if (tab !== "combat") read.current = tab; }, [tab]);
+  // The place is closed: the map gives way to the sheet with the words why, and no window of the table or of the map covers them.
+  const ended = !!table?.ended;
+  useLayoutEffect(() => {
+    if (!ended) return;
+    setSessionOpen(false);
+    setMenu(false);
+    setDiceOpen(false);
+    showMode(false);
+    if (tab === "combat") setTab(returnTab.current ?? "main");
+  }, [ended]);
   // Only react to session transitions. A turn update must never take the
   // player away from an intentionally opened sheet or re-open a dismissed form.
   useLayoutEffect(() => {
-    const before = previous.current;
-    const switching = fighting !== before.fighting;
-    function apply() {
-      previous.current = { linked, fighting };
-      if (before.linked && !linked) setSessionOpen(false);
-      if (switching && fighting) {
-        if (tab !== "combat") returnTab.current = tab;
-        enter();
-      } else if (switching) {
-        if (tab === "combat" && returnTab.current) setTab(returnTab.current);
-        returnTab.current = undefined;
-      } else if (linked && !before.linked && sessionOpen) {
-        enter();
-      }
+    const before = previous.current, rises = comes(before.stage, stage);
+    previous.current = { linked, stage };
+    if (before.linked && !linked) setSessionOpen(false);
+    if (rises) {
+      if (tab !== "combat") returnTab.current = tab;
+      enter();
+    } else if (before.stage && !stage) {
+      // The map stays after the fight, also when the page was reloaded in the middle of it.
+      // A player who has gone to the sheet stays there. Leaving the table itself takes the map away.
+      if (!linked && tab === "combat" && returnTab.current) setTab(returnTab.current);
+      returnTab.current = undefined;
+    } else if (linked && !before.linked && sessionOpen) {
+      // There is no map to open behind a curtain or a picture. The sheet says why and works.
+      if (table?.status === "paused") setSessionOpen(false);
+      else enter();
     }
-    // Don't unmount an unfinished spell, item or note editor when the GM
-    // changes combat state. Let its owner finish or cancel the dialog first.
-    const editing = () => !!document.querySelector('.overlay, dialog[open]:not(.sheet-session-dialog)');
-    if (!switching || sessionOpen || !editing()) {
-      apply();
-      return;
-    }
-    const observer = new MutationObserver(() => {
-      if (editing()) return;
-      observer.disconnect();
-      apply();
-    });
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
-    return () => observer.disconnect();
-  }, [linked, fighting, sessionOpen, tab]);
+  }, [linked, stage, sessionOpen, tab]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [tab, edit, c.id]);
-  if (c.created === false && !edit && !c.supplement)
+  if (c.created === false && !edit)
     return (
       <Wizard
         c={c}
         onDone={() => setTab("main")}
         onExit={() => select(null)}
-        onAdvanced={() => setEdit("new")}
+        onAdvanced={() => open("new")}
       />
     );
-  if (edit && !local.supplement) return <Editor c={local} fresh={edit === "new"} onDone={() => setEdit(false)} />;
-  const rollMode = <RollModeButton mode={mode} special={special} physical={physical && !linked} onOpen={()=>showMode(true)}/>;
+  // At the table the level is the GM's to give, everything else is the player's.
+  if (edit) return <div><Editor c={c} fresh={edit === "new"} onDone={() => setEdit(false)}
+    {...(linked && { commit: table?.commit, maxLevel: table?.level?.to ?? totalLevel(c) })} /></div>;
+  const rollMode = <RollModeButton mode={mode} special={special} physical={physical} onOpen={()=>showMode(true)}/>;
 
+  // The hero of the table is not one of a list: his name opens his menu.
+  const seated = !!table?.seated, leave = () => seated ? setMenu(true) : select(null), raise = table?.level;
   return (
     <>
       <div className="topbar player-bar">
-        <IconButton variant="ghost" className="player-badge" onClick={() => select(null)} aria-label="К списку">
+        <IconButton variant="ghost" className="player-badge" data-level={raise ? "" : undefined} onClick={raise ? raise.open : leave}
+          aria-label={raise ? `Открыть новый уровень ${raise.from} → ${raise.to}` : seated ? "Открыть меню героя" : "К списку"}>
           <Avatar c={c} size={44} />
+          {raise && <i aria-hidden="true"><SystemSymbol id="system:level-up" size={15}/></i>}
         </IconButton>
-        <Button variant="ghost" className="title" title={classLine(c)} onClick={() => select(null)} aria-label={"Сменить героя · " + c.name}
+        <Button variant="ghost" className="title" title={classLine(c)} onClick={leave} aria-label={(seated ? "Меню героя · " : "Сменить героя · ") + c.name}
           aria-description={classLine(c)} data-multiclass={c.classes.length > 1 || undefined}>
-          <b><em>{c.name || "Без имени"}</em><SystemSymbol id="system:chevron-down" size={14}/></b>
+          <b><em data-long={c.name.length > 20 || undefined}>{c.name || "Без имени"}</em><SystemSymbol id="system:chevron-down" size={14}/></b>
           <span>{c.classes.map(e => (catalogFor(c).classes[e.classId]?.name ?? e.classId) + " " + e.level).join(" / ")}</span>
         </Button>
         {rollMode}
@@ -301,13 +450,10 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         <IconButton variant="ghost" className="player-tool" onClick={() => setMenu(true)} aria-label="Меню"><SystemSymbol id="system:dots-vertical" size={21}/></IconButton>
       </div>
       <div className="content">
-        {table?.Invitation && <table.Invitation c={c} sheet={sheet} inCombat={tab === "combat"} enter={enter} />}
-        {tab === "main" && <MainTab c={c} sheet={sheet} onEdit={()=>setEdit(true)} onFeatures={()=>setTab("features")} onMagic={()=>setTab("magic")} />}
-        {tab === "combat" && <CombatTab c={c} sheet={sheet} onItems={()=>setTab("items")}
-          onRefill={(ammoId, weaponUid)=>{setRefill({ammoId, weaponUid}); setTab("items");}} controls={{
-          sheet: () => setTab(returnTab.current ?? "main"), session: () => setSessionOpen(true),
-          dice: () => setDiceOpen(true), mode: rollMode,
-        }} />}
+        {table?.Invitation && !away && <table.Invitation c={c} sheet={sheet} inCombat={tab === "combat" && (onMap || !linked)} enter={enter} />}
+        {tab === "main" && <MainTab c={c} sheet={sheet} onEdit={()=>open(true)} onFeatures={()=>setTab("features")} onMagic={()=>setTab("magic")} />}
+        {tab === "combat" && <CombatTab c={c} sheet={sheet} entries={entries} onMap={setOnMap} back={back} toSheet={() => setTab(returnTab.current ?? "main")} onItems={fetch ?? (()=>setTab("items"))}
+          onRefill={(ammoId, weaponUid)=>{setRefill({ammoId, weaponUid}); setTab("items");}} />}
         {tab === "magic" && <MagicTab c={c} sheet={sheet} />}
         {tab === "items" && <ItemsTab c={c} sheet={sheet} addAmmo={refill?.ammoId} onAmmoHandled={()=>{
           if (!refill) return;
@@ -317,11 +463,11 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         }} />}
         {tab === "features" && <FeaturesTab c={c} sheet={sheet} onCombat={id=>{combatTarget.current={action:id};setTab("combat");}} />}
         {tab === "lore" && <LoreTab c={c} />}
-        {tab === "notes" && <NotesTab c={local} />}
+        {tab === "notes" && <NotesTab c={c} />}
       </div>
-      <SheetTabs items={tabs} value={tab} onChange={next=>{setRefill(undefined);setTab(next);}} onReselect={()=>window.scrollTo(0,0)}/>
+      <SheetTabs items={tabs} value={tab} onChange={next=>{fetched();setRefill(undefined);setTab(next);}} onReselect={()=>window.scrollTo(0,0)}/>
       {sessionOpen && table?.Session && <table.Session c={c} sheet={sheet} close={() => setSessionOpen(false)} showMap={enter} />}
-      {levelUp && !local.supplement && <LevelUp c={local} onEdit={()=>setEdit(true)} onFeatures={()=>setTab("features")} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
+      {levelUp && <LevelUp c={c} onEdit={()=>open(true)} onFeatures={()=>setTab("features")} before={sheet} onClose={() => setLevelUp(false)} />}
       <MechanicCard kind="roll" mode="choose" open={modeOpen} title="Следующий к20" onClose={()=>showMode(false)}
         footer={<Button variant="primary" onClick={()=>showMode(false)}>Готово</Button>}>
         <RollModePicker mode={mode} special={special} onSelect={key=>{
@@ -329,18 +475,17 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
           setMode(key);
           showMode(false);
         }}/>
-        {!linked && <label className="row dice-setting"><CheckboxField checked={physical}
-          onChange={e=>useStore.setState({physicalDice:e.target.checked})}/>Физические кости</label>}
+        {!linked ? <OwnDiceMode/> : table?.DiceMode && <table.DiceMode/>}
         <div className="faint">Преимущество или помеха действуют до следующего броска к20.</div>
-        <RollResourceControls c={c}/>
+
       </MechanicCard>
-      <CharacterMenu c={c} open={menu} combat={tab==="combat"} onTable={()=>{setMenu(false);setSessionOpen(true)}} onLevel={() => { setMenu(false); setLevelUp(true); }} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); setEdit(true); }} />
+      <CharacterMenu c={c} open={menu} combat={tab==="combat"} onTable={()=>{setMenu(false);setSessionOpen(true)}} onLevel={() => { setMenu(false); setLevelUp(true); }} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); open(true); }} />
       <DiceTray open={diceOpen} onClose={() => setDiceOpen(false)} />
     </>
   );
 }
 
-function CharacterMenu({ c, open, combat, onTable, onClose, onEdit, onLevel }: { combat:boolean; onTable:()=>void; onLevel: () => void; c: Character; open: boolean; onClose: () => void; onEdit: () => void }) {
+export function CharacterMenu({ c, open, combat, onTable, onClose, onEdit, onLevel }: { combat:boolean; onTable:()=>void; onLevel: () => void; c: Character; open: boolean; onClose: () => void; onEdit: () => void }) {
   const table = useTable();
   const remove = useStore((s) => s.remove);
   const duplicate = useStore((s) => s.duplicate);
@@ -350,40 +495,38 @@ function CharacterMenu({ c, open, combat, onTable, onClose, onEdit, onLevel }: {
     <MechanicCard kind="character" mode="choose" open={open} onClose={() => { setConfirm(false); onClose(); }} title="Персонаж">
       <div className="list">
         <div className="row menu-character"><Avatar c={c}/><div className="grow"><b>{c.name}</b><div className="faint">{classLine(c)}</div></div></div>
-        {combat && !table?.project && <SectionNav className="combat-links" label="К разделу боя" onLeave={onClose}
+        {combat && !table?.seated && <SectionNav className="combat-links" label="К разделу боя" onLeave={onClose}
           items={Object.entries({"combat-stats":"Хиты", "combat-attacks":"Атаки","combat-bonus":"Бонус","combat-reactions":"Реакции",
             "battle-spells":"Заклинания","combat-abilities":"Умения"})
             .filter(([id])=>typeof document!=="undefined" && document.getElementById(id))
             .map(([id,label])=>({id,label}))}/>}
         {table && <Button type="button" className="li tap ghost open-table" data-testid="sheet-open-session"
           aria-label="Открыть стол" aria-haspopup="dialog" data-status={table.status} onClick={onTable}>
-          Стол {table.status && <span className="faint">{connectionTitles[table.status]}</span>}
+          Стол {table.status && <span className="faint">{table.stuck ? "Герой со стола не открылся" : connectionTitles[table.status]}</span>}
         </Button>}
-        {!table?.GameImport && !table?.project && !c.transferId && <>
-          <TakeToGame c={c} />
-          <LoadHero targetId={c.id} done={onClose} />
-        </>}
-        {c.supplement || table?.project ? (
-          <div className="info-box">Изменяйте расу, классы, характеристики и уровень героя в личном листе. Затем снова возьмите его на игру.</div>
-        ) : <>
-          {totalLevel(c) < 20 && <Button className="li tap ghost" onClick={onLevel}><SystemSymbol id="system:level-up"/> Повысить уровень</Button>}
-          <Button className="li tap ghost" onClick={onEdit}><SystemSymbol id="system:edit"/> Редактировать: раса, классы, характеристики, уровень</Button>
-        </>}
         <SaveHero c={c} />
+        {(table?.seated || !table?.GameImport) && <LoadHero done={onClose} />}
+        {!table?.GameImport && !table?.seated && <EarlierHeroes c={c} done={onClose} />}
+        {table?.level && <Button variant="primary" className="li tap" data-part="level" onClick={() => { onClose(); table.level!.open(); }}>
+          <SystemSymbol id="system:level-up"/> Повысить уровень · {table.level.from} → {table.level.to}</Button>}
+        {!table?.level && totalLevel(c) < heroLevelLimit && (table?.seated ? <div className="li faint">Новый уровень за столом даёт мастер.</div>
+          : <Button className="li tap ghost" onClick={onLevel}><SystemSymbol id="system:level-up"/> Повысить уровень</Button>)}
+        <Button className="li tap ghost" onClick={onEdit}><SystemSymbol id="system:edit"/> {table?.seated ? "Редактировать: раса, классы, характеристики" : "Редактировать: раса, классы, характеристики, уровень"}</Button>
         <AppearanceButton closeMenu={onClose} />
-        <Button className="li tap ghost" onClick={exportBackup}><SystemSymbol id="system:download"/> Резервная копия всех героев</Button>
-        <Button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}><SystemSymbol id="system:duplicate"/> Создать копию</Button>
-        {!confirm ? (
+        {/* The hero of the table is neither copied to this device nor deleted from it: the GM keeps him. */}
+        {!table?.seated && <Button className="li tap ghost" onClick={exportBackup}><SystemSymbol id="system:download"/> Резервная копия всех героев</Button>}
+        {!table?.seated && <Button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}><SystemSymbol id="system:duplicate"/> Создать копию</Button>}
+        {table?.seated ? null : !confirm ? (
           <Button className="li tap ghost danger" onClick={() => setConfirm(true)}><SystemSymbol id="system:close"/> Удалить персонажа</Button>
         ) : (
           <div className="bad-box row">
-            <span className="grow">Удалить «{c.name}», уровень {totalLevel(c)}, без возможности восстановления? Связанные файлы больше не смогут вернуть результаты этому герою.</span>
+            <span className="grow">Удалить «{c.name}», уровень {totalLevel(c)}, и его прежние версии без возможности восстановления? Вернуть его сможет только сохранённый файл.</span>
             <Button className="small danger" onClick={() => { remove(c.id); onClose(); }}>Удалить</Button>
           </div>
         )}
       </div>
       <OfflineStatus />
-      <div className="faint" style={{ marginTop: 10, textAlign: "center", fontSize: 11 }}>{buildLabel()}</div>
+      {!table?.GameImport && <div className="faint" style={{ marginTop: 10, textAlign: "center", fontSize: 11 }}>{buildLabel()}</div>}
     </MechanicCard>
   );
 }

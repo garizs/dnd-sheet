@@ -1,3 +1,4 @@
+import { cursed, unbinds } from "@garizs/dnd-core/items";
 import { catalogFor } from "../data/personal";
 import { newId, type Character, type InvItem } from "./character";
 import { ownLinks, holder, linked, needsLink } from "./profiles/artificer";
@@ -39,7 +40,6 @@ export function checkHammerGear(c: Character) {
   }
 }
 
-const cursed = new Set(["armor-of-vulnerability", "berserker-axe", "demon-armor", "shield-of-missile-attraction"]);
 const arcane = ["sorcerer", "warlock", "wizard"];
 const nature = ["druid", ...arcane];
 const divine = ["bard", "cleric", "druid"];
@@ -52,7 +52,7 @@ const classRequirements: Record<string, string[]> = {
   "staff-of-the-woodlands": ["druid"],
 };
 
-export function attuneReason(c: Character, choice: AttuneChoice): string | undefined {
+export function attuneReason(c: Character, choice: AttuneChoice, permit?: string): string | undefined {
   const it = c.inventory.find(i => i.uid === choice.uid);
   const cat = catalogFor(c);
   const m = it?.magicId && cat.magicItems[it.magicId];
@@ -68,7 +68,7 @@ export function attuneReason(c: Character, choice: AttuneChoice): string | undef
   if (!m || !m.attune) return "Этот предмет не требует настройки.";
   if (choice.mode === "end-attunement") {
     if (!it.attuned) return "Связь с этим предметом уже прекращена.";
-    if (cursed.has(m.id)) return "Сначала снимите проклятие. Добровольно прекратить эту связь нельзя.";
+    if (cursed(it) && (!permit || unbinds(c.vitals?.active, c.id, it)?.uid !== permit)) return "Предмет проклят";
     return;
   }
   if (it.attuned) return "Предмет уже настроен.";
@@ -76,7 +76,7 @@ export function attuneReason(c: Character, choice: AttuneChoice): string | undef
   if (attuned.some(i => i.magicId === m.id)) return "Вторая копия уже настроенного предмета недоступна.";
   const max = attuneLimit(c);
   const total=attuned.length+ownLinks(c).length;
-  if (total >= max) return `Занято ${total}/${max}. Сначала прекратите другую связь на отдельном коротком отдыхе.`;
+  if (total >= max) return `Занято ${total}/${max}`;
   if (m.id === "hammer-of-thunderbolts" && !hasHammerGear(c)) return "Наденьте пояс силы великана и рукавицы силы огра.";
   const ignoreClass = artificerLevel(c) >= 14 || c.classes.some(k => k.level >= 13 && k.subclassId === "thief");
   if (ignoreClass) return;
@@ -89,8 +89,8 @@ export function attuneReason(c: Character, choice: AttuneChoice): string | undef
     k.subclassId === "eldritch-knight" || k.subclassId === "arcane-trickster")) return "Нужна способность сотворять заклинания.";
 }
 
-export function applyAttune(c: Character, choice: AttuneChoice): string | undefined {
-  const reason = attuneReason(c, choice);
+export function applyAttune(c: Character, choice: AttuneChoice, permit?: string): string | undefined {
+  const reason = attuneReason(c, choice, permit);
   if (reason) return reason;
   const it = c.inventory.find(i => i.uid === choice.uid)!;
   if(choice.infusion) {

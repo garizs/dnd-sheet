@@ -395,8 +395,8 @@ await runCases({
     expect((await hero()).inventory[1].notes).toBe("Только второй");
     await tap("Меню");
     const downloaded=p.waitForEvent("download");
-    await tap(/Сохранить героя/);
-    const personal=JSON.parse(await readFile(await (await downloaded).path(),"utf8"));
+    await tap(/Сохранить в файл/);
+    const personal=JSON.parse(await readFile(await (await downloaded).path(),"utf8")).character;
     expect(personal).toMatchObject({notes:"План похода",inventory:[{uid:"psy",notes:leo.inventory[0].notes},{uid:"second",notes:"Только второй"}]});
     if(await dialog.count()) await close();
     await tap("Искать в заметках");

@@ -40,7 +40,8 @@ export const item = (baseId, magicId = null, qty = 1, overrides = {}) =>
 export const career = (classId, level, subclassId = null) => [{ classId, level, subclassId, hpRolls:[] }];
 export const data = name => JSON.parse(readFileSyncText(name));
 import { readFileSync } from "node:fs";
-const readFileSyncText = name => readFileSync(resolve("src/data",name+".json"),"utf8");
+// The index of drawings lives with the shared components, the rest with the sheet.
+const readFileSyncText = name => readFileSync(resolve(name==="art-index" ? "node_modules/@garizs/dnd-ui/dist/registry" : "src/data",name+".json"),"utf8");
 
 export async function collect(browser, title, ids, hero, run, options = {}) {
   const filter = process.argv.slice(2);

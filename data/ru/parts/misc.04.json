@@ -8,7 +8,7 @@
     "У вас также могут быть связи с определённым храмом, посвящённым вашему божеству или пантеону, и у вас есть там жильё. Это может быть храм, где вы раньше служили, если вы остались с ним в хороших отношениях, или храм, где вы обрели новый дом. Находясь поблизости от своего храма, вы можете обращаться к жрецам за помощью, если запрашиваемая помощь не опасна и вы остаётесь в хороших отношениях со своим храмом."
    ]
   },
-  "_src": "phb:128"
+  "_src": "phb:127"
  },
  "feat:grappler": {
   "name": "Борец",
@@ -17,19 +17,19 @@
    "- Вы совершаете с преимуществом броски атаки по существу, которое держите в захвате.",
    "- Вы можете действием попытаться скрутить существо, захваченное вами. Для этого совершите ещё одну проверку захвата. В случае успеха и вы, и существо становитесь опутанными до окончания захвата."
   ],
-  "_src": "phb:166"
+  "_src": "phb:165"
  },
  "proficiency:light-armor": {
   "name": "Лёгкие доспехи",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:medium-armor": {
   "name": "Средние доспехи",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:heavy-armor": {
   "name": "Тяжёлые доспехи",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "proficiency:all-armor": {
   "name": "Все доспехи",
@@ -38,78 +38,78 @@
  },
  "proficiency:padded-armor": {
   "name": "Стёганый доспех",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:leather-armor": {
   "name": "Кожаный доспех",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:studded-leather-armor": {
   "name": "Проклёпанная кожа",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:hide-armor": {
   "name": "Шкурный доспех",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:chain-shirt": {
   "name": "Кольчужная рубаха",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:scale-mail": {
   "name": "Чешуйчатый доспех",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:breastplate": {
   "name": "Кираса",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:half-plate-armor": {
   "name": "Полулаты",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:ring-mail": {
   "name": "Колечный доспех",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "proficiency:chain-mail": {
   "name": "Кольчуга",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "proficiency:splint-armor": {
   "name": "Наборный доспех",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "proficiency:plate-armor": {
   "name": "Латы",
-  "_src": "phb:146"
+  "_src": "phb:145"
  },
  "proficiency:shields": {
   "name": "Щиты",
-  "_src": "phb:145"
+  "_src": "phb:144"
  },
  "proficiency:simple-weapons": {
   "name": "Простое оружие",
-  "_src": "phb:147"
+  "_src": "phb:146"
  },
  "proficiency:martial-weapons": {
   "name": "Воинское оружие",
-  "_src": "phb:147"
+  "_src": "phb:146"
  },
  "proficiency:clubs": {
   "name": "Дубинки",
-  "_src": "phb:150"
+  "_src": "phb:149"
  },
  "proficiency:daggers": {
   "name": "Кинжалы",
-  "_src": "phb:150"
+  "_src": "phb:149"
  },
  "proficiency:greatclubs": {
   "name": "Палицы",
-  "_src": "phb:150"
+  "_src": "phb:149"
  },
  "proficiency:handaxes": {
   "name": "Ручные топоры",
-  "_src": "phb:150"
+  "_src": "phb:149"
  }
 }

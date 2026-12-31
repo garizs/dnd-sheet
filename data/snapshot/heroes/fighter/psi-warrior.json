@@ -1,0 +1,1097 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-psi-warrior-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-winged",
+   "backgroundId": "acolyte",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"psi-warrior","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "magic-initiate" }
+   },
+   "skills": ["athletics","intimidation"],
+   "languages": ["giant","gnomish"],
+   "choices": { "fighter-fighting-style": ["fighter-fighting-style-interception"] },
+   "inventory": [{"uid":"battleaxe","baseId":"battleaxe","magicId":"giant-slayer","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","magicId":"armor-2","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true}],
+   "hp": { "current": 44, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+1 · 13",
+    "con": "+2 · 14",
+    "int": "+1 · 13 = base 12 + tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + tiefling 2"
+   },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "insight": "prof · 3 = wis 0 + prof 3",
+    "intimidation": "prof · 3 = cha 0 + prof 3",
+    "religion": "prof · 4 = int 1 + prof 3"
+   },
+   "passive": "perception 10, insight 13, investigation 11",
+   "ac": "18 = armor-2 14 + armor-magic 2 + shield 2",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "44 = fighter-5d10 34 + con×5 10",
+   "hp": "44/44",
+   "hitDice": "5d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 61/225",
+   "features": ["fighter-fighting-style","fighter-fighting-style-interception","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","psi-warrior-psionic-power"],
+   "traits": ["darkvision","hellish-resistance","tiefling-winged"],
+   "feats": ["magic-initiate"],
+   "profs": ["all-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-insight","skill-intimidation","skill-religion"],
+   "languages": ["common","giant","gnomish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "psi-warrior-psionic-dice": "6/6 d8 long",
+    "act:psi-warrior-psionic-power#2": "1/1 short",
+    "act:psi-warrior-psionic-power#3": "1/1 short"
+   },
+   "attacks": {
+    "battleaxe": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d8+3 slashing = 1d8 battleaxe, +2 str, +1 weapon-magic",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 slashing vs-giant"],
+     "payment": "attack-1-of-2"
+    },
+    "longbow": {
+     "hit": "6 = dex 1 + prof 3 + ammunition-2 2",
+     "damage": "1d8+3 piercing = 1d8 longbow, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "mace-of-disruption": {
+     "hit": "5 = str 2 + prof 3",
+     "damage": "1d6+2 bludgeoning = 1d6 mace, +2 str",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "mace-of-smiting": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d6+3 bludgeoning = 1d6 mace, +2 str, +1 weapon-magic",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-interception#0": "reaction; reduce 1d10+3; stats 1d10+3; says 0; shows other 1d10+3",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "psi-warrior-psionic-power#0": "reaction; psi-warrior-psionic-dice 1; reduce 1d8+1; range 30ft; stats 1d8+1; says 1; shows other 1d8+1",
+    "psi-warrior-psionic-power#1": "none; psi-warrior-psionic-dice 1; 1/turn; hit-weapon; damage 1d8+1 force; stats 1d8+1; when hit",
+    "psi-warrior-psionic-power#2": "action; act:psi-warrior-psionic-power#2 1; range 30ft; says 30ft 30ft",
+    "psi-warrior-psionic-power#3": "bonus; act:psi-warrior-psionic-power#3 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:tiefling-winged#0": "passive; stats 30ft",
+    "feat:magic-initiate#0": "passive; says 1"
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "44/44+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "13",
+    "attacks": ["battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","longbow base longbow","longbow ability dex","mace-of-disruption base mace","mace-of-disruption ability str","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, psi-warrior-psionic-dice +6, act:psi-warrior-psionic-power#2 +1, act:psi-warrior-psionic-power#3 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/44 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "psi-warrior-psionic-dice": "0/6" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "44/44", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/battleaxe/payment": "surge-attack-1-of-2", "attacks/longbow/payment": "surge-attack-1-of-2" },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/battleaxe/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "battleaxe": ["row 20 +6 1d8+3 5ft 1d8+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +2 +3 +1 1 2 2d6","1d8+3 slashing; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 6 8 +3 9 1d8+3 1d8 1d8 +2 +1 3 1d8+1 1","card 6 8 +3 9 1d8+3 1d8 1d8 +2 +1 3 1d8+1 1 30ft","1d8+3 slashing + 2d6 slashing; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 6 8 5 +3 19 9 10 1d8+3 2d6 1d8+3 2d6 1d8+1 1","card 6 8 5 +3 19 9 10 1d8+3 2d6 1d8+3 2d6 1d8+1 1 30ft","1d8+1 force; used.psi-warrior-psionic-dice +1, turn.once.psionic-strike +1, no profiles.warrior.psionic","card 6 8 +1 7 1d8+1 1d8 1d8 1"],
+    "longbow": ["row 20 +6 1d8+3 150/600ft +2 1d8+3","d20+6; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +1 +3 +2 1 2","1d8+3 piercing; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 6 8 +3 9 1d8+3 1d8 1d8 +1 +2 3 1d8+1 1","card 6 8 +3 9 1d8+3 1d8 1d8 +1 +2 3 1d8+1 1 30ft","1d8+1 force; used.psi-warrior-psionic-dice +1, turn.once.psionic-strike +1, no profiles.warrior.psionic"],
+    "psi-warrior-psionic-power#3": ["row 1"],
+    "psi-warrior-psionic-power#0": ["row 1d8+1 30ft 1","other 1d8+1; used.psi-warrior-psionic-dice +1, turn.reaction","card 6 8 +1 7 1d8+1 1d8 1d8 1"],
+    "psi-warrior-psionic-power#2": ["row 30ft 1","card 1 30ft 1/1 6 3 42 8 5 10 11 12 17","turn.action"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-psi-warrior-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "zariel-tiefling",
+   "backgroundId": "charlatan",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"psi-warrior","hpRolls":[1,6,1,6,1,6,1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "martial-adept" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "medium-armor-master" }
+   },
+   "skills": ["athletics","perception"],
+   "choices": { "optional:fighter": ["fighter-martial-versatility"], "fighter-fighting-style": ["fighter-fighting-style-protection"] },
+   "inventory": [{"uid":"flail","baseId":"flail","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-3","equipped":true},{"uid":"mace-of-terror","magicId":"mace-of-terror","equipped":true,"attuned":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true},{"uid":"ring-of-protection","magicId":"ring-of-protection","equipped":true,"attuned":true}],
+   "hp": { "current": 67, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 18 = base 15 + zariel-tiefling 1 + asi-6 2",
+    "dex": "+1 · 13",
+    "con": "+2 · 14",
+    "int": "+1 · 12",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + zariel-tiefling 2"
+   },
+   "saves": {
+    "str": "prof · 9 = str 4 + prof 4 + ring-of-protection 1",
+    "dex": "2 = dex 1 + ring-of-protection 1",
+    "con": "prof · 7 = con 2 + prof 4 + ring-of-protection 1",
+    "int": "2 = int 1 + ring-of-protection 1",
+    "wis": "1 = wis 0 + ring-of-protection 1",
+    "cha": "1 = cha 0 + ring-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + ring-of-protection 1",
+   "skills": {
+    "athletics": "prof · 8 = str 4 + prof 4",
+    "deception": "prof · 4 = cha 0 + prof 4",
+    "perception": "prof · 4 = wis 0 + prof 4",
+    "sleight-of-hand": "prof · 5 = dex 1 + prof 4"
+   },
+   "passive": "perception 14, insight 10, investigation 11",
+   "ac": "21 = armor-3 17 + armor-magic 3 + ring-of-protection 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "67 = fighter-11d10 45 + con×11 22",
+   "hp": "67/67",
+   "hitDice": "11d10",
+   "guard": { "resist": ["fire","psychic"] },
+   "fight": "attacks 3",
+   "gear": "attuned 3, weight 69.4/270",
+   "dcs": { "psi-warrior-telekinetic-adept": 13, "feat:martial-adept": 16 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-protection","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","psi-warrior-psionic-power","psi-warrior-telekinetic-adept","psi-warrior-guarded-mind","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-avernus"],
+   "feats": ["martial-adept","medium-armor-master"],
+   "profs": ["all-armor","disguise-kit","forgery-kit","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-deception","skill-perception","skill-sleight-of-hand"],
+   "languages": ["common","infernal"],
+   "warnings": ["choose:feat:martial-adept:2","noisy-armor"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "indomitable": "1/1 long",
+    "legacy-of-avernus:searing-smite": "1/1 long",
+    "legacy-of-avernus:branding-smite": "1/1 long",
+    "psi-warrior-psionic-dice": "8/8 d10 long",
+    "act:psi-warrior-psionic-power#2": "1/1 short",
+    "act:psi-warrior-psionic-power#3": "1/1 short",
+    "act:psi-warrior-telekinetic-adept": "1/1 short",
+    "act:feat:martial-adept": "1/1 short"
+   },
+   "attacks": {
+    "flail": {
+     "hit": "11 = str 4 + prof 4 + weapon-magic 3",
+     "damage": "1d8+7 bludgeoning = 1d8 flail, +4 str, +3 weapon-magic",
+     "crit": "20: 2d8+7",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-3",
+     "riders": { "psi-warrior-telekinetic-adept#1": "card" }
+    },
+    "blowgun": {
+     "hit": "8 = dex 1 + prof 4 + ammunition-3 3",
+     "damage": "5 piercing = 1 blowgun, +1 dex, +3 ammunition-3",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3",
+     "payment": "attack-1-of-3",
+     "riders": { "psi-warrior-telekinetic-adept#1": "card" }
+    },
+    "mace-of-terror": { "hit": "8 = str 4 + prof 4", "damage": "1d6+4 bludgeoning = 1d6 mace, +4 str", "crit": "20: 2d6+4", "at": "reach 5, str, magical" },
+    "oathbow": { "hit": "5 = dex 1 + prof 4", "damage": "1d8+1 piercing = 1d8 longbow, +1 dex", "crit": "20: 2d8+1", "at": "range 150/600, dex, magical" },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-protection#0": "reaction",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "psi-warrior-psionic-power#0": "reaction; psi-warrior-psionic-dice 1; reduce 1d10+1; range 30ft; stats 1d10+1; says 1; shows other 1d10+1",
+    "psi-warrior-psionic-power#1": "none; psi-warrior-psionic-dice 1; 1/turn; hit-weapon; damage 1d10+1 force; stats 1d10+1; when hit",
+    "psi-warrior-psionic-power#2": "action; act:psi-warrior-psionic-power#2 1; range 30ft; says 30ft 30ft",
+    "psi-warrior-psionic-power#3": "bonus; act:psi-warrior-psionic-power#3 1",
+    "psi-warrior-telekinetic-adept#0": "bonus; act:psi-warrior-telekinetic-adept 1; price free",
+    "psi-warrior-telekinetic-adept#1": "none; hit-weapon; str 13; stats 13; says 10ft; when free",
+    "psi-warrior-guarded-mind#0": "none; psi-warrior-psionic-dice 1; when free",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-avernus#0": "passive; says 3 2 5",
+    "feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 4; says 6; when free",
+    "feat:medium-armor-master#0": "passive; stats +3; says 16 +3 +2"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-avernus": { "ability": "cha", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-avernus": {
+      "thaumaturgy": "0 always",
+      "searing-smite (own use)": "1 always concentration; uses legacy-of-avernus:searing-smite; save con other; rider 1d6 fire + later 1d6 fire",
+      "branding-smite (own use)": "2 always concentration; uses legacy-of-avernus:branding-smite; rider 2d6 radiant"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "splint-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "67/67+0",
+    "ac": 21,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 14,
+    "resistances": ["psychic","fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "12",
+    "attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","blowgun base blowgun","blowgun ability dex","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1, legacy-of-avernus:searing-smite +1, legacy-of-avernus:branding-smite +1, psi-warrior-psionic-dice +8, act:psi-warrior-psionic-power#2 +1, act:psi-warrior-psionic-power#3 +1, act:psi-warrior-telekinetic-adept +1, act:feat:martial-adept +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/67 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/1", "legacy-of-avernus:searing-smite": "0/1", "legacy-of-avernus:branding-smite": "0/1", "psi-warrior-psionic-dice": "0/8" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "67/67", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/flail/payment": "surge-attack-1-of-3", "attacks/blowgun/payment": "surge-attack-1-of-3" },
+   "cast concentration": {
+    "effects": ["searing-smite slot 1 self 60s concentration"],
+    "resources/legacy-of-avernus:searing-smite": "0/1 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/empty": ["owner:legacy-of-avernus:searing-smite (own use)"],
+    "magic/blocked/bonus-spent": ["owner:legacy-of-avernus:branding-smite (own use)"],
+    "table/concentration": "searing-smite 1",
+    "table/effects": ["searing-smite power 1 10 rounds","concentration searing-smite power 1 10 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/flail/payment": "attack-2-of-3",
+    "attacks/blowgun/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-avernus:thaumaturgy"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "flail": ["row +3 20 +11 1d8+7 5ft 1d8+7","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +11 26 +4 1 3 13","1d8+7 bludgeoning; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card +3 6 8 +7 13 1d8+7 1d8 1d8 +4 7 1d10+1 1","card +3 6 8 +7 13 1d8+7 1d8 1d8 +4 7 1d10+1 1 30ft","1d8+7 bludgeoning note 13 10ft; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card +3 6 8 +7 13 1d8+7 10ft 1d8 1d8 +4 7 1d10+1 1","card +3 6 8 +7 13 1d8+7 10ft 1d8 1d8 +4 7 1d10+1 1 30ft","1d10+1 force note 13 10ft; used.psi-warrior-psionic-dice +1, turn.once.psionic-strike +1, no profiles.warrior.psionic","card 8 10 +1 9 1d10+1 13 10ft 1d10 1d10 1"],
+    "blowgun": ["row 20 +8 5 25/100ft +3","d20+8; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +1 +4 +3 1 3 13","5 piercing; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 5 +1 +3 1d10+1 1","card 5 +1 +3 1d10+1 1 30ft","5 piercing note 13 10ft; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 5 13 10ft +1 +3 1d10+1 1","card 5 13 10ft +1 +3 1d10+1 1 30ft","1d10+1 force note 13 10ft; used.psi-warrior-psionic-dice +1, turn.once.psionic-strike +1, no profiles.warrior.psionic"],
+    "psi-warrior-psionic-power#3": ["row 1"],
+    "psi-warrior-telekinetic-adept#0": ["card 60ft","used.act:psi-warrior-telekinetic-adept +1, turn.bonus, features.psi-warrior-telekinetic-adept.id psi-warrior-telekinetic-adept, features.psi-warrior-telekinetic-adept.remaining +0"],
+    "psi-warrior-psionic-power#0": ["row 1d10+1 30ft 1","other 1d10+1; used.psi-warrior-psionic-dice +1, turn.reaction","card 8 10 +1 9 1d10+1 1d10 1d10 1"],
+    "psi-warrior-psionic-power#2": ["row 30ft 1","card 1 30ft 1/1 8 3 42 6 5 10 11 12 17","turn.action"],
+    "psi-warrior-telekinetic-adept#1": ["row 13","card 13 10ft 7 43 8"],
+    "feat:martial-adept#0": ["row 1d6 1","used.act:feat:martial-adept +1; notice -1"],
+    "feature:psi-warrior-telekinetic-adept": ["row 13","card 13"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-psi-warrior-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "triton",
+   "backgroundId": "city-watch",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"psi-warrior","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "mobile" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "moderately-armored" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "mounted-combatant" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "con": 2 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "observant" }
+   },
+   "skills": ["survival","acrobatics"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-superior-technique"],
+    "city-watch#0": ["goblin","halfling"],
+    "fighter-fighting-style-superior-technique": ["maneuver-bait-and-switch"],
+    "feat:moderately-armored#0": ["dex"],
+    "feat:observant#0": ["wis"]
+   },
+   "inventory": [{"uid":"glaive","baseId":"glaive","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","equipped":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true},{"uid":"sun-blade","magicId":"sun-blade","equipped":true,"attuned":true}],
+   "hp": { "current": 184, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + triton 1 + asi-6 2 + asi-12 2",
+    "dex": "+2 · 14 = base 13 + feat:moderately-armored 1",
+    "con": "+3 · 17 = base 14 + triton 1 + asi-16 2",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + feat:observant 1",
+    "cha": "-1 · 9 = base 8 + triton 1"
+   },
+   "saves": {
+    "str": "prof · 12 = str 5 + prof 6 + stone-of-good-luck-luckstone 1",
+    "dex": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "con": "prof · 10 = con 3 + prof 6 + stone-of-good-luck-luckstone 1",
+    "int": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "wis": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "cha": "0 = cha -1 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "1 = base 0 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "6 = str 5 + stone-of-good-luck-luckstone 1",
+    "dex": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "con": "4 = con 3 + stone-of-good-luck-luckstone 1",
+    "int": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "wis": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "cha": "0 = cha -1 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "prof · 9 = dex 2 + prof 6 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "arcana": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "athletics": "prof · 12 = str 5 + prof 6 + stone-of-good-luck-luckstone 1",
+    "deception": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "history": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "insight": "prof · 7 = wis 0 + prof 6 + stone-of-good-luck-luckstone 1",
+    "intimidation": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "investigation": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "medicine": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "nature": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "perception": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "performance": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "persuasion": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "religion": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "stealth": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "survival": "prof · 7 = wis 0 + prof 6 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 11, insight 17, investigation 12",
+   "ac": "14 = studded-leather-armor 12 + dex 2",
+   "initiative": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+   "speed": "40 = triton 30 + feat:mobile 10",
+   "walk": 40,
+   "otherSpeeds": "swim 30",
+   "hpMax": "184 = fighter-20d10 124 + con×20 60",
+   "hp": "184/184",
+   "hitDice": "20d10",
+   "guard": { "resist": ["cold","psychic"] },
+   "fight": "attacks 4",
+   "gear": "attuned 3, weight 29.5/300",
+   "dcs": { "fighter-fighting-style-superior-technique": 19, "psi-warrior-telekinetic-adept": 15 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-superior-technique","maneuver-bait-and-switch","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","psi-warrior-psionic-power","psi-warrior-telekinetic-adept","psi-warrior-guarded-mind","psi-warrior-bulwark-of-force","psi-warrior-telekinetic-master"],
+   "traits": ["triton-swim","amphibious","control-air-and-water","darkvision","emissary-of-the-sea","guardians-of-the-depths"],
+   "feats": ["mobile","moderately-armored","mounted-combatant","observant"],
+   "profs": ["all-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-insight","skill-survival"],
+   "languages": ["common","goblin","halfling","primordial"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "control-air-and-water:fog-cloud": "1/1 long",
+    "control-air-and-water:gust-of-wind": "1/1 long",
+    "control-air-and-water:wall-of-water": "1/1 long",
+    "superior-technique-die": "1/1 d6 short",
+    "psi-warrior-psionic-dice": "12/12 d12 long",
+    "act:psi-warrior-psionic-power#2": "1/1 short",
+    "act:psi-warrior-psionic-power#3": "1/1 short",
+    "act:psi-warrior-telekinetic-adept": "1/1 short",
+    "act:psi-warrior-bulwark-of-force": "1/1 long",
+    "act:psi-warrior-telekinetic-master": "1/1 long"
+   },
+   "attacks": {
+    "glaive": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d10+5 slashing = 1d10 glaive, +5 str",
+     "crit": "20: 2d10+5",
+     "at": "reach 10, str",
+     "payment": "attack-1-of-4",
+     "riders": { "psi-warrior-telekinetic-adept#1": "card" }
+    },
+    "crossbow-hand": {
+     "hit": "8 = dex 2 + prof 6",
+     "damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+     "crit": "20: 2d6+2",
+     "at": "range 30/120, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-4",
+     "riders": { "psi-warrior-telekinetic-adept#1": "card" }
+    },
+    "scimitar-of-speed": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d6+7 slashing = 1d6 scimitar, +5 str, +2 weapon-magic",
+     "crit": "20: 2d6+7",
+     "at": "reach 5, str, magical"
+    },
+    "sun-blade": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d8+7 radiant = 1d8 longsword, +5 str, +2 weapon-magic",
+     "crit": "20: 2d8+7",
+     "at": "reach 5, str, magical",
+     "extra": ["1d8 radiant vs-undead"]
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-superior-technique#0": "passive; stats 1d6; says 6 8",
+    "maneuver-bait-and-switch#0": "none; superior-technique-die 1; check 1d6; stats 1d6; says 5ft; when free; shows other 1d6",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "psi-warrior-psionic-power#0": "reaction; psi-warrior-psionic-dice 1; reduce 1d12+1; range 30ft; stats 1d12+1; says 1; shows other 1d12+1",
+    "psi-warrior-psionic-power#1": "none; psi-warrior-psionic-dice 1; 1/turn; hit-weapon; damage 1d12+1 force; stats 1d12+1; when hit",
+    "psi-warrior-psionic-power#2": "action; act:psi-warrior-psionic-power#2 1; range 30ft; says 30ft 30ft",
+    "psi-warrior-psionic-power#3": "bonus; act:psi-warrior-psionic-power#3 1",
+    "psi-warrior-telekinetic-adept#0": "bonus; act:psi-warrior-telekinetic-adept 1; price free",
+    "psi-warrior-telekinetic-adept#1": "none; hit-weapon; str 15; stats 15; says 10ft; when free",
+    "psi-warrior-guarded-mind#0": "none; psi-warrior-psionic-dice 1; when free",
+    "psi-warrior-bulwark-of-force#0": "bonus; act:psi-warrior-bulwark-of-force 1; range 30ft; for 1min; stats 1; says 30ft 1min; price free",
+    "psi-warrior-telekinetic-master#0": "action; act:psi-warrior-telekinetic-master 1",
+    "trait:triton-swim#0": "passive; stats 30ft; says 30ft",
+    "trait:amphibious#0": "passive",
+    "trait:control-air-and-water#0": "passive; says 3 5",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:emissary-of-the-sea#0": "passive",
+    "trait:guardians-of-the-depths#0": "passive",
+    "feat:mobile#0": "passive; stats +10ft",
+    "feat:moderately-armored#0": "passive; says +1 20",
+    "feat:mounted-combatant#0": "passive",
+    "feat:observant#0": "passive; stats +5; says +1 20 +5"
+   },
+   "magic": {
+    "casting": {
+     "owner:psi-warrior-telekinetic-master": { "ability": "int", "dc": "15 = base 8 + prof 6 + int 1", "attack": "7 = prof 6 + int 1", "limits": "cantrips 0, up to 0" },
+     "owner:control-air-and-water": { "ability": "cha", "dc": "13 = base 8 + prof 6 + cha -1", "attack": "5 = prof 6 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:control-air-and-water": {
+      "fog-cloud (own use)": "1 always concentration; uses control-air-and-water:fog-cloud",
+      "gust-of-wind (own use)": "2 always concentration; uses control-air-and-water:gust-of-wind; save str none",
+      "wall-of-water (own use)": "3 always concentration; uses control-air-and-water:wall-of-water"
+     },
+     "owner:psi-warrior-telekinetic-master": { "telekinesis (own use)": "5 always concentration; uses act:psi-warrior-telekinetic-master" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "184/184+0",
+    "ac": 14,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 11,
+    "travel": "walk 40, swim 30",
+    "resistances": ["psychic","cold"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["glaive base glaive","glaive ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, control-air-and-water:fog-cloud +1, control-air-and-water:gust-of-wind +1, control-air-and-water:wall-of-water +1, superior-technique-die +1, psi-warrior-psionic-dice +12, act:psi-warrior-psionic-power#2 +1, act:psi-warrior-psionic-power#3 +1, act:psi-warrior-telekinetic-adept +1, act:psi-warrior-bulwark-of-force +1, act:psi-warrior-telekinetic-master +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/184 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": {
+     "indomitable": "0/3",
+     "control-air-and-water:fog-cloud": "0/1",
+     "control-air-and-water:gust-of-wind": "0/1",
+     "control-air-and-water:wall-of-water": "0/1",
+     "psi-warrior-psionic-dice": "0/12",
+     "act:psi-warrior-bulwark-of-force": "0/1",
+     "act:psi-warrior-telekinetic-master": "0/1"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "184/184", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/glaive/payment": "surge-attack-1-of-4", "attacks/crossbow-hand/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["fog-cloud slot 1 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/control-air-and-water:fog-cloud": "0/1 long",
+    "attacks/glaive/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:control-air-and-water:fog-cloud (own use)"],
+    "magic/blocked/action-spent": ["owner:control-air-and-water:gust-of-wind (own use)","owner:control-air-and-water:wall-of-water (own use)","owner:psi-warrior-telekinetic-master:telekinesis (own use)"],
+    "table/concentration": "fog-cloud 1",
+    "table/effects": ["concentration fog-cloud power 1 600 rounds"],
+    "attacks/glaive/payment": null,
+    "attacks/glaive/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/glaive/payment": "attack-2-of-4",
+    "attacks/crossbow-hand/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/control-air-and-water:fog-cloud": "0/1 long",
+    "resources/control-air-and-water:gust-of-wind": "0/1 long",
+    "resources/control-air-and-water:wall-of-water": "0/1 long",
+    "resources/superior-technique-die": "0/1 d6 short",
+    "resources/psi-warrior-psionic-dice": "0/12 d12 long",
+    "resources/act:psi-warrior-psionic-power#2": "0/1 short",
+    "resources/act:psi-warrior-psionic-power#3": "0/1 short",
+    "resources/act:psi-warrior-telekinetic-adept": "0/1 short",
+    "resources/act:psi-warrior-bulwark-of-force": "0/1 long",
+    "resources/act:psi-warrior-telekinetic-master": "0/1 long",
+    "acts/psi-warrior-telekinetic-adept#0": "bonus; act:psi-warrior-telekinetic-adept 1; price psi-warrior-psionic-dice 1",
+    "acts/psi-warrior-bulwark-of-force#0": "bonus; act:psi-warrior-bulwark-of-force 1; range 30ft; for 1min; stats 1; says 30ft 1min; price psi-warrior-psionic-dice 1",
+    "blocked/empty": ["every bonus","maneuver-bait-and-switch#0","action-surge-2-uses#0","indomitable-3-uses#0","psi-warrior-psionic-power#0","psi-warrior-psionic-power#1","psi-warrior-psionic-power#2","psi-warrior-guarded-mind#0","psi-warrior-telekinetic-master#0"],
+    "magic/blocked/empty": "all"
+   },
+   "wounded, next turn": { "hp": "73/184", "table/hp": "73/184+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+1; stats 1d10+1; price second-wind",
+    "resources/action-surge": null,
+    "acts/action-surge-1-use#0": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+2; stats 1d10+2; price second-wind",
+    "resources/control-air-and-water:gust-of-wind": null,
+    "resources/psi-warrior-psionic-dice": null,
+    "resources/act:psi-warrior-psionic-power#2": null,
+    "resources/act:psi-warrior-psionic-power#3": null,
+    "acts/psi-warrior-psionic-power#0": null,
+    "acts/psi-warrior-psionic-power#1": null,
+    "acts/psi-warrior-psionic-power#2": null,
+    "acts/psi-warrior-psionic-power#3": null
+   },
+   "3": {
+    "walk": 30,
+    "hitDice": "3d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "acts/feat:mobile#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "dcs/fighter-fighting-style-superior-technique": 13,
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "resources/psi-warrior-psionic-dice": "4/4 d6 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+4; stats 1d10+4; price second-wind",
+    "acts/psi-warrior-psionic-power#0": "reaction; psi-warrior-psionic-dice 1; reduce 1d6+1; range 30ft; stats 1d6+1; says 1; shows other 1d6+1",
+    "acts/psi-warrior-psionic-power#1": "none; psi-warrior-psionic-dice 1; 1/turn; hit-weapon; damage 1d6+1 force; stats 1d6+1; when hit",
+    "attacks/glaive/hit": "5 = str 3 + prof 2",
+    "resources/control-air-and-water:wall-of-water": null,
+    "acts/extra-attack-1#0": null,
+    "attacks/glaive/payment": null
+   },
+   "5": {
+    "dcs/fighter-fighting-style-superior-technique": 14,
+    "hitDice": "5d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "attacks/glaive/hit": "6 = str 3 + prof 3",
+    "attacks/glaive/damage": "1d10+3 slashing = 1d10 glaive, +3 str",
+    "attacks/glaive/crit": "20: 2d10+3"
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+6; stats 1d10+6; price second-wind",
+    "dcs/psi-warrior-telekinetic-adept": null,
+    "resources/act:psi-warrior-telekinetic-adept": null,
+    "acts/psi-warrior-telekinetic-adept#0": null,
+    "acts/psi-warrior-telekinetic-adept#1": null,
+    "attacks/glaive/riders": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "acts/feat:moderately-armored#0": null
+   },
+   "8": {
+    "dcs/fighter-fighting-style-superior-technique": 15,
+    "dcs/psi-warrior-telekinetic-adept": 12,
+    "hitDice": "8d10",
+    "resources/psi-warrior-psionic-dice": "6/6 d8 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+8; stats 1d10+8; price second-wind",
+    "acts/psi-warrior-telekinetic-adept#1": "none; hit-weapon; str 12; stats 12; says 10ft; when free",
+    "attacks/glaive/hit": "7 = str 4 + prof 3",
+    "resources/indomitable": null,
+    "acts/indomitable-1-use#0": null
+   },
+   "9": {
+    "guard/resist": ["cold"],
+    "hitDice": "9d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+9; stats 1d10+9; price second-wind",
+    "acts/psi-warrior-guarded-mind#0": null
+   },
+   "10": {
+    "fight": "attacks 2",
+    "hitDice": "10d10",
+    "limits/attacks": "2 left",
+    "resources/psi-warrior-psionic-dice": "8/8 d8 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+10; stats 1d10+10; price second-wind",
+    "acts/extra-attack-1#0": "passive; stats 2",
+    "acts/psi-warrior-psionic-power#0": "reaction; psi-warrior-psionic-dice 1; reduce 1d8+1; range 30ft; stats 1d8+1; says 1; shows other 1d8+1",
+    "acts/psi-warrior-psionic-power#1": "none; psi-warrior-psionic-dice 1; 1/turn; hit-weapon; damage 1d8+1 force; stats 1d8+1; when hit",
+    "attacks/glaive/payment": "attack-1-of-2",
+    "acts/extra-attack-2#0": null
+   },
+   "11": {
+    "dcs/fighter-fighting-style-superior-technique": 16,
+    "hitDice": "11d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "attacks/glaive/hit": "8 = str 4 + prof 4",
+    "attacks/glaive/damage": "1d10+4 slashing = 1d10 glaive, +4 str",
+    "attacks/glaive/crit": "20: 2d10+4"
+   },
+   "12": {
+    "dcs/fighter-fighting-style-superior-technique": 17,
+    "dcs/psi-warrior-telekinetic-adept": 13,
+    "hitDice": "12d10",
+    "resources/indomitable": "1/1 long",
+    "resources/psi-warrior-psionic-dice": "8/8 d10 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+12; stats 1d10+12; price second-wind",
+    "acts/indomitable-1-use#0": "none; indomitable 1; when save",
+    "acts/psi-warrior-telekinetic-adept#1": "none; hit-weapon; str 13; stats 13; says 10ft; when free",
+    "attacks/glaive/hit": "9 = str 5 + prof 4",
+    "acts/indomitable-2-uses#0": null
+   },
+   "13": {
+    "hitDice": "13d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+13; stats 1d10+13; price second-wind",
+    "acts/feat:mounted-combatant#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+14; stats 1d10+14; price second-wind",
+    "resources/act:psi-warrior-bulwark-of-force": null,
+    "acts/psi-warrior-bulwark-of-force#0": null
+   },
+   "15": { "hitDice": "15d10", "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+15; stats 1d10+15; price second-wind" },
+   "16": {
+    "dcs/fighter-fighting-style-superior-technique": 18,
+    "dcs/psi-warrior-telekinetic-adept": 14,
+    "hitDice": "16d10",
+    "resources/action-surge": "1/1 short",
+    "resources/indomitable": "2/2 long",
+    "resources/psi-warrior-psionic-dice": "10/10 d10 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+16; stats 1d10+16; price second-wind",
+    "acts/action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "acts/indomitable-2-uses#0": "none; indomitable 1; when save",
+    "acts/psi-warrior-psionic-power#0": "reaction; psi-warrior-psionic-dice 1; reduce 1d10+1; range 30ft; stats 1d10+1; says 1; shows other 1d10+1",
+    "acts/psi-warrior-psionic-power#1": "none; psi-warrior-psionic-dice 1; 1/turn; hit-weapon; damage 1d10+1 force; stats 1d10+1; when hit",
+    "acts/psi-warrior-telekinetic-adept#1": "none; hit-weapon; str 14; stats 14; says 10ft; when free",
+    "attacks/glaive/hit": "10 = str 5 + prof 5",
+    "acts/action-surge-2-uses#0": null,
+    "acts/indomitable-3-uses#0": null
+   },
+   "17": {
+    "hitDice": "17d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+17; stats 1d10+17; price second-wind",
+    "spells": ["owner:control-air-and-water 0/0 up to 0"],
+    "resources/act:psi-warrior-telekinetic-master": null,
+    "acts/psi-warrior-telekinetic-master#0": null
+   },
+   "18": { "hitDice": "18d10", "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+18; stats 1d10+18; price second-wind", "acts/feat:observant#0": null },
+   "19": {
+    "fight": "attacks 3",
+    "hitDice": "19d10",
+    "limits/attacks": "3 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+19; stats 1d10+19; price second-wind",
+    "acts/extra-attack-2#0": "passive; stats 3",
+    "attacks/glaive/payment": "attack-1-of-3",
+    "acts/extra-attack-3#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "glaive": ["row 20 +11 1d10+5 10ft 1d10+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 4","1d10+5 slashing; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 8 10 +5 13 1d10+5 1d10 1d10 5 1d12+1 1","card 8 10 +5 13 1d10+5 1d10 1d10 5 1d12+1 1 30ft","1d10+5 slashing note 15 10ft; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 8 10 +5 13 1d10+5 15 10ft 1d10 1d10 5 1d12+1 1","card 8 10 +5 13 1d10+5 15 10ft 1d10 1d10 5 1d12+1 1 30ft","1d12+1 force note 15 10ft; used.psi-warrior-psionic-dice +1, turn.once.psionic-strike +1, no profiles.warrior.psionic","card 9 12 +1 10 1d12+1 15 10ft 1d12 1d12 1"],
+    "crossbow-hand": ["row 20 +8 1d6+2 30/120ft 1d6+2","d20+8; inventory.crossbow-bolt.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +2 +6 1 4","1d6+2 piercing; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 5 6 +2 7 1d6+2 1d6 1d6 2 1d12+1 1","card 5 6 +2 7 1d6+2 1d6 1d6 2 1d12+1 1 30ft","1d6+2 piercing note 15 10ft; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 5 6 +2 7 1d6+2 15 10ft 1d6 1d6 2 1d12+1 1","card 5 6 +2 7 1d6+2 15 10ft 1d6 1d6 2 1d12+1 1 30ft","1d12+1 force note 15 10ft; used.psi-warrior-psionic-dice +1, turn.once.psionic-strike +1, no profiles.warrior.psionic"],
+    "psi-warrior-psionic-power#3": ["row 1"],
+    "psi-warrior-telekinetic-adept#0": ["card 80ft","used.act:psi-warrior-telekinetic-adept +1, turn.bonus, features.psi-warrior-telekinetic-adept.id psi-warrior-telekinetic-adept, features.psi-warrior-telekinetic-adept.remaining +0"],
+    "psi-warrior-bulwark-of-force#0": ["card 30ft 1","used.act:psi-warrior-bulwark-of-force +1, turn.bonus, features.psi-warrior-bulwark-of-force.id psi-warrior-bulwark-of-force, features.psi-warrior-bulwark-of-force.remaining +60"],
+    "psi-warrior-psionic-power#0": ["row 1d12+1 30ft 1","other 1d12+1; used.psi-warrior-psionic-dice +1, turn.reaction","card 9 12 +1 10 1d12+1 1d12 1d12 1"],
+    "psi-warrior-psionic-power#2": ["row 30ft 1","card 1 30ft 1/1 12 3 42 6 8 5 10 11 17","turn.action"],
+    "psi-warrior-telekinetic-master#0": ["row 1","card 1 1/1 12 18 43","turn.action"],
+    "maneuver-bait-and-switch#0": ["row 1d6 1","other 1d6; used.superior-technique-die +1","card 5 6 1d6 1d6 1d6"],
+    "psi-warrior-telekinetic-adept#1": ["row 15","card 15 10ft 7 43 8"],
+    "feature:psi-warrior-telekinetic-adept": ["row 15","card 15"]
+   },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "wounded, next turn": { "screen": ["row 73 184 73/184"] },
+   "critical hit": {
+    "glaive": ["row 20 +11 1d10+5 10ft 1d10+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +11 31 +5 +6 1 4 15","2d10+5 slashing crit; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 10 +5 25 2d10+5 2d10 2d10 2 20 5 1d12+1 1","card 10 +5 25 2d10+5 2d10 2d10 2 20 5 1d12+1 1 30ft","2d10+5 slashing crit note 15 10ft; profiles.warrior.psionic 00000000-0000-4000-8000-000000000002","card 10 +5 25 2d10+5 15 10ft 2d10 2d10 2 20 5 1d12+1 1","card 10 +5 25 2d10+5 15 10ft 2d10 2d10 2 20 5 1d12+1 1 30ft"]
+   },
+   "last hit points": {
+    "hits": ["card 184","card 0","hp.current +182","card 184 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 184 2 0 3","hp.current +3","card 184 2 5","hp.temp +3, vitals.tempSeconds +180","card 184 0 3 2","card 2 0","hp.current -3","card 184 181 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +3","d20+3; fight","card 15 20 +3 18 +2 +1"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-psi-warrior-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-summer",
+   "backgroundId": "charlatan",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"psi-warrior","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "healer" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "heavily-armored" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "heavy-armor-master" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "con": 2 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "keen-mind" }
+   },
+   "skills": ["athletics","survival"],
+   "choices": { "optional:fighter": ["fighter-martial-versatility"], "fighter-fighting-style": ["fighter-fighting-style-unarmed-fighting"] },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-2","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true}],
+   "hp": { "current": 139, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+7 · 25 = base 15 + asi-6 2 + asi-12 2 + feat:heavily-armored 1 + belt-of-giant-strength-fire 5",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+3 · 16 = base 14 + asi-16 2",
+    "int": "+1 · 13 = base 12 + feat:keen-mind 1",
+    "wis": "+0 · 10",
+    "cha": "-1 · 9 = base 8 + eladrin-summer 1"
+   },
+   "saves": { "str": "prof · 13 = str 7 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "skills": {
+    "athletics": "prof · 13 = str 7 + prof 6",
+    "deception": "prof · 5 = cha -1 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "sleight-of-hand": "prof · 8 = dex 2 + prof 6",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 16, insight 10, investigation 11",
+   "ac": "20 = armor-2 16 + armor-magic 2 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "139 = fighter-20d10 79 + con×20 60",
+   "hp": "139/139",
+   "hitDice": "20d10",
+   "guard": { "resist": ["psychic"] },
+   "fight": "attacks 4",
+   "gear": "attuned 3, weight 64.4/375",
+   "dcs": { "psi-warrior-telekinetic-adept": 15 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-unarmed-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","psi-warrior-psionic-power","psi-warrior-telekinetic-adept","psi-warrior-guarded-mind","psi-warrior-bulwark-of-force","psi-warrior-telekinetic-master","fighter-martial-versatility"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-summer"],
+   "feats": ["healer","heavily-armored","heavy-armor-master","keen-mind"],
+   "profs": ["all-armor","disguise-kit","forgery-kit","heavy-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-deception","skill-perception","skill-sleight-of-hand","skill-survival"],
+   "languages": ["common","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "psi-warrior-psionic-dice": "12/12 d12 long",
+    "fey-step": "1/1 short",
+    "act:psi-warrior-psionic-power#2": "1/1 short",
+    "act:psi-warrior-psionic-power#3": "1/1 short",
+    "act:psi-warrior-telekinetic-adept": "1/1 short",
+    "act:psi-warrior-bulwark-of-force": "1/1 long",
+    "act:psi-warrior-telekinetic-master": "1/1 long"
+   },
+   "attacks": {
+    "war-pick": {
+     "hit": "16 = str 7 + prof 6 + weapon-magic 3",
+     "damage": "1d8+10 piercing = 1d8 war-pick, +7 str, +3 weapon-magic",
+     "crit": "20: 2d8+10",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-4",
+     "riders": { "psi-warrior-telekinetic-adept#1": "card" }
+    },
+    "blowgun": {
+     "hit": "11 = dex 2 + prof 6 + ammunition-3 3",
+     "damage": "6 piercing = 1 blowgun, +2 dex, +3 ammunition-3",
+     "crit": "20: 6",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3",
+     "payment": "attack-1-of-4",
+     "riders": { "psi-warrior-telekinetic-adept#1": "card" }
+    },
+    "unarmed": {
+     "hit": "13 = str 7 + prof 6",
+     "damage": "1d6+7 bludgeoning = 1d6 fighter-fighting-style-unarmed-fighting, +7 str",
+     "crit": "20: 2d6+7",
+     "at": "reach 5, str"
+    }
+   },
+   "acts": {
+    "fighter-fighting-style-unarmed-fighting#0": "passive; stats 1d6+7, 1d4; says 1d6 8 6 1d4",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "psi-warrior-psionic-power#0": "reaction; psi-warrior-psionic-dice 1; reduce 1d12+1; range 30ft; stats 1d12+1; says 1; shows other 1d12+1",
+    "psi-warrior-psionic-power#1": "none; psi-warrior-psionic-dice 1; 1/turn; hit-weapon; damage 1d12+1 force; stats 1d12+1; when hit",
+    "psi-warrior-psionic-power#2": "action; act:psi-warrior-psionic-power#2 1; range 30ft; says 30ft 30ft",
+    "psi-warrior-psionic-power#3": "bonus; act:psi-warrior-psionic-power#3 1",
+    "psi-warrior-telekinetic-adept#0": "bonus; act:psi-warrior-telekinetic-adept 1; price free",
+    "psi-warrior-telekinetic-adept#1": "none; hit-weapon; str 15; stats 15; says 10ft; when free",
+    "psi-warrior-guarded-mind#0": "none; psi-warrior-psionic-dice 1; when free",
+    "psi-warrior-bulwark-of-force#0": "bonus; act:psi-warrior-bulwark-of-force 1; range 30ft; for 1min; stats 1; says 30ft 1min; price free",
+    "psi-warrior-telekinetic-master#0": "action; act:psi-warrior-telekinetic-master 1",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 13; says 30ft 3",
+    "trait:eladrin-summer#0": "none; damage 1 fire; range 5ft; stats 1; says 5ft 1; when free",
+    "feat:healer#0": "passive; says 1hp",
+    "feat:healer#1": "action; heal 1d6+4; stats 1d6+4; says 1d6+4",
+    "feat:heavily-armored#0": "passive; says +1 20",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3",
+    "feat:keen-mind#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "owner:psi-warrior-telekinetic-master": { "ability": "int", "dc": "15 = base 8 + prof 6 + int 1", "attack": "7 = prof 6 + int 1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:psi-warrior-telekinetic-master": { "telekinesis (own use)": "5 always concentration; uses act:psi-warrior-telekinetic-master" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "chain-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "139/139+0",
+    "ac": 20,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 16,
+    "resistances": ["psychic"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, psi-warrior-psionic-dice +12, fey-step +1, act:psi-warrior-psionic-power#2 +1, act:psi-warrior-psionic-power#3 +1, act:psi-warrior-telekinetic-adept +1, act:psi-warrior-bulwark-of-force +1, act:psi-warrior-telekinetic-master +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/139 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": {
+     "indomitable": "0/3",
+     "psi-warrior-psionic-dice": "0/12",
+     "act:psi-warrior-bulwark-of-force": "0/1",
+     "act:psi-warrior-telekinetic-master": "0/1"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "139/139", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/war-pick/payment": "surge-attack-1-of-4", "attacks/blowgun/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["telekinesis slot 5 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/act:psi-warrior-telekinetic-master": "0/1 long",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "acts/psi-warrior-telekinetic-master#0": "action; act:psi-warrior-telekinetic-master 1; price psi-warrior-psionic-dice 1",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:psi-warrior-telekinetic-master:telekinesis (own use)"],
+    "table/concentration": "telekinesis 5",
+    "table/effects": ["concentration telekinesis power 5"],
+    "attacks/war-pick/payment": null,
+    "attacks/war-pick/riders": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/war-pick/payment": "attack-2-of-4",
+    "attacks/blowgun/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:psi-warrior-telekinetic-master:telekinesis (own use)"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/psi-warrior-psionic-dice": "0/12 d12 long",
+    "resources/fey-step": "0/1 short",
+    "resources/act:psi-warrior-psionic-power#2": "0/1 short",
+    "resources/act:psi-warrior-psionic-power#3": "0/1 short",
+    "resources/act:psi-warrior-telekinetic-adept": "0/1 short",
+    "resources/act:psi-warrior-bulwark-of-force": "0/1 long",
+    "resources/act:psi-warrior-telekinetic-master": "0/1 long",
+    "acts/psi-warrior-telekinetic-adept#0": "bonus; act:psi-warrior-telekinetic-adept 1; price psi-warrior-psionic-dice 1",
+    "acts/psi-warrior-bulwark-of-force#0": "bonus; act:psi-warrior-bulwark-of-force 1; range 30ft; for 1min; stats 1; says 30ft 1min; price psi-warrior-psionic-dice 1",
+    "blocked/empty": ["every bonus","action-surge-2-uses#0","indomitable-3-uses#0","psi-warrior-psionic-power#0","psi-warrior-psionic-power#1","psi-warrior-psionic-power#2","psi-warrior-guarded-mind#0","psi-warrior-telekinetic-master#0"],
+    "magic/blocked/empty": ["owner:psi-warrior-telekinetic-master:telekinesis (own use)"]
+   },
+   "wounded, next turn": { "hp": "55/139", "table/hp": "55/139+0" }
+  },
+  "ui": {
+   "rested": {
+    "psi-warrior-psionic-power#3": ["row 1"],
+    "psi-warrior-telekinetic-adept#0": ["card 60ft","used.act:psi-warrior-telekinetic-adept +1, turn.bonus, features.psi-warrior-telekinetic-adept.id psi-warrior-telekinetic-adept, features.psi-warrior-telekinetic-adept.remaining +0"],
+    "psi-warrior-bulwark-of-force#0": ["card 30ft 1","used.act:psi-warrior-bulwark-of-force +1, turn.bonus, features.psi-warrior-bulwark-of-force.id psi-warrior-bulwark-of-force, features.psi-warrior-bulwark-of-force.remaining +60"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "psi-warrior-psionic-power#0": ["row 1d12+1 30ft 1","other 1d12+1; used.psi-warrior-psionic-dice +1, turn.reaction","card 9 12 +1 10 1d12+1 1d12 1d12 1"],
+    "psi-warrior-psionic-power#2": ["row 30ft 1","card 1 30ft 1/1 12 3 42 6 8 5 10 11 17","turn.action"],
+    "psi-warrior-telekinetic-master#0": ["row 1","card 1 1/1 12 18 43","turn.action"],
+    "feat:healer#1": ["row 1d6+4","card 1d6+4 1d6+4 1d6+4 167 1hp 1d6+4","turn.action"],
+    "psi-warrior-telekinetic-adept#1": ["row 15","card 15 10ft 7 43 8"],
+    "trait:eladrin-summer#0": ["row 1 5ft","1 fire","card 1"],
+    "feature:psi-warrior-telekinetic-adept": ["row 15","card 15"]
+   }
+  }
+ }
+}

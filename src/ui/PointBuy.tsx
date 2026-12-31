@@ -1,13 +1,13 @@
-import { SystemSymbol } from "./library/SystemSymbol";
-import { SystemMessage } from "./library/Notice";
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { IconButton } from "./library/Button";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { IconButton } from "@garizs/dnd-ui/Button";
 import { useId, useRef, useState } from "react";
 import { POINT_BUY_COST, type Character } from "../rules/character";
 import { changePointBuy, isStandardArray, pointBuyState, switchAbilityDraft, type AbilityMethod, type AbilityScores } from "../rules/pointbuy";
 import { ABILITIES, type Ability } from "../rules/types";
-import { ApplyButton, Facts, MechanicPrice } from "./library/Mechanics";
-import { StatScore } from "./library/StatScore";
+import { ApplyButton, Facts, MechanicPrice } from "@garizs/dnd-ui/Mechanics";
+import { StatScore } from "@garizs/dnd-ui/StatScore";
 import type { Sheet } from "../rules/derive";
 import "./pointbuy.css";
 

@@ -1,38 +1,16 @@
-import { catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import type { Character } from "./character";
 import type { SpellcastingInfo } from "./derive";
 import type { Spell } from "./types";
-import { divineLevel, divineMagic, grantedChoices, pickedGrants, wizardSpellFeature } from "./featureOptions";
-import { classSpellsWithOrigin, originExchange } from "./spellOrigins";
+import * as access from "@garizs/dnd-core/spellAccess";
+import { divineLevel, divineMagic, wizardSpellFeature } from "./featureOptions";
+import { originExchange } from "./spellOrigins";
 
-export const preparesFromList = (classId: string) => ["cleric", "druid", "paladin", "artificer"].includes(classId);
-
-// Precompute the small set of spell-granting features once, not for each row of the browser.
-const grantsByFeature = Object.values(catalog.features).map((f) => ({ f, grants: grantedChoices(f).filter((g) => !g.book) })).filter((item) => item.grants.length);
-
-export function classGrantedSpellIds(c: Character, classId: string): Set<string> {
-  const grantsHere = c.supplement
-    ? grantsByFeature.concat(Object.values(c.supplement.features).filter(f => !Object.hasOwn(catalog.features, f.id))
-      .map(f => ({ f, grants: grantedChoices(f).filter(g => !g.book) })).filter(row => row.grants.length))
-    : grantsByFeature;
-  const e = c.classes.find((x) => x.classId === classId);
-  const ids = new Set(grantsHere.filter(({ f }) => e && f.class === classId && f.level <= e.level &&
-    (!f.subclass || f.subclass === e.subclassId) && (!f.parent || c.choices[f.parent]?.includes(f.id)))
-    .flatMap(({ grants }) => grants.flatMap((g) => pickedGrants(c, g))));
-  if (classId === "warlock" && e && e.level >= 3 && c.choices["pact-boon"]?.includes("pact-of-the-chain")) ids.add("find-familiar");
-  return ids;
-}
-
-/** Subclass lists use class level, never total character level. Patron spells are choices. */
-export function subclassSpellAccess(c: Character, classId: string) {
-  const catalog = catalogFor(c);
-  const entry = c.classes.find((e) => e.classId === classId);
-  const sub = entry?.subclassId ? catalog.subclasses[entry.subclassId] : undefined;
-  const ids = new Set((entry ? classSpellsWithOrigin(c, entry) : []).map((s) => s.spell));
-  if (classId === "wizard" && entry?.subclassId === "illusion" && entry.level >= 2) ids.add("minor-illusion");
-  return { always: sub?.spellMode === "expanded" ? new Set<string>() : ids, expanded: sub?.spellMode === "expanded" ? ids : new Set<string>(), name: sub?.name };
-}
+export { preparesFromList } from "@garizs/dnd-core/spellAccess";
+export const classGrantedSpellIds = (c: Character, classId: string) => access.classGrantedSpellIds(c, classId, catalogFor(c));
+export const subclassSpellAccess = (c: Character, classId: string) => access.subclassSpellAccess(c, classId, catalogFor(c));
+export const selectableSpell = (s: Spell, c: Character, caster: SpellcastingInfo) => access.selectableSpell(s, c, caster, catalogFor(c));
+const chosen = (c: Character, caster: SpellcastingInfo) => access.chosenSpells(c, caster.classId, catalogFor(c));
 
 // Artificers can exchange one cantrip per level. Other classes need an optional
 // Tasha's versatility feature and a class level granting an ability improvement.
@@ -42,20 +20,6 @@ export function canReplaceCantrip(c: Character, id: string) {
   const entry = c.classes.find((e) => e.classId === id);
   return !!entry && catalog.classes[id].levels[entry.level - 1]?.features.some((key) => key.includes("ability-score-improvement")) &&
     (c.choices["optional:" + id] ?? []).some((key) => catalog.features[key]?.class === id && key.endsWith("-versatility"));
-}
-
-export function selectableSpell(s: Spell, c: Character, caster: SpellcastingInfo): boolean {
-  const access = subclassSpellAccess(c, caster.classId);
-  return s.level <= caster.maxLevel && (s.level > 0 || caster.cantrips > 0) &&
-    (s.classes.includes(caster.list ?? caster.classId) || access.expanded.has(s.id) || access.always.has(s.id)
-      || (caster.classId === "sorcerer" && divineLevel(c) > 0 && s.classes.includes("cleric")));
-}
-
-function chosen(c: Character, caster: SpellcastingInfo) {
-  const catalog = catalogFor(c);
-  const always = subclassSpellAccess(c, caster.classId).always;
-  const granted = classGrantedSpellIds(c, caster.classId);
-  return c.spells.filter((s, i, all) => s.classId === caster.classId && !s.always && !always.has(s.id) && !granted.has(s.id) && catalog.spells[s.id] && all.findIndex((x) => x.id === s.id && x.classId === s.classId) === i);
 }
 
 export interface SpellSelectionStatus {
@@ -75,7 +39,8 @@ export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, bef
   const spells = mine.filter((s) => catalog.spells[s.id].level > 0);
   const cantrips = { count: mine.length - spells.length, limit: caster.cantrips };
   const known = caster.known == null ? null : { count: spells.length, limit: caster.known };
-  const prepared = caster.prepared ? { count: spells.filter((s) => s.prepared && !(s.classId === "wizard" && wizardSpellFeature(c, catalog.spells[s.id]) === "signature")).length, limit: caster.prepared.value } : null;
+  const ready = access.preparation(c, caster, catalog);
+  const prepared = ready && { count: ready.count, limit: ready.limit };
   const entry = c.classes.find((e) => e.classId === caster.classId);
   const oldLevel = before?.classes.find((e) => e.classId === caster.classId)?.level ?? 0;
   const old = before ? chosen(before, caster) : [];
@@ -91,7 +56,11 @@ export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, bef
   if (known && known.count !== known.limit) issues.push(`Известные заклинания: выберите ${known.limit}, сейчас ${known.count}.`);
   if (prepared && prepared.count > prepared.limit) issues.push(`Подготовлено ${prepared.count}; можно не более ${prepared.limit}.`);
   if (book?.limit != null && book.count !== book.limit) issues.push(`Книга заклинаний: выберите ${book.limit}, сейчас ${book.count}.`);
-  if (mine.some((s) => !selectableSpell(catalog.spells[s.id], c, caster))) issues.push("Есть заклинания вне доступного списка или уровня класса.");
+  // A level does not touch what is prepared from the list: a long rest does. The lists of the sheet have been corrected by the
+  // book, and a hero of the former ones is not held back by a spell he has already prepared.
+  const kept = access.preparesFromList(caster.classId) ? old.filter((s) => catalog.spells[s.id].level > 0) : [];
+  const foreign = mine.filter((s) => !kept.some((x) => x.id === s.id) && !selectableSpell(catalog.spells[s.id], c, caster)).map((s) => catalog.spells[s.id].name);
+  if (foreign.length) issues.push(`${foreign.join(", ")}: вне списка или уровня класса.`);
   if (before) {
     const exchange = caster.classId === "sorcerer" && originExchange(c,before);
     if (exchange && exchange.problem) issues.push(exchange.problem);
@@ -120,14 +89,13 @@ export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, bef
 /** Returns a reason instead of mutating a character. Removal always permits undoing a new choice. */
 export function spellSelectionBlocked(c: Character, caster: SpellcastingInfo, s: Spell, before?: Character, prepare = false): string | null {
   const catalog = catalogFor(c);
-  const access = subclassSpellAccess(c, caster.classId);
-  if (access.always.has(s.id)) return "Всегда подготовлено; не занимает место в дневной подготовке.";
+  if (subclassSpellAccess(c, caster.classId).always.has(s.id)) return "Всегда подготовлено; не занимает место в дневной подготовке.";
   if (classGrantedSpellIds(c, caster.classId).has(s.id)) return "Уже предоставлено умением класса. Измените выбор в этом умении.";
   const wizardFeature = caster.classId === "wizard" && wizardSpellFeature(c, s);
   if (wizardFeature && !prepare) return "Сначала измените выбор этого заклинания в умениях волшебника.";
   if (wizardFeature === "signature") return "Фирменное заклинание всегда подготовлено сверх лимита.";
   const current = c.spells.find((x) => x.classId === caster.classId && x.id === s.id);
-  const selected = preparesFromList(caster.classId) && s.level > 0 ? current?.prepared : Boolean(current);
+  const selected = access.preparesFromList(caster.classId) && s.level > 0 ? current?.prepared : Boolean(current);
   if ((prepare ? current?.prepared : selected)) {
     const old = before?.spells.some((x) => x.classId === caster.classId && x.id === s.id);
     if (!prepare && old && !s.level) {
@@ -141,7 +109,7 @@ export function spellSelectionBlocked(c: Character, caster: SpellcastingInfo, s:
   if (!selectableSpell(s, c, caster)) return "Недоступно этому классу на текущем уровне.";
   const status = spellSelectionStatus(c, caster, before);
   if (s.level === 0 && status.cantrips.count >= status.cantrips.limit) return "Достигнут лимит заговоров.";
-  if (s.level > 0 && (prepare || preparesFromList(caster.classId)) && status.prepared && status.prepared.count >= status.prepared.limit) return "Достигнут лимит подготовки. Сначала снимите подготовку с другого заклинания.";
+  if (s.level > 0 && (prepare || access.preparesFromList(caster.classId)) && status.prepared && status.prepared.count >= status.prepared.limit) return "Достигнут лимит подготовки. Сначала снимите подготовку с другого заклинания.";
   if (s.level > 0 && !prepare && status.known && status.known.count >= status.known.limit) return "Достигнут лимит известных. Сначала уберите заклинание для замены.";
   if (s.level > 0 && !prepare && status.book?.limit != null && status.book.count >= status.book.limit) return "Все бесплатные заклинания книги выбраны.";
   return null;

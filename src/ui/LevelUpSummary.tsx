@@ -1,16 +1,16 @@
-import { Button } from "./library/Button";
+import { stockPrice, resourceArt } from "../rules/resourceView";
+import { Button } from "@garizs/dnd-ui/Button";
 import { useState } from "react";
-import { spellFormula, spellRule } from "@garizs/dnd-core/combatSpells";
-import { formatDice, parseDice } from "../rules/dice";
+import { acidSplash } from "@garizs/dnd-core/skills/spells/level0";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
 import type { Feature } from "../rules/types";
 import type { Sheet } from "../rules/derive";
 import { growthMagic, growthNumbers, growthResources, type GrowthRow } from "../rules/levelUpPreview";
 import { RulesText } from "./common";
-import { itemArt } from "./Art";
-import { Facts, MechanicCard, MechanicRow, type Fact, type FactList } from "./library/Mechanics";
-import { resourceArt, SlotPrice } from "./Cost";
+import { itemArt } from "@garizs/dnd-ui/drawings";
+import { Facts, MechanicCard, MechanicRow, type Fact, type FactList } from "@garizs/dnd-ui/Mechanics";
+import { SlotPrice } from "@garizs/dnd-ui/Cost";
 import { catalogChoiceName } from "./FeatureChoices";
 
 interface Props {
@@ -27,8 +27,8 @@ function changedValue(r:GrowthRow,which:"before"|"after",context:Props):Fact {
     const resource = r.stock[which];
     const c = which === "before" ? context.original : context.c;
     const sheet = which === "before" ? context.before : context.sheet;
-    return resource ? {kind:"price",price:{kind:"stock",compact:true,id:resource.id,c,sheet,
-      left:resource.max-resource.used,max:resource.max,unlimited:resource.unlimited}} : value;
+    return resource ? {kind:"price",price:stockPrice({compact:true,id:resource.id,c,sheet,
+      left:resource.max-resource.used,max:resource.max,unlimited:resource.unlimited})} : value;
   }
   const bonus = r.attack?.[which];
   if (bonus!=null) return {kind:"attack",bonus};
@@ -83,12 +83,12 @@ export function GrowthRows(context: Props & {
   </div>;
 }
 
-function PotentExample({level}:{level:number}) {
-  const acid = spellRule("acid-splash");
-  if (!acid) return null;
-  const formula = formatDice(parseDice(spellFormula({id:"acid-splash"},0,level)));
+function PotentExample({level,c}:{level:number;c:Character}) {
+  const part = catalogFor(c).spells[acidSplash.id]?.dmg?.[0];
+  const formula = Object.entries(part?.char ?? {}).filter(([at]) => +at <= level).at(-1)?.[1];
+  if (!formula || !part?.type) return null;
   const roll = 9;
-  return <p>Пример для {level}-го уровня. «Брызги кислоты» нанесли {roll} на <Facts items={{kind:"effects",parts:[{type:acid.type,formula}]}}/>.
+  return <p>Пример для {level}-го уровня. «Брызги кислоты» нанесли {roll} на <Facts items={{kind:"effects",parts:[{type:part.type,formula}]}}/>.
     При успешном спасброске Ловкости цель получает {Math.floor(roll/2)}. Промах «Огненного снаряда» даёт 0.</p>;
 }
 
@@ -111,7 +111,7 @@ export function GrowthFeature({ c, f, onEdit, lost, embedded }: { c: Character; 
       control={onEdit && <Button variant="ghost" className="small" onClick={onEdit}>Изменить</Button>} />
     {open && <MechanicCard kind="feature" mode="read" open onClose={() => setOpen(false)} art={art} title={f.name}
       source={catalog.classes[f.class]?.name + " · " + f.level + " ур."}>
-      {f.id === "potent-cantrip" && <PotentExample level={f.level}/>}
+      {f.id === "potent-cantrip" && <PotentExample c={c} level={f.level}/>}
       <RulesText paras={f.desc} />
     </MechanicCard>}
   </div>;

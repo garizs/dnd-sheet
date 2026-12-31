@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 import { chromium, webkit, expect } from "@playwright/test";
 import { watchErrors, seedCharacter } from "../../e2e/helpers.ts";
-import { symbolText } from "../../src/ui/library/symbolRegistry.ts";
+import { symbolText } from "./symbolRegistry.ts";
 import { rune } from "./gameplay-barbarian.mjs";
 import { browserBuild, buildVersion, verifyGameplay } from "./gameplay-build.mjs";
 import { phones } from "./viewports.mjs";
@@ -17,7 +17,7 @@ const baseURL=process.env.MOBILE_URL;
 assert(baseURL && process.env.MOBILE_BUILD && process.env.MOBILE_SHA,"Specify MOBILE_URL, MOBILE_BUILD, MOBILE_SHA");
 const out="test-results/mobile/system-symbols";
 const visible=["system:menu-text","system:advantage","system:disadvantage","system:swap","system:fixed"];
-const separate=["system:user-circle","system:unlimited"];
+const separate=["system:user-circle"];
 const report={baseURL,...buildVersion,visible,separate,records:[],passed:false};
 
 // SSR loads the actual functions with no listener, browser profile or data writes.
@@ -32,10 +32,6 @@ async function isolate() {
     const {Avatar}=await load("ui/Avatar.tsx");
     const {blankCharacter}=await load("rules/character.ts");
     const {normalizeCharacter}=await load("state/saves.ts");
-    const {derive}=await load("rules/derive.ts");
-    const {actCards}=await load("rules/acts.ts");
-    const {ACTS}=await load("data/acts/index.ts");
-    const {costText}=await load("ui/Acts.tsx");
 
     const fresh=blankCharacter();
     assert.equal(fresh.classes[0].classId,"fighter");
@@ -53,16 +49,9 @@ async function isolate() {
     assert.match(withPortrait,/<img .*alt="Герой"/);
     assert(![withClass,withPortrait].some(s=>s.includes("system:user-circle")));
 
-    const actor=normalizeCharacter({...fresh,...rune("berserker",20,{backgroundId:"soldier"})});
-    const card=actCards(actor,derive(actor),ACTS).find(k=>k.key==="rage");
-    assert.equal(card.cost.unlimited,true);
-    const text=costText(card);
-    assert.equal(text,"Ярость · "+symbolText("system:unlimited"));
     return {
       "system:user-circle":{mode:"isolated-component",component:"src/ui/Avatar.tsx",props,markup,withClass,withPortrait,
         initialClass:fresh.classes[0].classId,emptyClassesRejected:rejection,validation:"src/state/saves.ts#normalizeCharacter"},
-      "system:unlimited":{mode:"isolated-formatter",component:"src/ui/Acts.tsx#costText",card:card.id,cost:card.cost,text,
-        sheetText:"Без ограничений",sheetComponent:"src/ui/Cost.tsx",visibleInSheet:false},
     };
   } finally { await server.close(); }
 }

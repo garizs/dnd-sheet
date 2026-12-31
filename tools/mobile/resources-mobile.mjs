@@ -1,5 +1,6 @@
 // Exercise the personal sheet through the same controls used in a campaign.
 // MOBILE_URL may refer to the separate production-preview process.
+import { waitForOfflineArt } from "./offline-ready.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { phone, referencePhone } from "./viewports.mjs";
 import { chromium, expect } from "@playwright/test";
@@ -10,11 +11,12 @@ import { seedCharacter } from "../../e2e/helpers.ts";
 import { narrate } from "./narrate.mjs";
 
 import { assetName, assetRoot, prepareImage } from "./art-source.mjs";
+import { diceMode, enterDice, expectDice } from "./own-dice.mjs";
 
 const target = resolve(process.env.RESOURCE_RESULTS || "test-results/mobile/resources");
 await mkdir(target, { recursive: true });
-const hashes = JSON.parse(await readFile(new URL("../../src/data/bg3-lock.json", import.meta.url), "utf8"));
-const art = JSON.parse(await readFile(new URL("../../src/data/art-index.json",import.meta.url),"utf8"));
+const hashes = JSON.parse(await readFile(new URL("../../node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json", import.meta.url), "utf8"));
+const art = JSON.parse(await readFile(new URL("../../node_modules/@garizs/dnd-ui/dist/registry/art-index.json",import.meta.url),"utf8"));
 const server = process.env.MOBILE_URL ? null : await (await createServer({ server: { host: "127.0.0.1", open: false, port: 0, hmr:false, watch:null } })).listen();
 const baseURL = process.env.MOBILE_URL ?? "http://127.0.0.1:" + server.httpServer.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -73,6 +75,7 @@ async function scenario(name, profile, run, width = referencePhone.width) {
     await page.locator(".bottomnav").waitFor();
     if (process.env.RESOURCE_OFFLINE === "1") {
       await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+      await waitForOfflineArt(page);
       await page.context().setOffline(true);
       await page.reload();
       await page.locator(".bottomnav").waitFor();
@@ -81,15 +84,11 @@ async function scenario(name, profile, run, width = referencePhone.width) {
       .toEqual([width,height,"16px"]);
     const btn = (name,root=page)=>root.getByRole("button",{name}).first();
     const tap = (name,root)=>btn(name,root).tap();
-    const submit = async value=>{
-      await expect(dialog.getByRole("heading").first()).toContainText("Физический бросок");
-      await dialog.locator("input").first().fill(String(value));
-      await tap(/^Подтвердить/,dialog);
-    };
+    const submit = (...values)=>enterDice(page,...values);
     const physical = async(value=true)=>{
       if (await btn(/^Скрыть$/).isVisible()) await tap(/^Скрыть$/);
       await tap(/^к20 (обычно|вручную)/);
-      await dialog.getByRole("checkbox",{name:"Физические кости"}).setChecked(value);
+      await diceMode(dialog,value?"hand":"table");
       await tap(/^Готово/,dialog);
     };
     const next = async()=>{
@@ -106,9 +105,9 @@ async function scenario(name, profile, run, width = referencePhone.width) {
     };
     const rest = async(kind="short",tag)=>{
       await tap(/^Отдых$/);
-      if (kind==="long") await tap(/^Продолжительный/,dialog);
+      if (kind==="long") await tap(/^Долгий/,dialog);
       if (tag) await shot(tag+"-preview",dialog);
-      await tap(kind==="long"?/^Завершить продолжительный отдых/:/^Завершить короткий отдых/,dialog);
+      await tap(kind==="long"?/^Завершить долгий отдых/:/^Завершить короткий отдых/,dialog);
       await expect(btn(/^Готово/,dialog)).toBeVisible();
       if (tag) await shot(tag+"-result",dialog);
       await tap(/^Готово/,dialog);
@@ -221,18 +220,7 @@ export async function faces(page,...requested) {
 }
 /** Check every displayed damage component and the complete physical input range.
  * A flat rider must remain distinct from the critical dice of the underlying hit. */
-export async function expectDamagePrompt(dialog, parts, min, max) {
-  await expect(dialog.getByRole("textbox",{name:"Итог с модификаторами · "+min+"–"+max,exact:true})).toBeVisible();
-  const groups=dialog.locator('[data-mechanic="effects"][data-mode="card"] [data-effect="damage"]');
-  await expect(groups).toHaveCount(parts.length);
-  for (const [i,[type,formula]] of parts.entries()) {
-    const group=groups.nth(i);
-    await expect(group).toBeVisible();
-    await expect(group).toHaveAttribute("data-damage-type",type);
-    await expect(group).toHaveAttribute("data-formula",formula);
-    await expect(group).toContainText(formula);
-  }
-}
+export const expectDamagePrompt = (dialog, parts, min, max) => expectDice(dialog.page(), parts, min, max);
 
 export async function finish() {
   await browser.close();

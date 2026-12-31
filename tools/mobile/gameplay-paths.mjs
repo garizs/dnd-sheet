@@ -83,7 +83,7 @@ export async function pathChecks(run){
       expect((await snap("saved")).used[id]).toBe(1);
       for(const long of [false,true]){
         await tap(btn("Отдых"));
-        if(long)await tap(btn("Продолжительный"));
+        if(long)await tap(btn("Долгий"));
         await tap(".rest-modal .sheet-footer button.primary");
         await reload();
         const resting=await snap(long?"long":"short");

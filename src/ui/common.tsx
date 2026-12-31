@@ -1,13 +1,13 @@
-import { HintBanner } from "./library/Help";
+import { HintBanner } from "@garizs/dnd-ui/Help";
 import { useState, type ReactNode } from "react";
 import type { Calc } from "../rules/derive";
-import { Breakdown } from "./library/Dice";
+import { Breakdown } from "@garizs/dnd-ui/Dice";
 import { useStore } from "../state/store";
 
-import { Sheet } from "./Sheet";
-import { MechanicCard } from "./library/Mechanics";
+import { Sheet } from "@garizs/dnd-ui/Sheet";
+import { MechanicCard } from "@garizs/dnd-ui/Mechanics";
 export { Sheet };
-export { usePress } from "./press";
+export { usePress } from "@garizs/dnd-ui/press";
 
 export { Breakdown };
 
@@ -27,7 +27,7 @@ export function useExplain() {
   return { setExplain, node };
 }
 
-export { RulesText } from "./library/RulesText";
+export { RulesText } from "@garizs/dnd-ui/RulesText";
 
 /** One-time hint banner */
 export function Hint({ id, children }: { id: string; children: ReactNode }) {
@@ -36,7 +36,7 @@ export function Hint({ id, children }: { id: string; children: ReactNode }) {
   return seen ? null : <HintBanner onDismiss={()=>mark(id)}>{children}</HintBanner>;
 }
 
-export { Counter } from "./library/Fields";
+export { Counter } from "@garizs/dnd-ui/Fields";
 
 /** Russian plural: plural(3, ["луч", "луча", "лучей"]) */
 export function plural(n: number, forms: [string, string, string]): string {
@@ -64,7 +64,7 @@ export function srcLabel(src: string | null | undefined): string | null {
     mtf: "Том врагов Морденкайнена",
     srd: "SRD 5.1",
   };
-  return `${names[book] ?? book}, стр. PDF ${page}`;
+  return `${names[book] ?? book}, с. ${page}`;
 }
 
 export function UntranslatedBadge({ tr }: { tr: boolean }) {

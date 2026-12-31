@@ -1,6 +1,7 @@
 // Audit source consumers. This is a regression check, not evidence of a valid
 // gameplay transition. Browser comparisons and subsystem runs are separate.
 import { componentGraph, library, visit } from "./component-graph.mjs";
+import { sourceOf } from "./asset-audit.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 
@@ -28,26 +29,39 @@ for(const name of required)if(!names.has(name))problems.push({reason:"Удалё
 const classes=JSON.parse(read("src/data/gen/classes.json"));
 // Resource prices need the owner even when two characters have an identically
 // named pool. A local counter without a resource ID (HP, choices) is different.
-const owners=[];
+// The library draws a ready view, so the owner is given where the view is built.
+// The attack rows of the classes keep their prices in src/rules/attacks.
+const owners=[],builder="src/rules/resourceView.ts";
+const prices={resourcePrice:"resource",stockPrice:"stock",resourceStock:"stock"};
 function literal(value) {
   while(value&&["TSAsExpression","TSSatisfiesExpression","ParenthesizedExpression","TSTypeAssertion"].includes(value.type))value=value.expression;
   return value?.value;
 }
 for(const [path,{code,program}] of graph) {
-  if(!program||!path.startsWith("src/ui/"))continue;
+  if(!program||!/^src\/(?:ui|rules\/attacks)\//.test(path))continue;
   const cut=path==="src/ui/tabs/CombatTab.tsx"?code.indexOf("function TableCombat("):-1;
+  const built=new Map(program.body.filter(n=>n.type==="ImportDeclaration"&&sourceOf(path,n.source.value)===builder)
+    .flatMap(n=>n.specifiers.map(s=>[s.local.name,prices[s.imported?.name]])));
   visit(program,n=>{
     if(cut>=0&&n.start>=cut)return false;
-    const object=n.type==="ObjectExpression";
-    if(!object&&n.type!=="JSXOpeningElement")return;
-    const tag=object?literal(n.properties.find(p=>(p.key?.name??p.key?.value)==="kind")?.value):resolveTag(path,n.name)?.name??n.name.name;
-    if(object&&!["resource","stock"].includes(tag))return;
-    if(!object&&!["Balance","ResourcePrice"].includes(tag))return;
-    const props=new Set(object?n.properties.map(p=>p.key?.name??p.key?.value):n.attributes.map(a=>a.name?.name));
-    if(!props.has("id"))return;
-    const place={path,line:code.slice(0,n.start).split("\n").length,tag};
-    if(!props.has("c")||!props.has("sheet"))problems.push({...place,reason:"Цена или остаток не связаны с владельцем"});
-    else owners.push(place);
+    const jsx=n.type==="JSXOpeningElement",call=n.type==="CallExpression"&&built.get(n.callee.name);
+    if(!jsx&&!call&&n.type!=="ObjectExpression")return;
+    const fields=jsx?n.attributes:call?n.arguments[0]?.properties:n.properties;
+    if(!fields)return;
+    const props=new Set(fields.map(p=>jsx?p.name?.name:p.key?.name??p.key?.value));
+    const spread=fields.some(p=>["SpreadElement","JSXSpreadAttribute"].includes(p.type));
+    const place={path,line:code.slice(0,n.start).split("\n").length};
+    const component=jsx&&(resolveTag(path,n.name)?.name??n.name.name);
+    if(call||component==="HeroBalance") {
+      if(!props.has("id"))return;
+      const tag=call||"Balance";
+      if(props.has("c")&&props.has("sheet"))owners.push({...place,tag});
+      else if(!spread)problems.push({...place,tag,reason:"Цена или остаток не связаны с владельцем"});
+      return;
+    }
+    const kind=!jsx&&literal(fields.find(p=>(p.key?.name??p.key?.value)==="kind")?.value);
+    if(component==="ResourcePrice"||!spread&&props.has("id")&&(component==="Balance"||["resource","stock"].includes(kind)))
+      problems.push({...place,tag:component||kind,reason:"Цена собрана в обход resourceView"});
   });
 }
 for(const path of files) {
@@ -113,7 +127,7 @@ const tabs=["MainTab","PersonalCombat","MagicTab","FeaturesTab","ItemsTab","Lore
 for(const section of [...profiles,...tabs])if(!section.consumers.length)problems.push({reason:"Нет потребителей "+section.id});
 for(const path of ["src/ui/CombatActions.tsx","src/ui/tabs/FeaturesTabRows.tsx","src/ui/tabs/FeaturesTab.tsx","src/ui/profiles/divineAction.tsx"])
   if(!details.get(path)?.uses.some(u=>u.tag==="AbilityRow"))problems.push({path,reason:"Умения обошли общую строку"});
-for(const path of ["src/ui/PortableHero.tsx","src/ui/GameFiles.tsx"])
+for(const path of ["src/ui/PortableHero.tsx"])
   if(!details.get(path)?.uses.some(u=>u.tag==="MechanicCard"))problems.push({path,reason:"Импорт обошёл общее окно"});
 if(!partial.includes("src/ui/tabs/CombatTab.tsx#TableCombat"))throw Error("Проверить границу личного боя");
 const placements=Object.values(totals).reduce((n,x)=>n+x,0);

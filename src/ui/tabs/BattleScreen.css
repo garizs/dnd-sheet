@@ -1,0 +1,28 @@
+/* A single live map takes the whole screen of the phone. */
+.app:has(.combat-battle) { min-height: 0; height: 100dvh; padding: 0; max-width: none; }
+.app:has(.combat-battle) .hero-page > :is(.topbar, .bottomnav) { display: none; }
+.app:has(.combat-battle) .hero-page > .content { min-height: 0; padding: 0; }
+/* Over the map a message has no bar of its own: the queue and the hits of the player stay in sight. */
+.app:has(.combat-battle) > .notice { position: fixed; inset: 68px 0 auto; background: none; pointer-events: none; }
+.app:has(.combat-battle) .notice-box { pointer-events: auto; }
+.combat-battle { position: fixed; inset: 0; height: 100dvh; background: #0d191f; }
+.rotate-map { display: none; }
+/* A fight needs the width of the phone, a peaceful scene and an answer to the table do not: see upright of PlayBattle. */
+@media (orientation: portrait) {
+  .combat-battle:where(:not(:has([data-upright]))) > :not(.rotate-map) { display: none !important; }
+  .combat-battle:where(:not(:has([data-upright]))) > .rotate-map {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding: 24px;
+    gap: 14px;
+    text-align: center;
+    color: #f4f7f4;
+  }
+  .rotate-map > svg { color: var(--mobile-gold); }
+  .rotate-map > strong { font: 700 22px/1.25 var(--mobile-font-title); }
+  .rotate-map > span { margin-top: -10px; font-size: 16px; }
+  .rotate-map > button { margin-top: 10px; }
+}

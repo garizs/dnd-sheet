@@ -1,16 +1,16 @@
-import { SelectField } from "../library/Fields";
-import { Button } from "../library/Button";
+import { SelectField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
 import { calc, type Sheet } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
 import { artLevel } from "../../rules/profiles/artificer";
-import { runeActive } from "../../rules/profiles/fighter";
+
 import type { Ability } from "../../rules/types";
-import { Art } from "../Art";
+import { Art } from "@garizs/dnd-ui/Art";
 import { Breakdown } from "../common";
-import { ApplyButton, MechanicCard } from "../library/Mechanics";
+import { ApplyButton, MechanicCard } from "@garizs/dnd-ui/Mechanics";
 import { rollCheck } from "../roll";
 
 export function ToolChecks({c,sheet}:{c:Character;sheet:Sheet}) {
@@ -18,7 +18,7 @@ export function ToolChecks({c,sheet}:{c:Character;sheet:Sheet}) {
   const [tool,setTool]=useState("thieves-tools");
   const [ability,setAbility]=useState<Ability>("dex");
   const knight=c.classes.some(cl=>cl.subclassId==="rune-knight");
-  const fire=knight&&runeActive(c,"rune-fire");
+  const fire=knight&&c.inventory.some(i => i.uid === c.profiles?.warrior?.runes?.["rune-fire"] && i.qty > 0);
   if(!artLevel(c)&&!knight) return null;
   const cat=catalogFor(c);
   const tools=cat.equipmentList.filter(i=>i.cat==="tools"||i.id==="thieves-tools");

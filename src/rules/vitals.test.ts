@@ -1,10 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { answer, installPage, send, walk } from "../../tools/snapshot/dom";
 import { blankCharacter, type Character } from "./character";
 import { derive } from "./derive";
-import { isStable, recordHit, deathRoll, setExhaustion, damagePreview, incomingDamage, positiveAmount } from "./combat";
-import { blockedTurn, dead, healCharacter, activeEffects, advanceTime, endMageArmor, endSpellEffect,
-  getSpellEffect, isVitalState, markSpellEffect, setManualCondition, startOwnTurnEffects } from "./vitals";
-import { ARCANE, hitDieRoll, newGameDay, planRest, projectRest, restProblem, reviewDraft, slotsCost, spendHitDie } from "./rest";
+import { blockedTurn, heldSpells, advanceTime, endSpellEffect, markSpellEffect, setManualCondition } from "./vitals";
+import { hitDieRoll, newGameDay, planRest, tableRestPlan, projectRest, restProblem, reviewDraft, slotsCost, spendHitDie } from "./rest";
 
 function klass(classId: string, level = 5, subclassId: string | null = null) {
   return { classId, level, subclassId, hpRolls: [] };
@@ -33,54 +32,6 @@ function leo(): Character {
 }
 
 describe("Боевые события", () => {
-  it("rest-02,05 · ввод, поглощение и единый спасбросок", () => {
-    const c = mira(), s = derive(c);
-    expect(s.hpMax.value).toBe(27);
-    for (const n of ["0", "-4", "1,2", "2.5", "1e2", "", " "]) expect(positiveAmount(n)).toBe(0);
-    c.hp.temp = 5;
-    expect(recordHit(c, s, 8)).toBe(10);
-    expect(c.hp).toMatchObject({ current: 18, temp: 0 });
-    expect(healCharacter(c, s, 12)).toBe(9);
-    expect(recordHit(c, s, 23)).toBe(11);
-    expect(c.hp.current).toBe(4);
-    c.hp.temp = 3;
-    expect(recordHit(c, s, 3)).toBe(10);
-    expect(c.hp.current).toBe(4);
-  });
-
-  it("rest-03 · одна проверка за ход, граница мгновенной смерти", () => {
-    const c = mira(), s = derive(c);
-    c.hp.current = 5;
-    recordHit(c, s, 31);
-    expect(c.concentration).toBeNull();
-    expect(c.deathSaves.fail).toBe(0);
-    deathRoll(c, 1, 11);
-    expect(c.deathSaves.fail).toBe(2);
-    deathRoll(c, 20, 20);
-    expect(c.hp.current).toBe(0);
-    startOwnTurnEffects(c);
-    deathRoll(c, 20, 20);
-    expect(c.hp.current).toBe(1);
-    expect(c.deathSaves).toEqual({ ok: 0, fail: 0 });
-    c.hp.current = 5;
-    recordHit(c, s, 32);
-    expect(dead(c)).toBe(true);
-  });
-
-  it("rest-04 · крит при нуле даже с временными хитами", () => {
-    const c = mira(), s = derive(c);
-    c.hp.current = 0;
-    c.deathSaves = { ok: 2, fail: 1 };
-    deathRoll(c, 8, 10);
-    expect(isStable(c)).toBe(true);
-    c.hp.temp = 3;
-    recordHit(c, s, 2, true);
-    expect(isStable(c)).toBe(false);
-    expect(c.deathSaves.fail).toBe(2);
-    recordHit(c, s, 1);
-    expect(dead(c)).toBe(true);
-    expect(healCharacter(c, s, 11)).toBe(0);
-  });
 
   it("rest-06 · DMG-03,04 · две независимые причины неподвижности", () => {
     const c = mira();
@@ -99,31 +50,12 @@ describe("Боевые события", () => {
     expect(c.concentration).toBeNull();
   });
 
-  it("rest-07 · REF-09 · разные цели и сроки у Доспехов мага и Щита", () => {
-    const c = mira();
-    expect(derive(c).ac.value).toBe(13);
-    markSpellEffect(c, "mage-armor", 1, "other");
-    expect(derive(c).ac.value).toBe(13);
-    markSpellEffect(c, "mage-armor", 1);
-    expect(derive(c).ac.value).toBe(16);
-    markSpellEffect(c, "shield", 1);
-    expect(derive(c).ac.value).toBe(21);
-    expect(isVitalState(c.vitals)).toBe(true);
-    const saved: Character = JSON.parse(JSON.stringify(c));
-    startOwnTurnEffects(saved);
-    expect(derive(saved).ac.value).toBe(16);
-    expect(getSpellEffect(saved, "mage-armor")?.remaining).toBe(28794);
-    endMageArmor(saved);
-    expect(derive(saved).ac.value).toBe(13);
-    expect(saved.concentration).toBe("web");
-  });
-
   it("rest-08 · у Полёта одна цель, прочие эффекты остаются", () => {
     const c = mira();
     endSpellEffect(c, "web");
     c.concentration = "fly";
     markSpellEffect(c, "fly", 3, "other");
-    expect(activeEffects(c)).toHaveLength(1);
+    expect(heldSpells(c)).toHaveLength(1);
     expect(derive(c).otherSpeeds.fly).toBeUndefined();
     markSpellEffect(c, "fly", 3);
     expect(derive(c).otherSpeeds.fly).toBe(60);
@@ -133,6 +65,37 @@ describe("Боевые события", () => {
   });
 });
 
+// Хиты за столом меняет сервер: он сам снимает и ставит состояния. Лист только просит.
+describe("Хиты за столом", () => {
+  it.each([["Урон", { op: "damage", n: 10, damageType: undefined, critical: false }], ["Лечение", { op: "heal", n: 10 }], ["Временные", { op: "temp", n: 10 }]])(
+    "%s уходит столу, сам герой не меняется", async (name, sent) => {
+      // React looks for a page while it is being loaded.
+      installPage();
+      const [{ createElement }, { flushSync }, { createRoot }, { useStore }, { TableProvider }, { VitalsEditor }] = await Promise.all([
+        import("react"), import("react-dom"), import("react-dom/client"), import("../state/store"), import("../table/bridge"), import("../ui/VitalsEditor"),
+      ]);
+      const c = mira(), before = structuredClone(c), manual = vi.fn(async () => true);
+      c.hp.current = before.hp.current = 3;
+      useStore.setState({ chars: { [c.id]: c }, seated: { id: c.id }, currentId: c.id, notice: null });
+      const box = document.createElement("div");
+      document.body.appendChild(box);
+      const root = createRoot(box), page = document.body as unknown as Parameters<typeof walk>[0];
+      flushSync(() => root.render(createElement(TableProvider, { value: { seated: true, manual } }, createElement(VitalsEditor, { c }))));
+      const input = walk(page).find(e => e.nodeName === "INPUT" && e.getAttribute("inputmode") === "numeric")!;
+      const press = () => flushSync(() => send("click", walk(page).find(e => e.nodeName === "BUTTON" && e.textContent.startsWith(name))!));
+      flushSync(() => answer(input, "0"));
+      press();
+      expect(manual).not.toHaveBeenCalled();
+      flushSync(() => answer(input, "10"));
+      press();
+      expect(manual.mock.calls).toEqual([[sent]]);
+      expect(useStore.getState().chars[c.id]).toEqual(before);
+      flushSync(() => root.unmount());
+      box.remove();
+    });
+});
+
+const ARCANE = "arcane-recovery";
 describe("Выбор до подтверждения", () => {
   it("rest-09,10,20 · REF-11 · цена набора, разовый расход и изменение источника", () => {
     const c = mira(), s = derive(c);
@@ -192,25 +155,22 @@ describe("Выбор до подтверждения", () => {
     expect(c.hitDiceUsed[8]).toBe(3);
   });
 
-  it("rest-13,14 · еда, потолок хитов и 24 часа", () => {
-    const c = mira();
-    c.hitDiceUsed[6] = 3;
-    setExhaustion(c, derive(c), 4);
-    expect(c.hp.current).toBe(13);
-    setExhaustion(c, derive(c), 3);
-    expect(c.hp.current).toBe(13);
-    setExhaustion(c, derive(c), 4);
-    const s = derive(c), d = planRest(c, s, "long");
-    const next = projectRest(c, s, d).next;
-    expect(next.hp.current).toBe(27);
-    expect(next.hitDiceUsed[6]).toBe(1);
-    expect(next.exhaustion).toBe(3);
-    expect(next.slotsUsed.every(n => n === 0)).toBe(true);
-    expect(restProblem(next, derive(next), d)).toContain("24 ч");
-    expect(projectRest(c, s, { ...d, fed: false }).next.hp.current).toBe(13);
-    c.hp.current = 0;
-    expect(restProblem(c, s, d)).toContain("1 хит");
-  });
+  it.each([["elf", 240, 240], ["human", 480, 360]] as const)(
+    "13.2 · %s — сон и транс на границе минуты, дома и за столом", (race, minutes, sleep) => {
+      const c = mira();
+      c.raceId = race;
+      const sheet = derive(c), home = planRest(c, sheet, "long"), table = tableRestPlan(c, sheet, "long");
+      expect(home).toMatchObject({ minutes, sleep });
+      expect(table).toMatchObject({ minutes: 480, sleep });
+      expect(restProblem(c, sheet, { ...home, minutes: minutes - 1 })).toContain("Нужно от");
+      for (const plan of [home, table]) {
+        expect(restProblem(c, sheet, { ...plan, sleep: sleep - 1 })).toMatch(/транса|сна/);
+        expect(restProblem(c, sheet, plan)).toBeNull();
+        expect(projectRest(c, sheet, plan).next.concentration).toBeFalsy();
+        expect(c.concentration).toBe("web");
+      }
+    },
+  );
 });
 
 describe("Совместимые источники", () => {
@@ -222,7 +182,7 @@ describe("Совместимые источники", () => {
     advanceTime(c, 390 * 60);
     const short = (x: Character) => projectRest(x, derive(x), planRest(x, derive(x), "short")).next;
     const n = short(c);
-    expect(activeEffects(n)[0].remaining).toBe(1800);
+    expect(heldSpells(n)[0].remaining).toBe(1800);
     expect(short(n).concentration).toBeNull();
     markSpellEffect(c, "hunters-mark", 1, "other");
     expect(short(c).concentration).toBeNull();
@@ -246,46 +206,7 @@ describe("Совместимые источники", () => {
     }
   });
 
-  it("rest-16,21 · сгруппировать равные типы до округления, применить итог один раз", () => {
-    const c = blankCharacter();
-    c.classes = [klass("barbarian")];
-    c.hp = { current: 55, maxOverride: 55, temp: 0 };
-    c.toggles.rage = true;
-    const s = derive(c);
-    const result = incomingDamage(c, s, [{ type: "slashing", amount: 5 }, { type: "slashing", amount: 4 }, { type: "fire", amount: 5 }]);
-    expect(result.total).toBe(9);
-    expect(result.amounts).toHaveLength(2);
-    recordHit(c, s, 9);
-    expect(c.hp.current).toBe(46);
-    c.toggles.rage = false;
-    c.concentration = "web";
-    c.hp.current = 50;
-    expect(recordHit(c, s, incomingDamage(c, s, [{ type: "fire", amount: 6 }, { type: "force", amount: 7 }]).total)).toBe(10);
-    expect(recordHit(c, s, 24)).toBe(12);
-    expect(c.hp.current).toBe(13);
-  });
-
-  it("rest-17 · избыток урона у друида, рост сложности у варвара", () => {
-    const c = blankCharacter();
-    c.classes = [klass("druid")];
-    c.hp.current = 23;
-    c.vitals = { form: { name: "Волк", remaining: 3600, current: 4, max: 11, ac: 13 } };
-    recordHit(c, derive(c), 9);
-    expect(c.vitals.form).toBeUndefined();
-    expect(c.hp.current).toBe(18);
-    c.classes = [klass("barbarian", 11)];
-    c.toggles.rage = true;
-    c.hp.current = 3;
-    expect(damagePreview(c, derive(c), 4).dc).toBe(10);
-    recordHit(c, derive(c), 4, false, { relentlessRoll: 10 });
-    expect(c.hp.current).toBe(1);
-    expect(damagePreview(c, derive(c), 2).dc).toBe(15);
-    recordHit(c, derive(c), 2, false, { relentlessRoll: 14 });
-    expect(c.hp.current).toBe(0);
-    expect(c.toggles.rage).toBeFalsy();
-  });
-
-  it("rest-19 · выбрать размеры костей в пределах общего лимита", () => {
+  it("13.2 · rest-19 · выбрать размеры костей в пределах общего лимита", () => {
     const c = blankCharacter();
     c.classes = [klass("fighter", 3), klass("wizard", 2)];
     c.hp.current = 17;
@@ -297,15 +218,5 @@ describe("Совместимые источники", () => {
     expect(restProblem(c, s, d)).toBeNull();
     expect(projectRest(c, s, d).next.hitDiceUsed).toEqual({ 6: 1, 10: 2 });
     expect(c.hitDiceUsed).toEqual({ 6: 2, 10: 3 });
-  });
-
-  it("DMG-01,02 · смешанный тип и иммунитет", () => {
-    const c = leo();
-    const s = derive(c);
-    const parts = [{ type: "piercing", amount: 7 }, { type: "psychic", amount: 12 }];
-    expect(incomingDamage(c, s, parts).total).toBe(19);
-    expect(incomingDamage(c, s, parts, { psychic: { resistant: true } }).total).toBe(13);
-    expect(incomingDamage(c, s, parts, { psychic: { immune: true } }).total).toBe(7);
-    expect(parts[1].amount).toBe(12);
   });
 });

@@ -2,18 +2,20 @@ import { fileJson } from "./fileJson";
 import { validPendingAttack } from "../rules/pendingAttack";
 import { isPendingSpell, savedRollEffects } from "../rules/pendingSpell";
 import { isVitalState } from "../rules/vitals";
+import { isSpellSets } from "../rules/spellSets";
 import { normalizeProfiles } from "../rules/profiles";
+import { GENIE, PATRONS } from "../rules/profiles/warlockState";
 import { isCompanionState } from "../rules/companion";
 import { normalizeChannelUses, normalizeResourceEffects } from "../rules/resources";
 import { recoverHeroText } from "./legacyText";
 import { skillById } from "../data/catalog";
-import { catalogFor } from "../data/personal";
+import { catalogFor, withoutJoined } from "../data/personal";
 import { derive } from "../rules/derive";
 import { itemStats } from "../rules/itemStats";
-import { assertSupplement, assertSupplementVars } from "../rules/supplement";
+import { assertSupplement, assertSupplementVars, printedPages } from "../rules/supplement";
 import { isTool } from "../rules/background";
 import { blankCharacter, newId, type Character } from "../rules/character";
-import { checkSupplementScope } from "../table/heroSupplement";
+import { checkSupplementScope, heroSupplement } from "../table/heroSupplement";
 import type { RollResult } from "./store";
 
 export const SAVE_KEY = "dnd-sheet-v1";
@@ -30,12 +32,15 @@ export interface SavedState {
   currentId: string | null;
   seenHints: Record<string, boolean>;
   animateDice: boolean;
+  physicalDice: boolean;
+  ownTotals: boolean;
   history: RollResult[];
   quarantined: QuarantinedSave[];
 }
 
 type Obj = Record<string, unknown>;
 const object = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+const inFight = (actors: Obj, order: unknown[]) => order.every(id => typeof id === "string" && Object.hasOwn(actors, id));
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown): v is string => typeof v === "string";
 const bool = (v: unknown): v is boolean => typeof v === "boolean";
@@ -44,10 +49,12 @@ const nullableId = (v: unknown) => v === null || identifier(v);
 const identifiers = (v: unknown): v is string[] => strings(v) && v.every(identifier);
 const nullableString = (v: unknown) => v === null || str(v);
 const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(str);
+const packed = (v: unknown) => { try { return str(v) && object(JSON.parse(v)); } catch { return false; } };
 const numbers = (v: unknown): v is number[] => Array.isArray(v) && v.every(finite);
 const abilities = ["str", "dex", "con", "int", "wis", "cha"];
 function requireValue(ok: boolean, path: string): asserts ok {
-  if (!ok) throw new Error(`Некорректное поле «${path}»`);
+  // By this name whoever talks to the player knows that these words are not for him.
+  if (!ok) throw Object.assign(new Error(`Некорректное поле «${path}»`), { name: "FieldError" });
 }
 function fields(raw: Obj, checks: Record<string, (v: unknown) => boolean>, prefix = "") {
   for (const [key, check] of Object.entries(checks)) {
@@ -89,14 +96,32 @@ export function normalizeCharacter(value: unknown, checkSelection = false): Char
         (d: unknown) => object(d) && identifier(d.id) && str(d.name) &&
           (d.art === undefined || identifier(d.art)) && finite(d.from) && finite(d.to))),
     ready: (v) => object(v) && str(v.trigger) && str(v.response) && (v.attackId === undefined || identifier(v.attackId)),
-    vitals: isVitalState, pendingAttack: validPendingAttack, pendingSpell: isPendingSpell,
+    fight: (v) => v === true,
+    personal: v => object(v) && (v.feet === undefined || finite(v.feet)) &&
+      (v.pending === undefined || object(v.pending) && object(v.pending.command) && str(v.pending.command.actor) && object(v.pending.answers)) &&
+      (v.state === undefined || object(v.state) && object(v.state.actors) && object(v.state.actors.self) &&
+        object(v.state.clock) && Array.isArray(v.state.clock.order) &&
+        // Чужая цель есть, только пока идёт бой.
+        inFight(v.state.actors, v.state.clock.order) && Array.isArray(v.state.active)),
+    spellSets: isSpellSets, vitals: isVitalState, pendingAttack: validPendingAttack, pendingSpell: isPendingSpell,
     resourceEffects: object,
+    tableRest: (v) => object(v) && !!v.id && identifier(v.id) && packed(v.before) && (v.undone === undefined || v.undone === true) &&
+      (v.earlier === undefined || Array.isArray(v.earlier) && v.earlier.every(e => object(e) && !!e.id && identifier(e.id) && packed(e.before))),
     asi: (v) => record(v, (a) => object(a) && (a.kind === "feat" ? identifier(a.featId) : a.kind === "asi" && record(a.abilities, finite))),
   });
   const c = { ...defaults, ...raw } as Character;
   if (raw.profiles !== undefined) c.profiles = normalizeProfiles(raw.profiles);
+  // The kind of the genie lay among the states of the class before it became a choice.
+  const genie = object(raw.profiles) && object(raw.profiles.powers) ? raw.profiles.powers.genie : undefined;
+  if (str(genie) && Object.hasOwn(PATRONS, genie) && !c.choices[GENIE] && c.classes.some(e => e.subclassId === "genie")) c.choices = { ...c.choices, [GENIE]: ["genie-" + genie] };
   if (raw.resourceEffects) c.resourceEffects = normalizeResourceEffects(raw.resourceEffects);
-  if (raw.supplement !== undefined) assertSupplement(raw.supplement, c);
+  const { supplement } = raw;
+  if (supplement !== undefined) {
+    assertSupplement(supplement, c);
+    const books = withoutJoined(printedPages(supplement));
+    if (books) c.supplement = books;
+    else delete c.supplement;
+  }
   const catalog = catalogFor(c);
   c.base = nested(raw, "base", defaults.base, Object.fromEntries(abilities.map((a) => [a, finite]))) as Character["base"];
   c.money = nested(raw, "money", defaults.money, { cp: finite, sp: finite, ep: finite, gp: finite, pp: finite }) as Character["money"];
@@ -162,13 +187,24 @@ export function normalizeCharacter(value: unknown, checkSelection = false): Char
     requireValue(object(raw.turn), "turn");
     fields(raw.turn, { revelation: (v) => object(v) && str(v.form) && finite(v.rounds) &&
       Number.isInteger(v.rounds) && v.rounds >= 1 && v.rounds <= 10 }, "turn.");
-    fields(raw.turn, { action: nullableString, bonus: nullableString, reaction: nullableString, attacks: finite, extraActions: finite, once: (v) => record(v, finite), outsideTurn: bool, spells: (v) => Array.isArray(v) && v.every((spell) => object(spell) && str(spell.economy) && ["action", "bonus", "reaction", "free", "none", "passive"].includes(spell.economy) && finite(spell.level) && Number.isInteger(spell.level) && spell.level >= 0 && spell.level <= 9), pool: (v) => v === null || (object(v) && str(v.label) && finite(v.left)) }, "turn.");
+    fields(raw.turn, { action: nullableString, bonus: nullableString, reaction: nullableString, attacks: finite, extraActions: finite, limited: bool, once: (v) => record(v, finite), outsideTurn: bool, spells: (v) => Array.isArray(v) && v.every((spell) => object(spell) && str(spell.economy) && ["action", "bonus", "reaction", "free", "none", "passive"].includes(spell.economy) && finite(spell.level) && Number.isInteger(spell.level) && spell.level >= 0 && spell.level <= 9), pool: (v) => v === null || (object(v) && str(v.label) && finite(v.left)) }, "turn.");
   }
   if (c.supplement) {
     // Installed copies can change their selections (e.g. drop concentration)
     // between reloads. Files imported for the first time may not carry extra rows.
     if (checkSelection) checkSupplementScope(c);
-    else assertSupplementVars(derive(c, catalog).actVars);
+    else {
+      const view = derive(c, catalog);
+      const vars: Record<string, number> = { prof: view.prof.value, level: view.level, walk: view.speed.value,
+        "hp.max": view.hpMax.value, attacks: view.attacksPerAction };
+      for (const [k, row] of Object.entries(view.scores)) vars["score." + k] = row.value;
+      for (const [k, n] of Object.entries(view.mods)) vars["mod." + k] = n;
+      for (const cls of c.classes) {
+        const data = catalog.classes[cls.classId]?.levels[cls.level - 1]?.cs ?? {};
+        for (const [k, n] of Object.entries(data)) if (typeof n === "number") vars["cs." + cls.classId + "." + k] = n;
+      }
+      assertSupplementVars(vars);
+    }
   }
   c.used = { ...c.used };
   normalizeChannelUses(c);
@@ -179,7 +215,7 @@ export function quarantine(raw: unknown, reason: string, name = "Поврежд�
   return { id: newId(), name: object(raw) && str(raw.name) && raw.name ? raw.name : name, reason, raw };
 }
 export function emptySavedState(): SavedState {
-  return { chars: {}, currentId: null, seenHints: {}, animateDice: true, history: [], quarantined: [] };
+  return { chars: {}, currentId: null, seenHints: {}, animateDice: true, physicalDice: false, ownTotals: false, history: [], quarantined: [] };
 }
 export function normalizeSavedState(value: unknown, checkSelection = false): SavedState {
   const result = emptySavedState();
@@ -200,6 +236,8 @@ export function normalizeSavedState(value: unknown, checkSelection = false): Sav
   result.currentId = str(value.currentId) && Object.hasOwn(result.chars, value.currentId) ? value.currentId : null;
   if (record(value.seenHints, bool)) result.seenHints = value.seenHints as Record<string, boolean>;
   if (bool(value.animateDice)) result.animateDice = value.animateDice;
+  if (bool(value.physicalDice)) result.physicalDice = value.physicalDice;
+  if (bool(value.ownTotals)) result.ownTotals = value.ownTotals;
   if (Array.isArray(value.history)) result.history = value.history.filter(isSavedRoll).slice(0, 100);
   return result;
 }
@@ -208,7 +246,6 @@ export interface CharacterImport { characters: Character[]; quarantined: Quarant
 // An invalid optional row in the dice tray should never prevent opening an otherwise healthy save.
 function isSavedRoll(r: unknown): r is RollResult {
   return object(r) && str(r.id) && finite(r.at) && str(r.label) && str(r.dice) && finite(r.total)
-    && (r.blessed === undefined || bool(r.blessed))
     && (r.forcedHit === undefined || str(r.forcedHit))
     && [r.note, r.art, r.subtitle, r.verdict, r.damageType, r.formula].every(value => value === undefined || str(value))
     && Array.isArray(r.parts) && r.parts.every(p => object(p) && str(p.label) && (str(p.value) || finite(p.value)))
@@ -248,7 +285,15 @@ function readImport(text: string): CharacterImport {
   return { characters: [normalizeCharacter(data, true)], quarantined: [] };
 }
 export function backupJson(chars: Record<string, Character>, quarantined: QuarantinedSave[]): string {
-  const characters = Object.values(chars).map(({ transferId, ...hero }) => hero);
+  const characters = Object.values(chars).map(({ transferId, ...hero }) => {
+    const { supplement, ...bare } = hero;
+    if (!supplement) return hero;
+    // The hero has changed since the file came: a subclass is chosen, a spell is gone. Reading refuses the rows left over.
+    try {
+      const own = heroSupplement(hero, { growth: supplement.growth === 1 });
+      return own ? { ...bare, supplement: own } : bare;
+    } catch { return hero; } // One broken hero must not take the copy of the others with him.
+  });
   return fileJson({ format: "dnd-sheet-backup", version: 1, exportedAt: new Date().toISOString(), characters, quarantined }, 2);
 }
 

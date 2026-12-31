@@ -48,7 +48,7 @@ const dirty=git("status","--porcelain","--","src","data","public","tools","packa
 const metadata={
   sha:head,dirty:!!dirty,catalogSha256:catalog.digest("hex"),
   phones, textScale:100, amendment:amendment.decision,
-  artSha256:createHash("sha256").update(JSON.stringify(read("src/data/bg3-lock.json"))).digest("hex"),
+  artSha256:createHash("sha256").update(JSON.stringify(read("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json"))).digest("hex"),
   core:read("package.json").dependencies["@garizs/dnd-core"].split("/").pop(),
   scope:"Личный лист персонажа на телефоне, включая PWA. Совместная игра и поставка для стола исключены.",
   revisions:"SHA относится к сводной версии реализации и методики. Версия приложения и имена модулей указаны в audit.runtime, контрольные суммы в featureart/rc-sha256.json. Чистая установка и два запуска для обновления PWA собраны отдельно из того же кода.",

@@ -6,7 +6,7 @@ import { button, close, current, download, list, menu, run, setup, state, tab, u
 
 
 const title = (page, name) => button(page, new RegExp("^"+name+"(?:\\s|$)")).first();
-const load = page => button(page,/Загрузить героя/);
+const load = page => button(page,/Открыть файл/);
 const backup = page => button(page,/Резервная копия всех героев/);
 const dialog = page => page.getByRole("dialog").last();
 const twentyFour = {...leo, hp:{...leo.hp, current:24}};
@@ -53,11 +53,11 @@ await run({
     await button(dialog(page),"Отмена").tap();
     assert.equal(Object.keys((await state(page)).chars).length,1);
     await upload(load(page),old,"старый.txt");
-    await button(dialog(page),"Добавить копию").tap();
+    await button(dialog(page),"Добавить копией").tap();
     await page.reload();
     const chars=Object.values((await state(page)).chars);
     assert.equal(new Set(chars.map(c=>c.id)).size,2);
-    assert(chars.every(c=>c.name===hero.name));
+    assert.deepEqual(chars.map(c=>c.name).sort(),[hero.name,hero.name+" (копия)"]);
     assert.equal(chars.find(c=>c.id!==hero.id).story.ideals,"Свобода");
     await list(page); await capture("copies");
     record("Выключить исправление, отменить, загрузить тот же .txt и подтвердить",{counts:[1,1,2],names:chars.map(c=>c.name)});
@@ -68,7 +68,7 @@ await run({
     const mixed={format:"dnd-sheet-backup",version:1,characters:[{...leo,v:1},damaged]};
     await upload(load(page),mixed);
     await capture("preview");
-    await button(dialog(page),"Добавить копию").tap();
+    await button(dialog(page),"Добавить героев").tap();
     await page.reload();
     await page.getByText(damaged.name,{exact:true}).tap();
     await capture("isolated");
@@ -78,7 +78,7 @@ await run({
     assert.equal(before.quarantined.length,1);
     assert.equal(Object.keys(before.chars).length,1);
     await upload(load(page),damaged);
-    await expect(page.getByRole("alert").filter({hasText:/Импорт не выполнен/})).toBeVisible();
+    await expect(page.getByRole("alert").filter({hasText:/Файл не открыт/})).toBeVisible();
     assert.deepEqual(await state(page),before);
     await capture("refused");
     record("Смешанный резерв, скачивание исходника, отдельный отказ",{heroes:1,quarantined:1,unchanged:true});
@@ -133,6 +133,7 @@ await run({
   },
   async "data-13"({page,capture,record}) {
     await setup(page,[mira],null);
+    const srd = new URL(page.url()).pathname.startsWith("/sheet/");
     // Synthetic private row with no global equivalent, never a change to the catalogue.
     const spell={id:"personal-test-light",name:"Тестовый свет",en:"Test Light",source:"phb",src:null,
       tr:true,level:0,school:"evocation",cast:"1 действие",range:"Касание",dur:"1 час",conc:false,ritual:false,
@@ -140,21 +141,67 @@ await run({
       classes:["wizard"],subclasses:[],attack:null,dmg:null,heal:null,save:null,aoe:null};
     const supplement={version:1,spells:{[spell.id]:spell},classes:{},subclasses:{},features:{},traits:{},feats:{},
       races:{},subraces:{},backgrounds:{},acts:{}};
-    const other={...mira,v:1,name:"Руна",spells:[{id:spell.id,classId:"wizard",prepared:true}],supplement};
-    await upload(load(page),other);await button(dialog(page),"Добавить копию").tap();
+    const other={...mira,v:1,id:"test-runa",name:"Руна",spells:[{id:spell.id,classId:"wizard",prepared:true}],supplement};
+    await upload(load(page),other);await expect(page.getByText("Герой добавлен.")).toBeVisible();
     await page.reload();await tab(page,"Магия");
+    assert.equal((await current(page)).id,other.id);
     await expect(page.getByText(spell.name,{exact:true}).first()).toBeVisible();
     await capture("private");await menu(page);
-    await expect(dialog(page)).toContainText(/Изменяйте расу/);
-    await expect(button(dialog(page),/Редактировать/)).toHaveCount(0);
-    await capture("readonly");await close(page);await list(page);
+    // Решение владельца от 24 декабря, open.md «Лист за столом», Г5. Редактор доступен у обоих героев.
+    const rename=async (hero,name)=>{
+      const edit=button(dialog(page),/Редактировать/);
+      await expect(edit).toBeVisible();await edit.tap();
+      const field=page.getByLabel("Имя персонажа");
+      await expect(field).toHaveValue(hero.name);await field.fill(name);
+      await capture(hero.id+"-edit");
+      await button(page,"Готово").first().tap();
+      await expect(page.locator(".player-bar .title")).toContainText(name);
+      await page.reload();await tab(page,"Магия");
+      const saved=await current(page);
+      assert.equal(saved.id,hero.id);assert.equal(saved.name,name);
+      assert.deepEqual(saved.classes,hero.classes);
+    };
+    await rename(other,"Руна из Врат");
+    await expect(page.getByText(spell.name,{exact:true}).first()).toBeVisible();
+    await list(page);
     await title(page,mira.name).tap();await tab(page,"Магия");
     await expect(page.getByText(spell.name,{exact:true})).toHaveCount(0);
+    assert.equal((await current(page)).id,mira.id);
     assert.equal((await current(page)).supplement,undefined);
     await capture("original");await menu(page);
-    await expect(button(dialog(page),/Редактировать/)).toBeVisible();
-    record("Импорт дополнения, перезапуск, переход к другому волшебнику",{
-      first:{personalSpell:true,editor:false},second:{personalSpell:false,editor:true},
+    await rename(mira,"Мира из Врат");
+    await expect(page.getByText(spell.name,{exact:true})).toHaveCount(0);
+    const {chars}=await state(page);
+    assert.equal(Object.keys(chars).length,2);
+    assert.equal(chars[other.id].name,"Руна из Врат");
+    assert.equal(chars[other.id].supplement.spells[spell.id].name,spell.name);
+    assert.equal(chars[mira.id].supplement,undefined);
+    if(srd){
+      // Пакет стола обслуживается с /sheet/. Личная запись не должна попасть в общий каталог или кэш пакета.
+      const cached=await page.evaluate(async id=>{
+        const service=await Promise.race([navigator.serviceWorker.ready,
+          new Promise((_,reject)=>setTimeout(()=>reject(new Error("Не установлена сборка стола")),120000))]);
+        const paths=[],sources=[];
+        for(const name of await caches.keys()){
+          const cache=await caches.open(name);
+          for(const request of await cache.keys()){
+            const path=new URL(request.url).pathname;
+            paths.push(path);
+            if(path.endsWith(".js") || path.endsWith(".html"))sources.push(await (await cache.match(request)).text());
+          }
+        }
+        return {scope:new URL(service.scope).pathname,entry:document.querySelector('script[type="module"][src]').getAttribute('src'),
+          catalog:paths.filter(path=>path.startsWith("/sheet/assets/catalog-")),items:paths.length,
+          sample:paths.some(path=>path.includes("tonight.html")||path.includes("/reference/")),
+          personal:sources.some(text=>text.includes(id))};
+      },spell.id);
+      assert.equal(cached.scope,"/sheet/");
+      assert.equal(cached.catalog.length,1);
+      assert.equal(cached.sample,false);assert.equal(cached.personal,false);
+      record("Каталог в кэше пакета стола",cached);
+    }
+    record("Импорт дополнения, редактирование и перезапуск обоих волшебников",{
+      first:{personalSpell:true,editor:true},second:{personalSpell:false,editor:true},
     });
   },
   async "data-14"({page,capture,record}) {
@@ -221,36 +268,37 @@ await run({
       ready:{trigger:"Враг рядом",response:"Атака",attackId:"psy"},
     };
     await setup(page,[{...leo,...extras}]);await menu(page);
-    const own=await download(button(page,/Сохранить героя/));
+    const file=await download(button(page,/Сохранить в файл/)),own=file.character;
     const all=await download(backup(page));
     assert.equal(own.notes,leo.notes);assert.equal(all.characters[0].notes,leo.notes);
     assert.equal(own.inventory[0].notes,leo.inventory[0].notes);
     assert.equal(all.characters[0].inventory[0].notes,leo.inventory[0].notes);
     assert.deepEqual(own.inventory[0].stats.extraDamage,leo.inventory[0].stats.extraDamage);
     for (const [name,value] of Object.entries(extras)) {
-      assert.deepEqual(own[name],value);
+      // A prepared answer belongs to the turn and stays where it is.
+      if (name!=="ready") assert.deepEqual(own[name],value);
       assert.deepEqual(all.characters[0][name],value);
     }
     await close(page);await list(page);
     for (let i=0;i<2;i++) {
       await upload(load(page), "{");
-      await expect(page.getByText(/Импорт не выполнен/).first()).toBeVisible();
+      await expect(page.getByText(/Файл не открыт/).first()).toBeVisible();
       await capture("wrong-"+i);
     }
-    await upload(load(page),{...own,supplement:undefined,spells:[{id:"unknown-spell",classId:"monk",prepared:true}]});
+    await upload(load(page),{...leo,v:1,supplement:undefined,spells:[{id:"unknown-spell",classId:"monk",prepared:true}]});
     await expect(dialog(page)).toContainText(/нет части записей/);await capture("catalog");
     await button(dialog(page),"Отмена").tap();
     assert.equal(Object.keys((await state(page)).chars).length,1);
-    await upload(load(page),own);
+    await upload(load(page),file);
     await capture("preview");
-    await button(dialog(page),"Добавить копию").tap();
+    await button(dialog(page),"Добавить копией").tap();
     await page.reload();
     const copy=await current(page);
     assert.notEqual(copy.id,leo.id);
     assert.equal(copy.notes,leo.notes);
     assert.equal(copy.inventory[0].notes,leo.inventory[0].notes);
     assert.equal(copy.used.ki,leo.used.ki);
-    for (const [name,value] of Object.entries(extras)) assert.deepEqual(copy[name],value);
+    for (const [name,value] of Object.entries(extras)) if (name!=="ready") assert.deepEqual(copy[name],value);
     await tab(page,"Бой");await capture("restored");
     record("Личный файл и резерв, неверный формат дважды, неполный каталог, повторная загрузка",{
       diary:{personal:true,backup:true},heroes:2,newId:true,kiUsed:copy.used.ki,fields:Object.keys(extras),

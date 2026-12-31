@@ -1,15 +1,15 @@
 import { expect } from "@playwright/test";
+import { enterDice, expectDice } from "./own-dice.mjs";
 
 // Enter physical die results through the public dice prompt. In particular,
 // MX-07 uses an actual natural 20 and MX-04 uses two separate Attack actions.
 async function physical({ tap, dialog }) {
   await tap("к20 обычно");
-  await tap(dialog.getByRole("checkbox", { name: "Физические кости" }));
+  await tap(dialog.locator('[data-dice-mode="hand"]'));
   await tap("Готово", dialog);
 }
-async function face({ dialog, type, tap }, n) {
-  await type(dialog.getByRole("textbox"), String(n));
-  await tap("Подтвердить", dialog);
+async function face({ page }, n) {
+  await enterDice(page, n);
 }
 async function attack(ui, name, n = 14) {
   await ui.tap(name);
@@ -20,15 +20,7 @@ async function damage(ui, formula, total) {
   const { dialog, tap } = ui;
   await tap("Попал Урон", dialog);
   if (Array.isArray(formula)) {
-    const parts = dialog.locator('[data-mechanic="effects"][data-mode="card"] [data-effect="damage"]');
-    await expect(parts).toHaveCount(formula.length);
-    for (const [n, value] of formula.entries()) {
-      const part = parts.nth(n);
-      await expect(part).toHaveAttribute("data-damage-type", "piercing");
-      await expect(part).toHaveAttribute("data-formula", value);
-      await expect(part).toContainText(value);
-      await expect(part).toContainText("колющий");
-    }
+    await expectDice(ui.page, formula.map(value => ["piercing", value]));
     await ui.capture(formula.length === 2 ? "extra-damage" : "base-damage");
   } else await expect(dialog).toContainText(formula);
   await face(ui, total);
@@ -244,7 +236,7 @@ export const combat = {
     await type(page.locator("#vital-amount"), "24");
     await tap("Урон");
     await expect(dialog).toContainText("Концентрация · ТЕЛ, Сл 12");
-    await expect(dialog).toContainText("к20 +6");
+    await expect(dialog).toContainText("1к20 + 6");
     await face(ui, 6);
     await expect(dialog).toContainText("Успех · концентрация сохранена");
     await capture("save");
@@ -288,12 +280,15 @@ export const combat = {
     await tap("Продолжить атаку · 25");
     await expect(button(/^Обычная II · 3/, dialog)).toHaveAttribute("aria-pressed", "true");
     await tap("Крит Урон", dialog);
-    // The new session starts in automatic mode. The previous natural 20 must
-    // survive reopening, with two weapon dice and six radiant dice.
-    await expect(dialog).toContainText("рубящий · 2к8 + 4");
-    await expect(dialog).toContainText("излучение · 6к8");
+    // The sheet remembers who throws the dice (docs/mobile/flows/combat.md, «Свои кубики»). The previous
+    // natural 20 must survive reopening, with two weapon dice and six radiant dice.
+    await expectDice(ui.page, [["slashing", "2к8 + 4"], ["radiant", "6к8"]], 12, 68);
     await capture("smite");
-    expect((await history())[0].faces.map(f => f.d)).toEqual(Array(8).fill(8));
+    await enterDice(ui.page, 40);
+    expect((await history())[0]).toMatchObject({ crit: true, total: 40, groups: [
+      { type: "slashing", formula: "2к8 + 4", total: 20 },
+      { type: "radiant", formula: "6к8", total: 20 },
+    ] });
     await expect(dialog).toContainText("Божественная кара");
     await tap("Готово", dialog);
     const done = await saved();
@@ -355,8 +350,8 @@ export const combat = {
 
   async "MX-15"({ page, dialog, tap, type, button, capture, close, saved, turn, rest }) {
     const fighter = "psi-warrior-psionic-dice", rogue = "soulknife-psionic-dice";
-    const field = /^Псионическая сила: защитное поле/i;
-    const recover = /^Псионическая сила: вернуть кость/;
+    const field = /^Защитное поле/i;
+    const recover = /^Вернуть кость/;
     const both = async (n, label) => {
       await tap("Все запасы ›");
       await expect(button(/Псионические кости · Пси-воин/, dialog)).toHaveAccessibleName(new RegExp("к8 · " + n + " из 6"));

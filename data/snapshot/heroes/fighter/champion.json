@@ -1,0 +1,3034 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-devils-tongue",
+   "backgroundId": "sailor",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"champion","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "great-weapon-master" }
+   },
+   "skills": ["intimidation","acrobatics"],
+   "choices": { "fighter-fighting-style": ["fighter-fighting-style-unarmed-fighting"] },
+   "inventory": [{"uid":"morningstar","baseId":"morningstar","magicId":"weapon-1","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"chain-mail","baseId":"chain-mail"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain","equipped":true},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true}],
+   "hp": { "current": 44, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+4 · 19 = base 15 + gauntlets-of-ogre-power 4",
+    "dex": "+1 · 13",
+    "con": "+2 · 14",
+    "int": "+1 · 13 = base 12 + tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + tiefling 2"
+   },
+   "saves": { "str": "prof · 7 = str 4 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "acrobatics": "prof · 4 = dex 1 + prof 3",
+    "athletics": "prof · 7 = str 4 + prof 3",
+    "intimidation": "prof · 3 = cha 0 + prof 3",
+    "perception": "prof · 3 = wis 0 + prof 3"
+   },
+   "passive": "perception 13, insight 10, investigation 11",
+   "ac": "17 = elven-chain 13 + dex 1 + armor-magic 1 + shield 2",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "44 = fighter-5d10 34 + con×5 10",
+   "hp": "44/44",
+   "hitDice": "5d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2, crit 19",
+   "gear": "attuned 1, weight 89.5/285",
+   "features": ["fighter-fighting-style","fighter-fighting-style-unarmed-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","improved-critical"],
+   "traits": ["darkvision","hellish-resistance","devils-tongue"],
+   "feats": ["great-weapon-master"],
+   "profs": ["all-armor","martial-weapons","navigators-tools","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-intimidation","skill-perception","water-vehicles"],
+   "languages": ["common","infernal"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "second-wind": "1/1 short", "action-surge": "1/1 short", "devils-tongue:charm-person": "1/1 long", "devils-tongue:enthrall": "1/1 long" },
+   "attacks": {
+    "morningstar": {
+     "hit": "8 = str 4 + prof 3 + weapon-magic 1",
+     "damage": "1d8+5 piercing = 1d8 morningstar, +4 str, +1 weapon-magic",
+     "crit": "19: 2d8+5",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:great-weapon-master#0": "card" }
+    },
+    "crossbow-hand": {
+     "hit": "4 = dex 1 + prof 3",
+     "damage": "1d6+1 piercing = 1d6 crossbow-hand, +1 dex",
+     "crit": "19: 2d6+1",
+     "at": "range 30/120, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": {
+     "hit": "7 = str 4 + prof 3",
+     "damage": "1d6+4 bludgeoning = 1d6 fighter-fighting-style-unarmed-fighting, +4 str",
+     "crit": "19: 2d6+4",
+     "at": "reach 5, str"
+    }
+   },
+   "acts": {
+    "fighter-fighting-style-unarmed-fighting#0": "passive; stats 1d6+4, 1d4; says 1d6 8 6 1d4",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:devils-tongue#0": "passive; says 3 2 5",
+    "feat:great-weapon-master#0": "bonus; hit-held-melee; +1 attacks",
+    "feat:great-weapon-master#1": "none; stats -5, +10; says -5 10; when attack"
+   },
+   "magic": {
+    "casting": {
+     "owner:devils-tongue": { "ability": "cha", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:devils-tongue": {
+      "vicious-mockery": "0 always; save wis none; 2d4 psychic",
+      "charm-person (own use)": "1 always; uses devils-tongue:charm-person; save wis none",
+      "enthrall (own use)": "2 always; uses devils-tongue:enthrall; save wis none"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "44/44+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 13,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "13",
+    "attacks": ["morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, devils-tongue:charm-person +1, devils-tongue:enthrall +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/44 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "devils-tongue:charm-person": "0/1", "devils-tongue:enthrall": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "44/44", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/morningstar/payment": "surge-attack-1-of-2", "attacks/crossbow-hand/payment": "surge-attack-1-of-2" },
+   "cast highest": {
+    "effects": ["enthrall slot 2 other 60s"],
+    "limits/attacks": "0 left",
+    "resources/devils-tongue:enthrall": "0/1 long",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:devils-tongue:vicious-mockery","owner:devils-tongue:charm-person (own use)"],
+    "magic/blocked/empty": ["owner:devils-tongue:enthrall (own use)"],
+    "attacks/morningstar/payment": null,
+    "attacks/morningstar/riders": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/morningstar/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "morningstar": ["row +1 20 +8 1d8+5 5ft 1d8+5","d20+8 from 19; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +8 23 +4 +3 1 2 19","1d8+5 piercing","card +1 6 8 +5 11 1d8+5 1d8 1d8 +4 5","1d8+5 piercing; turn.bonus, turn.pool.left +1"],
+    "crossbow-hand": ["row 20 +4 1d6+1 30/120ft 1d6+1","d20+4 from 19; inventory.crossbow-bolt.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 +1 +3 1 2","1d6+1 piercing","card 5 6 +1 1d6+1 1d6 1d6 1"],
+    "feat:great-weapon-master#0": ["card 0hp 167 -5 10"],
+    "feat:great-weapon-master#1": ["row -5 +10","card -5 +10 10 167 0hp"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral",
+   "backgroundId": "soldier",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"champion","hpRolls":[1,6,1,6,1,6,1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "gunner" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "healer" }
+   },
+   "skills": ["acrobatics","animal-handling"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-archery"],
+    "additional-fighting-style": ["fighter-fighting-style-blind-fighting"],
+    "soldier#0": ["dice-set"]
+   },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1"},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true}],
+   "hp": { "current": 67, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-6 2",
+    "dex": "+4 · 18 = base 13 + tiefling-feral 2 + feat:gunner 1 + ioun-stone-of-agility 2",
+    "con": "+2 · 14",
+    "int": "+4 · 19 = base 12 + tiefling-feral 1 + headband-of-intellect 6",
+    "wis": "+0 · 10",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 7 = str 3 + prof 4", "con": "prof · 6 = con 2 + prof 4" },
+   "checks": { "str": "5 = str 3 + remarkable-athlete 2", "dex": "6 = dex 4 + remarkable-athlete 2", "con": "4 = con 2 + remarkable-athlete 2" },
+   "skills": {
+    "acrobatics": "prof · 8 = dex 4 + prof 4",
+    "animal-handling": "prof · 4 = wis 0 + prof 4",
+    "athletics": "prof · 7 = str 3 + prof 4",
+    "intimidation": "prof · 3 = cha -1 + prof 4",
+    "sleight-of-hand": "half · 6 = dex 4 + remarkable-athlete 2",
+    "stealth": "half · 6 = dex 4 + remarkable-athlete 2"
+   },
+   "passive": "perception 10, insight 10, investigation 14",
+   "ac": "17 = glamoured-studded-leather-armor 12 + dex 4 + armor-magic 1",
+   "initiative": "6 = dex 4 + remarkable-athlete 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "67 = fighter-11d10 45 + con×11 22",
+   "hp": "67/67",
+   "hitDice": "11d10",
+   "guard": { "resist": ["fire"] },
+   "senses": "blindsight 10",
+   "fight": "attacks 3, crit 19",
+   "gear": "attuned 2, weight 115.5/255",
+   "features": ["fighter-fighting-style","fighter-fighting-style-archery","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-blind-fighting","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","infernal-legacy"],
+   "feats": ["gunner","healer"],
+   "profs": ["all-armor","dice-set","land-vehicles","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-athletics","skill-intimidation"],
+   "languages": ["common","infernal"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "indomitable": "1/1 long",
+    "infernal-hellish-rebuke": "1/1 long",
+    "infernal-darkness": "1/1 long"
+   },
+   "attacks": {
+    "pike": {
+     "hit": "9 = str 3 + prof 4 + weapon-magic 2",
+     "damage": "1d10+5 piercing = 1d10 pike, +3 str, +2 weapon-magic",
+     "crit": "19: 2d10+5",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-3"
+    },
+    "crossbow-heavy": {
+     "hit": "11 = dex 4 + prof 4 + style-archery 2 + ammunition-1 1",
+     "damage": "1d10+5 piercing = 1d10 crossbow-heavy, +4 dex, +1 ammunition-1",
+     "crit": "19: 2d10+5",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-3"
+    },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "19: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-archery#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +2; says 3ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:infernal-legacy#0": "passive; says 3 2 5",
+    "feat:gunner#0": "passive; says +1 20 5ft",
+    "feat:healer#0": "passive; says 1hp",
+    "feat:healer#1": "action; heal 1d6+4; stats 1d6+4; says 1d6+4"
+   },
+   "magic": {
+    "casting": {
+     "race": { "ability": "cha", "dc": "11 = base 8 + prof 4 + cha -1", "attack": "3 = prof 4 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "race": {
+      "thaumaturgy": "0 always",
+      "hellish-rebuke (own use)": "1 always; slot 2; uses infernal-hellish-rebuke; save dex half; 3d10 fire",
+      "darkness (own use)": "2 always concentration; uses infernal-darkness"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "67/67+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 6,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "19",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1, infernal-hellish-rebuke +1, infernal-darkness +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/67 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/1", "infernal-hellish-rebuke": "0/1", "infernal-darkness": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "67/67", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/pike/payment": "surge-attack-1-of-3", "attacks/crossbow-heavy/payment": "surge-attack-1-of-3" },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/infernal-darkness": "0/1 long",
+    "attacks/pike/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:thaumaturgy"],
+    "magic/blocked/empty": ["race:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/pike/payment": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "cast highest": {
+    "resources/infernal-hellish-rebuke": "0/1 long",
+    "attacks/pike/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/blocked/empty": ["race:hellish-rebuke (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/pike/payment": "attack-2-of-3",
+    "attacks/crossbow-heavy/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:thaumaturgy","race:darkness (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "pike": ["row +2 20 +9 1d10+5 10ft 1d10+5","d20+9 from 19; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +9 24 +3 +4 1 3 19","1d10+5 piercing","card +2 8 10 +5 13 1d10+5 1d10 1d10 +3 5"],
+    "crossbow-heavy": ["row 20 +11 1d10+5 100/400ft +1 1d10+5","d20+11 from 19; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +4 +2 +1 1 3 19","1d10+5 piercing","card 8 10 +5 13 1d10+5 1d10 1d10 +4 +1 5"],
+    "feat:healer#1": ["row 1d6+4","card 1d6+4 1d6+4 1d6+4 167 1hp 1d6+4","turn.action"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral-devils-tongue",
+   "backgroundId": "urban-bounty-hunter",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "heavily-armored" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "heavy-armor-master" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "infernal-constitution" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "con": 2 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "keen-mind" }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-blind-fighting"],
+    "additional-fighting-style": ["fighter-fighting-style-archery"],
+    "urban-bounty-hunter#0": ["deception","stealth"],
+    "urban-bounty-hunter#1": ["thieves-tools","flute"]
+   },
+   "inventory": [{"uid":"trident","baseId":"trident","magicId":"weapon-3","equipped":true,"twoHanded":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","magicId":"armor-2","equipped":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true}],
+   "hp": { "current": 224, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 1 + feat:heavily-armored 1 + feat:heavy-armor-master 1",
+    "dex": "+2 · 15 = base 13 + tiefling-feral-devils-tongue 2",
+    "con": "+5 · 20 = base 14 + asi-12 1 + asi-16 2 + feat:infernal-constitution 1 + ioun-stone-of-fortitude 2",
+    "int": "+3 · 16 = base 12 + tiefling-feral-devils-tongue 1 + feat:keen-mind 1 + ioun-stone-of-intellect 2",
+    "wis": "+1 · 12 = base 10 + ioun-stone-of-insight 2",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "5 = dex 2 + remarkable-athlete 3", "con": "8 = con 5 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "half · 5 = dex 2 + remarkable-athlete 3",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "deception": "prof · 5 = cha -1 + prof 6",
+    "intimidation": "prof · 5 = cha -1 + prof 6",
+    "sleight-of-hand": "half · 5 = dex 2 + remarkable-athlete 3",
+    "stealth": "prof · 8 = dex 2 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 13",
+   "ac": "16 = armor-2 14 + armor-magic 2",
+   "initiative": "5 = dex 2 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "224 = fighter-20d10 124 + con×20 100",
+   "hp": "224/224",
+   "hitDice": "20d10",
+   "guard": { "resist": ["cold","fire","poison"] },
+   "senses": "blindsight 10",
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 3, weight 47/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-blind-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-archery","superior-critical","survivor"],
+   "traits": ["darkvision","hellish-resistance","devils-tongue"],
+   "feats": ["heavily-armored","heavy-armor-master","infernal-constitution","keen-mind"],
+   "profs": ["all-armor","flute","heavy-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-deception","skill-intimidation","skill-stealth","thieves-tools"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "devils-tongue:charm-person": "1/1 long",
+    "devils-tongue:enthrall": "1/1 long"
+   },
+   "attacks": {
+    "trident": {
+     "hit": "14 = str 5 + prof 6 + weapon-magic 3",
+     "damage": "1d8+8 piercing = 1d8 trident, +5 str, +3 weapon-magic",
+     "crit": "18: 2d8+8",
+     "at": "reach 5, range 20/60, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "longbow": {
+     "hit": "12 = dex 2 + prof 6 + style-archery 2 + ammunition-2 2",
+     "damage": "1d8+4 piercing = 1d8 longbow, +2 dex, +2 ammunition-2",
+     "crit": "18: 2d8+4",
+     "at": "range 150/600, dex, magical, arrow 20 +2",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "18: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-archery#0": "passive; stats +2; says +2",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +10hp; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:devils-tongue#0": "passive; says 3 2 5",
+    "feat:heavily-armored#0": "passive; says +1 20",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3",
+    "feat:infernal-constitution#0": "passive; says +1 20",
+    "feat:keen-mind#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "owner:devils-tongue": { "ability": "cha", "dc": "13 = base 8 + prof 6 + cha -1", "attack": "5 = prof 6 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:devils-tongue": {
+      "vicious-mockery": "0 always; save wis none; 4d4 psychic",
+      "charm-person (own use)": "1 always; uses devils-tongue:charm-person; save wis none",
+      "enthrall (own use)": "2 always; uses devils-tongue:enthrall; save wis none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "224/224+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 11,
+    "resistances": ["fire","cold","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "16",
+    "attacks": ["trident marks [\"enhanced\"]","trident base trident","trident ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, devils-tongue:charm-person +1, devils-tongue:enthrall +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/224 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 15",
+    "left": { "indomitable": "0/3", "devils-tongue:charm-person": "0/1", "devils-tongue:enthrall": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "224/224", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/trident/payment": "surge-attack-1-of-4", "attacks/longbow/payment": "surge-attack-1-of-4" },
+   "cast highest": {
+    "effects": ["enthrall slot 2 other 60s"],
+    "limits/attacks": "0 left",
+    "resources/devils-tongue:enthrall": "0/1 long",
+    "attacks/trident/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:devils-tongue:vicious-mockery","owner:devils-tongue:charm-person (own use)"],
+    "magic/blocked/empty": ["owner:devils-tongue:enthrall (own use)"],
+    "attacks/trident/payment": null,
+    "attacks/longbow/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/trident/payment": "attack-2-of-4",
+    "attacks/longbow/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/devils-tongue:charm-person": "0/1 long",
+    "resources/devils-tongue:enthrall": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:devils-tongue:charm-person (own use)","owner:devils-tongue:enthrall (own use)"]
+   },
+   "wounded, next turn": { "hp": "99/224", "table/hp": "99/224+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+1; stats 1d10+1; price second-wind",
+    "resources/action-surge": null,
+    "acts/action-surge-1-use#0": null
+   },
+   "2": {
+    "fight": "attacks 1",
+    "hitDice": "2d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+2; stats 1d10+2; price second-wind",
+    "attacks/trident/crit": "20: 2d8+5",
+    "resources/devils-tongue:charm-person": null,
+    "acts/improved-critical#0": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "attacks/trident/hit": "7 = str 2 + prof 2 + weapon-magic 3",
+    "attacks/trident/damage": "1d8+5 piercing = 1d8 trident, +2 str, +3 weapon-magic",
+    "attacks/trident/crit": "19: 2d8+5",
+    "acts/feat:heavily-armored#0": null
+   },
+   "4": {
+    "fight": "attacks 1, crit 19",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+4; stats 1d10+4; price second-wind",
+    "attacks/trident/hit": "8 = str 3 + prof 2 + weapon-magic 3",
+    "resources/devils-tongue:enthrall": null,
+    "acts/extra-attack-1#0": null,
+    "attacks/trident/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "attacks/trident/hit": "9 = str 3 + prof 3 + weapon-magic 3",
+    "attacks/trident/damage": "1d8+6 piercing = 1d8 trident, +3 str, +3 weapon-magic",
+    "attacks/trident/crit": "19: 2d8+6"
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+6; stats 1d10+6; price second-wind",
+    "acts/remarkable-athlete#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "acts/feat:heavy-armor-master#0": null
+   },
+   "8": {
+    "hitDice": "8d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+8; stats 1d10+8; price second-wind",
+    "attacks/trident/hit": "10 = str 4 + prof 3 + weapon-magic 3",
+    "resources/indomitable": null,
+    "acts/indomitable-1-use#0": null
+   },
+   "9": {
+    "hitDice": "9d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+9; stats 1d10+9; price second-wind",
+    "acts/additional-fighting-style#0": null,
+    "acts/fighter-fighting-style-archery#0": null
+   },
+   "10": {
+    "fight": "attacks 2, crit 19",
+    "hitDice": "10d10",
+    "limits/attacks": "2 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+10; stats 1d10+10; price second-wind",
+    "acts/extra-attack-1#0": "passive; stats 2",
+    "attacks/trident/payment": "attack-1-of-2",
+    "acts/extra-attack-2#0": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "acts/remarkable-athlete#0": "passive; stats +2; says 4ft",
+    "attacks/trident/hit": "11 = str 4 + prof 4 + weapon-magic 3",
+    "attacks/trident/damage": "1d8+7 piercing = 1d8 trident, +4 str, +3 weapon-magic",
+    "attacks/trident/crit": "19: 2d8+7"
+   },
+   "12": {
+    "hitDice": "12d10",
+    "resources/indomitable": "1/1 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+12; stats 1d10+12; price second-wind",
+    "acts/indomitable-1-use#0": "none; indomitable 1; when save",
+    "acts/remarkable-athlete#0": "passive; stats +2; says 5ft",
+    "attacks/trident/hit": "12 = str 5 + prof 4 + weapon-magic 3",
+    "acts/indomitable-2-uses#0": null
+   },
+   "13": {
+    "guard/resist": ["fire"],
+    "hitDice": "13d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+13; stats 1d10+13; price second-wind",
+    "acts/feat:infernal-constitution#0": null
+   },
+   "14": {
+    "fight": "attacks 3, crit 19",
+    "hitDice": "14d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+14; stats 1d10+14; price second-wind",
+    "attacks/trident/crit": "19: 2d8+8",
+    "acts/superior-critical#0": null
+   },
+   "15": { "hitDice": "15d10", "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+15; stats 1d10+15; price second-wind" },
+   "16": {
+    "hitDice": "16d10",
+    "resources/action-surge": "1/1 short",
+    "resources/indomitable": "2/2 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+16; stats 1d10+16; price second-wind",
+    "acts/action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "acts/indomitable-2-uses#0": "none; indomitable 1; when save",
+    "attacks/trident/hit": "13 = str 5 + prof 5 + weapon-magic 3",
+    "acts/action-surge-2-uses#0": null,
+    "acts/indomitable-3-uses#0": null
+   },
+   "17": { "hitDice": "17d10", "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+17; stats 1d10+17; price second-wind", "acts/survivor#0": null },
+   "18": { "hitDice": "18d10", "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+18; stats 1d10+18; price second-wind", "acts/feat:keen-mind#0": null },
+   "19": {
+    "fight": "attacks 3, crit 18",
+    "hitDice": "19d10",
+    "limits/attacks": "3 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+19; stats 1d10+19; price second-wind",
+    "acts/extra-attack-2#0": "passive; stats 3",
+    "attacks/trident/payment": "attack-1-of-3",
+    "acts/extra-attack-3#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "trident": ["row +3 20 +14 1d8+8 5ft 1d8+8","d20+14 from 18; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +14 29 +5 +6 1 4 18","1d8+8 piercing","card +3 6 8 +8 14 1d8+8 1d8 1d8 +5"],
+    "longbow": ["row 20 +12 1d8+4 150/600ft +2 1d8+4","d20+12 from 18; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +2 +6 1 4 18","1d8+4 piercing","card 6 8 +4 10 1d8+4 1d8 1d8 +2 4"]
+   },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "wounded, next turn": { "screen": ["row 99 224 99/224"] },
+   "critical hit": {
+    "trident": ["row +3 20 +14 1d8+8 5ft 1d8+8","d20+14 from 18; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 20 +14 34 +5 +6 1 4 18","2d8+8 piercing crit","card +3 8 +8 24 2d8+8 2d8 2d8 2 16 +5"]
+   },
+   "last hit points": {
+    "hits": ["card 224","card 0","hp.current +222","card 224 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 224 2 0 3","hp.current +3","card 224 2 5","hp.temp +3, vitals.tempSeconds +180","card 224 0 3 2","card 2 0","hp.current -3","card 224 221 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5 +2 +3"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "backgroundId": "outlander",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "grappler" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "flames-of-phlegethos" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "infernal-constitution" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "fighting-initiate" }
+   },
+   "skills": ["acrobatics","perception"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-protection"],
+    "additional-fighting-style": ["fighter-fighting-style-defense"],
+    "outlander#0": ["lyre"],
+    "outlander#1": ["common"],
+    "feat:flames-of-phlegethos#0": ["cha"]
+   },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","magicId":"weapon-1","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-1"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white","equipped":true,"attuned":true}],
+   "hp": { "current": 139, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + asi-16 1 + feat:infernal-constitution 1",
+    "int": "+1 · 13 = base 12 + tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 11 = base 8 + tiefling 2 + feat:flames-of-phlegethos 1"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "4 = dex 1 + remarkable-athlete 3", "con": "6 = con 3 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "prof · 7 = dex 1 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "sleight-of-hand": "half · 4 = dex 1 + remarkable-athlete 3",
+    "stealth": "half · 4 = dex 1 + remarkable-athlete 3",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 16, insight 10, investigation 11",
+   "ac": "19 = dragon-scale-mail-white 14 + dex 1 + armor-magic 1 + style-defense 1 + shield 2",
+   "initiative": "4 = dex 1 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "139 = fighter-20d10 79 + con×20 60",
+   "hp": "139/139",
+   "hitDice": "20d10",
+   "guard": { "resist": ["cold","fire","poison"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 242.5/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-protection","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-defense","superior-critical","survivor"],
+   "traits": ["darkvision","hellish-resistance","infernal-legacy"],
+   "feats": ["grappler","flames-of-phlegethos","infernal-constitution","fighting-initiate"],
+   "profs": ["all-armor","lyre","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-perception","skill-survival"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "infernal-hellish-rebuke": "1/1 long",
+    "infernal-darkness": "1/1 long"
+   },
+   "attacks": {
+    "war-pick": {
+     "hit": "12 = str 5 + prof 6 + weapon-magic 1",
+     "damage": "1d8+6 piercing = 1d8 war-pick, +5 str, +1 weapon-magic",
+     "crit": "18: 2d8+6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-hand": {
+     "hit": "7 = dex 1 + prof 6",
+     "damage": "1d6+1 piercing = 1d6 crossbow-hand, +1 dex",
+     "crit": "18: 2d6+1",
+     "at": "range 30/120, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "18: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-protection#0": "reaction",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-defense#0": "passive; stats +1; says +1",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +8hp; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:infernal-legacy#0": "passive; says 3 2 5",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action",
+    "feat:flames-of-phlegethos#0": "passive; says +1 20",
+    "feat:flames-of-phlegethos#1": "none; damage 1d4 fire; for special; stats 1d4; says 30ft 30ft 5ft; when spell",
+    "feat:infernal-constitution#0": "passive; says +1 20",
+    "feat:fighting-initiate#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "race": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "race": {
+      "thaumaturgy": "0 always",
+      "hellish-rebuke (own use)": "1 always; slot 2; uses infernal-hellish-rebuke; save dex half; 3d10 fire",
+      "darkness (own use)": "2 always concentration; uses infernal-darkness"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "139/139+0",
+    "ac": 19,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 16,
+    "resistances": ["fire","cold","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, infernal-hellish-rebuke +1, infernal-darkness +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/139 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": { "indomitable": "0/3", "infernal-hellish-rebuke": "0/1", "infernal-darkness": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "139/139", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/war-pick/payment": "surge-attack-1-of-4", "attacks/crossbow-hand/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/infernal-darkness": "0/1 long",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:thaumaturgy"],
+    "magic/blocked/empty": ["race:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/war-pick/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "cast highest": {
+    "resources/infernal-hellish-rebuke": "0/1 long",
+    "attacks/war-pick/ways": ["none"],
+    "blocked/reaction-spent": ["fighter-fighting-style-protection#0","base:opportunity-attack#0"],
+    "magic/blocked/empty": ["race:hellish-rebuke (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/war-pick/payment": "attack-2-of-4",
+    "attacks/crossbow-hand/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:thaumaturgy","race:darkness (own use)"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/infernal-hellish-rebuke": "0/1 long",
+    "resources/infernal-darkness": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["race:hellish-rebuke (own use)","race:darkness (own use)"]
+   },
+   "wounded, next turn": { "hp": "63/139", "table/hp": "63/139+0" }
+  },
+  "ui": {
+   "rested": { "feat:grappler#1": ["turn.action"], "feat:flames-of-phlegethos#1": ["row 1d4","1d4 fire","card 3 4 1d4 1d4 1d4"] }
+  }
+ },
+ "20 #3": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-3",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "baalzebul-tiefling",
+   "backgroundId": "sage",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "grappler" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "flames-of-phlegethos" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "heavy-armor-master" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "con": 2 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "infernal-constitution" }
+   },
+   "skills": ["athletics","acrobatics"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-superior-technique"],
+    "additional-fighting-style": ["fighter-fighting-style-dueling"],
+    "sage#0": ["deep-speech","draconic"],
+    "fighter-fighting-style-superior-technique": ["maneuver-commanders-strike"],
+    "feat:flames-of-phlegethos#0": ["int"]
+   },
+   "inventory": [{"uid":"whip","baseId":"whip","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-2"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black","equipped":true,"attuned":true}],
+   "hp": { "current": 184, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + feat:heavy-armor-master 1",
+    "dex": "+1 · 13",
+    "con": "+3 · 17 = base 14 + asi-16 2 + feat:infernal-constitution 1",
+    "int": "+2 · 14 = base 12 + baalzebul-tiefling 1 + feat:flames-of-phlegethos 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + baalzebul-tiefling 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "4 = dex 1 + remarkable-athlete 3", "con": "6 = con 3 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "prof · 7 = dex 1 + prof 6",
+    "arcana": "prof · 8 = int 2 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "history": "prof · 8 = int 2 + prof 6",
+    "sleight-of-hand": "half · 4 = dex 1 + remarkable-athlete 3",
+    "stealth": "half · 4 = dex 1 + remarkable-athlete 3"
+   },
+   "passive": "perception 10, insight 10, investigation 12",
+   "ac": "16 = dragon-scale-mail-black 14 + dex 1 + armor-magic 1",
+   "initiative": "4 = dex 1 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "184 = fighter-20d10 124 + con×20 60",
+   "hp": "184/184",
+   "hitDice": "20d10",
+   "guard": { "resist": ["cold","fire","poison"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 262.5/300",
+   "dcs": { "fighter-fighting-style-superior-technique": 19 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-superior-technique","maneuver-commanders-strike","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-dueling","superior-critical","survivor","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-maladomini"],
+   "feats": ["grappler","flames-of-phlegethos","heavy-armor-master","infernal-constitution"],
+   "profs": ["all-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-arcana","skill-athletics","skill-history"],
+   "languages": ["common","deep-speech","draconic","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-maladomini:ray-of-sickness": "1/1 long",
+    "legacy-of-maladomini:crown-of-madness": "1/1 long",
+    "superior-technique-die": "1/1 d6 short"
+   },
+   "attacks": {
+    "whip": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d4+9 slashing = 1d4 whip, +5 str, +2 weapon-magic, +2 style-dueling",
+     "crit": "18: 2d4+9",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-heavy": {
+     "hit": "8 = dex 1 + prof 6 + ammunition-1 1",
+     "damage": "1d10+2 piercing = 1d10 crossbow-heavy, +1 dex, +1 ammunition-1",
+     "crit": "18: 2d10+2",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "18: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-superior-technique#0": "passive; stats 1d6; says 6 8",
+    "maneuver-commanders-strike#0": "bonus; superior-technique-die 1; damage 1d6; stats 1d6",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +8hp; says 0",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-maladomini#0": "passive; says 3 2 5",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action",
+    "feat:flames-of-phlegethos#0": "passive; says +1 20",
+    "feat:flames-of-phlegethos#1": "none; damage 1d4 fire; for special; stats 1d4; says 30ft 30ft 5ft; when spell",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3",
+    "feat:infernal-constitution#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-maladomini": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-maladomini": {
+      "thaumaturgy": "0 always",
+      "ray-of-sickness (own use)": "1 always; uses legacy-of-maladomini:ray-of-sickness; attack; save con other; 2d8 poison",
+      "crown-of-madness (own use)": "2 always concentration; uses legacy-of-maladomini:crown-of-madness; save wis none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "184/184+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 10,
+    "resistances": ["fire","cold","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "14",
+    "attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["owner:legacy-of-maladomini:ray-of-sickness ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-maladomini:ray-of-sickness +1, legacy-of-maladomini:crown-of-madness +1, superior-technique-die +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/184 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": { "indomitable": "0/3", "legacy-of-maladomini:ray-of-sickness": "0/1", "legacy-of-maladomini:crown-of-madness": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "184/184", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/whip/payment": "surge-attack-1-of-4", "attacks/crossbow-heavy/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["crown-of-madness slot 2 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-maladomini:crown-of-madness": "0/1 long",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-maladomini:thaumaturgy","owner:legacy-of-maladomini:ray-of-sickness (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-maladomini:crown-of-madness (own use)"],
+    "table/concentration": "crown-of-madness 2",
+    "table/effects": ["concentration crown-of-madness power 2 10 rounds"],
+    "attacks/whip/payment": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/legacy-of-maladomini:ray-of-sickness": "0/1 long",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-maladomini:thaumaturgy","owner:legacy-of-maladomini:crown-of-madness (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-maladomini:ray-of-sickness (own use)"],
+    "attacks/whip/payment": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/whip/payment": "attack-2-of-4",
+    "attacks/crossbow-heavy/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-maladomini:ray-of-sickness": "0/1 long",
+    "resources/legacy-of-maladomini:crown-of-madness": "0/1 long",
+    "resources/superior-technique-die": "0/1 d6 short",
+    "blocked/empty": ["maneuver-commanders-strike#0","second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:legacy-of-maladomini:ray-of-sickness (own use)","owner:legacy-of-maladomini:crown-of-madness (own use)"]
+   },
+   "wounded, next turn": { "hp": "81/184", "table/hp": "81/184+0" }
+  },
+  "ui": {
+   "rested": {
+    "maneuver-commanders-strike#0": ["row 1d6 1","1d6; used.superior-technique-die +1, turn.action, turn.attacks +1","card 5 6 1d6 1d6 1d6"],
+    "feat:grappler#1": ["turn.action"],
+    "feat:flames-of-phlegethos#1": ["row 1d4","1d4 fire","card 3 4 1d4 1d4 1d4"]
+   }
+  }
+ },
+ "20 #4": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-4",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "dispater-tiefling",
+   "backgroundId": "sailor",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "grappler" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "polearm-master" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "resilient" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "savage-attacker" }
+   },
+   "skills": ["survival","acrobatics"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-thrown-weapon-fighting"],
+    "additional-fighting-style": ["fighter-fighting-style-great-weapon-fighting"],
+    "feat:resilient#0": ["wis"]
+   },
+   "inventory": [{"uid":"flail","baseId":"flail","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-2","baseId":"blowgun-needle","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","magicId":"armor-3"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze","equipped":true,"attuned":true}],
+   "hp": { "current": 119, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+2 · 14 = base 13 + dispater-tiefling 1",
+    "con": "+2 · 15 = base 14 + asi-16 1",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + feat:resilient 1",
+    "cha": "+0 · 10 = base 8 + dispater-tiefling 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 8 = con 2 + prof 6", "wis": "prof · 6 = wis 0 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "5 = dex 2 + remarkable-athlete 3", "con": "5 = con 2 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "prof · 8 = dex 2 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "sleight-of-hand": "half · 5 = dex 2 + remarkable-athlete 3",
+    "stealth": "half · 5 = dex 2 + remarkable-athlete 3",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 16, insight 10, investigation 11",
+   "ac": "19 = dragon-scale-mail-bronze 14 + dex 2 + armor-magic 1 + shield 2",
+   "initiative": "5 = dex 2 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "119 = fighter-20d10 79 + con×20 40",
+   "hp": "119/119",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 184.4/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-thrown-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-great-weapon-fighting","superior-critical","survivor"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-dis"],
+   "feats": ["grappler","polearm-master","resilient","savage-attacker"],
+   "profs": ["all-armor","martial-weapons","navigators-tools","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-perception","skill-survival","water-vehicles"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-dis:disguise-self": "1/1 long",
+    "legacy-of-dis:detect-thoughts": "1/1 long"
+   },
+   "attacks": {
+    "flail": {
+     "hit": "14 = str 5 + prof 6 + weapon-magic 3",
+     "damage": "1d8+8 bludgeoning = 1d8 flail, +5 str, +3 weapon-magic",
+     "crit": "18: 2d8+8",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-4",
+     "riders": { "feat:savage-attacker#0": "card" }
+    },
+    "blowgun": {
+     "hit": "10 = dex 2 + prof 6 + ammunition-2 2",
+     "damage": "5 piercing = 1 blowgun, +2 dex, +2 ammunition-2",
+     "crit": "18: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +2",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "18: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-thrown-weapon-fighting#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-great-weapon-fighting#0": "passive; says 1 2",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +7hp; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-dis#0": "passive; says 3 5",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action",
+    "feat:polearm-master#0": "bonus; +1 attacks; stats 1d4; says 4",
+    "feat:polearm-master#1": "reaction",
+    "feat:resilient#0": "passive; says +1 20",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-dis": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-dis": {
+      "thaumaturgy": "0 always",
+      "disguise-self (own use)": "1 always; uses legacy-of-dis:disguise-self",
+      "detect-thoughts (own use)": "2 always concentration; uses legacy-of-dis:detect-thoughts; save wis other"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "119/119+0",
+    "ac": 19,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 16,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-dis:disguise-self +1, legacy-of-dis:detect-thoughts +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/119 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/3", "legacy-of-dis:disguise-self": "0/1", "legacy-of-dis:detect-thoughts": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "119/119", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/flail/payment": "surge-attack-1-of-4", "attacks/blowgun/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["detect-thoughts slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-dis:detect-thoughts": "0/1 long",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-dis:thaumaturgy","owner:legacy-of-dis:disguise-self (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-dis:detect-thoughts (own use)"],
+    "table/concentration": "detect-thoughts 2",
+    "table/effects": ["detect-thoughts power 2 10 rounds","concentration detect-thoughts power 2 10 rounds"],
+    "attacks/flail/payment": null,
+    "attacks/flail/riders": null,
+    "attacks/blowgun/payment": null
+   },
+   "cast highest": {
+    "effects": ["disguise-self slot 1 self 3600s"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-dis:disguise-self": "0/1 long",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-dis:thaumaturgy","owner:legacy-of-dis:detect-thoughts (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-dis:disguise-self (own use)"],
+    "table/effects": ["disguise-self power 1 600 rounds"],
+    "attacks/flail/payment": null,
+    "attacks/flail/riders": null,
+    "attacks/blowgun/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/flail/payment": "attack-2-of-4",
+    "attacks/blowgun/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-dis:disguise-self": "0/1 long",
+    "resources/legacy-of-dis:detect-thoughts": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:legacy-of-dis:disguise-self (own use)","owner:legacy-of-dis:detect-thoughts (own use)"]
+   },
+   "wounded, next turn": { "hp": "54/119", "table/hp": "54/119+0" }
+  },
+  "ui": {
+   "rested": {
+    "feat:polearm-master#0": ["row 1d4","turn.bonus, turn.pool.left +1; notice 1"],
+    "feat:polearm-master#1": ["turn.reaction"],
+    "feat:grappler#1": ["turn.action"]
+   }
+  }
+ },
+ "20 #5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "fierna-tiefling",
+   "backgroundId": "soldier",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "sentinel" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "shadow-touched" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "sharpshooter" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "shield-master" }
+   },
+   "skills": ["animal-handling","perception"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-two-weapon-fighting"],
+    "additional-fighting-style": ["fighter-fighting-style-interception"],
+    "soldier#0": ["playing-card-set"],
+    "feat:shadow-touched#0": ["cha"]
+   },
+   "inventory": [{"uid":"glaive","baseId":"glaive","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green","equipped":true,"attuned":true}],
+   "hp": { "current": 164, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + asi-16 1",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + fierna-tiefling 1",
+    "cha": "+0 · 11 = base 8 + fierna-tiefling 2 + feat:shadow-touched 1"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 8 = con 2 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "4 = dex 1 + remarkable-athlete 3", "con": "5 = con 2 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "half · 4 = dex 1 + remarkable-athlete 3",
+    "animal-handling": "prof · 6 = wis 0 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "intimidation": "prof · 6 = cha 0 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "sleight-of-hand": "half · 4 = dex 1 + remarkable-athlete 3",
+    "stealth": "half · 4 = dex 1 + remarkable-athlete 3"
+   },
+   "passive": "perception 16, insight 10, investigation 11",
+   "ac": "16 = dragon-scale-mail-green 14 + dex 1 + armor-magic 1",
+   "initiative": "4 = dex 1 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "164 = fighter-20d10 124 + con×20 40",
+   "hp": "164/164",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 205.5/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-two-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-interception","superior-critical","survivor","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-phlegethos"],
+   "feats": ["sentinel","shadow-touched","sharpshooter","shield-master"],
+   "profs": ["all-armor","land-vehicles","martial-weapons","playing-card-set","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-intimidation","skill-perception"],
+   "languages": ["common","infernal"],
+   "warnings": ["choose:feat:shadow-touched:1","noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-phlegethos:charm-person": "1/1 long",
+    "legacy-of-phlegethos:suggestion": "1/1 long",
+    "feat:shadow-touched:invisibility": "1/1 long"
+   },
+   "attacks": {
+    "glaive": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d10+5 slashing = 1d10 glaive, +5 str",
+     "crit": "18: 2d10+5",
+     "at": "reach 10, str",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-hand": {
+     "hit": "10 = dex 1 + prof 6 + ammunition-3 3",
+     "damage": "1d6+4 piercing = 1d6 crossbow-hand, +1 dex, +3 ammunition-3",
+     "crit": "18: 2d6+4",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +3",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "18: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-two-weapon-fighting#0": "passive",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-interception#0": "reaction; reduce 1d10+6; stats 1d10+6; says 0; shows other 1d10+6",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +7hp; says 0",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-phlegethos#0": "passive; says 3 2 5",
+    "feat:sentinel#0": "passive; says 0",
+    "feat:sentinel#1": "reaction",
+    "feat:shadow-touched#0": "passive; says +1 20 1",
+    "feat:sharpshooter#0": "passive",
+    "feat:sharpshooter#1": "none; stats -5, +10; says -5 10; when attack",
+    "feat:shield-master#0": "bonus; range 5ft; says 5ft",
+    "feat:shield-master#1": "passive",
+    "feat:shield-master#2": "reaction"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-phlegethos": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" },
+     "owner:feat:shadow-touched": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-phlegethos": {
+      "friends": "0 always concentration",
+      "charm-person (own use)": "1 always; uses legacy-of-phlegethos:charm-person; save wis none",
+      "suggestion (own use)": "2 always concentration; uses legacy-of-phlegethos:suggestion; save wis none"
+     },
+     "owner:feat:shadow-touched": { "invisibility (own use)": "2 always concentration; uses feat:shadow-touched:invisibility" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "164/164+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 16,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["glaive base glaive","glaive ability str","crossbow-hand marks [\"sharp\"]","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-phlegethos:charm-person +1, legacy-of-phlegethos:suggestion +1, feat:shadow-touched:invisibility +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/164 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": {
+     "indomitable": "0/3",
+     "legacy-of-phlegethos:charm-person": "0/1",
+     "legacy-of-phlegethos:suggestion": "0/1",
+     "feat:shadow-touched:invisibility": "0/1"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "164/164", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/glaive/payment": "surge-attack-1-of-4", "attacks/crossbow-hand/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["invisibility slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "attacks/glaive/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-phlegethos:friends","owner:legacy-of-phlegethos:charm-person (own use)","owner:legacy-of-phlegethos:suggestion (own use)"],
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "table/concentration": "invisibility 2",
+    "table/effects": ["concentration invisibility power 2 600 rounds"],
+    "attacks/glaive/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "cast highest": {
+    "effects": ["charm-person slot 1 other 3600s"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-phlegethos:charm-person": "0/1 long",
+    "attacks/glaive/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-phlegethos:friends","owner:feat:shadow-touched:invisibility (own use)","owner:legacy-of-phlegethos:suggestion (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-phlegethos:charm-person (own use)"],
+    "attacks/glaive/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/glaive/payment": "attack-2-of-4",
+    "attacks/crossbow-hand/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-phlegethos:charm-person": "0/1 long",
+    "resources/legacy-of-phlegethos:suggestion": "0/1 long",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:legacy-of-phlegethos:charm-person (own use)","owner:feat:shadow-touched:invisibility (own use)","owner:legacy-of-phlegethos:suggestion (own use)"]
+   },
+   "wounded, next turn": { "hp": "72/164", "table/hp": "72/164+0" }
+  },
+  "ui": {
+   "rested": {
+    "feat:shield-master#0": ["row 5ft","turn.bonus"],
+    "feat:sentinel#1": ["turn.reaction"],
+    "feat:shield-master#2": ["turn.reaction"],
+    "feat:sharpshooter#1": ["row -5 +10","card -5 +10 10 169"]
+   }
+  }
+ },
+ "20 #6": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-6",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "glasya-tiefling",
+   "backgroundId": "urban-bounty-hunter",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "skill-expert" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "skilled" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "skulker" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "slasher" }
+   },
+   "skills": ["athletics","survival"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-unarmed-fighting"],
+    "additional-fighting-style": ["fighter-fighting-style-protection"],
+    "urban-bounty-hunter#0": ["stealth","persuasion"],
+    "urban-bounty-hunter#1": ["thieves-tools","pan-flute"],
+    "feat:skill-expert#0": ["con"],
+    "feat:skill-expert#1": ["performance"],
+    "feat:skill-expert#2": ["survival"],
+    "feat:skilled#0": ["sleight-of-hand","acrobatics","animal-handling"],
+    "feat:slasher#0": ["dex"]
+   },
+   "inventory": [{"uid":"greataxe","baseId":"greataxe","magicId":"berserker-axe","equipped":true,"attuned":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-1"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white","equipped":true,"attuned":true}],
+   "hp": { "current": 139, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+2 · 15 = base 13 + glasya-tiefling 1 + feat:slasher 1",
+    "con": "+3 · 16 = base 14 + asi-16 1 + feat:skill-expert 1",
+    "int": "+1 · 12",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + glasya-tiefling 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "5 = dex 2 + remarkable-athlete 3", "con": "6 = con 3 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "prof · 8 = dex 2 + prof 6",
+    "animal-handling": "prof · 6 = wis 0 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "performance": "prof · 6 = cha 0 + prof 6",
+    "persuasion": "prof · 6 = cha 0 + prof 6",
+    "sleight-of-hand": "prof · 8 = dex 2 + prof 6",
+    "stealth": "prof · 8 = dex 2 + prof 6",
+    "survival": "expert · 12 = wis 0 + expertise 12"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "17 = dragon-scale-mail-white 14 + dex 2 + armor-magic 1",
+   "initiative": "5 = dex 2 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "139 = fighter-20d10 79 + con×20 60",
+   "hp": "139/139",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 2, weight 216.5/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-unarmed-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-protection","superior-critical","survivor"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-malbolge"],
+   "feats": ["skill-expert","skilled","skulker","slasher"],
+   "profs": ["all-armor","martial-weapons","pan-flute","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-athletics","skill-performance","skill-persuasion","skill-sleight-of-hand","skill-stealth","skill-survival","thieves-tools"],
+   "expertise": ["survival"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-malbolge:disguise-self": "1/1 long",
+    "legacy-of-malbolge:invisibility": "1/1 long"
+   },
+   "attacks": {
+    "greataxe": {
+     "hit": "12 = str 5 + prof 6 + weapon-magic 1",
+     "damage": "1d12+6 slashing = 1d12 greataxe, +5 str, +1 weapon-magic",
+     "crit": "18: 2d12+6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-4",
+     "riders": { "feat:slasher#0": "card" }
+    },
+    "crossbow-heavy": {
+     "hit": "8 = dex 2 + prof 6",
+     "damage": "1d10+2 piercing = 1d10 crossbow-heavy, +2 dex",
+     "crit": "18: 2d10+2",
+     "at": "range 100/400, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-4",
+     "riders": { "feat:slasher#0": "card" }
+    },
+    "unarmed": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d6+5 bludgeoning = 1d6 fighter-fighting-style-unarmed-fighting, +5 str",
+     "crit": "18: 2d6+5",
+     "at": "reach 5, str"
+    }
+   },
+   "acts": {
+    "fighter-fighting-style-unarmed-fighting#0": "passive; stats 1d6+5, 1d4; says 1d6 8 6 1d4",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-protection#0": "reaction",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +8hp; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-malbolge#0": "passive; says 3 5",
+    "feat:skill-expert#0": "passive; says +1 20",
+    "feat:skilled#0": "passive",
+    "feat:skulker#0": "passive",
+    "feat:slasher#0": "none; 1/turn; hit; stats -10ft; says 10ft; when hit",
+    "feat:slasher#1": "passive"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-malbolge": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-malbolge": {
+      "minor-illusion": "0 always",
+      "disguise-self (own use)": "1 always; uses legacy-of-malbolge:disguise-self",
+      "invisibility (own use)": "2 always concentration; uses legacy-of-malbolge:invisibility"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "139/139+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-malbolge:disguise-self +1, legacy-of-malbolge:invisibility +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/139 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": { "indomitable": "0/3", "legacy-of-malbolge:disguise-self": "0/1", "legacy-of-malbolge:invisibility": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "139/139", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/greataxe/payment": "surge-attack-1-of-4", "attacks/crossbow-heavy/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["invisibility slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-malbolge:invisibility": "0/1 long",
+    "attacks/greataxe/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-malbolge:minor-illusion","owner:legacy-of-malbolge:disguise-self (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-malbolge:invisibility (own use)"],
+    "table/concentration": "invisibility 2",
+    "table/effects": ["concentration invisibility power 2 600 rounds"],
+    "attacks/greataxe/payment": null,
+    "attacks/greataxe/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null
+   },
+   "cast highest": {
+    "effects": ["disguise-self slot 1 self 3600s"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-malbolge:disguise-self": "0/1 long",
+    "attacks/greataxe/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-malbolge:minor-illusion","owner:legacy-of-malbolge:invisibility (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-malbolge:disguise-self (own use)"],
+    "table/effects": ["disguise-self power 1 600 rounds"],
+    "attacks/greataxe/payment": null,
+    "attacks/greataxe/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/greataxe/payment": "attack-2-of-4",
+    "attacks/crossbow-heavy/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-malbolge:disguise-self": "0/1 long",
+    "resources/legacy-of-malbolge:invisibility": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:legacy-of-malbolge:disguise-self (own use)","owner:legacy-of-malbolge:invisibility (own use)"]
+   },
+   "wounded, next turn": { "hp": "63/139", "table/hp": "63/139+0" }
+  },
+  "ui": {}
+ },
+ "20 #7": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-7",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "levistus-tiefling",
+   "backgroundId": "urchin",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "tavern-brawler" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "telekinetic" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "telepathic" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "tough" }
+   },
+   "skills": ["athletics","perception"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-archery"],
+    "additional-fighting-style": ["fighter-fighting-style-superior-technique"],
+    "fighter-fighting-style-superior-technique": ["maneuver-commanding-presence"],
+    "feat:tavern-brawler#0": ["con"],
+    "feat:telekinetic#0": ["int"],
+    "feat:telepathic#0": ["wis"]
+   },
+   "inventory": [{"uid":"halberd","baseId":"halberd","magicId":"weapon-1","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-1","baseId":"blowgun-needle","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-2"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black","equipped":true,"attuned":true}],
+   "hp": { "current": 224, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+1 · 13",
+    "con": "+3 · 17 = base 14 + levistus-tiefling 1 + asi-16 1 + feat:tavern-brawler 1",
+    "int": "+1 · 13 = base 12 + feat:telekinetic 1",
+    "wis": "+0 · 11 = base 10 + feat:telepathic 1",
+    "cha": "+0 · 10 = base 8 + levistus-tiefling 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "4 = dex 1 + remarkable-athlete 3", "con": "6 = con 3 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "half · 4 = dex 1 + remarkable-athlete 3",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "sleight-of-hand": "prof · 7 = dex 1 + prof 6",
+    "stealth": "prof · 7 = dex 1 + prof 6"
+   },
+   "passive": "perception 16, insight 10, investigation 11",
+   "ac": "16 = dragon-scale-mail-black 14 + dex 1 + armor-magic 1",
+   "initiative": "4 = dex 1 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "224 = fighter-20d10 124 + con×20 60 + feat:tough 40",
+   "hp": "224/224",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 247.4/300",
+   "dcs": { "fighter-fighting-style-superior-technique": 19 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-archery","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-superior-technique","maneuver-commanding-presence","superior-critical","survivor","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-stygia"],
+   "feats": ["tavern-brawler","telekinetic","telepathic","tough"],
+   "profs": ["all-armor","disguise-kit","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-perception","skill-sleight-of-hand","skill-stealth","thieves-tools"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-stygia:armor-of-agathys": "1/1 long",
+    "legacy-of-stygia:darkness": "1/1 long",
+    "feat:telepathic:detect-thoughts": "1/1 long",
+    "superior-technique-die": "1/1 d6 short"
+   },
+   "attacks": {
+    "halberd": {
+     "hit": "12 = str 5 + prof 6 + weapon-magic 1",
+     "damage": "1d10+6 slashing = 1d10 halberd, +5 str, +1 weapon-magic",
+     "crit": "18: 2d10+6",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "blowgun": {
+     "hit": "10 = dex 1 + prof 6 + style-archery 2 + ammunition-1 1",
+     "damage": "3 piercing = 1 blowgun, +1 dex, +1 ammunition-1",
+     "crit": "18: 3",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +1",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "1d4+5 bludgeoning = 1d4 feat:tavern-brawler, +5 str", "crit": "18: 2d4+5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-archery#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-superior-technique#0": "passive; stats 1d6; says 6 8",
+    "maneuver-commanding-presence#0": "none; superior-technique-die 1; check 1d6; when check; shows other 1d6",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +8hp; says 0",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-stygia#0": "passive; says 3 2 5",
+    "feat:tavern-brawler#0": "bonus",
+    "feat:telekinetic#0": "passive; says +1 20 +30ft",
+    "feat:telekinetic#1": "bonus; range 30ft; says 8 5ft",
+    "feat:telepathic#0": "passive; range 60ft; says +1 20 2",
+    "feat:tough#0": "passive; stats +40; says 2"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-stygia": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telekinetic": { "ability": "int", "dc": "15 = base 8 + prof 6 + int 1", "attack": "7 = prof 6 + int 1", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telepathic": { "ability": "wis", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:feat:telekinetic": { "mage-hand": "0 always" },
+     "owner:legacy-of-stygia": {
+      "ray-of-frost": "0 always; attack; 4d8 cold",
+      "armor-of-agathys (own use)": "1 always; uses legacy-of-stygia:armor-of-agathys; temp 5 + 5 cold",
+      "darkness (own use)": "2 always concentration; uses legacy-of-stygia:darkness"
+     },
+     "owner:feat:telepathic": { "detect-thoughts (own use)": "2 always concentration; uses feat:telepathic:detect-thoughts; save wis other" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "extraDie": ["intimidation maneuver-commanding-presence#0 superior-technique-die 1d6","performance maneuver-commanding-presence#0 superior-technique-die 1d6","persuasion maneuver-commanding-presence#0 superior-technique-die 1d6"],
+    "schema": "ok",
+    "level": 20,
+    "hp": "224/224+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 16,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["owner:legacy-of-stygia:ray-of-frost ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-stygia:armor-of-agathys +1, legacy-of-stygia:darkness +1, feat:telepathic:detect-thoughts +1, superior-technique-die +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/224 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": { "indomitable": "0/3", "legacy-of-stygia:armor-of-agathys": "0/1", "legacy-of-stygia:darkness": "0/1", "feat:telepathic:detect-thoughts": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "224/224", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/halberd/payment": "surge-attack-1-of-4", "attacks/blowgun/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-stygia:darkness": "0/1 long",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:telekinetic:mage-hand","owner:legacy-of-stygia:ray-of-frost","owner:legacy-of-stygia:armor-of-agathys (own use)","owner:feat:telepathic:detect-thoughts (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-stygia:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/halberd/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "cast highest": {
+    "effects": ["armor-of-agathys slot 1 self 3600s"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-stygia:armor-of-agathys": "0/1 long",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:telekinetic:mage-hand","owner:legacy-of-stygia:ray-of-frost","owner:legacy-of-stygia:darkness (own use)","owner:feat:telepathic:detect-thoughts (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-stygia:armor-of-agathys (own use)"],
+    "table/effects": ["armor-of-agathys power 1 600 rounds"],
+    "attacks/halberd/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/halberd/payment": "attack-2-of-4",
+    "attacks/blowgun/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-stygia:armor-of-agathys": "0/1 long",
+    "resources/legacy-of-stygia:darkness": "0/1 long",
+    "resources/feat:telepathic:detect-thoughts": "0/1 long",
+    "resources/superior-technique-die": "0/1 d6 short",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","maneuver-commanding-presence#0"],
+    "magic/blocked/empty": ["owner:legacy-of-stygia:armor-of-agathys (own use)","owner:legacy-of-stygia:darkness (own use)","owner:feat:telepathic:detect-thoughts (own use)"],
+    "table/extraDie": null
+   },
+   "wounded, next turn": { "hp": "97/224", "table/hp": "97/224+0" }
+  },
+  "ui": {
+   "rested": {
+    "feat:tavern-brawler#0": ["card 167 +1 20 4","turn.bonus"],
+    "feat:telekinetic#1": ["row 30ft","turn.bonus"],
+    "maneuver-commanding-presence#0": ["row 1d6 1","other 1d6; used.superior-technique-die +1","card 5 6 1d6 1d6 1d6"]
+   }
+  }
+ },
+ "20 #8": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-8",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "mammon-tiefling",
+   "backgroundId": "uthgardt-tribe-member",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "ritual-caster" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "weapon-master" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "actor" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "alert" }
+   },
+   "skills": ["acrobatics","animal-handling"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-blind-fighting"],
+    "additional-fighting-style": ["fighter-fighting-style-thrown-weapon-fighting"],
+    "uthgardt-tribe-member#0": ["cooks-utensils"],
+    "uthgardt-tribe-member#1": ["dwarvish"],
+    "feat:weapon-master#0": ["dex"]
+   },
+   "inventory": [{"uid":"lance","baseId":"lance","magicId":"weapon-2","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","magicId":"armor-3"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze","equipped":true,"attuned":true}],
+   "hp": { "current": 119, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+2 · 14 = base 13 + feat:weapon-master 1",
+    "con": "+2 · 15 = base 14 + asi-16 1",
+    "int": "+1 · 13 = base 12 + mammon-tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 11 = base 8 + mammon-tiefling 2 + feat:actor 1"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 8 = con 2 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "5 = dex 2 + remarkable-athlete 3", "con": "5 = con 2 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "prof · 8 = dex 2 + prof 6",
+    "animal-handling": "prof · 6 = wis 0 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "sleight-of-hand": "half · 5 = dex 2 + remarkable-athlete 3",
+    "stealth": "half · 5 = dex 2 + remarkable-athlete 3",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "17 = dragon-scale-mail-bronze 14 + dex 2 + armor-magic 1",
+   "initiative": "10 = dex 2 + remarkable-athlete 3 + feat:alert 5",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "119 = fighter-20d10 79 + con×20 40",
+   "hp": "119/119",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "senses": "blindsight 10",
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 185.5/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-blind-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-thrown-weapon-fighting","superior-critical","survivor"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-minauros"],
+   "feats": ["ritual-caster","weapon-master","actor","alert"],
+   "profs": ["all-armor","cooks-utensils","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-athletics","skill-survival"],
+   "languages": ["common","dwarvish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-minauros:floating-disk": "1/1 long",
+    "legacy-of-minauros:arcane-lock": "1/1 long"
+   },
+   "attacks": {
+    "lance": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d12+7 piercing = 1d12 lance, +5 str, +2 weapon-magic",
+     "crit": "18: 2d12+7",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-hand": {
+     "hit": "10 = dex 2 + prof 6 + ammunition-2 2",
+     "damage": "1d6+4 piercing = 1d6 crossbow-hand, +2 dex, +2 ammunition-2",
+     "crit": "18: 2d6+4",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "18: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-thrown-weapon-fighting#0": "passive; stats +2; says +2",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +7hp; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-minauros#0": "passive; says 3 5",
+    "feat:ritual-caster#0": "passive; says 1 2 50",
+    "feat:weapon-master#0": "passive; says +1 20",
+    "feat:actor#0": "passive; says +1 20",
+    "feat:alert#0": "passive; stats +5"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-minauros": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-minauros": {
+      "mage-hand": "0 always",
+      "floating-disk (own use)": "1 always ritual; uses legacy-of-minauros:floating-disk",
+      "arcane-lock (own use)": "2 always; uses legacy-of-minauros:arcane-lock"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "119/119+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 10,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-minauros:floating-disk +1, legacy-of-minauros:arcane-lock +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/119 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/3", "legacy-of-minauros:floating-disk": "0/1", "legacy-of-minauros:arcane-lock": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "119/119", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/lance/payment": "surge-attack-1-of-4", "attacks/crossbow-hand/payment": "surge-attack-1-of-4" },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/legacy-of-minauros:arcane-lock": "0/1 long",
+    "attacks/lance/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-minauros:mage-hand","owner:legacy-of-minauros:floating-disk (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-minauros:arcane-lock (own use)"],
+    "attacks/lance/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/lance/payment": "attack-2-of-4",
+    "attacks/crossbow-hand/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-minauros:floating-disk": "0/1 long",
+    "resources/legacy-of-minauros:arcane-lock": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:legacy-of-minauros:floating-disk (own use)","owner:legacy-of-minauros:arcane-lock (own use)"]
+   },
+   "wounded, next turn": { "hp": "54/119", "table/hp": "54/119+0" }
+  },
+  "ui": {}
+ },
+ "20 #9": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-9",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "mephistopheles-tiefling",
+   "backgroundId": "waterdhavian-noble",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "artificer-initiate" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "athlete" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "charger" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "chef" }
+   },
+   "skills": ["athletics","survival"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-defense"],
+    "additional-fighting-style": ["fighter-fighting-style-two-weapon-fighting"],
+    "waterdhavian-noble#0": ["shawm"],
+    "waterdhavian-noble#1": ["elvish"],
+    "feat:artificer-initiate#0": ["glassblowers-tools"],
+    "feat:athlete#0": ["dex"],
+    "feat:chef#0": ["con"]
+   },
+   "inventory": [{"uid":"maul","baseId":"maul","magicId":"weapon-3","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green","equipped":true,"attuned":true}],
+   "hp": { "current": 184, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+2 · 14 = base 13 + feat:athlete 1",
+    "con": "+3 · 16 = base 14 + asi-16 1 + feat:chef 1",
+    "int": "+1 · 13 = base 12 + mephistopheles-tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + mephistopheles-tiefling 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "5 = dex 2 + remarkable-athlete 3", "con": "6 = con 3 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "half · 5 = dex 2 + remarkable-athlete 3",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "history": "prof · 7 = int 1 + prof 6",
+    "persuasion": "prof · 6 = cha 0 + prof 6",
+    "sleight-of-hand": "half · 5 = dex 2 + remarkable-athlete 3",
+    "stealth": "half · 5 = dex 2 + remarkable-athlete 3",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "18 = dragon-scale-mail-green 14 + dex 2 + armor-magic 1 + style-defense 1",
+   "initiative": "5 = dex 2 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "184 = fighter-20d10 124 + con×20 60",
+   "hp": "184/184",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 224.5/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-two-weapon-fighting","superior-critical","survivor","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-cania"],
+   "feats": ["artificer-initiate","athlete","charger","chef"],
+   "profs": ["all-armor","cooks-utensils","glassblowers-tools","martial-weapons","saving-throw-con","saving-throw-str","shawm","shields","simple-weapons","skill-athletics","skill-history","skill-persuasion","skill-survival"],
+   "languages": ["common","elvish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-cania:burning-hands": "1/1 long",
+    "legacy-of-cania:flame-blade": "1/1 long"
+   },
+   "attacks": {
+    "maul": {
+     "hit": "14 = str 5 + prof 6 + weapon-magic 3",
+     "damage": "2d6+8 bludgeoning = 2d6 maul, +5 str, +3 weapon-magic",
+     "crit": "18: 4d6+8",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-heavy": {
+     "hit": "11 = dex 2 + prof 6 + ammunition-3 3",
+     "damage": "1d10+5 piercing = 1d10 crossbow-heavy, +2 dex, +3 ammunition-3",
+     "crit": "18: 2d10+5",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +3",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "18: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-defense#0": "passive; stats +1; says +1",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-two-weapon-fighting#0": "passive",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +8hp; says 0",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-cania#0": "passive; says 3 2 5",
+    "feat:artificer-initiate#0": "passive; says 1",
+    "feat:athlete#0": "passive; says +1 20 5ft 5ft",
+    "feat:charger#0": "bonus; stats +5; says 10ft +5 10ft",
+    "feat:chef#0": "passive; stats 10, 6; says +1 20 1d8 8h",
+    "feat:chef#1": "bonus; temp 6; stats 6"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-cania": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-cania": {
+      "mage-hand": "0 always",
+      "burning-hands (own use)": "1 always; uses legacy-of-cania:burning-hands; save dex half; 3d6 fire",
+      "flame-blade (own use)": "2 always concentration; uses legacy-of-cania:flame-blade; attack; later 3d6 fire"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "184/184+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["owner:legacy-of-cania:flame-blade ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-cania:burning-hands +1, legacy-of-cania:flame-blade +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/184 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": { "indomitable": "0/3", "legacy-of-cania:burning-hands": "0/1", "legacy-of-cania:flame-blade": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "184/184", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/maul/payment": "surge-attack-1-of-4", "attacks/crossbow-heavy/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["flame-blade slot 2 self 600s concentration"],
+    "resources/legacy-of-cania:flame-blade": "0/1 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["owner:legacy-of-cania:burning-hands (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-cania:flame-blade (own use)"],
+    "table/concentration": "flame-blade 2",
+    "table/effects": ["flame-blade power 2 100 rounds","concentration flame-blade power 2 100 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/legacy-of-cania:burning-hands": "0/1 long",
+    "attacks/maul/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-cania:mage-hand"],
+    "magic/blocked/empty": ["owner:legacy-of-cania:burning-hands (own use)"],
+    "magic/blocked/one-spell-per-turn": ["owner:legacy-of-cania:flame-blade (own use)"],
+    "attacks/maul/payment": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/maul/payment": "attack-2-of-4",
+    "attacks/crossbow-heavy/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-cania:mage-hand","owner:legacy-of-cania:burning-hands (own use)"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-cania:burning-hands": "0/1 long",
+    "resources/legacy-of-cania:flame-blade": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:legacy-of-cania:burning-hands (own use)","owner:legacy-of-cania:flame-blade (own use)"]
+   },
+   "wounded, next turn": { "hp": "81/184", "table/hp": "81/184+0" }
+  },
+  "ui": {
+   "rested": { "feat:charger#0": ["row +5","turn.bonus"], "feat:chef#1": ["row 6","temp 6; turn.bonus","card 6 +0","hp.temp +6"] }
+  }
+ },
+ "20 #10": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-10",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-devils-tongue",
+   "backgroundId": "acolyte",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "crossbow-expert" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "crusher" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "defensive-duelist" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "dual-wielder" }
+   },
+   "skills": ["athletics","perception"],
+   "languages": ["giant","gnomish"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-dueling"],
+    "additional-fighting-style": ["fighter-fighting-style-unarmed-fighting"],
+    "feat:crusher#0": ["con"]
+   },
+   "inventory": [{"uid":"morningstar","baseId":"morningstar","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-1"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white","equipped":true,"attuned":true}],
+   "hp": { "current": 139, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + asi-16 1 + feat:crusher 1",
+    "int": "+1 · 13 = base 12 + tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + tiefling 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "checks": { "str": "8 = str 5 + remarkable-athlete 3", "dex": "4 = dex 1 + remarkable-athlete 3", "con": "6 = con 3 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "half · 4 = dex 1 + remarkable-athlete 3",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "insight": "prof · 6 = wis 0 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "religion": "prof · 7 = int 1 + prof 6",
+    "sleight-of-hand": "half · 4 = dex 1 + remarkable-athlete 3",
+    "stealth": "half · 4 = dex 1 + remarkable-athlete 3"
+   },
+   "passive": "perception 16, insight 16, investigation 11",
+   "ac": "18 = dragon-scale-mail-white 14 + dex 1 + armor-magic 1 + shield 2",
+   "initiative": "4 = dex 1 + remarkable-athlete 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "139 = fighter-20d10 79 + con×20 60",
+   "hp": "139/139",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 1, weight 201.4/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-dueling","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-unarmed-fighting","superior-critical","survivor"],
+   "traits": ["darkvision","hellish-resistance","devils-tongue"],
+   "feats": ["crossbow-expert","crusher","defensive-duelist","dual-wielder"],
+   "profs": ["all-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-insight","skill-perception","skill-religion"],
+   "languages": ["common","giant","gnomish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "devils-tongue:charm-person": "1/1 long",
+    "devils-tongue:enthrall": "1/1 long"
+   },
+   "attacks": {
+    "morningstar": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d8+7 piercing = 1d8 morningstar, +5 str, +2 style-dueling",
+     "crit": "18: 2d8+7",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-4",
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "blowgun": {
+     "hit": "7 = dex 1 + prof 6",
+     "damage": "2 piercing = 1 blowgun, +1 dex",
+     "crit": "18: 2",
+     "at": "range 25/100, dex, blowgun-needle 20",
+     "payment": "attack-1-of-4",
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "unarmed": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d6+5 bludgeoning = 1d6 fighter-fighting-style-unarmed-fighting, +5 str",
+     "crit": "18: 2d6+5",
+     "at": "reach 5, str"
+    }
+   },
+   "acts": {
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 5ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-unarmed-fighting#0": "passive; stats 1d6+5, 1d4; says 1d6 8 6 1d4",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +8hp; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:devils-tongue#0": "passive; says 3 2 5",
+    "feat:crossbow-expert#0": "passive; says 5ft",
+    "feat:crossbow-expert#1": "bonus",
+    "feat:crusher#0": "none; 1/turn; hit; says 5ft; when hit",
+    "feat:crusher#1": "passive",
+    "feat:defensive-duelist#0": "reaction; stats +6",
+    "feat:dual-wielder#0": "passive; stats +1; says +1"
+   },
+   "magic": {
+    "casting": {
+     "owner:devils-tongue": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:devils-tongue": {
+      "vicious-mockery": "0 always; save wis none; 4d4 psychic",
+      "charm-person (own use)": "1 always; uses devils-tongue:charm-person; save wis none",
+      "enthrall (own use)": "2 always; uses devils-tongue:enthrall; save wis none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "139/139+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 16,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["morningstar base morningstar","morningstar ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, devils-tongue:charm-person +1, devils-tongue:enthrall +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/139 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": { "indomitable": "0/3", "devils-tongue:charm-person": "0/1", "devils-tongue:enthrall": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "139/139", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/morningstar/payment": "surge-attack-1-of-4", "attacks/blowgun/payment": "surge-attack-1-of-4" },
+   "cast highest": {
+    "effects": ["enthrall slot 2 other 60s"],
+    "limits/attacks": "0 left",
+    "resources/devils-tongue:enthrall": "0/1 long",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:devils-tongue:vicious-mockery","owner:devils-tongue:charm-person (own use)"],
+    "magic/blocked/empty": ["owner:devils-tongue:enthrall (own use)"],
+    "attacks/morningstar/payment": null,
+    "attacks/morningstar/riders": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/morningstar/payment": "attack-2-of-4",
+    "attacks/blowgun/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/devils-tongue:charm-person": "0/1 long",
+    "resources/devils-tongue:enthrall": "0/1 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0"],
+    "magic/blocked/empty": ["owner:devils-tongue:charm-person (own use)","owner:devils-tongue:enthrall (own use)"]
+   },
+   "wounded, next turn": { "hp": "63/139", "table/hp": "63/139+0" }
+  },
+  "ui": {
+   "rested": { "feat:crossbow-expert#1": ["turn.bonus"], "feat:defensive-duelist#0": ["row +6","turn.reaction"] }
+  }
+ },
+ "20 #11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-champion-20-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-autumn",
+   "backgroundId": "waterdhavian-noble",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"champion","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "elven-accuracy" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "fey-touched" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "fighting-initiate" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "grappler" }
+   },
+   "skills": ["survival","athletics"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-thrown-weapon-fighting"],
+    "additional-fighting-style": ["fighter-fighting-style-archery"],
+    "waterdhavian-noble#0": ["lute"],
+    "waterdhavian-noble#1": ["common"],
+    "feat:elven-accuracy#0": ["wis"],
+    "feat:fey-touched#0": ["cha"]
+   },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-1","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"ring-mail","baseId":"ring-mail","equipped":true},{"uid":"trident-of-fish-command","magicId":"trident-of-fish-command","equipped":true,"attuned":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true}],
+   "hp": { "current": 159, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+8 · 27 = base 15 + asi-6 2 + asi-12 2 + asi-16 1 + belt-of-giant-strength-cloud 7",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+4 · 19 = base 14 + asi-16 1 + amulet-of-health 4",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + feat:elven-accuracy 1",
+    "cha": "+0 · 10 = base 8 + eladrin-autumn 1 + feat:fey-touched 1"
+   },
+   "saves": { "str": "prof · 14 = str 8 + prof 6", "con": "prof · 10 = con 4 + prof 6" },
+   "checks": { "str": "11 = str 8 + remarkable-athlete 3", "dex": "5 = dex 2 + remarkable-athlete 3", "con": "7 = con 4 + remarkable-athlete 3" },
+   "skills": {
+    "acrobatics": "half · 5 = dex 2 + remarkable-athlete 3",
+    "athletics": "prof · 14 = str 8 + prof 6",
+    "history": "prof · 7 = int 1 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "persuasion": "prof · 6 = cha 0 + prof 6",
+    "sleight-of-hand": "half · 5 = dex 2 + remarkable-athlete 3",
+    "stealth": "half · 5 = dex 2 + remarkable-athlete 3",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 16, insight 10, investigation 11",
+   "ac": "14 = ring-mail 14",
+   "initiative": "5 = dex 2 + remarkable-athlete 3",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "159 = fighter-20d10 79 + con×20 80",
+   "hp": "159/159",
+   "hitDice": "20d10",
+   "fight": "attacks 4, crit 18",
+   "gear": "attuned 3, weight 81.5/405",
+   "features": ["fighter-fighting-style","fighter-fighting-style-thrown-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","improved-critical","remarkable-athlete","additional-fighting-style","fighter-fighting-style-archery","superior-critical","survivor","fighter-martial-versatility"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-autumn"],
+   "feats": ["elven-accuracy","fey-touched","fighting-initiate","grappler"],
+   "profs": ["all-armor","lute","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-history","skill-perception","skill-persuasion","skill-survival"],
+   "languages": ["common","elvish"],
+   "warnings": ["choose:feat:fey-touched:1","noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "feat:fey-touched:misty-step": "1/1 long",
+    "fey-step": "1/1 short"
+   },
+   "attacks": {
+    "pike": {
+     "hit": "15 = str 8 + prof 6 + weapon-magic 1",
+     "damage": "1d10+9 piercing = 1d10 pike, +8 str, +1 weapon-magic",
+     "crit": "18: 2d10+9",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-heavy": {
+     "hit": "11 = dex 2 + prof 6 + style-archery 2 + ammunition-1 1",
+     "damage": "1d10+3 piercing = 1d10 crossbow-heavy, +2 dex, +1 ammunition-1",
+     "crit": "18: 2d10+3",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-4"
+    },
+    "trident-of-fish-command": {
+     "hit": "14 = str 8 + prof 6",
+     "damage": "1d6+8 piercing = 1d6 trident, +8 str",
+     "crit": "18: 2d6+8",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "unarmed": { "hit": "14 = str 8 + prof 6", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "18: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-thrown-weapon-fighting#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "improved-critical#0": "passive; stats 19 20; says 19 20",
+    "remarkable-athlete#0": "passive; stats +3; says 8ft",
+    "additional-fighting-style#0": "passive",
+    "fighter-fighting-style-archery#0": "passive; stats +2; says +2",
+    "superior-critical#0": "passive; stats 18 20; says 18 20",
+    "survivor#0": "passive; stats +9hp; says 0",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 14; says 30ft 3",
+    "trait:eladrin-autumn#0": "none; wis 14; range 10ft; for 1min; stats 14; says 10ft; when free",
+    "feat:elven-accuracy#0": "passive; says +1 20",
+    "feat:fey-touched#0": "passive; says +1 20 1",
+    "feat:fighting-initiate#0": "passive",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action"
+   },
+   "magic": {
+    "casting": {
+     "owner:feat:fey-touched": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:feat:fey-touched": { "misty-step (own use)": "2 always; uses feat:fey-touched:misty-step" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "159/159+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 16,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","trident-of-fish-command marks [\"hurled\"]","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, feat:fey-touched:misty-step +1, fey-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/159 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 14",
+    "left": { "indomitable": "0/3", "feat:fey-touched:misty-step": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "159/159", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/pike/payment": "surge-attack-1-of-4", "attacks/crossbow-heavy/payment": "surge-attack-1-of-4" },
+   "cast highest": {
+    "resources/feat:fey-touched:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["second-wind#0","trait:fey-step#0"],
+    "magic/blocked/empty": ["owner:feat:fey-touched:misty-step (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/pike/payment": "attack-2-of-4",
+    "attacks/crossbow-heavy/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/feat:fey-touched:misty-step": "0/1 long",
+    "resources/fey-step": "0/1 short",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","trait:fey-step#0"],
+    "magic/blocked/empty": ["owner:feat:fey-touched:misty-step (own use)"]
+   },
+   "wounded, next turn": { "hp": "72/159", "table/hp": "72/159+0" }
+  },
+  "ui": {
+   "rested": {
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "feat:grappler#1": ["turn.action"],
+    "trait:eladrin-autumn#0": ["row 14 10ft 1min","card 14 10ft 1min 62 3"]
+   }
+  }
+ }
+}

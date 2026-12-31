@@ -1,24 +1,27 @@
-import { SystemSymbol, symbolText } from "../library/SystemSymbol";
-import { SystemMessage } from "../library/Notice";
-import { Disclosure, DisclosureSummary } from "../library/Disclosure";
-import { CheckboxField, FieldGroup, NumericField, SelectField, TextAreaField, TextField } from "../library/Fields";
-import { Button, IconButton, Segmented } from "../library/Button";
+import { damagePreview } from "../../rules/weaponDamage";
+import { SystemSymbol, symbolText } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { CheckboxField, FieldGroup, NumericField, SelectField, TextAreaField, TextField } from "@garizs/dnd-ui/Fields";
+import { Button, IconButton, Segmented } from "@garizs/dnd-ui/Button";
 import { useId, useRef, useState } from "react";
+import { sheetBook } from "../../rules/sheetBook";
 import { catalogFor } from "../../data/personal";
 import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, itemBase } from "../../rules/derive";
-import { itemArt } from "../Art";
-import { ConfirmButtons, EffectsPreview, MechanicRow } from "../library/Mechanics";
+import { itemArt } from "@garizs/dnd-ui/drawings";
+import { ConfirmButtons, EffectsPreview, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import { parseDice } from "../../rules/dice";
 import { replacing, unitWeight } from "../../rules/itemGear";
 import { itemEquipment } from "../../rules/itemEquipment";
-import { EquipmentMark } from "../library/ItemControls";
-import { DamagePreview } from "../library/DamagePreview";
+import { EquipmentMark } from "@garizs/dnd-ui/ItemControls";
+import { DamagePreview } from "@garizs/dnd-ui/DamagePreview";
 import { holder, linked } from "../../rules/profiles/artificer";
 import { isolateCopy } from "../../rules/attune";
 import { equipGear, manualEffect, previewGear, weaponBonus } from "./ItemVisual";
 import { itemFormula, itemStats, MAX_EXTRA_DAMAGE, validItemDice } from "../../rules/itemStats";
 import { useStore } from "../../state/store";
+import { useEdit } from "../useEdit";
 import "./ItemEditor.css";
 
 type Props = { c: Character; item?: InvItem; preset?: InvItem; onClose: () => void; onCancel?: () => void; onSaved?: (uid: string) => void };
@@ -31,13 +34,14 @@ const diceHint = "1–20 кубов, к2–к100.";
 export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onClose, onSaved }: Props) {
   const item = existing ?? preset;
   const catalog = catalogFor(c);
-  const update = useStore(s => s.update);
+  const { pending, edit } = useEdit(c.id);
   const stats = item?.stats;
+  const [component,setComponent] = useState(stats?.component ?? "");
+  const [gold,setGold] = useState(String(stats?.gold ?? 0));
   const original = item && itemBase(item, catalog, true);
   const magic = item?.magicId ? catalog.magicItems[item.magicId] : undefined;
   const enchantment = item ? weaponBonus(item) : 0;
   const [draftUid] = useState(() => item?.uid ?? newId());
-  const saving = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const [name, setName] = useState(stats?.name ?? item?.custom?.name);
   const [template, setTemplate] = useState(original?.id ?? "");
@@ -132,6 +136,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
       name: !own && title !== (originalName || base?.name) ? title : undefined,
       weight: own ? undefined : optional(mass, originalWeight ?? 0),
       ...modifiers,
+      ...(own && component && { component, gold:Number(numberText(gold)) }),
       ac: armor ? optional(Number(numberText(ac)), armor.base) : undefined,
       ...(weapon && {
         dice: itemFormula(dice) !== (weapon.dice ?? "1") ? dice : undefined,
@@ -160,7 +165,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
   const attack = weapon && weapon.dice && next && previewGear(c, next, true).attacks.find(a => a.uid === draftUid);
   const previous = armor && equipped && next && replacing(c, next);
   function save() {
-    if (saving.current) return;
+    if (pending) return;
     if (!title) return fail("Введите название предмета.", "[name=title]");
     if (!/^\d+(?:\.\d+)?$/.test(numberText(weight)) || Number(numberText(weight)) > 1_000_000)
       return fail("Проверьте вес. Допустимо число от 0 до 1 000 000.", "[name=weight]");
@@ -178,14 +183,14 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     if (Object.values(scores).some(n => n.trim() && (!/^\+?\d+$/.test(n.trim()) || Number(n) > 29)))
       return fail("К характеристике можно добавить от 0 до 29. Итоговое значение ограничено 30.", "details input");
     if (!next) return setError("Проверьте название и свойства предмета.");
-    if (useStore.getState().storageError || useStore.getState().storageReadBlocked) return setError("Не удалось сохранить предмет на устройстве. Введённые данные оставлены в форме.");
-    saving.current = true;
-    let saved = false;
-    update(c.id, hero => {
+    const store = useStore.getState();
+    // At the table the hero lies on the server: the storage of the phone takes no part in the edit.
+    if (store.seated?.id !== c.id && (store.storageError || store.storageReadBlocked)) return setError("Не удалось сохранить предмет на устройстве. Введённые данные оставлены в форме.");
+    edit(hero => {
       if (!existing) hero.inventory.push(next);
       else {
         const live = hero.inventory.find(i => i.uid === existing.uid);
-        if (!live) return;
+        if (!live) return false;
         if (split) isolateCopy(hero, live);
         if (next.stats) live.stats = next.stats;
         else delete live.stats;
@@ -194,14 +199,12 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
       // Editing a label must not pick up a dropped item or touch an old mark.
       if (!existing || next.equipped !== existing.equipped)
         equipGear(hero, next.uid, next.equipped);
-      saved = true;
+      return true;
+    }, undefined, saved => {
+      if (!saved) return setError("Предмет исчез из инвентаря. Замена не создана.");
+      onSaved?.(next.uid);
+      onClose();
     });
-    if (!saved) {
-      saving.current = false;
-      return setError("Предмет исчез из инвентаря. Замена не создана.");
-    }
-    onSaved?.(next.uid);
-    onClose();
   }
 
   const options = catalog.equipmentList.filter(e => type === "weapon" ? e.weapon : e.armor)
@@ -220,7 +223,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     </>}
     {base && <MechanicRow kind={weapon ? "weapon" : "item"} size={42} title={title ?? base.name}
       art={item ? itemArt(item) : `item:${base.id}`} detail={{kind:"source",text:`Основа · ${base.name}`}} />}
-    <label>Название<TextField name="title" value={name ?? originalName} maxLength={128} placeholder={base?.name ?? "Медальон бабушки"} onValueChange={setName} /></label>
+    <label>Название<TextField name="title" value={name ?? originalName} maxLength={128} placeholder={base?.name ?? "Медальон бабушки"} onValueChange={value => { setName(value); if (rowError == null) setError(""); }} /></label>
     {existing && existing.qty > 1 && <label className="row"><CheckboxField checked={split} onCheckedChange={setSplit} />Выделить один из {existing.qty} экземпляров</label>}
     {canEquip && <EquipmentMark action={action} equipped={equipped} onToggle={setEquipped}/>}
     {previous && <p className="faint">После сохранения снимется «{inventoryName(previous, catalog)}».</p>}
@@ -254,7 +257,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
       {extra.length < MAX_EXTRA_DAMAGE && <Button type="button"
         onClick={() => changeExtra([...extra, { dice: "", type: "" }])}>{symbolText("system:increase")} Дополнительный урон</Button>}
       {!!extra.length && <div className="faint">При попадании все кубы бросаются вместе. Крит удваивает только кубы.</div>}
-      {attack && <DamagePreview attack={attack} small />}
+      {attack && <DamagePreview {...damagePreview(attack)} small />}
       <label className="row"><CheckboxField checked={magical} onCheckedChange={setMagical} />Магическое оружие</label>
       <Segmented className="item-enchant" label="Зачарование" layout="separate"
         value={magical && hit === damage ? hit : ""}
@@ -277,6 +280,19 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     {armor && <label>{armor.cat === "shield" ? "КД от щита" : "Базовый КД доспеха"}
       <NumericField inputMode="numeric" value={ac} onValueChange={setAc} />
     </label>}
+    {(item?.custom || (!item && !base)) && <Disclosure open={!!stats?.component}>
+      <DisclosureSummary>Материальный компонент</DisclosureSummary>
+      <label>Заклинание<SelectField value={component} onValueChange={setComponent}>
+        <option value="">Нет</option>
+        {catalog.spellList.map(s=>{
+          const key = "spell:" + s.id;
+          const m = sheetBook().of("spell",key)?.material;
+          if (!m || s.level>6 || m.what && [m.what].flat().some(w=>w.kind==="blow")) return null;
+          return <option key={key} value={key}>{s.name}{m.gold ? " · "+m.gold+" зм" : ""}</option>;
+        })}
+      </SelectField></label>
+      {component && <label>Цена, зм<NumericField inputMode="decimal" value={gold} onValueChange={setGold}/></label>}
+    </Disclosure>}
     <Disclosure open={!!stats?.abilityBonuses}>
       <DisclosureSummary>Бонусы к характеристикам</DisclosureSummary>
       <div className="grid3">
@@ -296,7 +312,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     <div className="item-save">
       {error && rowError == null && <SystemMessage className="bad-box" role="alert">{error}</SystemMessage>}
       <div className="row">
-        <ConfirmButtons className="grow" type="submit" onCancel={onCancel}>
+        <ConfirmButtons className="grow" type="submit" disabled={pending} onCancel={onCancel}>
           {existing ? "Сохранить" : "Добавить"}
         </ConfirmButtons>
       </div>

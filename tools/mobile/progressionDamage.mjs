@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import sharp from "sharp";
 import { expectNoGarbage, seedCharacter, watchErrors } from "../../e2e/helpers.ts";
-import { packedName } from "../../src/data/art-url.ts";
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { writeLedger } from "./multiclassLedger.mjs";
 
 const baseURL = process.env.MOBILE_URL || "http://127.0.0.1:5374";
@@ -20,7 +20,7 @@ const dir = resolve(root, "DMG-05");
 const script = "tools/mobile/progressionDamage.mjs";
 const save = (path, data) => writeFile(path, JSON.stringify(data, null, 2) + "\n");
 const read = name => readFileSync(name, "utf8");
-const lock = JSON.parse(read("src/data/bg3-lock.json"));
+const lock = JSON.parse(read("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json"));
 const contract = read("docs/mobile/damage.md").replaceAll("\r", "");
 const types = new Map([...contract.matchAll(/^\| \x60(\w+)\x60 \| ([^|]+) \| \[([^\]]+)\].*?\x60(#[\da-f]+)\x60 \/ \x60(#[\da-f]+)\x60 \| \[(D6_\w+\.png)\]/gm)]
   .map(([, id, name, icon, dark, light, die]) => [id, { id, name, icon, dark, light, die }]));

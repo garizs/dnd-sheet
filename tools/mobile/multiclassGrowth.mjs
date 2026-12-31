@@ -40,7 +40,7 @@ export const growth = {
   async "MX-18"(ui) {
     const { dialog, tap, button, capture, saved, tab, steps, close } = ui;
     const start = await saved();
-    await expect(button(/Вдохновение барда .*к6.*Продолжительный отдых/)).toBeVisible();
+    await expect(button(/Вдохновение барда .*к6.*Долгий отдых/)).toBeVisible();
     await expect(button(/Ячейки I 4\/4 Ячейки II 3\/3.*Договор I 1\/1/)).toBeVisible();
     await growthMenu(ui);
     await expect(button("Вдохновение барда · к6 → к8", dialog)).toBeVisible();

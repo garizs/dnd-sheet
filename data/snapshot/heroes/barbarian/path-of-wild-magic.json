@@ -1,0 +1,1108 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-path-of-wild-magic-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "fire-genasi",
+   "backgroundId": "charlatan",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":5,"subclassId":"path-of-wild-magic","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "polearm-master" }
+   },
+   "skills": ["intimidation","nature"],
+   "choices": { "optional:barbarian": ["primal-knowledge"], "primal-knowledge#0": ["perception"] },
+   "inventory": [{"uid":"battleaxe","baseId":"battleaxe","magicId":"berserker-axe","equipped":true,"attuned":true,"twoHanded":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-2","equipped":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true}],
+   "hp": { "current": 55, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + genasi 2",
+    "int": "-1 · 9 = base 8 + fire-genasi 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 6 = con 3 + prof 3" },
+   "skills": {
+    "deception": "prof · 3 = cha 0 + prof 3",
+    "intimidation": "prof · 3 = cha 0 + prof 3",
+    "nature": "prof · 2 = int -1 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "sleight-of-hand": "prof · 4 = dex 1 + prof 3"
+   },
+   "passive": "perception 14, insight 11, investigation 9",
+   "ac": "14 = armor-2 11 + dex 1 + armor-magic 2",
+   "initiative": "1 = dex 1",
+   "speed": "40 = genasi 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "55 = barbarian-5d12 40 + con×5 15",
+   "hp": "55/55",
+   "hitDice": "5d12",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 39.5/225",
+   "dcs": { "wild-surge": 14 },
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","path-of-wild-magic-magic-awareness","path-of-wild-magic-wild-surge","primal-knowledge"],
+   "traits": ["darkvision","fire-resistance-genasi","reach-to-the-blaze"],
+   "feats": ["polearm-master"],
+   "profs": ["disguise-kit","forgery-kit","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-deception","skill-intimidation","skill-nature","skill-perception","skill-sleight-of-hand"],
+   "languages": ["common","primordial"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"battleaxe\",\"javelin-of-lightning\",\"mace-of-disruption\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "3/3 long", "reach-to-the-blaze:burning-hands": "1/1 long", "path-of-wild-magic-magic-awareness": "3/3 long" },
+   "attacks": {
+    "battleaxe": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d10+3 slashing = 1d10 battleaxe, +2 str, +1 weapon-magic",
+     "crit": "20: 2d10+3",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-heavy": {
+     "hit": "4 = dex 1 + prof 3",
+     "damage": "1d10+1 piercing = 1d10 crossbow-heavy, +1 dex",
+     "crit": "20: 2d10+1",
+     "at": "range 100/400, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-2"
+    },
+    "javelin-of-lightning": {
+     "hit": "5 = str 2 + prof 3",
+     "damage": "1d6+2 piercing = 1d6 javelin, +2 str",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, range 30/120, str, magical"
+    },
+    "mace-of-disruption": {
+     "hit": "5 = str 2 + prof 3",
+     "damage": "1d6+2 bludgeoning = 1d6 mace, +2 str",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "path-of-wild-magic-magic-awareness#0": "action; path-of-wild-magic-magic-awareness 1; range 60ft; for special; says 60ft",
+    "path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 14, 1d8; says 8 +1; when free; shows other 1d8",
+    "primal-knowledge#0": "passive; says 1 10",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fire-resistance-genasi#0": "passive",
+    "trait:reach-to-the-blaze#0": "passive; says 3 1",
+    "feat:polearm-master#0": "bonus; +1 attacks; stats 1d4; says 4",
+    "feat:polearm-master#1": "reaction"
+   },
+   "magic": {
+    "casting": {
+     "owner:reach-to-the-blaze": { "ability": "con", "dc": "14 = base 8 + prof 3 + con 3", "attack": "6 = prof 3 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:reach-to-the-blaze": {
+      "produce-flame": "0 always; attack; later 2d8 fire",
+      "burning-hands (own use)": "1 always; uses reach-to-the-blaze:burning-hands; save dex half; 3d6 fire"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "55/55+0",
+    "ac": 14,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 14,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"battleaxe\",\"javelin-of-lightning\",\"mace-of-disruption\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:reach-to-the-blaze:produce-flame ability con"]
+   }
+  },
+  "rests": {
+   "spent": "rage +3, reach-to-the-blaze:burning-hands +1, path-of-wild-magic-magic-awareness +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/55 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d12",
+    "hitDie": "d12 = 12 heals 15",
+    "left": { "rage": "0/3", "reach-to-the-blaze:burning-hands": "0/1", "path-of-wild-magic-magic-awareness": "0/3" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "55/55", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","fire","piercing","slashing"],
+    "fight": "attacks 2, rage +2",
+    "attacks/battleaxe/damage": "1d10+5 slashing = 1d10 battleaxe, +2 str, +1 weapon-magic, +2 rage",
+    "attacks/battleaxe/crit": "20: 2d10+5",
+    "attacks/javelin-of-lightning/damage": "1d6+4 piercing = 1d6 javelin, +2 str, +2 rage",
+    "attacks/javelin-of-lightning/crit": "20: 2d6+4",
+    "attacks/javelin-of-lightning/thrown": "1d6+2 piercing",
+    "attacks/mace-of-disruption/damage": "1d6+4 bludgeoning = 1d6 mace, +2 str, +2 rage",
+    "attacks/mace-of-disruption/crit": "20: 2d6+4",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +2 str, +2 rage",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["battleaxe damage 1d10+3","battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","javelin-of-lightning damage 1d6+2","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption damage 1d6+2","mace-of-disruption base mace","mace-of-disruption ability str","unarmed damage 3","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "guard/resist": ["fire"],
+    "fight": "attacks 2",
+    "limits/attacks": "0 left",
+    "attacks/battleaxe/damage": "1d10+3 slashing = 1d10 battleaxe, +2 str, +1 weapon-magic",
+    "attacks/battleaxe/crit": "20: 2d10+3",
+    "attacks/battleaxe/blocked": "not-my-turn",
+    "attacks/crossbow-heavy/blocked": "not-my-turn",
+    "attacks/javelin-of-lightning/damage": "1d6+2 piercing = 1d6 javelin, +2 str",
+    "attacks/javelin-of-lightning/crit": "20: 2d6+2",
+    "attacks/mace-of-disruption/damage": "1d6+2 bludgeoning = 1d6 mace, +2 str",
+    "attacks/mace-of-disruption/crit": "20: 2d6+2",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/not-my-turn": ["every action","rage#0","feat:polearm-master#0"],
+    "magic/blocked/not-my-turn": ["owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)"],
+    "table/attacks": ["battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","unarmed ability str"],
+    "attacks/battleaxe/payment": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/javelin-of-lightning/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "guard/resist": ["fire"],
+    "fight": "attacks 2",
+    "gear": "attuned 2, weight 104.5/225",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"battleaxe\",\"javelin-of-lightning\",\"mace-of-disruption\",\"unarmed\"],\"bear\":false}",
+    "attacks/battleaxe/damage": "1d10+3 slashing = 1d10 battleaxe, +2 str, +1 weapon-magic",
+    "attacks/battleaxe/crit": "20: 2d10+3",
+    "attacks/javelin-of-lightning/damage": "1d6+2 piercing = 1d6 javelin, +2 str",
+    "attacks/javelin-of-lightning/crit": "20: 2d6+2",
+    "attacks/mace-of-disruption/damage": "1d6+2 bludgeoning = 1d6 mace, +2 str",
+    "attacks/mace-of-disruption/crit": "20: 2d6+2",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"battleaxe\",\"javelin-of-lightning\",\"mace-of-disruption\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","unarmed ability str"],
+    "table/spells": ["owner:reach-to-the-blaze:produce-flame absent","owner:reach-to-the-blaze:burning-hands absent"],
+    "attacks/javelin-of-lightning/thrown": null,
+    "rolls/advantage": null
+   },
+   "rage reckless": { "attacks/battleaxe/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = genasi 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/55",
+    "guard/resist": ["fire"],
+    "fight": "attacks 2",
+    "conditions": ["prone"],
+    "attacks/battleaxe/damage": "1d10+3 slashing = 1d10 battleaxe, +2 str, +1 weapon-magic",
+    "attacks/battleaxe/crit": "20: 2d10+3",
+    "attacks/javelin-of-lightning/damage": "1d6+2 piercing = 1d6 javelin, +2 str",
+    "attacks/javelin-of-lightning/crit": "20: 2d6+2",
+    "attacks/mace-of-disruption/damage": "1d6+2 bludgeoning = 1d6 mace, +2 str",
+    "attacks/mace-of-disruption/crit": "20: 2d6+2",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/55+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["battleaxe marks [\"enhanced\"]","battleaxe base battleaxe","battleaxe ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","mace-of-disruption base mace","mace-of-disruption ability str","unarmed ability str"],
+    "attacks/javelin-of-lightning/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage": null
+   },
+   "rage surge 6": { "ac": "15 = armor-2 11 + dex 1 + armor-magic 2 + wild-surge 1" },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/reach-to-the-blaze:burning-hands": "0/1 long",
+    "attacks/battleaxe/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:reach-to-the-blaze:produce-flame"],
+    "magic/blocked/empty": ["owner:reach-to-the-blaze:burning-hands (own use)"],
+    "attacks/battleaxe/payment": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/battleaxe/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:polearm-master#0": ["row 1d4","turn.bonus, turn.pool.left +1; notice 1"],
+    "battleaxe": ["row 20 +6 1d10+3 5ft 1d10+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +6 21 +2 +3 +1 1 2","1d10+3 slashing","card 8 10 +3 11 1d10+3 1d10 1d10 +2 +1 3"],
+    "feat:polearm-master#1": ["turn.reaction"],
+    "path-of-wild-magic-magic-awareness#0": ["row 60ft 1","used.path-of-wild-magic-magic-awareness +1, turn.action; notice 3/3 2/3"],
+    "feature:path-of-wild-magic-wild-surge": ["row 14","card 14"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 1d8 says +1 10ft; profiles.warrior.surge +6","card 6 8 +1 10ft 1d8 1d8 1d8"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battleaxe": ["row 20 +6 1d10+5 5ft 1d10+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +2 +3 +1 1 2","1d10+5 slashing","card 8 10 +5 13 1d10+5 1d10 1d10 +2 +1 5"],
+    "javelin-of-lightning": ["row 20 +5 1d6+4 5ft 1d6+4","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +2 +3 1 2","1d6+4 piercing","card 5 6 +4 9 1d6+4 1d6 1d6 +2 4"],
+    "mace-of-disruption": ["row 20 +5 1d6+4 5ft 1d6+4","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +2 +3 1 2 2d6","1d6+4 bludgeoning","card 5 6 +4 9 1d6+4 1d6 1d6 +2 4","1d6+4 bludgeoning + 2d6 radiant","card 5 6 +4 19 9 10 1d6+4 2d6 1d6+4 2d6"],
+    "unarmed": ["row 20 +5 5 5ft","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +5 +2 +3 1 2","5 bludgeoning","card 5 +2"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-path-of-wild-magic-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "water-genasi",
+   "backgroundId": "city-watch",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"path-of-wild-magic","hpRolls":[1,6,11,4,9,2,7,12,5,10,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "resilient" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["survival","animal-handling"],
+   "choices": { "city-watch#0": ["orc","primordial"], "feat:resilient#0": ["wis"] },
+   "inventory": [{"uid":"club","baseId":"club","magicId":"weapon-1","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-3","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true},{"uid":"mace-of-terror","magicId":"mace-of-terror","equipped":true,"attuned":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true}],
+   "hp": { "current": 114, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-8 2",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + genasi 2",
+    "int": "-1 · 8",
+    "wis": "+2 · 14 = base 12 + water-genasi 1 + feat:resilient 1",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 7 = str 3 + prof 4", "con": "prof · 7 = con 3 + prof 4", "wis": "prof · 6 = wis 2 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 6 = wis 2 + prof 4",
+    "athletics": "prof · 7 = str 3 + prof 4",
+    "insight": "prof · 6 = wis 2 + prof 4",
+    "survival": "prof · 6 = wis 2 + prof 4"
+   },
+   "passive": "perception 12, insight 16, investigation 9",
+   "ac": "17 = armor-3 11 + dex 1 + armor-magic 3 + shield 2",
+   "initiative": "1 = dex 1",
+   "speed": "40 = genasi 30 + fast-movement 10",
+   "walk": 40,
+   "otherSpeeds": "swim 30",
+   "hpMax": "114 = barbarian-11d12 81 + con×11 33",
+   "hp": "114/114",
+   "hitDice": "11d12",
+   "guard": { "resist": ["acid"] },
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 2, weight 32.5/255",
+   "dcs": { "wild-surge": 15 },
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","path-of-wild-magic-magic-awareness","path-of-wild-magic-wild-surge","path-of-wild-magic-bolstering-magic","path-of-wild-magic-unstable-backlash"],
+   "traits": ["acid-resistance-genasi","amphibious","genasi-swimmer","call-to-the-wave"],
+   "feats": ["resilient"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-insight","skill-survival"],
+   "languages": ["common","orc","primordial"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"club\",\"mace-of-smiting\",\"mace-of-terror\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "rage": "4/4 long",
+    "call-to-the-wave:create-or-destroy-water": "1/1 long",
+    "path-of-wild-magic-magic-awareness": "4/4 long",
+    "path-of-wild-magic-bolstering-magic": "4/4 long"
+   },
+   "attacks": {
+    "club": {
+     "hit": "8 = str 3 + prof 4 + weapon-magic 1",
+     "damage": "1d4+4 bludgeoning = 1d4 club, +3 str, +1 weapon-magic",
+     "crit": "20: 3d4+4",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-light": {
+     "hit": "6 = dex 1 + prof 4 + ammunition-1 1",
+     "damage": "1d8+2 piercing = 1d8 crossbow-light, +1 dex, +1 ammunition-1",
+     "crit": "20: 2d8+2",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "mace-of-smiting": {
+     "hit": "8 = str 3 + prof 4 + weapon-magic 1",
+     "damage": "1d6+4 bludgeoning = 1d6 mace, +3 str, +1 weapon-magic",
+     "crit": "20: 3d6+4",
+     "at": "reach 5, str, magical"
+    },
+    "mace-of-terror": { "hit": "7 = str 3 + prof 4", "damage": "1d6+3 bludgeoning = 1d6 mace, +3 str", "crit": "20: 3d6+3", "at": "reach 5, str, magical" },
+    "oathbow": { "hit": "5 = dex 1 + prof 4", "damage": "1d8+1 piercing = 1d8 longbow, +1 dex", "crit": "20: 2d8+1", "at": "range 150/600, dex, magical" },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "path-of-wild-magic-magic-awareness#0": "action; path-of-wild-magic-magic-awareness 1; range 60ft; for special; says 60ft",
+    "path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 15, 1d8; says 8 +1; when free; shows other 1d8",
+    "path-of-wild-magic-bolstering-magic#0": "action; path-of-wild-magic-bolstering-magic 1; range special; says 10min 3 3",
+    "path-of-wild-magic-unstable-backlash#0": "reaction",
+    "trait:acid-resistance-genasi#0": "passive",
+    "trait:amphibious#0": "passive",
+    "trait:genasi-swimmer#0": "passive; stats 30ft; says 30ft",
+    "trait:call-to-the-wave#0": "passive; says 3 2",
+    "feat:resilient#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-rage": ["path-of-wild-magic-unstable-backlash#0"] },
+   "magic": {
+    "casting": {
+     "owner:call-to-the-wave": { "ability": "con", "dc": "15 = base 8 + prof 4 + con 3", "attack": "7 = prof 4 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:call-to-the-wave": { "shape-water": "0 always", "create-or-destroy-water (own use)": "1 always; uses call-to-the-wave:create-or-destroy-water" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "114/114+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 12,
+    "travel": "walk 40, swim 30",
+    "resistances": ["acid"],
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"club\",\"mace-of-smiting\",\"mace-of-terror\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["club marks [\"enhanced\"]","club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4, call-to-the-wave:create-or-destroy-water +1, path-of-wild-magic-magic-awareness +4, path-of-wild-magic-bolstering-magic +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/114 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 15",
+    "left": {
+     "rage": "0/4",
+     "call-to-the-wave:create-or-destroy-water": "0/1",
+     "path-of-wild-magic-magic-awareness": "0/4",
+     "path-of-wild-magic-bolstering-magic": "0/4"
+    },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "114/114", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["acid","bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "attacks/club/damage": "1d4+7 bludgeoning = 1d4 club, +3 str, +1 weapon-magic, +3 rage",
+    "attacks/club/crit": "20: 3d4+7",
+    "attacks/mace-of-smiting/damage": "1d6+7 bludgeoning = 1d6 mace, +3 str, +1 weapon-magic, +3 rage",
+    "attacks/mace-of-smiting/crit": "20: 3d6+7",
+    "attacks/mace-of-terror/damage": "1d6+6 bludgeoning = 1d6 mace, +3 str, +3 rage",
+    "attacks/mace-of-terror/crit": "20: 3d6+6",
+    "attacks/unarmed/damage": "7 bludgeoning = 1 unarmed, +3 str, +3 rage",
+    "attacks/unarmed/crit": "20: 7",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:call-to-the-wave:shape-water","owner:call-to-the-wave:create-or-destroy-water (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["club damage 1d4+4","club marks [\"enhanced\"]","club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","mace-of-smiting damage 1d6+4","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","mace-of-terror damage 1d6+3","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed damage 4","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "guard/resist": ["acid"],
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/club/damage": "1d4+4 bludgeoning = 1d4 club, +3 str, +1 weapon-magic",
+    "attacks/club/crit": "20: 3d4+4",
+    "attacks/club/blocked": "not-my-turn",
+    "attacks/crossbow-light/blocked": "not-my-turn",
+    "attacks/mace-of-smiting/damage": "1d6+4 bludgeoning = 1d6 mace, +3 str, +1 weapon-magic",
+    "attacks/mace-of-smiting/crit": "20: 3d6+4",
+    "attacks/mace-of-terror/damage": "1d6+3 bludgeoning = 1d6 mace, +3 str",
+    "attacks/mace-of-terror/crit": "20: 3d6+3",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "blocked/needs-rage": ["path-of-wild-magic-unstable-backlash#0"],
+    "magic/blocked/not-my-turn": ["owner:call-to-the-wave:shape-water","owner:call-to-the-wave:create-or-destroy-water (own use)"],
+    "table/attacks": ["club marks [\"enhanced\"]","club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "attacks/club/payment": null,
+    "attacks/crossbow-light/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "guard/resist": ["acid"],
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 2, weight 97.5/255",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"club\",\"mace-of-smiting\",\"mace-of-terror\",\"unarmed\"],\"bear\":false}",
+    "attacks/club/damage": "1d4+4 bludgeoning = 1d4 club, +3 str, +1 weapon-magic",
+    "attacks/club/crit": "20: 3d4+4",
+    "attacks/mace-of-smiting/damage": "1d6+4 bludgeoning = 1d6 mace, +3 str, +1 weapon-magic",
+    "attacks/mace-of-smiting/crit": "20: 3d6+4",
+    "attacks/mace-of-terror/damage": "1d6+3 bludgeoning = 1d6 mace, +3 str",
+    "attacks/mace-of-terror/crit": "20: 3d6+3",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 20,
+    "table/speed": 30,
+    "table/travel": "walk 30, swim 30",
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"club\",\"mace-of-smiting\",\"mace-of-terror\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["club marks [\"enhanced\"]","club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "table/spells": ["owner:call-to-the-wave:shape-water absent","owner:call-to-the-wave:create-or-destroy-water absent"],
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/padded-armor": null
+   },
+   "rage reckless": { "attacks/club/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = genasi 30 + fast-movement 10 + zero-hp -40",
+    "otherSpeeds": "swim 0",
+    "hp": "0/114",
+    "guard/resist": ["acid"],
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/club/damage": "1d4+4 bludgeoning = 1d4 club, +3 str, +1 weapon-magic",
+    "attacks/club/crit": "20: 3d4+4",
+    "attacks/mace-of-smiting/damage": "1d6+4 bludgeoning = 1d6 mace, +3 str, +1 weapon-magic",
+    "attacks/mace-of-smiting/crit": "20: 3d6+4",
+    "attacks/mace-of-terror/damage": "1d6+3 bludgeoning = 1d6 mace, +3 str",
+    "attacks/mace-of-terror/crit": "20: 3d6+3",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","path-of-wild-magic-wild-surge#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["path-of-wild-magic-unstable-backlash#0"],
+    "magic/blocked/zero-hp": ["owner:call-to-the-wave:shape-water","owner:call-to-the-wave:create-or-destroy-water (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/114+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["club marks [\"enhanced\"]","club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage surge 6": { "ac": "18 = armor-3 11 + dex 1 + armor-magic 3 + shield 2 + wild-surge 1" },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/call-to-the-wave:create-or-destroy-water": "0/1 long",
+    "attacks/club/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:call-to-the-wave:shape-water"],
+    "magic/blocked/empty": ["owner:call-to-the-wave:create-or-destroy-water (own use)"],
+    "attacks/club/payment": null,
+    "attacks/crossbow-light/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/club/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:call-to-the-wave:shape-water","owner:call-to-the-wave:create-or-destroy-water (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "club": ["row +1 20 +8 1d4+4 5ft 1d4+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:club +1, profiles.warrior.first, profiles.warrior.attacked","card +1 15 20 +8 23 +3 +4 1 2","1d4+4 bludgeoning","card +1 3 4 +4 7 1d4+4 1d4 1d4 +3"],
+    "path-of-wild-magic-unstable-backlash#0": ["card 10 25"],
+    "path-of-wild-magic-magic-awareness#0": ["row 60ft 1","used.path-of-wild-magic-magic-awareness +1, turn.action; notice 4/4 3/4"],
+    "path-of-wild-magic-bolstering-magic#0": ["row 1","card 1 1d3 10min","card 1 1d3 3","used.path-of-wild-magic-bolstering-magic +1, turn.action, features.path-of-wild-magic-bolstering-magic.id path-of-wild-magic-bolstering-magic, features.path-of-wild-magic-bolstering-magic.remaining +600; notice 4/4 3/4","used.path-of-wild-magic-bolstering-magic +1, turn.action, features.path-of-wild-magic-bolstering-magic#A.id path-of-wild-magic-bolstering-magic#A, features.path-of-wild-magic-bolstering-magic#A.remaining +600; notice 4/4 3/4","other 1d3; used.path-of-wild-magic-bolstering-magic +1, turn.action, profiles.warrior.restoredOthers:A","card 3 1d3 1d3 1d3"],
+    "feature:path-of-wild-magic-wild-surge": ["row 15","card 15"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 1d8 says +1 10ft; profiles.warrior.surge +6","card 6 8 +1 10ft 1d8 1d8 1d8"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "club": ["row +1 20 +8 1d4+7 5ft 1d4+7","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:club +1","card +1 15 20 +8 23 +3 +4 1 2","1d4+7 bludgeoning","card +1 3 4 +7 10 1d4+7 1d4 1d4 +3 7"],
+    "mace-of-smiting": ["row 20 +8 1d6+7 5ft 1d6+7","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +4 +1 1 2","1d6+7 bludgeoning","card 5 6 +7 12 1d6+7 1d6 1d6 +3 +1 7"],
+    "mace-of-terror": ["row 20 +7 1d6+6 5ft 1d6+6","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +3 +4 1 2","1d6+6 bludgeoning","card 5 6 +6 11 1d6+6 1d6 1d6 +3"],
+    "unarmed": ["row 20 +7 7 5ft","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +7 22 +3 +4 1 2","7 bludgeoning","card 7 +3"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-path-of-wild-magic-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"path-of-wild-magic","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "savage-attacker" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "sentinel" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "shadow-touched" }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "primal-knowledge#0": ["nature"],
+    "primal-knowledge-improvement#0": ["perception"],
+    "clan-crafter#0": ["smiths-tools"],
+    "clan-crafter#1": ["sylvan"],
+    "feat:shadow-touched#0": ["cha"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-2","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"ring-of-protection","magicId":"ring-of-protection","equipped":true,"attuned":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true}],
+   "hp": { "current": 245, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-8 1 + primal-champion 4",
+    "dex": "+2 · 14 = base 13 + asi-16 1",
+    "con": "+5 · 20 = base 14 + asi-8 1 + asi-16 1 + primal-champion 4",
+    "int": "-1 · 9 = base 8 + gith 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + feat:shadow-touched 1"
+   },
+   "saves": {
+    "str": "prof · 13 = str 5 + prof 6 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "dex": "4 = dex 2 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "con": "prof · 13 = con 5 + prof 6 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "int": "1 = int -1 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "wis": "3 = wis 1 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "cha": "2 = cha 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "2 = base 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "6 = str 5 + stone-of-good-luck-luckstone 1",
+    "dex": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "con": "6 = con 5 + stone-of-good-luck-luckstone 1",
+    "int": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "wis": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "cha": "1 = cha 0 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "arcana": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "athletics": "prof · 12 = str 5 + prof 6 + stone-of-good-luck-luckstone 1",
+    "deception": "1 = cha 0 + stone-of-good-luck-luckstone 1",
+    "history": "prof · 6 = int -1 + prof 6 + stone-of-good-luck-luckstone 1",
+    "insight": "prof · 8 = wis 1 + prof 6 + stone-of-good-luck-luckstone 1",
+    "intimidation": "prof · 7 = cha 0 + prof 6 + stone-of-good-luck-luckstone 1",
+    "investigation": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "medicine": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "nature": "prof · 6 = int -1 + prof 6 + stone-of-good-luck-luckstone 1",
+    "perception": "prof · 8 = wis 1 + prof 6 + stone-of-good-luck-luckstone 1",
+    "performance": "1 = cha 0 + stone-of-good-luck-luckstone 1",
+    "persuasion": "1 = cha 0 + stone-of-good-luck-luckstone 1",
+    "religion": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "stealth": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "survival": "2 = wis 1 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 18, insight 18, investigation 10",
+   "ac": "18 = barbarian-unarmored-defense 10 + dex 2 + con 5 + ring-of-protection 1",
+   "initiative": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+   "speed": "40 = gith 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "245 = barbarian-20d12 145 + con×20 100",
+   "hp": "245/245",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 3, weight 4.25/300",
+   "dcs": { "wild-surge": 19 },
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","path-of-wild-magic-magic-awareness","path-of-wild-magic-wild-surge","path-of-wild-magic-bolstering-magic","path-of-wild-magic-unstable-backlash","path-of-wild-magic-controlled-surge","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["gith-language"],
+   "feats": ["savage-attacker","sentinel","shadow-touched"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-history","skill-insight","skill-intimidation","skill-nature","skill-perception","smiths-tools"],
+   "languages": ["common","sylvan"],
+   "warnings": ["choose:feat:shadow-touched:1"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"dagger\",\"scimitar-of-speed\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "rage": "unlimited long",
+    "feat:shadow-touched:invisibility": "1/1 long",
+    "path-of-wild-magic-magic-awareness": "6/6 long",
+    "path-of-wild-magic-bolstering-magic": "6/6 long"
+   },
+   "attacks": {
+    "dagger": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d4+7 piercing = 1d4 dagger, +5 str, +2 weapon-magic",
+     "crit": "20: 5d4+7",
+     "at": "reach 5, range 20/60, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:savage-attacker#0": "card" }
+    },
+    "dart": {
+     "hit": "8 = dex 2 + prof 6",
+     "damage": "1d4+2 piercing = 1d4 dart, +2 dex",
+     "crit": "20: 2d4+2",
+     "at": "range 20/60, dex",
+     "payment": "attack-1-of-2"
+    },
+    "scimitar-of-speed": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d6+7 slashing = 1d6 scimitar, +5 str, +2 weapon-magic",
+     "crit": "20: 5d6+7",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" },
+    "as off-hand": "dagger 1d4+2"
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 17; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 20",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "path-of-wild-magic-magic-awareness#0": "action; path-of-wild-magic-magic-awareness 1; range 60ft; for special; says 60ft",
+    "path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 19, 1d8; says 8 +1; when free; shows other 1d8",
+    "path-of-wild-magic-bolstering-magic#0": "action; path-of-wild-magic-bolstering-magic 1; range special; says 10min 3 3",
+    "path-of-wild-magic-unstable-backlash#0": "reaction",
+    "path-of-wild-magic-controlled-surge#0": "passive",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:gith-language#0": "passive",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit",
+    "feat:sentinel#0": "passive; says 0",
+    "feat:sentinel#1": "reaction",
+    "feat:shadow-touched#0": "passive; says +1 20 1"
+   },
+   "blocked": { "needs-rage": ["path-of-wild-magic-unstable-backlash#0"] },
+   "magic": {
+    "casting": {
+     "owner:feat:shadow-touched": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:feat:shadow-touched": { "invisibility (own use)": "2 always concentration; uses feat:shadow-touched:invisibility" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "245/245+0",
+    "ac": 18,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 18,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"dagger\",\"scimitar-of-speed\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","dart base dart","dart ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "feat:shadow-touched:invisibility +1, path-of-wild-magic-magic-awareness +6, path-of-wild-magic-bolstering-magic +6",
+   "short": {
+    "time": "60min",
+    "hp": "1/245 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "left": { "feat:shadow-touched:invisibility": "0/1", "path-of-wild-magic-magic-awareness": "0/6", "path-of-wild-magic-bolstering-magic": "0/6" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "245/245", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/dagger/damage": "1d4+11 piercing = 1d4 dagger, +5 str, +2 weapon-magic, +4 rage",
+    "attacks/dagger/crit": "20: 5d4+11",
+    "attacks/dagger/thrown": "1d4+7 piercing",
+    "attacks/scimitar-of-speed/damage": "1d6+11 slashing = 1d6 scimitar, +5 str, +2 weapon-magic, +4 rage",
+    "attacks/scimitar-of-speed/crit": "20: 5d6+11",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "attacks/as off-hand": "dagger 1d4+6",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["dagger damage 1d4+7","dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","dart base dart","dart ability dex","scimitar-of-speed damage 1d6+7","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","unarmed damage 6","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "not-my-turn",
+    "attacks/dart/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "magic/blocked/not-my-turn": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "attacks/dagger/payment": null,
+    "attacks/dagger/riders": null,
+    "attacks/dart/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null
+   },
+   "rage in plate": {
+    "ac": "19 = plate-armor 18 + ring-of-protection 1",
+    "speed": "30 = gith 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 3, weight 69.25/300",
+    "warnings": ["choose:feat:shadow-touched:1","noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"dagger\",\"scimitar-of-speed\",\"unarmed\"],\"bear\":false}",
+    "attacks/dagger/damage": "1d4+7 piercing = 1d4 dagger, +5 str, +2 weapon-magic",
+    "attacks/dagger/crit": "20: 5d4+7",
+    "attacks/scimitar-of-speed/damage": "1d6+7 slashing = 1d6 scimitar, +5 str, +2 weapon-magic",
+    "attacks/scimitar-of-speed/crit": "20: 5d6+7",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "attacks/as off-hand": "dagger 1d4+2",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 19,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"dagger\",\"scimitar-of-speed\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","dart base dart","dart ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","unarmed ability str"],
+    "table/spells": ["owner:feat:shadow-touched:invisibility absent"],
+    "guard": null,
+    "attacks/dagger/thrown": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/dagger/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = gith 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/245",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/dagger/damage": "1d4+7 piercing = 1d4 dagger, +5 str, +2 weapon-magic",
+    "attacks/dagger/crit": "20: 5d4+7",
+    "attacks/scimitar-of-speed/damage": "1d6+7 slashing = 1d6 scimitar, +5 str, +2 weapon-magic",
+    "attacks/scimitar-of-speed/crit": "20: 5d6+7",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "attacks/as off-hand": "dagger 1d4+2",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","path-of-wild-magic-wild-surge#0","instinctive-pounce#0","feat:savage-attacker#0","feat:sentinel#1","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["path-of-wild-magic-unstable-backlash#0"],
+    "magic/blocked/zero-hp": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/245+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","dart base dart","dart ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/dagger/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage surge 6": { "ac": "19 = barbarian-unarmored-defense 10 + dex 2 + con 5 + ring-of-protection 1 + wild-surge 1", "table/bare": 1 },
+   "cast concentration": {
+    "effects": ["invisibility slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "table/concentration": "invisibility 2",
+    "table/effects": ["concentration invisibility power 2 600 rounds"],
+    "attacks/dagger/payment": null,
+    "attacks/dagger/riders": null,
+    "attacks/dart/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/dagger/payment": "attack-2-of-2",
+    "attacks/dart/payment": "attack-2-of-2",
+    "attacks/other hand": ["scimitar-of-speed 1d6+2"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:shadow-touched:invisibility (own use)"]
+   },
+   "everything spent": {
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "resources/path-of-wild-magic-magic-awareness": "0/6 long",
+    "resources/path-of-wild-magic-bolstering-magic": "0/6 long",
+    "blocked/empty": ["path-of-wild-magic-magic-awareness#0","path-of-wild-magic-bolstering-magic#0"],
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"]
+   },
+   "wounded, next turn": { "hp": "98/245", "table/hp": "98/245+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d12", "acts/reckless-attack#0": null, "acts/danger-sense#0": null },
+   "2": {
+    "hitDice": "2d12",
+    "resources/rage": "2/2 long",
+    "dcs": null,
+    "resources/path-of-wild-magic-magic-awareness": null,
+    "acts/path-of-wild-magic-magic-awareness#0": null,
+    "acts/path-of-wild-magic-wild-surge#0": null,
+    "acts/primal-knowledge#0": null
+   },
+   "3": { "hitDice": "3d12", "acts/feat:savage-attacker#0": null, "attacks/dagger/riders": null },
+   "4": {
+    "fight": "attacks 1",
+    "walk": 30,
+    "dcs/wild-surge": 12,
+    "hitDice": "4d12",
+    "limits/attacks": "1 left",
+    "resources/path-of-wild-magic-magic-awareness": "2/2 long",
+    "acts/path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 12, 1d8; says 8 +1; when free; shows other 1d8",
+    "attacks/dagger/hit": "6 = str 2 + prof 2 + weapon-magic 2",
+    "acts/barbarian-extra-attack#0": null,
+    "acts/fast-movement#0": null,
+    "attacks/dagger/payment": null
+   },
+   "5": {
+    "hitDice": "5d12",
+    "resources/rage": "3/3 long",
+    "resources/path-of-wild-magic-bolstering-magic": null,
+    "acts/path-of-wild-magic-bolstering-magic#0": null
+   },
+   "6": { "hitDice": "6d12", "acts/feral-instinct#0": null, "acts/instinctive-pounce#0": null },
+   "7": {
+    "hitDice": "7d12",
+    "attacks/dagger/hit": "7 = str 2 + prof 3 + weapon-magic 2",
+    "attacks/dagger/damage": "1d4+4 piercing = 1d4 dagger, +2 str, +2 weapon-magic",
+    "attacks/dagger/crit": "20: 2d4+4"
+   },
+   "8": {
+    "fight": "attacks 2",
+    "dcs/wild-surge": 13,
+    "hitDice": "8d12",
+    "resources/path-of-wild-magic-magic-awareness": "3/3 long",
+    "resources/path-of-wild-magic-bolstering-magic": "3/3 long",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +2",
+    "acts/path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 13, 1d8; says 8 +1; when free; shows other 1d8",
+    "attacks/dagger/hit": "8 = str 3 + prof 3 + weapon-magic 2",
+    "attacks/dagger/crit": "20: 2d4+5",
+    "acts/brutal-critical-1-die#0": null
+   },
+   "9": { "hitDice": "9d12", "acts/path-of-wild-magic-unstable-backlash#0": null, "acts/primal-knowledge-improvement#0": null },
+   "10": { "hitDice": "10d12", "acts/relentless-rage#0": null },
+   "11": { "hitDice": "11d12", "resources/rage": "4/4 long", "acts/feat:sentinel#0": null, "acts/feat:sentinel#1": null },
+   "12": {
+    "fight": "attacks 2, brutal 1",
+    "dcs/wild-surge": 14,
+    "hitDice": "12d12",
+    "resources/path-of-wild-magic-magic-awareness": "4/4 long",
+    "resources/path-of-wild-magic-bolstering-magic": "4/4 long",
+    "acts/brutal-critical-1-die#0": "passive; stats +1",
+    "acts/path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 14, 1d8; says 8 +1; when free; shows other 1d8",
+    "attacks/dagger/hit": "9 = str 3 + prof 4 + weapon-magic 2",
+    "attacks/dagger/crit": "20: 3d4+5",
+    "acts/brutal-critical-2-dice#0": null
+   },
+   "13": { "hitDice": "13d12", "acts/path-of-wild-magic-controlled-surge#0": null },
+   "14": { "hitDice": "14d12", "acts/persistent-rage#0": null },
+   "15": {
+    "dcs/wild-surge": 15,
+    "hitDice": "15d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +3",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 13; says 10",
+    "acts/path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 15, 1d8; says 8 +1; when free; shows other 1d8"
+   },
+   "16": {
+    "fight": "attacks 2, brutal 2",
+    "dcs/wild-surge": 16,
+    "hitDice": "16d12",
+    "resources/rage": "5/5 long",
+    "resources/path-of-wild-magic-magic-awareness": "5/5 long",
+    "resources/path-of-wild-magic-bolstering-magic": "5/5 long",
+    "acts/brutal-critical-2-dice#0": "passive; stats +2",
+    "acts/path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 16, 1d8; says 8 +1; when free; shows other 1d8",
+    "attacks/dagger/hit": "10 = str 3 + prof 5 + weapon-magic 2",
+    "attacks/dagger/crit": "20: 4d4+5",
+    "acts/brutal-critical-3-dice#0": null
+   },
+   "17": { "hitDice": "17d12", "acts/indomitable-might#0": null },
+   "18": { "hitDice": "18d12", "resources/feat:shadow-touched:invisibility": null, "acts/feat:shadow-touched#0": null, "spells": null },
+   "19": {
+    "dcs/wild-surge": 17,
+    "hitDice": "19d12",
+    "resources/rage": "6/6 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/indomitable-might#0": "passive; stats 16",
+    "acts/path-of-wild-magic-wild-surge#0": "none; check 1d8; stats 17, 1d8; says 8 +1; when free; shows other 1d8",
+    "attacks/dagger/hit": "11 = str 3 + prof 6 + weapon-magic 2",
+    "attacks/dagger/damage": "1d4+5 piercing = 1d4 dagger, +3 str, +2 weapon-magic",
+    "attacks/dagger/crit": "20: 5d4+5",
+    "acts/primal-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "dagger": ["row +2 20 +13 1d4+7 5ft 1d4+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1, profiles.warrior.first, profiles.warrior.attacked","card +2 15 20 +13 28 +5 +6 1 2","1d4+7 piercing","card +2 3 4 +7 10 1d4+7 1d4 1d4 +5 7","1d4+7 piercing; turn.once.feat:savage-attacker +1"],
+    "path-of-wild-magic-unstable-backlash#0": ["card 10 25"],
+    "feat:sentinel#1": ["turn.reaction"],
+    "path-of-wild-magic-magic-awareness#0": ["row 60ft 1","used.path-of-wild-magic-magic-awareness +1, turn.action; notice 6/6 5/6"],
+    "path-of-wild-magic-bolstering-magic#0": ["row 1","card 1 1d3 10min","card 1 1d3 3","used.path-of-wild-magic-bolstering-magic +1, turn.action, features.path-of-wild-magic-bolstering-magic.id path-of-wild-magic-bolstering-magic, features.path-of-wild-magic-bolstering-magic.remaining +600; notice 6/6 5/6","used.path-of-wild-magic-bolstering-magic +1, turn.action, features.path-of-wild-magic-bolstering-magic#A.id path-of-wild-magic-bolstering-magic#A, features.path-of-wild-magic-bolstering-magic#A.remaining +600; notice 6/6 5/6","other 1d3; used.path-of-wild-magic-bolstering-magic +1, turn.action, profiles.warrior.restoredOthers:A","card 3 1d3 1d3 1d3"],
+    "feature:path-of-wild-magic-wild-surge": ["row 19","card 19"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 2d8; profiles.warrior.surgeChoice.0 +6, profiles.warrior.surgeChoice.1 +6","card 6 8 12 2d8 2d8 2d8"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "dagger": ["row +2 20 +13 1d4+11 5ft 1d4+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +2 15 20 +13 28 +5 +6 1 2","1d4+11 piercing","card +2 3 4 +11 14 1d4+11 1d4 1d4 +5 +4 11","1d4+11 piercing; turn.once.feat:savage-attacker +1"],
+    "scimitar-of-speed": ["row 20 +13 1d6+11 5ft 1d6+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:scimitar-of-speed +1","card 15 20 +13 28 +5 +6 +2 1 2","1d6+11 slashing","card 5 6 +11 16 1d6+11 1d6 1d6 +5 +2 +4 11","1d6+11 slashing; turn.once.feat:savage-attacker +1"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +5 +6 1 2","10 bludgeoning","card 10 +5 +4","10 bludgeoning; turn.once.feat:savage-attacker +1"]
+   },
+   "rage, next turn": {
+    "feature:rage": ["row 9rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 2d8; profiles.warrior.surgeChoice.0 +6, profiles.warrior.surgeChoice.1 +6","card 6 8 12 2d8 2d8 2d8"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"]
+   },
+   "rage without an attack": {
+    "screen": ["vitals.rageSeconds -6, no turn.outsideTurn","turn.once.other-turn:A +1"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 2d8; profiles.warrior.surgeChoice.0 +6, profiles.warrior.surgeChoice.1 +6","card 6 8 12 2d8 2d8 2d8"]
+   },
+   "rage in plate": {
+    "screen": ["row 19","card 19 18 +1 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 30","card 30"],
+    "feature:rage": ["row 10rnd","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 2d8; profiles.warrior.surgeChoice.0 +6, profiles.warrior.surgeChoice.1 +6","card 6 8 12 2d8 2d8 2d8"]
+   },
+   "rage reckless": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 2d8; profiles.warrior.surgeChoice.0 +6, profiles.warrior.surgeChoice.1 +6","card 6 8 12 2d8 2d8 2d8"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "reckless-attack": ["profiles.warrior.reckless false"]
+   },
+   "rage at zero hit points": {
+    "screen": ["row 0 245 0/245","deathSaves.stable","row 0","card 30 +10 -40 0"],
+    "die:D20": ["row 20","d20+2; deathSaves.ok +1, vitals.deathRolled","card 15 20 +2 17 +0 +1 10 1 1hp"],
+    "condition:prone": ["row 0ft","card 0ft 0/245 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","no conditions:prone, no vitals.manual:prone","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-path-of-wild-magic-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-path-of-wild-magic-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:feign-death:1.since.n +1","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-path-of-wild-magic-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-path-of-wild-magic-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-path-of-wild-magic-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-path-of-wild-magic-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-path-of-wild-magic-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-path-of-wild-magic-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-path-of-wild-magic-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-path-of-wild-magic-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-path-of-wild-magic-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-path-of-wild-magic-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-path-of-wild-magic-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-path-of-wild-magic-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-path-of-wild-magic-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-path-of-wild-magic-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-path-of-wild-magic-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-path-of-wild-magic-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-path-of-wild-magic-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-path-of-wild-magic-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-path-of-wild-magic-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-path-of-wild-magic-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-path-of-wild-magic-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-path-of-wild-magic-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-path-of-wild-magic-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A"],
+    "feature:rage": ["no profiles.warrior.ended"]
+   },
+   "rage surge 6": {
+    "screen": ["row 19","card 19 10 +2 +5 +1 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.surge"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 6 +1 10ft","card 1d8 19 8 +1 3 24 1 30ft 1d12 1d12 2 5ft 1d6 4 20/60 5 1d6 6 10ft 7 15ft 1d6"]
+   },
+   "wounded, next turn": { "screen": ["row 98 245 98/245"] },
+   "critical hit": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:path-of-wild-magic-wild-surge": ["row 8","other 2d8; profiles.warrior.surgeChoice.0 +8, profiles.warrior.surgeChoice.1 +8","card 8 16 2d8 2d8 2d8"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "dagger": ["row +2 20 +13 1d4+11 5ft 1d4+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +2 20 +13 33 +5 +6 1 2","5d4+11 piercing crit note +3 4","card +2 4 +11 31 5d4+11 +3 5d4 5d4 20 +5 +4 11","5d4+11 piercing crit note +3 4; turn.once.feat:savage-attacker +1"],
+    "scimitar-of-speed": ["row 20 +13 1d6+11 5ft 1d6+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:scimitar-of-speed +1","card 20 +13 33 +5 +6 +2 1 2","5d6+11 slashing crit note +3 6","card 6 +11 41 5d6+11 +3 5d6 5d6 30 +5 +2 +4 11","5d6+11 slashing crit note +3 6; turn.once.feat:savage-attacker +1"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 20 +11 31 +5 +6 1 2","10 bludgeoning crit","card 10 +5 +4","10 bludgeoning crit; turn.once.feat:savage-attacker +1"]
+   },
+   "wild surge pair": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["row 3","profiles.warrior.surge +3, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 5","profiles.warrior.surge +5, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1"]
+   },
+   "wild surge double": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["row 1","profiles.warrior.surge +1, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 2 30ft","profiles.warrior.surge +2, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 3","profiles.warrior.surge +3, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 4","profiles.warrior.surge +4, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 5","profiles.warrior.surge +5, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 6 +1 10ft","profiles.warrior.surge +6, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 7","profiles.warrior.surge +7, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","row 8","profiles.warrior.surge +8, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.surgeChoice.0, no profiles.warrior.surgeChoice.1"]
+   },
+   "wild surge first": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["row 2 8","other 1d8; profiles.warrior.surgeChoice.1 +6","card 6 8 1d8 1d8 1d8","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.surgeChoice.0"]
+   },
+   "last hit points": {
+    "hits": ["card 245","card 0","hp.current +243","card 245 2","hp.current -2, conditions:prone, toggles.rage false, profiles.warrior.damaged, vitals.manual:prone","card 245 2 0 3","hp.current +3","card 245 2 5","hp.temp +3, vitals.tempSeconds +180","card 245 0 3 2","card 2 0","hp.current -3, profiles.warrior.damaged","card 245 242 3 2"]
+   },
+   "raging, last hit points": {
+    "hits": ["card 245","card 0","hp.current +243","card 245 2","card 2 0 3 10","hp.current +3","card 245 2 5","hp.temp +3, vitals.tempSeconds +180","card 245 0 3 2","card 2 0","d20+13 says 1hp; hp.current -1, vitals.relentlessDC +15, profiles.warrior.damaged","card 10 15 20 +13 28 1hp +5 +6 +1","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone, profiles.warrior.damaged, profiles.warrior.ended, no vitals.rageSeconds","card 245 2 0 3","card 245 2 1 3","hp.current +245","deathSaves.fail +2","card 245 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +3","d20+3; fight","card 15 20 +3 18 +2 +1 2 1"] },
+   "bolstered": {
+    "die:D20": ["row 20 +3","d20+3; fight","card 15 20 +3 18 +2 +1 2 1 1d3","adds 3","card 15 20 +6 21 +2 +1 +3 2 1 3"],
+    "feature:path-of-wild-magic-bolstering-magic": ["row 10min","card 10min 3 20"]
+   }
+  }
+ }
+}

@@ -198,7 +198,7 @@ async function exercise([fixture,key,max,spent,reset]) {
     await state("afterShortReload",partial,1,afterShort);
     assert.deepEqual(row.states.short,row.states.afterShortReload);
     await button(content,"Отдых").tap();
-    await button(modal,"Продолжительный").tap();
+    await button(modal,"Долгий").tap();
     await expect(modal.locator(".rest-regain")).toContainText((level-1)+"/"+level+" → "+level+"/"+level);
     row.longResult=await finish("long");
     assert.ok(row.longResult.replace(/\s+/g," ").includes("Кости Хитов к"+die+" · "+level+"/"+level),row.longResult);

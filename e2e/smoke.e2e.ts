@@ -7,7 +7,9 @@ test("desktop: app loads, creates a character, all tabs render", async ({ page }
   await page.getByRole("button", { name: "+ Новый персонаж" }).click();
   await page.getByRole("button", { name: /Я знаю правила/ }).click();
   await page.locator(".topbar button", { hasText: "Готово" }).click();
-  for (const t of ["Бой", "Магия", "Вещи", "Умения", "Лор", "Заметки", "Лист"]) {
+  // The new hero is a fighter: a tab of magic would be empty.
+  await expect(page.locator(".bottomnav").getByRole("button", { name: "Магия", exact: true })).toHaveCount(0);
+  for (const t of ["Бой", "Вещи", "Умения", "Лор", "Заметки", "Лист"]) {
     await tab(page, t);
     await expectNoOverflow(page, t);
   }

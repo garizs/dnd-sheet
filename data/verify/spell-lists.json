@@ -1,0 +1,402 @@
+{
+ "_about": "Списки заклинаний классов и подклассов, проверенные отдельно от каталога 25 декабря 2026 года. phb: PHB 2014, с. 207-211, часть из SRD 5.1 сверена с его разделом Spell Lists. tce: добавки и список изобретателя, xge, scag: списки книг. subclasses: домены, клятвы, круги, покровители, специализации; ключ — уровень класса или уровень и вариант. Сверяет src/data/spellLists.test.ts.",
+ "classes": {
+  "phb": {
+   "bard": "blade-ward dancing-lights friends light mage-hand mending message minor-illusion prestidigitation true-strike vicious-mockery animal-friendship bane charm-person comprehend-languages cure-wounds detect-magic disguise-self dissonant-whispers faerie-fire feather-fall healing-word heroism identify illusory-script longstrider silent-image sleep speak-with-animals hideous-laughter thunderwave unseen-servant animal-messenger blindness-deafness calm-emotions cloud-of-daggers crown-of-madness detect-thoughts enhance-ability enthrall heat-metal hold-person invisibility knock lesser-restoration locate-animals-or-plants locate-object magic-mouth phantasmal-force see-invisibility shatter silence suggestion zone-of-truth bestow-curse clairvoyance dispel-magic fear feign-death glyph-of-warding hypnotic-pattern tiny-hut major-image nondetection plant-growth sending speak-with-dead speak-with-plants stinking-cloud tongues compulsion confusion dimension-door freedom-of-movement greater-invisibility hallucinatory-terrain locate-creature polymorph animate-objects awaken dominate-person dream geas greater-restoration hold-monster legend-lore mass-cure-wounds mislead modify-memory planar-binding raise-dead scrying seeming teleportation-circle eyebite find-the-path guards-and-wards mass-suggestion irresistible-dance programmed-illusion true-seeing etherealness forcecage mirage-arcane magnificent-mansion arcane-sword project-image regenerate resurrection symbol teleport dominate-monster feeblemind glibness mind-blank power-word-stun foresight power-word-heal power-word-kill true-polymorph",
+   "cleric": "guidance light mending resistance sacred-flame spare-the-dying thaumaturgy bane bless command create-or-destroy-water cure-wounds detect-evil-and-good detect-magic detect-poison-and-disease guiding-bolt healing-word inflict-wounds protection-from-evil-and-good purify-food-and-drink sanctuary shield-of-faith aid augury blindness-deafness calm-emotions continual-flame enhance-ability find-traps gentle-repose hold-person lesser-restoration locate-object prayer-of-healing protection-from-poison silence spiritual-weapon warding-bond zone-of-truth animate-dead beacon-of-hope bestow-curse clairvoyance create-food-and-water daylight dispel-magic feign-death glyph-of-warding magic-circle mass-healing-word meld-into-stone protection-from-energy remove-curse revivify sending speak-with-dead spirit-guardians tongues water-walk banishment control-water death-ward divination freedom-of-movement guardian-of-faith locate-creature stone-shape commune contagion dispel-evil-and-good flame-strike geas greater-restoration hallow insect-plague legend-lore mass-cure-wounds planar-binding raise-dead scrying blade-barrier create-undead find-the-path forbiddance harm heal heroes-feast planar-ally true-seeing word-of-recall conjure-celestial divine-word etherealness fire-storm plane-shift regenerate resurrection symbol antimagic-field control-weather earthquake holy-aura astral-projection gate mass-heal true-resurrection",
+   "druid": "druidcraft guidance mending poison-spray produce-flame resistance shillelagh thorn-whip animal-friendship charm-person create-or-destroy-water cure-wounds detect-magic detect-poison-and-disease entangle faerie-fire fog-cloud goodberry healing-word jump longstrider purify-food-and-drink speak-with-animals thunderwave animal-messenger barkskin beast-sense darkvision enhance-ability find-traps flame-blade flaming-sphere gust-of-wind heat-metal hold-person lesser-restoration locate-animals-or-plants locate-object moonbeam pass-without-trace protection-from-poison spike-growth call-lightning conjure-animals daylight dispel-magic feign-death meld-into-stone plant-growth protection-from-energy sleet-storm speak-with-plants water-breathing water-walk wind-wall blight confusion conjure-minor-elementals conjure-woodland-beings control-water dominate-beast freedom-of-movement giant-insect grasping-vine hallucinatory-terrain ice-storm locate-creature polymorph stone-shape stoneskin wall-of-fire antilife-shell awaken commune-with-nature conjure-elemental contagion geas greater-restoration insect-plague mass-cure-wounds planar-binding reincarnate scrying tree-stride wall-of-stone conjure-fey find-the-path heal heroes-feast move-earth sunbeam transport-via-plants wall-of-thorns wind-walk fire-storm mirage-arcane plane-shift regenerate reverse-gravity animal-shapes antipathy-sympathy control-weather earthquake feeblemind sunburst tsunami foresight shapechange storm-of-vengeance true-resurrection",
+   "paladin": "bless command compelled-duel cure-wounds detect-evil-and-good detect-magic detect-poison-and-disease divine-favor heroism protection-from-evil-and-good purify-food-and-drink searing-smite shield-of-faith thunderous-smite wrathful-smite aid branding-smite find-steed lesser-restoration locate-object magic-weapon protection-from-poison zone-of-truth aura-of-vitality blinding-smite create-food-and-water crusaders-mantle daylight dispel-magic elemental-weapon magic-circle remove-curse revivify aura-of-life aura-of-purity banishment death-ward locate-creature staggering-smite banishing-smite circle-of-power destructive-wave dispel-evil-and-good geas raise-dead",
+   "ranger": "alarm animal-friendship cure-wounds detect-magic detect-poison-and-disease ensnaring-strike fog-cloud goodberry hail-of-thorns hunters-mark jump longstrider speak-with-animals animal-messenger barkskin beast-sense cordon-of-arrows darkvision find-traps lesser-restoration locate-animals-or-plants locate-object pass-without-trace protection-from-poison silence spike-growth conjure-animals conjure-barrage daylight lightning-arrow nondetection plant-growth protection-from-energy speak-with-plants water-breathing water-walk wind-wall conjure-woodland-beings freedom-of-movement grasping-vine locate-creature stoneskin commune-with-nature conjure-volley swift-quiver tree-stride",
+   "sorcerer": "acid-splash blade-ward chill-touch dancing-lights fire-bolt friends light mage-hand mending message minor-illusion poison-spray prestidigitation ray-of-frost shocking-grasp true-strike burning-hands charm-person chromatic-orb color-spray comprehend-languages detect-magic disguise-self expeditious-retreat false-life feather-fall fog-cloud jump mage-armor magic-missile ray-of-sickness shield silent-image sleep thunderwave witch-bolt alter-self blindness-deafness blur cloud-of-daggers crown-of-madness darkness darkvision detect-thoughts enhance-ability enlarge-reduce gust-of-wind hold-person invisibility knock levitate mirror-image misty-step phantasmal-force scorching-ray see-invisibility shatter spider-climb suggestion web blink clairvoyance counterspell daylight dispel-magic fear fireball fly gaseous-form haste hypnotic-pattern lightning-bolt major-image protection-from-energy sleet-storm slow stinking-cloud tongues water-breathing water-walk banishment blight confusion dimension-door dominate-beast greater-invisibility ice-storm polymorph stoneskin wall-of-fire animate-objects cloudkill cone-of-cold creation dominate-person hold-monster insect-plague seeming telekinesis teleportation-circle wall-of-stone arcane-gate chain-lightning circle-of-death disintegrate eyebite globe-of-invulnerability mass-suggestion move-earth sunbeam true-seeing delayed-blast-fireball etherealness finger-of-death fire-storm plane-shift prismatic-spray reverse-gravity teleport dominate-monster earthquake incendiary-cloud power-word-stun sunburst gate meteor-swarm power-word-kill time-stop wish",
+   "warlock": "blade-ward chill-touch eldritch-blast friends mage-hand minor-illusion poison-spray prestidigitation true-strike armor-of-agathys arms-of-hadar charm-person comprehend-languages expeditious-retreat hellish-rebuke hex illusory-script protection-from-evil-and-good unseen-servant witch-bolt cloud-of-daggers crown-of-madness darkness enthrall hold-person invisibility mirror-image misty-step ray-of-enfeeblement shatter spider-climb suggestion counterspell dispel-magic fear fly gaseous-form hunger-of-hadar hypnotic-pattern magic-circle major-image remove-curse tongues vampiric-touch banishment blight dimension-door hallucinatory-terrain contact-other-plane dream hold-monster scrying arcane-gate circle-of-death conjure-fey create-undead eyebite flesh-to-stone mass-suggestion true-seeing etherealness finger-of-death forcecage plane-shift demiplane dominate-monster feeblemind glibness power-word-stun astral-projection foresight imprisonment power-word-kill true-polymorph",
+   "wizard": "acid-splash blade-ward chill-touch dancing-lights fire-bolt friends light mage-hand mending message minor-illusion poison-spray prestidigitation ray-of-frost shocking-grasp true-strike alarm burning-hands charm-person chromatic-orb color-spray comprehend-languages detect-magic disguise-self expeditious-retreat false-life feather-fall find-familiar fog-cloud grease identify illusory-script jump longstrider mage-armor magic-missile protection-from-evil-and-good ray-of-sickness shield silent-image sleep hideous-laughter floating-disk thunderwave unseen-servant witch-bolt alter-self arcane-lock blindness-deafness blur cloud-of-daggers continual-flame crown-of-madness darkness darkvision detect-thoughts enlarge-reduce flaming-sphere gentle-repose gust-of-wind hold-person invisibility knock levitate locate-object magic-mouth magic-weapon acid-arrow mirror-image misty-step arcanists-magic-aura phantasmal-force ray-of-enfeeblement rope-trick scorching-ray see-invisibility shatter spider-climb suggestion web animate-dead bestow-curse blink clairvoyance counterspell dispel-magic fear feign-death fireball fly gaseous-form glyph-of-warding haste hypnotic-pattern tiny-hut lightning-bolt magic-circle major-image nondetection phantom-steed protection-from-energy remove-curse sending sleet-storm slow stinking-cloud tongues vampiric-touch water-breathing arcane-eye banishment blight confusion conjure-minor-elementals control-water dimension-door black-tentacles fabricate fire-shield greater-invisibility hallucinatory-terrain ice-storm secret-chest locate-creature faithful-hound private-sanctum resilient-sphere phantasmal-killer polymorph stone-shape stoneskin wall-of-fire animate-objects arcane-hand cloudkill cone-of-cold conjure-elemental contact-other-plane creation dominate-person dream geas hold-monster legend-lore mislead modify-memory passwall planar-binding telepathic-bond scrying seeming telekinesis teleportation-circle wall-of-force wall-of-stone arcane-gate chain-lightning circle-of-death contingency create-undead disintegrate instant-summons eyebite flesh-to-stone globe-of-invulnerability guards-and-wards magic-jar mass-suggestion move-earth freezing-sphere irresistible-dance programmed-illusion sunbeam true-seeing wall-of-ice delayed-blast-fireball etherealness finger-of-death forcecage mirage-arcane magnificent-mansion arcane-sword plane-shift prismatic-spray project-image reverse-gravity sequester simulacrum symbol teleport antimagic-field antipathy-sympathy clone control-weather demiplane dominate-monster feeblemind incendiary-cloud maze mind-blank power-word-stun sunburst telepathy astral-projection foresight gate imprisonment meteor-swarm power-word-kill prismatic-wall shapechange time-stop true-polymorph weird wish"
+  },
+  "xge": {
+   "bard": "thunderclap earth-tremor pyrotechnics skywrite warding-wind catnap enemies-abound charm-monster skill-empowerment synaptic-static mass-polymorph psychic-scream",
+   "cleric": "toll-the-dead word-of-radiance ceremony life-transference dawn holy-weapon temple-of-the-gods",
+   "druid": "control-flames create-bonfire frostbite gust infestation magic-stone mold-earth primal-savagery shape-water thunderclap absorb-elements beast-bond ice-knife earth-tremor snare dust-devil earthbind healing-spirit skywrite warding-wind erupting-earth flame-arrows tidal-wave wall-of-water charm-monster elemental-bane guardian-of-nature watery-sphere control-winds maelstrom transmute-rock wrath-of-nature bones-of-the-earth druid-grove investiture-of-flame investiture-of-ice investiture-of-stone investiture-of-wind primordial-ward whirlwind",
+   "paladin": "ceremony find-greater-steed holy-weapon",
+   "ranger": "absorb-elements beast-bond snare zephyr-strike healing-spirit flame-arrows guardian-of-nature steel-wind-strike wrath-of-nature",
+   "sorcerer": "control-flames create-bonfire frostbite gust infestation mold-earth shape-water thunderclap absorb-elements catapult chaos-bolt ice-knife earth-tremor aganazzars-scorcher dragons-breath dust-devil earthbind maximilians-earthen-grasp mind-spike pyrotechnics shadow-blade snilloccs-snowball-swarm warding-wind catnap enemies-abound erupting-earth flame-arrows melfs-minute-meteors thunder-step tidal-wave wall-of-water charm-monster sickening-radiance storm-sphere vitriolic-sphere watery-sphere control-winds enervation far-step immolation skill-empowerment synaptic-static wall-of-light investiture-of-flame investiture-of-ice investiture-of-stone investiture-of-wind mental-prison scatter crown-of-stars power-word-pain whirlwind abi-dalzims-horrid-wilting mass-polymorph psychic-scream",
+   "warlock": "create-bonfire frostbite infestation magic-stone thunderclap toll-the-dead cause-fear earthbind mind-spike shadow-blade enemies-abound summon-lesser-demons thunder-step charm-monster elemental-bane shadow-of-moil sickening-radiance summon-greater-demon danse-macabre enervation far-step infernal-calling negative-energy-flood synaptic-static wall-of-light investiture-of-flame investiture-of-ice investiture-of-stone investiture-of-wind mental-prison scatter soul-cage crown-of-stars power-word-pain maddening-darkness psychic-scream",
+   "wizard": "control-flames create-bonfire frostbite gust infestation mold-earth shape-water thunderclap toll-the-dead absorb-elements catapult cause-fear earth-tremor ice-knife snare aganazzars-scorcher dragons-breath dust-devil earthbind maximilians-earthen-grasp mind-spike pyrotechnics shadow-blade skywrite snilloccs-snowball-swarm warding-wind catnap enemies-abound erupting-earth flame-arrows life-transference melfs-minute-meteors summon-lesser-demons thunder-step tidal-wave tiny-servant wall-of-sand wall-of-water charm-monster elemental-bane sickening-radiance storm-sphere summon-greater-demon vitriolic-sphere watery-sphere control-winds danse-macabre dawn enervation far-step immolation infernal-calling negative-energy-flood skill-empowerment steel-wind-strike synaptic-static transmute-rock wall-of-light create-homunculus investiture-of-flame investiture-of-ice investiture-of-stone investiture-of-wind mental-prison scatter soul-cage tensers-transformation crown-of-stars power-word-pain whirlwind abi-dalzims-horrid-wilting illusory-dragon maddening-darkness mighty-fortress invulnerability mass-polymorph psychic-scream"
+  },
+  "scag": {
+   "sorcerer": "booming-blade green-flame-blade lightning-lure sword-burst",
+   "warlock": "booming-blade green-flame-blade lightning-lure sword-burst",
+   "wizard": "booming-blade green-flame-blade lightning-lure sword-burst"
+  },
+  "tce": {
+   "artificer": "acid-splash booming-blade create-bonfire dancing-lights fire-bolt frostbite green-flame-blade guidance light lightning-lure mage-hand magic-stone mending message poison-spray prestidigitation ray-of-frost resistance shocking-grasp spare-the-dying sword-burst thorn-whip thunderclap absorb-elements alarm catapult cure-wounds detect-magic disguise-self expeditious-retreat faerie-fire false-life feather-fall grease identify jump longstrider purify-food-and-drink sanctuary snare tashas-caustic-brew aid alter-self arcane-lock blur continual-flame darkvision enhance-ability enlarge-reduce heat-metal invisibility lesser-restoration levitate magic-mouth magic-weapon protection-from-poison pyrotechnics rope-trick see-invisibility skywrite spider-climb web blink catnap create-food-and-water dispel-magic elemental-weapon flame-arrows fly glyph-of-warding haste intellect-fortress protection-from-energy revivify tiny-servant water-breathing water-walk arcane-eye elemental-bane fabricate freedom-of-movement secret-chest faithful-hound private-sanctum resilient-sphere stone-shape stoneskin summon-construct animate-objects arcane-hand creation greater-restoration skill-empowerment transmute-rock wall-of-stone",
+   "bard": "color-spray command aid enlarge-reduce mirror-image intellect-fortress mass-healing-word slow phantasmal-killer telepathic-bond heroes-feast dream-of-the-blue-veil prismatic-spray antipathy-sympathy prismatic-wall",
+   "cleric": "aura-of-vitality spirit-shroud aura-of-life aura-of-purity summon-celestial sunbeam sunburst power-word-heal",
+   "druid": "protection-from-evil-and-good augury continual-flame enlarge-reduce summon-beast aura-of-vitality elemental-weapon revivify summon-fey divination fire-shield summon-elemental cone-of-cold flesh-to-stone symbol incendiary-cloud",
+   "paladin": "gentle-repose prayer-of-healing warding-bond spirit-shroud summon-celestial",
+   "ranger": "entangle searing-smite aid enhance-ability gust-of-wind magic-weapon summon-beast elemental-weapon meld-into-stone revivify summon-fey dominate-beast summon-elemental greater-restoration",
+   "sorcerer": "booming-blade green-flame-blade lightning-lure mind-sliver sword-burst grease tashas-caustic-brew flame-blade flaming-sphere magic-weapon tashas-mind-whip intellect-fortress vampiric-touch fire-shield arcane-hand flesh-to-stone freezing-sphere tashas-otherworldly-guise dream-of-the-blue-veil demiplane blade-of-disaster",
+   "warlock": "booming-blade green-flame-blade lightning-lure mind-sliver sword-burst intellect-fortress spirit-shroud summon-fey summon-shadowspawn summon-undead summon-aberration mislead planar-binding teleportation-circle summon-fiend tashas-otherworldly-guise dream-of-the-blue-veil blade-of-disaster gate weird",
+   "wizard": "mind-sliver tashas-caustic-brew augury enhance-ability tashas-mind-whip intellect-fortress speak-with-dead spirit-shroud summon-fey summon-shadowspawn summon-undead divination summon-aberration summon-construct summon-elemental summon-fiend tashas-otherworldly-guise dream-of-the-blue-veil blade-of-disaster booming-blade green-flame-blade lightning-lure sword-burst"
+  }
+ },
+ "subclasses": {
+  "life": {
+   "1": "bless cure-wounds",
+   "3": "lesser-restoration spiritual-weapon",
+   "5": "beacon-of-hope revivify",
+   "7": "death-ward guardian-of-faith",
+   "9": "mass-cure-wounds raise-dead"
+  },
+  "land": {
+   "3 circle-of-the-land-arctic": "hold-person spike-growth",
+   "5 circle-of-the-land-arctic": "sleet-storm slow",
+   "7 circle-of-the-land-arctic": "freedom-of-movement ice-storm",
+   "9 circle-of-the-land-arctic": "commune-with-nature cone-of-cold",
+   "3 circle-of-the-land-coast": "mirror-image misty-step",
+   "5 circle-of-the-land-coast": "water-breathing water-walk",
+   "7 circle-of-the-land-coast": "control-water freedom-of-movement",
+   "9 circle-of-the-land-coast": "conjure-elemental scrying",
+   "3 circle-of-the-land-desert": "blur silence",
+   "5 circle-of-the-land-desert": "create-food-and-water protection-from-energy",
+   "7 circle-of-the-land-desert": "blight hallucinatory-terrain",
+   "9 circle-of-the-land-desert": "insect-plague wall-of-stone",
+   "3 circle-of-the-land-forest": "barkskin spider-climb",
+   "5 circle-of-the-land-forest": "call-lightning plant-growth",
+   "7 circle-of-the-land-forest": "divination freedom-of-movement",
+   "9 circle-of-the-land-forest": "commune-with-nature tree-stride",
+   "3 circle-of-the-land-grassland": "invisibility pass-without-trace",
+   "5 circle-of-the-land-grassland": "daylight haste",
+   "7 circle-of-the-land-grassland": "divination freedom-of-movement",
+   "9 circle-of-the-land-grassland": "dream insect-plague",
+   "3 circle-of-the-land-mountain": "spider-climb spike-growth",
+   "5 circle-of-the-land-mountain": "lightning-bolt meld-into-stone",
+   "7 circle-of-the-land-mountain": "stone-shape stoneskin",
+   "9 circle-of-the-land-mountain": "passwall wall-of-stone",
+   "3 circle-of-the-land-swamp": "acid-arrow darkness",
+   "5 circle-of-the-land-swamp": "water-walk stinking-cloud",
+   "7 circle-of-the-land-swamp": "freedom-of-movement locate-creature",
+   "9 circle-of-the-land-swamp": "insect-plague scrying",
+   "3 circle-of-the-land-underdark": "spider-climb web",
+   "5 circle-of-the-land-underdark": "gaseous-form stinking-cloud",
+   "7 circle-of-the-land-underdark": "greater-invisibility stone-shape",
+   "9 circle-of-the-land-underdark": "cloudkill insect-plague"
+  },
+  "devotion": {
+   "3": "protection-from-evil-and-good sanctuary",
+   "5": "lesser-restoration zone-of-truth",
+   "9": "beacon-of-hope dispel-magic",
+   "13": "freedom-of-movement guardian-of-faith",
+   "17": "commune flame-strike"
+  },
+  "fiend": {
+   "1": "burning-hands command",
+   "3": "blindness-deafness scorching-ray",
+   "5": "fireball stinking-cloud",
+   "7": "fire-shield wall-of-fire",
+   "9": "flame-strike hallow"
+  },
+  "knowledge": {
+   "1": "identify command",
+   "3": "suggestion augury",
+   "5": "nondetection speak-with-dead",
+   "7": "arcane-eye confusion",
+   "9": "legend-lore scrying"
+  },
+  "light": {
+   "1": "burning-hands faerie-fire",
+   "3": "scorching-ray flaming-sphere",
+   "5": "daylight fireball",
+   "7": "wall-of-fire guardian-of-faith",
+   "9": "scrying flame-strike"
+  },
+  "nature": {
+   "1": "animal-friendship speak-with-animals",
+   "3": "barkskin spike-growth",
+   "5": "plant-growth wind-wall",
+   "7": "dominate-beast grasping-vine",
+   "9": "tree-stride insect-plague"
+  },
+  "tempest": {
+   "1": "thunderwave fog-cloud",
+   "3": "shatter gust-of-wind",
+   "5": "call-lightning sleet-storm",
+   "7": "control-water ice-storm",
+   "9": "destructive-wave insect-plague"
+  },
+  "trickery": {
+   "1": "disguise-self charm-person",
+   "3": "pass-without-trace mirror-image",
+   "5": "blink dispel-magic",
+   "7": "dimension-door polymorph",
+   "9": "modify-memory dominate-person"
+  },
+  "war": {
+   "1": "divine-favor shield-of-faith",
+   "3": "spiritual-weapon magic-weapon",
+   "5": "spirit-guardians crusaders-mantle",
+   "7": "stoneskin freedom-of-movement",
+   "9": "flame-strike hold-monster"
+  },
+  "ancients": {
+   "3": "ensnaring-strike speak-with-animals",
+   "5": "moonbeam misty-step",
+   "9": "protection-from-energy plant-growth",
+   "13": "ice-storm stoneskin",
+   "17": "tree-stride commune-with-nature"
+  },
+  "vengeance": {
+   "3": "bane hunters-mark",
+   "5": "misty-step hold-person",
+   "9": "haste protection-from-energy",
+   "13": "banishment dimension-door",
+   "17": "hold-monster scrying"
+  },
+  "archfey": {
+   "1": "faerie-fire sleep",
+   "3": "phantasmal-force calm-emotions",
+   "5": "blink plant-growth",
+   "7": "greater-invisibility dominate-beast",
+   "9": "dominate-person seeming"
+  },
+  "great-old-one": {
+   "1": "dissonant-whispers hideous-laughter",
+   "3": "phantasmal-force detect-thoughts",
+   "5": "clairvoyance sending",
+   "7": "dominate-beast black-tentacles",
+   "9": "dominate-person telekinesis"
+  },
+  "arcana": {
+   "1": "detect-magic magic-missile",
+   "3": "magic-weapon arcanists-magic-aura",
+   "5": "dispel-magic magic-circle",
+   "7": "arcane-eye secret-chest",
+   "9": "planar-binding teleportation-circle"
+  },
+  "crown": {
+   "3": "command compelled-duel",
+   "5": "warding-bond zone-of-truth",
+   "9": "aura-of-vitality spirit-guardians",
+   "13": "banishment guardian-of-faith",
+   "17": "circle-of-power geas"
+  },
+  "undying": {
+   "1": "false-life ray-of-sickness",
+   "3": "blindness-deafness silence",
+   "5": "feign-death speak-with-dead",
+   "7": "aura-of-life death-ward",
+   "9": "contagion legend-lore"
+  },
+  "alchemist": {
+   "3": "healing-word ray-of-sickness",
+   "5": "flaming-sphere acid-arrow",
+   "9": "gaseous-form mass-healing-word",
+   "13": "blight death-ward",
+   "17": "cloudkill raise-dead"
+  },
+  "artillerist": {
+   "3": "shield thunderwave",
+   "5": "scorching-ray shatter",
+   "9": "fireball wind-wall",
+   "13": "ice-storm wall-of-fire",
+   "17": "cone-of-cold wall-of-force"
+  },
+  "battle-smith": {
+   "3": "shield heroism",
+   "5": "branding-smite warding-bond",
+   "9": "aura-of-vitality conjure-barrage",
+   "13": "aura-of-purity fire-shield",
+   "17": "banishing-smite mass-cure-wounds"
+  },
+  "armorer": {
+   "3": "magic-missile thunderwave",
+   "5": "mirror-image shatter",
+   "9": "hypnotic-pattern lightning-bolt",
+   "13": "fire-shield greater-invisibility",
+   "17": "passwall wall-of-force"
+  },
+  "peace": {
+   "1": "heroism sanctuary",
+   "3": "warding-bond aid",
+   "5": "beacon-of-hope sending",
+   "7": "aura-of-purity resilient-sphere",
+   "9": "greater-restoration telepathic-bond"
+  },
+  "order": {
+   "1": "heroism command",
+   "3": "zone-of-truth hold-person",
+   "5": "slow mass-healing-word",
+   "7": "locate-creature compulsion",
+   "9": "commune dominate-person"
+  },
+  "twilight": {
+   "1": "faerie-fire sleep",
+   "3": "see-invisibility moonbeam",
+   "5": "aura-of-vitality tiny-hut",
+   "7": "aura-of-life greater-invisibility",
+   "9": "circle-of-power mislead"
+  },
+  "wildfire": {
+   "2": "cure-wounds burning-hands",
+   "3": "scorching-ray flaming-sphere",
+   "5": "revivify plant-growth",
+   "7": "aura-of-life fire-shield",
+   "9": "mass-cure-wounds flame-strike"
+  },
+  "stars": {
+   "2": "guiding-bolt"
+  },
+  "spores": {
+   "2": "chill-touch",
+   "3": "blindness-deafness gentle-repose",
+   "5": "animate-dead gaseous-form",
+   "7": "confusion blight",
+   "9": "contagion cloudkill"
+  },
+  "glory": {
+   "3": "heroism guiding-bolt",
+   "5": "magic-weapon enhance-ability",
+   "9": "protection-from-energy haste",
+   "13": "freedom-of-movement compulsion",
+   "17": "flame-strike commune"
+  },
+  "watchers": {
+   "3": "detect-magic alarm",
+   "5": "see-invisibility moonbeam",
+   "9": "counterspell nondetection",
+   "13": "aura-of-purity banishment",
+   "17": "scrying hold-monster"
+  },
+  "fey-wanderer": {
+   "3": "charm-person",
+   "5": "misty-step",
+   "9": "dispel-magic",
+   "13": "dimension-door",
+   "17": "mislead"
+  },
+  "swarmkeeper": {
+   "3": "mage-hand faerie-fire",
+   "5": "web",
+   "9": "gaseous-form",
+   "13": "arcane-eye",
+   "17": "insect-plague"
+  },
+  "aberrant-mind": {
+   "1": "dissonant-whispers mind-sliver arms-of-hadar",
+   "3": "detect-thoughts calm-emotions",
+   "5": "hunger-of-hadar sending",
+   "7": "summon-aberration black-tentacles",
+   "9": "telepathic-bond telekinesis"
+  },
+  "clockwork-soul": {
+   "1": "protection-from-evil-and-good alarm",
+   "3": "lesser-restoration aid",
+   "5": "protection-from-energy dispel-magic",
+   "7": "summon-construct freedom-of-movement",
+   "9": "greater-restoration wall-of-force"
+  },
+  "fathomless": {
+   "1": "thunderwave create-or-destroy-water",
+   "3": "gust-of-wind silence",
+   "5": "sleet-storm lightning-bolt",
+   "7": "control-water summon-elemental",
+   "9": "arcane-hand cone-of-cold"
+  },
+  "genie": {
+   "1": "detect-evil-and-good",
+   "3": "phantasmal-force",
+   "5": "create-food-and-water",
+   "7": "phantasmal-killer",
+   "9": "creation",
+   "17": "wish",
+   "1 genie-dao": "sanctuary",
+   "3 genie-dao": "spike-growth",
+   "5 genie-dao": "meld-into-stone",
+   "7 genie-dao": "stone-shape",
+   "9 genie-dao": "wall-of-stone",
+   "1 genie-djinni": "thunderwave",
+   "3 genie-djinni": "gust-of-wind",
+   "5 genie-djinni": "wind-wall",
+   "7 genie-djinni": "greater-invisibility",
+   "9 genie-djinni": "seeming",
+   "1 genie-efreeti": "burning-hands",
+   "3 genie-efreeti": "scorching-ray",
+   "5 genie-efreeti": "fireball",
+   "7 genie-efreeti": "fire-shield",
+   "9 genie-efreeti": "flame-strike",
+   "1 genie-marid": "fog-cloud",
+   "3 genie-marid": "blur",
+   "5 genie-marid": "sleet-storm",
+   "7 genie-marid": "control-water",
+   "9 genie-marid": "cone-of-cold"
+  },
+  "treachery": {
+   "3": "charm-person expeditious-retreat",
+   "5": "invisibility mirror-image",
+   "9": "gaseous-form haste",
+   "13": "confusion greater-invisibility",
+   "17": "dominate-person passwall"
+  },
+  "forge": {
+   "1": "identify searing-smite",
+   "3": "heat-metal magic-weapon",
+   "5": "elemental-weapon protection-from-energy",
+   "7": "fabricate wall-of-fire",
+   "9": "animate-objects creation"
+  },
+  "grave": {
+   "1": "bane false-life",
+   "3": "gentle-repose ray-of-enfeeblement",
+   "5": "revivify vampiric-touch",
+   "7": "blight death-ward",
+   "9": "antilife-shell raise-dead"
+  },
+  "redemption": {
+   "3": "sanctuary sleep",
+   "5": "calm-emotions hold-person",
+   "9": "counterspell hypnotic-pattern",
+   "13": "resilient-sphere stoneskin",
+   "17": "hold-monster wall-of-force"
+  },
+  "conquest": {
+   "3": "armor-of-agathys command",
+   "5": "hold-person spiritual-weapon",
+   "9": "bestow-curse fear",
+   "13": "dominate-beast stoneskin",
+   "17": "cloudkill dominate-person"
+  },
+  "horizon-walker": {
+   "3": "protection-from-evil-and-good",
+   "5": "misty-step",
+   "9": "haste",
+   "13": "banishment",
+   "17": "teleportation-circle"
+  },
+  "gloom-stalker": {
+   "3": "disguise-self",
+   "5": "rope-trick",
+   "9": "fear",
+   "13": "greater-invisibility",
+   "17": "seeming"
+  },
+  "monster-slayer": {
+   "3": "protection-from-evil-and-good",
+   "5": "zone-of-truth",
+   "9": "magic-circle",
+   "13": "banishment",
+   "17": "hold-monster"
+  },
+  "hexblade": {
+   "1": "shield wrathful-smite",
+   "3": "blur branding-smite",
+   "5": "blink elemental-weapon",
+   "7": "phantasmal-killer staggering-smite",
+   "9": "banishing-smite cone-of-cold"
+  },
+  "celestial": {
+   "1": "cure-wounds guiding-bolt",
+   "3": "flaming-sphere lesser-restoration",
+   "5": "daylight revivify",
+   "7": "guardian-of-faith wall-of-fire",
+   "9": "flame-strike greater-restoration"
+  }
+ }
+}

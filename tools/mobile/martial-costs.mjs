@@ -11,7 +11,7 @@ await suite({
     await nav("Бой");
     await action("celestial-healing-light").locator(".game-row-main").tap();
     await tap("Правило",dialog);
-    assert.match(await dialog.innerText(),/до 4к6/);
+    assert.match(await dialog.innerText(),/костей за раз\s*4/);
     await shot("rule");
     await close();
     await dialog.locator("input").first().fill("30");
@@ -20,7 +20,7 @@ await suite({
     await tap("4к6",dialog);
     await shot("choice");
     assert.equal((await hero()).used["celestial-healing-light"]||0,0);
-    await tap(/Отметить вручную/,dialog);
+    await tap(/Потратить/,dialog);
     await shot("done");
     const c=await hero();
     assert.equal(c.used["celestial-healing-light"],4);

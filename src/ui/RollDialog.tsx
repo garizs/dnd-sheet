@@ -1,18 +1,15 @@
-import { SystemSymbol } from "./library/SystemSymbol";
-import { SystemMessage } from "./library/Notice";
-import { NumericField } from "./library/Fields";
-import { Button } from "./library/Button";
-import { applyRollBonus } from "../state/adjustRoll";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useCurrent, useStore, type PhysicalPrompt, type RollResult, type RollRider } from "../state/store";
-import { derive } from "../rules/derive";
-import { ChoiceTile } from "./library/ChoiceTile";
-import { prefersReducedMotion } from "./Dice";
-import { RollOutcome } from "./library/Outcomes";
-import { ApplyButton, ConfirmButtons, MechanicCard, MechanicRow } from "./library/Mechanics";
-import { AfterRollAbilities } from "./AfterRollAbilities";
-import { SpellAfter } from "./tabs/SpellAfter";
-import { ProfileResponses } from "./profiles";
+import { rollView } from "./rollView";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { NumericField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
+import { useEffect, useRef, useState } from "react";
+import { useStore, type PhysicalPrompt, type RollResult, type RollRider } from "../state/store";
+import { ChoiceTile } from "@garizs/dnd-ui/ChoiceTile";
+import { prefersReducedMotion } from "@garizs/dnd-ui/RolledDice";
+import { RollOutcome } from "@garizs/dnd-ui/Outcomes";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
+import { OwnDice } from "./OwnDice";
 
 function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
   const [input, setInput] = useState("");
@@ -34,7 +31,7 @@ function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
       footer={<ConfirmButtons onCancel={cancel} onConfirm={apply}>Подтвердить</ConfirmButtons>}>
     {!request.face && !request.effects?.length && <p>{request.formula}</p>}
     <NumericField ref={field} type="text" inputMode={request.min < 0 ? "text" : "numeric"} value={input}
-      label={(request.face ? "Оставленная грань к20" : "Итог с модификаторами") + " · " + request.min + "–" + request.max}
+      label={(request.ask ?? (request.face ? "Оставленная грань к20" : "Итог с модификаторами")) + " · " + request.min + "–" + request.max}
       error={error ? "Введите целое число от " + request.min + " до " + request.max + "." : null}
       onValueChange={value => {setInput(value);setError(false);}}
       onKeyDown={event => { if(event.key==="Enter") { event.preventDefault(); apply(); } }} />
@@ -73,9 +70,7 @@ function RiderChoices({riders,picked,select,onEdit,crit}: {riders:RollRider[]; c
 }
 
 function Result({r}: {r:RollResult}) {
-  const c=useCurrent();
-  const sheet=useMemo(()=>c?derive(c):null,[c]);
-  const animate=useStore(s=>s.animateDice) && !prefersReducedMotion() && !!r.faces?.length;
+  const animate=useStore(s=>s.animateDice) && !prefersReducedMotion() && !!r.faces?.length && !rollView(r).physical;
   const [landed,setLanded]=useState(!animate);
   const [selection,select]=useState(r.picked ?? []);
   const [message,setMessage]=useState("");
@@ -103,9 +98,14 @@ function Result({r}: {r:RollResult}) {
     if (useStore.getState().lastRoll?.id===r.id) useStore.getState().clearRoll();
   }
   const dismiss=()=>finish(()=>r.onDismiss?.(r,picked));
-  const bonus = (value:number,source:string,intent?: "apply" | "undo") => applyRollBonus(r.id, value, source, intent);
-  return <MechanicCard kind="roll" mode="result" open className="roll" title={title} art={r.art} subtitle={r.subtitle ?? (r.followUp?"На попадание":"Результат")}
-    onClose={dismiss} onInfo={r.onInfo} footer={r.followUp ?
+  // Hit points given by an ability of the hero never miss.
+  const given = r.effectKind==="heal" || r.effectKind==="temp";
+  return <MechanicCard kind="roll" mode="result" open className="roll" title={title} art={r.art} subtitle={r.subtitle ?? (r.followUp&&!given?"На попадание":"Результат")}
+    onClose={dismiss} onInfo={r.onInfo} footer={r.followUp && given ?
+      <>
+        <ApplyButton intent="secondary" disabled={!landed} onClick={dismiss}>Готово</ApplyButton>
+        <ApplyButton disabled={!landed} onClick={()=>finish(()=>r.followUp!.run(false,picked))}>{r.followUp.label}</ApplyButton>
+      </> : r.followUp ?
       <>
         {!r.forcedHit && <ApplyButton intent="secondary" className="miss" disabled={!landed} onClick={()=>finish(r.onMiss)}>Промах</ApplyButton>}
         {!r.fumble && <ApplyButton className="hit" disabled={!landed} onClick={()=>finish(()=>r.followUp!.run(!!r.crit,picked))}>
@@ -114,12 +114,7 @@ function Result({r}: {r:RollResult}) {
       </> : r.next ?
         <ApplyButton disabled={!landed} onClick={()=>finish(r.next!.run)}>{r.next.label}</ApplyButton> :
         <Button variant="secondary" disabled={!landed} onClick={dismiss}>Готово</Button>}>
-    <RollOutcome roll={r} animate={animate} landed={landed} land={()=>setLanded(true)}/>
-    {landed && c && sheet && r.spellAfter && <SpellAfter c={c} sheet={sheet} roll={r}/>}
-    {landed && c && sheet && <ProfileResponses c={c} sheet={sheet} roll={r} onBonus={bonus}/>}
-    {landed && c && sheet && r.contextKind && <AfterRollAbilities c={c} sheet={sheet}
-      purpose={r.purpose} dc={r.dc} ability={r.ability} face={r.face ?? r.faces?.find(f => !f.dropped)?.v} attackId={r.attackId}
-      kind={r.contextKind} skillId={r.skillId} total={r.total} applied={r.applied} onBonus={bonus}/>}
+    <RollOutcome roll={rollView(r)} animate={animate} landed={landed} land={()=>setLanded(true)}/>
     {landed && !r.fumble && riders?.length ? <RiderChoices crit={r.crit} riders={riders} picked={picked} select={select} onEdit={()=>setMessage("")}/> : null}
     {message && <SystemMessage className="bad-box" role="alert">{message}</SystemMessage>}
   </MechanicCard>;
@@ -130,6 +125,7 @@ export function RollDialog() {
   const request=useStore(s=>s.physicalPrompt);
   return <>
     {current && <Result key={current.id} r={current}/>}
-    {request && <PhysicalEntry request={request}/>}
+    {request && (request.plan ? <OwnDice request={request} plan={request.plan}/>
+      : <PhysicalEntry key={request.label + (request.ask ?? "")} request={request}/>)}
   </>;
 }

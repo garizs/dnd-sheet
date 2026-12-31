@@ -74,7 +74,7 @@ for(const folder of targets) {
   for(const run of r.records) {
    verifyGameplay(run)
    assert.equal(run.offline,true)
-   assert.deepEqual(run.installation,["system:cloud-download","system:cloud-check"])
+   assert.deepEqual(run.installation,["system:cloud-check"])
    for(const f of run.frames) {
     assert.equal(f.sha256,byFile[f.file].sha256,f.file)
     assert.equal(f.scale,100,f.file)

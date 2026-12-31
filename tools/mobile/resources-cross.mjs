@@ -1,6 +1,7 @@
 import { scenario, career, expect, finish, faces, blockedSpell } from "./resources-mobile.mjs";
 import { leo,mira,bard,thea } from "./profiles.mjs";
 import { item } from "./equipment-guide.mjs";
+import { diceMode } from "./own-dice.mjs";
 
 const B="bardic-inspiration";
 const insp=c=>c.used[B]??0;
@@ -98,7 +99,7 @@ try {
     await scenario(id,recipient,async({page,tab,dialog:d,shot,btn,tap,submit,saved,reopen})=>{
       await tab("Бой");
       await tap(/^к20 обычно/);
-      await d.getByRole("checkbox",{name:"Физические кости"}).check();
+      await diceMode(d);
       await d.getByText("Получить кость союзника").tap();
       await d.getByLabel("Кто вдохновил").fill("Тея");
       if(unfailing)await d.getByLabel(/Коллегия красноречия/).check();

@@ -1,0 +1,797 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-soulknife-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "backgroundId": "far-traveler",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":5,"subclassId":"soulknife","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "healer" }
+   },
+   "skills": ["sleight-of-hand","deception","performance","persuasion"],
+   "expertise": ["persuasion","insight"],
+   "choices": { "optional:rogue": ["steady-aim"], "rogue-expertise-1": ["persuasion","insight"], "far-traveler#0": ["lute"], "far-traveler#1": ["primordial"] },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-3","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","equipped":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true}],
+   "hp": { "current": 50, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+8 · 27 = base 8 + belt-of-giant-strength-cloud 19",
+    "dex": "+2 · 15",
+    "con": "+4 · 19 = base 13 + amulet-of-health 6",
+    "int": "+2 · 15 = base 14 + gith 1",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "int": "prof · 5 = int 2 + prof 3" },
+   "skills": {
+    "deception": "prof · 4 = cha 1 + prof 3",
+    "insight": "expert · 6 = wis 0 + expertise 6",
+    "perception": "prof · 3 = wis 0 + prof 3",
+    "performance": "prof · 4 = cha 1 + prof 3",
+    "persuasion": "expert · 7 = cha 1 + expertise 6",
+    "sleight-of-hand": "prof · 5 = dex 2 + prof 3"
+   },
+   "passive": "perception 13, insight 16, investigation 12",
+   "ac": "14 = studded-leather-armor 12 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "50 = rogue-5d8 30 + con×5 20",
+   "hp": "50/50",
+   "hitDice": "5d8",
+   "fight": "attacks 1, sneak 3d6",
+   "gear": "attuned 2, weight 20/405",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","soulknife-psionic-power","soulknife-psychic-blades","steady-aim"],
+   "traits": ["gith-language"],
+   "feats": ["healer"],
+   "profs": ["hand-crossbows","light-armor","longswords","lute","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-deception","skill-insight","skill-perception","skill-performance","skill-persuasion","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["insight","persuasion"],
+   "languages": ["common","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "soulknife-psionic-dice": "6/6 d8 long", "act:soulknife-psionic-power": "1/1 short" },
+   "attacks": {
+    "mace": {
+     "hit": "14 = str 8 + prof 3 + weapon-magic 3",
+     "damage": "1d6+11 bludgeoning = 1d6 mace, +8 str, +3 weapon-magic",
+     "crit": "20: 2d6+11",
+     "at": "reach 5, str, magical"
+    },
+    "shortbow": {
+     "hit": "6 = dex 2 + prof 3 + ammunition-1 1",
+     "damage": "1d6+3 piercing = 1d6 shortbow, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d6+3",
+     "at": "range 80/320, dex, magical, arrow 20 +1",
+     "riders": { "sneak-attack#0": "+ 3d6 piercing" }
+    },
+    "unarmed": { "hit": "11 = str 8 + prof 3", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" },
+    "soulknife-psychic-blades": {
+     "hit": "11 = str 8 + prof 3",
+     "damage": "1d6+8 psychic = 1d6, +8",
+     "crit": "20: 2d6+8",
+     "at": "reach 5, str, magical",
+     "riders": { "sneak-attack#0": "+ 3d6 psychic" }
+    },
+    "soulknife-second-blade": {
+     "hit": "11 = str 8 + prof 3",
+     "damage": "1d4+8 psychic = 1d4, +8",
+     "crit": "20: 2d4+8",
+     "at": "reach 5, str, magical",
+     "riders": { "sneak-attack#0": "+ 3d6 psychic" }
+    }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 6, 1d8",
+    "soulknife-psionic-power#1": "none; soulknife-psionic-dice 1; check 1d8; when check; shows other 1d8",
+    "soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 3, 1d8; says 1; price free",
+    "soulknife-psychic-blades#0": "action; damage 1d6+8 psychic; range 60ft; stats +11, 1d6+8",
+    "soulknife-psychic-blades#1": "bonus; damage 1d4+8 psychic; stats 1d4+8",
+    "steady-aim#0": "bonus; says 0",
+    "trait:gith-language#0": "passive",
+    "feat:healer#0": "passive; says 1hp",
+    "feat:healer#1": "action; heal 1d6+4; stats 1d6+4; says 1d6+4"
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "50/50+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 13,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "15",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "soulknife-psionic-dice +6, act:soulknife-psionic-power +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/50 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 12",
+    "left": { "soulknife-psionic-dice": "0/6" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "50/50", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = gith 30 + steady-aim -30",
+    "effects": ["steady-aim 0s"],
+    "attacks/mace/advantage": "steady-aim",
+    "attacks/shortbow/advantage": "steady-aim",
+    "attacks/soulknife-psychic-blades/advantage": "steady-aim",
+    "attacks/soulknife-second-blade/advantage": "steady-aim",
+    "blocked/bonus-spent": ["every bonus"]
+   },
+   "thrown blade": { "attacks/soulknife-psychic-blades/at": "range 60, str, magical", "attacks/soulknife-second-blade/at": "range 60, str, magical" },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/soulknife-psychic-blades/blocked": "attacks-spent",
+    "attacks/soulknife-second-blade/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "attacks/shortbow/riders": null,
+    "attacks/soulknife-psychic-blades/riders": null,
+    "attacks/soulknife-second-blade/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "mace": ["row +3 20 +14 1d6+11 5ft 1d6+11","d20+14; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +14 29 +8","1d6+11 bludgeoning","card +3 5 6 +11 16 1d6+11 1d6 1d6 +8 11"],
+    "shortbow": ["row 20 +6 1d6+3 80/320ft +1 1d6+3","d20+6; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +2 +3 +1 3d6","1d6+3 piercing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3","1d6+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 5 6 +3 23 8 15 1d6+3 3d6 1d6+3 3d6","1d6+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "soulknife-psychic-blades": ["row 1d6+8 20 +11 5ft","card 1d6+8 20 +11 60ft 3 64 1d6 1d4","row 1d4+8 20 +11 5ft","card 1d4+8 3 64 60ft 1d6 1d4"],
+    "soulknife-psionic-power#0": ["row 6 1"],
+    "soulknife-psionic-power#2": ["row 3","card 1","resourceEffects.whispers, turn.action"],
+    "feat:healer#1": ["row 1d6+4","card 1d6+4 1d6+4 1d6+4 167 1hp 1d6+4","turn.action"],
+    "soulknife-psionic-power#1": ["row 1d8 1","card 1 1d8 6/6 3 64 6 8 5 10 11 12 17"]
+   },
+   "thrown blade": {
+    "mace": ["row +3 20 +14 1d6+11 5ft 1d6+11","d20+14; turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card +3 15 20 +14 29 +8","1d6+11 bludgeoning","card +3 5 6 +11 16 1d6+11 1d6 1d6 +8 11"],
+    "shortbow": ["row 20 +6 1d6+3 80/320ft +1 1d6+3","d20+6; inventory.ammunition-1.qty -1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card 15 20 +6 21 +2 +3 +1 3d6","1d6+3 piercing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3","1d6+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 5 6 +3 23 8 15 1d6+3 3d6 1d6+3 3d6","1d6+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-soulknife-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "subraceId": "githyanki",
+   "backgroundId": "folk-hero",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":11,"subclassId":"soulknife","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "heavily-armored" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "heavy-armor-master" }
+   },
+   "skills": ["sleight-of-hand","deception","performance","stealth"],
+   "expertise": ["animal-handling","survival","stealth","performance"],
+   "choices": {
+    "rogue-expertise-1": ["animal-handling","survival"],
+    "rogue-expertise-2": ["stealth","performance"],
+    "decadent-mastery#0": ["sylvan"],
+    "folk-hero#0": ["carpenters-tools"]
+   },
+   "inventory": [{"uid":"greatsword","baseId":"greatsword","magicId":"defender","equipped":true,"attuned":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black","equipped":true,"attuned":true}],
+   "hp": { "current": 69, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+1 · 12 = base 8 + githyanki 2 + feat:heavily-armored 1 + feat:heavy-armor-master 1",
+    "dex": "+3 · 17 = base 15 + asi-8 2",
+    "con": "+1 · 13",
+    "int": "+2 · 15 = base 14 + gith 1",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 7 = dex 3 + prof 4", "int": "prof · 6 = int 2 + prof 4" },
+   "skills": {
+    "animal-handling": "expert · 8 = wis 0 + expertise 8",
+    "deception": "prof · 5 = cha 1 + prof 4",
+    "performance": "expert · 9 = cha 1 + expertise 8",
+    "sleight-of-hand": "prof · 7 = dex 3 + prof 4",
+    "stealth": "expert · 11 = dex 3 + expertise 8",
+    "survival": "expert · 8 = wis 0 + expertise 8"
+   },
+   "passive": "perception 10, insight 10, investigation 12",
+   "ac": "17 = dragon-scale-mail-black 14 + dex 2 + armor-magic 1",
+   "initiative": "3 = dex 3",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "69 = rogue-11d8 58 + con×11 11",
+   "hp": "69/69",
+   "hitDice": "11d8",
+   "fight": "attacks 1, sneak 6d6",
+   "gear": "attuned 2, weight 247.5/180",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","soulknife-psionic-power","soulknife-psychic-blades","soulknife-soul-blades"],
+   "traits": ["gith-language","decadent-mastery","martial-prodigy","githyanki-psionics"],
+   "feats": ["heavily-armored","heavy-armor-master"],
+   "profs": ["carpenters-tools","greatswords","hand-crossbows","heavy-armor","land-vehicles","light-armor","longswords","medium-armor","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-animal-handling","skill-deception","skill-performance","skill-sleight-of-hand","skill-stealth","skill-survival","thieves-tools"],
+   "expertise": ["animal-handling","performance","stealth","survival"],
+   "languages": ["common","sylvan"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "githyanki-psionics:jump": "1/1 long",
+    "githyanki-psionics:misty-step": "1/1 long",
+    "soulknife-psionic-dice": "8/8 d10 long",
+    "act:soulknife-psionic-power": "1/1 short"
+   },
+   "attacks": {
+    "greatsword": {
+     "hit": "8 = str 1 + prof 4 + weapon-magic 3",
+     "damage": "2d6+4 slashing = 2d6 greatsword, +1 str, +3 weapon-magic",
+     "crit": "20: 4d6+4",
+     "at": "reach 5, str, magical"
+    },
+    "sling": {
+     "hit": "9 = dex 3 + prof 4 + ammunition-2 2",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2",
+     "riders": { "sneak-attack#0": "+ 6d6 bludgeoning" }
+    },
+    "unarmed": { "hit": "5 = str 1 + prof 4", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" },
+    "soulknife-psychic-blades": {
+     "hit": "7 = dex 3 + prof 4",
+     "damage": "1d6+3 psychic = 1d6, +3",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, dex, magical",
+     "riders": { "sneak-attack#0": "+ 6d6 psychic" }
+    },
+    "soulknife-second-blade": {
+     "hit": "7 = dex 3 + prof 4",
+     "damage": "1d4+3 psychic = 1d4, +3",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, dex, magical",
+     "riders": { "sneak-attack#0": "+ 6d6 psychic" }
+    }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 8, 1d10",
+    "soulknife-psionic-power#1": "none; soulknife-psionic-dice 1; check 1d10; when check; shows other 1d10",
+    "soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 4, 1d10; says 1; price free",
+    "soulknife-psychic-blades#0": "action; damage 1d6+3 psychic; range 60ft; stats +7, 1d6+3",
+    "soulknife-psychic-blades#1": "bonus; damage 1d4+3 psychic; stats 1d4+3",
+    "soulknife-soul-blades#0": "none; soulknife-psionic-dice 1; check 1d10; when miss; shows other 1d10",
+    "soulknife-soul-blades#1": "bonus; soulknife-psionic-dice 1; stats 10 10ft; says 10ft",
+    "trait:gith-language#0": "passive",
+    "trait:decadent-mastery#0": "passive",
+    "trait:martial-prodigy#0": "passive",
+    "trait:githyanki-psionics#0": "passive; says 3 5",
+    "feat:heavily-armored#0": "passive; says +1 20",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3"
+   },
+   "magic": {
+    "casting": {
+     "owner:githyanki-psionics": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:githyanki-psionics": {
+      "mage-hand": "0 always",
+      "jump (own use)": "1 always; uses githyanki-psionics:jump",
+      "misty-step (own use)": "2 always; uses githyanki-psionics:misty-step"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "69/69+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 10,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"animal-handling\",\"deception\",\"performance\",\"sleight-of-hand\",\"stealth\",\"survival\"]",
+    "other intelligence": "15",
+    "attacks": ["greatsword marks [\"enhanced\"]","greatsword base greatsword","greatsword ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "githyanki-psionics:jump +1, githyanki-psionics:misty-step +1, soulknife-psionic-dice +8, act:soulknife-psionic-power +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/69 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": { "githyanki-psionics:jump": "0/1", "githyanki-psionics:misty-step": "0/1", "soulknife-psionic-dice": "0/8" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "69/69", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "thrown blade": { "attacks/soulknife-psychic-blades/at": "range 60, dex, magical", "attacks/soulknife-second-blade/at": "range 60, dex, magical" },
+   "cast highest": {
+    "resources/githyanki-psionics:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["owner:githyanki-psionics:jump (own use)"],
+    "magic/blocked/empty": ["owner:githyanki-psionics:misty-step (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatsword/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "attacks/soulknife-psychic-blades/blocked": "attacks-spent",
+    "attacks/soulknife-second-blade/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:githyanki-psionics:mage-hand","owner:githyanki-psionics:jump (own use)"],
+    "attacks/sling/riders": null,
+    "attacks/soulknife-psychic-blades/riders": null,
+    "attacks/soulknife-second-blade/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "greatsword": ["row 20 +8 2d6+4 5ft 2d6+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +1 +4 +3","2d6+4 slashing","card 5 6 +4 14 2d6+4 2d6 2d6 10 +1 +3 4"],
+    "sling": ["row 20 +9 1d4+5 30/120ft +2 1d4+5","d20+9; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +3 +4 +2 6d6","1d4+5 bludgeoning","card 3 4 +5 8 1d4+5 1d4 1d4 +3 +2 5","1d4+5 bludgeoning + 6d6 bludgeoning note +6 6; turn.once.sneak-attack +1","card 3 4 5 6 +5 38 8 30 1d4+5 6d6 +6 1d4+5 6d6","1d4+5 bludgeoning + 6d6 bludgeoning note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "soulknife-psychic-blades": ["row 1d6+3 20 +7 5ft","card 1d6+3 20 +7 60ft 3 64 1d6 1d4","row 1d4+3 20 +7 5ft","card 1d4+3 3 64 60ft 1d6 1d4"],
+    "soulknife-psionic-power#0": ["row 8 1"],
+    "soulknife-soul-blades#1": ["row 10 10ft 1","used.soulknife-psionic-dice +1, turn.bonus"],
+    "soulknife-psionic-power#2": ["row 4","card 1","resourceEffects.whispers, turn.action"],
+    "soulknife-psionic-power#1": ["row 1d10 1","card 1 1d10 8/8 3 64 6 8 5 10 11 12 17"]
+   },
+   "thrown blade": {
+    "greatsword": ["row 20 +8 2d6+4 5ft 2d6+4","d20+8; turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card 15 20 +8 23 +1 +4 +3","2d6+4 slashing","card 5 6 +4 14 2d6+4 2d6 2d6 10 +1 +3 4"],
+    "sling": ["row 20 +9 1d4+5 30/120ft +2 1d4+5","d20+9; inventory.ammunition-2.qty -1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card 15 20 +9 24 +3 +4 +2 6d6","1d4+5 bludgeoning","card 3 4 +5 8 1d4+5 1d4 1d4 +3 +2 5","1d4+5 bludgeoning + 6d6 bludgeoning note +6 6; turn.once.sneak-attack +1","card 3 4 5 6 +5 38 8 30 1d4+5 6d6 +6 1d4+5 6d6","1d4+5 bludgeoning + 6d6 bludgeoning note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-soulknife-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "subraceId": "githzerai",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":20,"subclassId":"soulknife","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "keen-mind" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "lightly-armored" },
+    "rogue:12": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:16": { "kind": "feat", "featId": "linguist" },
+    "rogue:19": {
+     "kind": "asi",
+     "abilities": { "dex": 1, "int": 1 }
+    }
+   },
+   "skills": ["sleight-of-hand","deception","performance","acrobatics"],
+   "expertise": ["acrobatics","persuasion","sleight-of-hand","deception"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "rogue-expertise-1": ["acrobatics","persuasion"],
+    "rogue-expertise-2": ["sleight-of-hand","deception"],
+    "guild-artisan#0": ["cartographers-tools"],
+    "guild-artisan#1": ["undercommon"],
+    "feat:lightly-armored#0": ["str"],
+    "feat:linguist#1": ["abyssal","celestial","common"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-2","equipped":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true}],
+   "hp": { "current": 117, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+7 · 25 = base 8 + feat:lightly-armored 1 + belt-of-giant-strength-fire 16",
+    "dex": "+5 · 20 = base 15 + asi-8 2 + asi-12 2 + asi-19 1",
+    "con": "+1 · 13",
+    "int": "+4 · 18 = base 14 + gith 1 + asi-19 1 + feat:keen-mind 1 + feat:linguist 1",
+    "wis": "+1 · 12 = base 10 + githzerai 2",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 11 = dex 5 + prof 6", "int": "prof · 10 = int 4 + prof 6", "wis": "prof · 7 = wis 1 + prof 6" },
+   "skills": {
+    "acrobatics": "expert · 17 = dex 5 + expertise 12",
+    "deception": "expert · 13 = cha 1 + expertise 12",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "performance": "prof · 7 = cha 1 + prof 6",
+    "persuasion": "expert · 13 = cha 1 + expertise 12",
+    "sleight-of-hand": "expert · 17 = dex 5 + expertise 12"
+   },
+   "passive": "perception 11, insight 17, investigation 14",
+   "ac": "18 = armor-2 11 + dex 5 + armor-magic 2",
+   "initiative": "5 = dex 5",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "117 = rogue-20d8 97 + con×20 20",
+   "hp": "117/117",
+   "hitDice": "20d8",
+   "fight": "attacks 1, sneak 10d6",
+   "gear": "attuned 3, weight 20.5/375",
+   "dcs": { "soulknife-rend-mind": 19 },
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","rogue-ability-score-improvement-4","roguish-archetype-improvement-2","blindsense","slippery-mind","rogue-ability-score-improvement-5","roguish-archetype-improvement-3","elusive","rogue-ability-score-improvement-6","stroke-of-luck","soulknife-psionic-power","soulknife-psychic-blades","soulknife-soul-blades","soulknife-psychic-veil","soulknife-rend-mind","steady-aim"],
+   "traits": ["gith-language","mental-discipline","githzerai-psionics"],
+   "feats": ["keen-mind","lightly-armored","linguist"],
+   "profs": ["cartographers-tools","hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-acrobatics","skill-deception","skill-insight","skill-performance","skill-persuasion","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["acrobatics","deception","persuasion","sleight-of-hand"],
+   "languages": ["abyssal","celestial","common","undercommon"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "githzerai-psionics:shield": "1/1 long",
+    "githzerai-psionics:detect-thoughts": "1/1 long",
+    "soulknife-psionic-dice": "12/12 d12 long",
+    "soulknife-psychic-veil": "1/1 long",
+    "soulknife-rend-mind": "1/1 long",
+    "act:stroke-of-luck": "1/1 short",
+    "act:soulknife-psionic-power": "1/1 short"
+   },
+   "attacks": {
+    "quarterstaff": { "hit": "13 = str 7 + prof 6", "damage": "1d6+7 bludgeoning = 1d6 quarterstaff, +7 str", "crit": "20: 2d6+7", "at": "reach 5, str" },
+    "crossbow-light": {
+     "hit": "14 = dex 5 + prof 6 + ammunition-3 3",
+     "damage": "1d8+8 piercing = 1d8 crossbow-light, +5 dex, +3 ammunition-3",
+     "crit": "20: 2d8+8",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3",
+     "riders": { "sneak-attack#0": "+ 10d6 piercing" }
+    },
+    "unarmed": { "hit": "13 = str 7 + prof 6", "damage": "8 bludgeoning = 1 unarmed, +7 str", "crit": "20: 8", "at": "reach 5, str" },
+    "soulknife-psychic-blades": {
+     "hit": "13 = str 7 + prof 6",
+     "damage": "1d6+7 psychic = 1d6, +7",
+     "crit": "20: 2d6+7",
+     "at": "reach 5, str, magical",
+     "riders": { "sneak-attack#0": "+ 10d6 psychic" }
+    },
+    "soulknife-second-blade": {
+     "hit": "13 = str 7 + prof 6",
+     "damage": "1d4+7 psychic = 1d4, +7",
+     "crit": "20: 2d4+7",
+     "at": "reach 5, str, magical",
+     "riders": { "sneak-attack#0": "+ 10d6 psychic" }
+    }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 10d6; stats 10d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "blindsense#0": "passive; stats 10ft; says 10ft",
+    "slippery-mind#0": "passive",
+    "elusive#0": "passive",
+    "stroke-of-luck#0": "none; act:stroke-of-luck 1; says 20 20; when miss",
+    "soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 12, 1d12",
+    "soulknife-psionic-power#1": "none; soulknife-psionic-dice 1; check 1d12; when check; shows other 1d12",
+    "soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 6, 1d12; says 1; price free",
+    "soulknife-psychic-blades#0": "action; damage 1d6+7 psychic; range 60ft; stats +13, 1d6+7",
+    "soulknife-psychic-blades#1": "bonus; damage 1d4+7 psychic; stats 1d4+7",
+    "soulknife-soul-blades#0": "none; soulknife-psionic-dice 1; check 1d12; when miss; shows other 1d12",
+    "soulknife-soul-blades#1": "bonus; soulknife-psionic-dice 1; stats 12 10ft; says 10ft",
+    "soulknife-psychic-veil#0": "action; soulknife-psychic-veil 1; for 1h",
+    "soulknife-rend-mind#0": "none; soulknife-rend-mind 1; wis 19; for 1min; stats 19; says 3; when free",
+    "steady-aim#0": "bonus; says 0",
+    "trait:gith-language#0": "passive",
+    "trait:mental-discipline#0": "passive",
+    "trait:githzerai-psionics#0": "passive; says 3 5",
+    "feat:keen-mind#0": "passive; says +1 20",
+    "feat:lightly-armored#0": "passive; says +1 20",
+    "feat:linguist#0": "passive; stats 24; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "owner:githzerai-psionics": { "ability": "wis", "dc": "15 = base 8 + prof 6 + wis 1", "attack": "7 = prof 6 + wis 1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:githzerai-psionics": {
+      "mage-hand": "0 always",
+      "shield (own use)": "1 always; uses githzerai-psionics:shield",
+      "detect-thoughts (own use)": "2 always concentration; uses githzerai-psionics:detect-thoughts; save wis other"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "117/117+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 11,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"acrobatics\",\"deception\",\"insight\",\"performance\",\"persuasion\",\"sleight-of-hand\"]",
+    "other intelligence": "18",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "githzerai-psionics:shield +1, githzerai-psionics:detect-thoughts +1, soulknife-psionic-dice +12, soulknife-psychic-veil +1, soulknife-rend-mind +1, act:stroke-of-luck +1, act:soulknife-psionic-power +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/117 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": {
+     "githzerai-psionics:shield": "0/1",
+     "githzerai-psionics:detect-thoughts": "0/1",
+     "soulknife-psionic-dice": "0/12",
+     "soulknife-psychic-veil": "0/1",
+     "soulknife-rend-mind": "0/1"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "117/117", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = gith 30 + steady-aim -30",
+    "effects": ["steady-aim 0s"],
+    "attacks/quarterstaff/advantage": "steady-aim",
+    "attacks/crossbow-light/advantage": "steady-aim",
+    "attacks/soulknife-psychic-blades/advantage": "steady-aim",
+    "attacks/soulknife-second-blade/advantage": "steady-aim",
+    "blocked/bonus-spent": ["every bonus"]
+   },
+   "thrown blade": { "attacks/soulknife-psychic-blades/at": "range 60, str, magical", "attacks/soulknife-second-blade/at": "range 60, str, magical" },
+   "cast concentration": {
+    "effects": ["detect-thoughts slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/githzerai-psionics:detect-thoughts": "0/1 long",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "attacks/soulknife-psychic-blades/blocked": "action-spent",
+    "attacks/soulknife-second-blade/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand"],
+    "magic/blocked/empty": ["owner:githzerai-psionics:detect-thoughts (own use)"],
+    "table/concentration": "detect-thoughts 2",
+    "table/effects": ["detect-thoughts power 2 10 rounds","concentration detect-thoughts power 2 10 rounds"],
+    "attacks/crossbow-light/riders": null,
+    "attacks/soulknife-psychic-blades/riders": null,
+    "attacks/soulknife-second-blade/riders": null
+   },
+   "cast highest": {
+    "ac": "23 = armor-2 11 + dex 5 + armor-magic 2 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "resources/githzerai-psionics:shield": "0/1 long",
+    "attacks/quarterstaff/ways": ["none"],
+    "blocked/reaction-spent": ["uncanny-dodge#0","base:opportunity-attack#0"],
+    "magic/blocked/empty": ["owner:githzerai-psionics:shield (own use)"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/soulknife-psychic-blades/blocked": "attacks-spent",
+    "attacks/soulknife-second-blade/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand","owner:githzerai-psionics:detect-thoughts (own use)"],
+    "attacks/crossbow-light/riders": null,
+    "attacks/soulknife-psychic-blades/riders": null,
+    "attacks/soulknife-second-blade/riders": null
+   },
+   "everything spent": {
+    "resources/githzerai-psionics:shield": "0/1 long",
+    "resources/githzerai-psionics:detect-thoughts": "0/1 long",
+    "resources/soulknife-psionic-dice": "0/12 d12 long",
+    "resources/soulknife-psychic-veil": "0/1 long",
+    "resources/soulknife-rend-mind": "0/1 long",
+    "resources/act:stroke-of-luck": "0/1 short",
+    "resources/act:soulknife-psionic-power": "0/1 short",
+    "acts/soulknife-psychic-veil#0": "action; soulknife-psychic-veil 1; for 1h; price soulknife-psionic-dice 1",
+    "acts/soulknife-rend-mind#0": "none; soulknife-rend-mind 1; wis 19; for 1min; stats 19; says 3; when free; price soulknife-psionic-dice 3",
+    "blocked/empty": ["stroke-of-luck#0","soulknife-psionic-power#0","soulknife-psionic-power#1","soulknife-soul-blades#0","soulknife-soul-blades#1","soulknife-psychic-veil#0","soulknife-rend-mind#0"],
+    "magic/blocked/empty": ["owner:githzerai-psionics:shield (own use)","owner:githzerai-psionics:detect-thoughts (own use)"]
+   },
+   "wounded, next turn": { "hp": "46/117", "table/hp": "46/117+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "acts/cunning-action#0": null },
+   "2": {
+    "fight": "attacks 1, sneak 1d6",
+    "hitDice": "2d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 1d6; stats 1d6; says 5ft; when hit",
+    "resources": null,
+    "acts/soulknife-psionic-power#0": null,
+    "acts/soulknife-psionic-power#1": null,
+    "acts/soulknife-psionic-power#2": null,
+    "acts/soulknife-psychic-blades#0": null,
+    "acts/soulknife-psychic-blades#1": null,
+    "acts/steady-aim#0": null
+   },
+   "3": { "hitDice": "3d8", "acts/feat:keen-mind#0": null },
+   "4": {
+    "fight": "attacks 1, sneak 2d6",
+    "hitDice": "4d8",
+    "resources/soulknife-psionic-dice": "4/4 d6 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 2d6; stats 2d6; says 5ft; when hit",
+    "acts/soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 4, 1d6",
+    "acts/soulknife-psionic-power#1": "none; soulknife-psionic-dice 1; check 1d6; when check; shows other 1d6",
+    "acts/soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 2, 1d6; says 1; price free",
+    "acts/soulknife-psychic-blades#0": "action; damage 1d6+7 psychic; range 60ft; stats +9, 1d6+7",
+    "attacks/quarterstaff/hit": "9 = str 7 + prof 2",
+    "resources/githzerai-psionics:detect-thoughts": null,
+    "acts/uncanny-dodge#0": null
+   },
+   "5": { "hitDice": "5d8", "acts/rogue-expertise-2#0": null },
+   "6": {
+    "fight": "attacks 1, sneak 3d6",
+    "hitDice": "6d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "acts/rogue-evasion#0": null
+   },
+   "7": { "hitDice": "7d8" },
+   "8": {
+    "fight": "attacks 1, sneak 4d6",
+    "hitDice": "8d8",
+    "resources/soulknife-psionic-dice": "6/6 d8 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 4d6; stats 4d6; says 5ft; when hit",
+    "acts/soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 6, 1d8",
+    "acts/soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 3, 1d8; says 1; price free",
+    "acts/soulknife-psychic-blades#0": "action; damage 1d6+7 psychic; range 60ft; stats +10, 1d6+7",
+    "attacks/quarterstaff/hit": "10 = str 7 + prof 3",
+    "acts/soulknife-soul-blades#0": null,
+    "acts/soulknife-soul-blades#1": null
+   },
+   "9": { "hitDice": "9d8", "acts/feat:lightly-armored#0": null },
+   "10": {
+    "fight": "attacks 1, sneak 5d6",
+    "hitDice": "10d8",
+    "resources/soulknife-psionic-dice": "8/8 d8 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 5d6; stats 5d6; says 5ft; when hit",
+    "acts/soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 8, 1d8",
+    "acts/soulknife-psionic-power#1": "none; soulknife-psionic-dice 1; check 1d8; when check; shows other 1d8",
+    "acts/soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 4, 1d8; says 1; price free",
+    "acts/soulknife-soul-blades#0": "none; soulknife-psionic-dice 1; check 1d8; when miss; shows other 1d8",
+    "acts/soulknife-soul-blades#1": "bonus; soulknife-psionic-dice 1; stats 8 10ft; says 10ft",
+    "acts/reliable-talent#0": null
+   },
+   "11": { "hitDice": "11d8" },
+   "12": {
+    "fight": "attacks 1, sneak 6d6",
+    "hitDice": "12d8",
+    "resources/soulknife-psionic-dice": "8/8 d10 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "acts/soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 8, 1d10",
+    "acts/soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 4, 1d10; says 1; price free",
+    "acts/soulknife-psychic-blades#0": "action; damage 1d6+7 psychic; range 60ft; stats +11, 1d6+7",
+    "attacks/quarterstaff/hit": "11 = str 7 + prof 4",
+    "resources/soulknife-psychic-veil": null,
+    "acts/soulknife-psychic-veil#0": null
+   },
+   "13": { "hitDice": "13d8", "acts/blindsense#0": null },
+   "14": {
+    "fight": "attacks 1, sneak 7d6",
+    "hitDice": "14d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 7d6; stats 7d6; says 5ft; when hit",
+    "acts/slippery-mind#0": null
+   },
+   "15": { "hitDice": "15d8", "acts/feat:linguist#0": null },
+   "16": {
+    "fight": "attacks 1, sneak 8d6",
+    "hitDice": "16d8",
+    "resources/soulknife-psionic-dice": "10/10 d10 long",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 8d6; stats 8d6; says 5ft; when hit",
+    "acts/soulknife-psionic-power#0": "bonus; act:soulknife-psionic-power 1; stats 10, 1d10",
+    "acts/soulknife-psionic-power#1": "none; soulknife-psionic-dice 1; check 1d10; when check; shows other 1d10",
+    "acts/soulknife-psionic-power#2": "action; soulknife-psionic-dice 1; stats 5, 1d10; says 1; price free",
+    "acts/soulknife-psychic-blades#0": "action; damage 1d6+7 psychic; range 60ft; stats +12, 1d6+7",
+    "acts/soulknife-soul-blades#0": "none; soulknife-psionic-dice 1; check 1d10; when miss; shows other 1d10",
+    "acts/soulknife-soul-blades#1": "bonus; soulknife-psionic-dice 1; stats 10 10ft; says 10ft",
+    "acts/feat:linguist#0": "passive; stats 22; says +1 20",
+    "attacks/quarterstaff/hit": "12 = str 7 + prof 5",
+    "dcs": null,
+    "resources/soulknife-rend-mind": null,
+    "acts/soulknife-rend-mind#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/elusive#0": null },
+   "18": {
+    "fight": "attacks 1, sneak 9d6",
+    "dcs/soulknife-rend-mind": 18,
+    "hitDice": "18d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 9d6; stats 9d6; says 5ft; when hit",
+    "acts/soulknife-rend-mind#0": "none; soulknife-rend-mind 1; wis 18; for 1min; stats 18; says 3; when free",
+    "acts/feat:linguist#0": "passive; stats 23; says +1 20"
+   },
+   "19": { "hitDice": "19d8", "resources/act:stroke-of-luck": null, "acts/stroke-of-luck#0": null }
+  },
+  "ui": {
+   "rested": {
+    "quarterstaff": ["row 20 +13 1d6+7 5ft 1d6+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +13 28 +7 +6 1","1d6+7 bludgeoning","card 5 6 +7 12 1d6+7 1d6 1d6 7","used.act:stroke-of-luck +1","card 15 20 +13 28 +7 +6"],
+    "crossbow-light": ["row 20 +14 1d8+8 80/320ft +3 1d8+8","d20+14; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +14 29 +5 +6 +3 1 10d6","1d8+8 piercing","card 6 8 +8 14 1d8+8 1d8 1d8 +5 +3","used.act:stroke-of-luck +1","card 15 20 +14 29 +5 +6 +3 10d6","1d8+8 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1","card 6 8 5 +8 64 14 50 1d8+8 10d6 +10 1d8+8 10d6","1d8+8 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "soulknife-psychic-blades": ["row 1d6+7 20 +13 5ft","card 1d6+7 20 +13 60ft 3 64 1d6 1d4","row 1d4+7 20 +13 5ft","card 1d4+7 3 64 60ft 1d6 1d4"],
+    "soulknife-psionic-power#0": ["row 12 1"],
+    "soulknife-soul-blades#1": ["row 12 10ft 1","used.soulknife-psionic-dice +1, turn.bonus"],
+    "soulknife-psionic-power#2": ["row 6","card 1","resourceEffects.whispers, turn.action"],
+    "soulknife-psychic-veil#0": ["row 1h 1","card 1","used.soulknife-psychic-veil +1, turn.action, features.soulknife-psychic-veil.id soulknife-psychic-veil, features.soulknife-psychic-veil.remaining +3600"],
+    "soulknife-psionic-power#1": ["row 1d12 1","card 1 1d12 12/12 3 64 6 8 5 10 11 12 17"],
+    "feature:soulknife-rend-mind": ["row 19","card 19"]
+   },
+   "steady aim": { "screen": ["no turn.bonus","row 0","card 30 -30 0"], "feature:steady-aim": ["row 0ft","card 0ft 0"] },
+   "thrown blade": {
+    "quarterstaff": ["row 20 +13 1d6+7 5ft 1d6+7","d20+13; turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card 15 20 +13 28 +7 +6 1","1d6+7 bludgeoning","card 5 6 +7 12 1d6+7 1d6 1d6 7","used.act:stroke-of-luck +1","card 15 20 +13 28 +7 +6"],
+    "crossbow-light": ["row 20 +14 1d8+8 80/320ft +3 1d8+8","d20+14; inventory.ammunition-3.qty -1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card 15 20 +14 29 +5 +6 +3 1 10d6","1d8+8 piercing","card 6 8 +8 14 1d8+8 1d8 1d8 +5 +3","used.act:stroke-of-luck +1","card 15 20 +14 29 +5 +6 +3 10d6","1d8+8 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1","card 6 8 5 +8 64 14 50 1d8+8 10d6 +10 1d8+8 10d6","1d8+8 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"]
+   },
+   "wounded, next turn": { "screen": ["row 46 117 46/117"] },
+   "critical hit": {
+    "quarterstaff": ["row 20 +13 1d6+7 5ft 1d6+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +13 33 +7 +6","2d6+7 bludgeoning crit","card 6 +7 19 2d6+7 2d6 2d6 2 12 7"]
+   },
+   "last hit points": {
+    "hits": ["card 117","card 0","hp.current +115","card 117 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 117 2 0 3","hp.current +3","card 117 2 5","hp.temp +3, vitals.tempSeconds +180","card 117 0 3 2","card 2 0","hp.current -3","card 117 114 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5 1","card 1 0/1 20 96"] }
+  }
+ }
+}

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { blankCharacter } from "../rules/character";
+import { heroSupplement } from "../table/heroSupplement";
+import { heroProfile } from "../table/profile";
 import { SAVE_KEY } from "./saves";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
@@ -11,8 +13,8 @@ async function loadStore(initial: string | null = null, options: { readFails?: b
   const setItem = vi.fn((_key: string, data: string) => { if (failWrite) throw new Error("QuotaExceededError"); value = data; });
   vi.stubGlobal("window", { localStorage: { getItem, setItem } });
   vi.resetModules();
-  const { useStore, installTableSession, commitTableResources } = await import("./store");
-  return { useStore, installTableSession, commitTableResources, getItem, setItem, value: () => value, enableWrites: () => { failWrite = false; } };
+  const store = await import("./store");
+  return { ...store, getItem, setItem, value: () => value, enableWrites: () => { failWrite = false; } };
 }
 
 describe("store persistence boundary", () => {
@@ -69,235 +71,128 @@ describe("store persistence boundary", () => {
   });
 });
 
-describe("table session", () => {
-  it.each([false, true])("persists inspiration changing from %s only after confirmation and allows offline edits", async (initial) => {
-    const hero = { ...blankCharacter(), id: "one", inspiration: initial };
-    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero } } }));
-    const { update, chars } = env.useStore.getState();
-    const change = vi.fn();
-    const disconnect = env.installTableSession({ id: hero.id, read: () => chars.one, change });
-    update(hero.id, (x) => { x.inspiration = !x.inspiration; });
-    const confirmed = { ...hero, inspiration: !initial };
-    expect(change).toHaveBeenCalledExactlyOnceWith(hero, confirmed);
+describe("who rolls away from the table", () => {
+  it.each([[true, false], [true, true], [false, false]])("is remembered after a reload and for another hero: %s, %s", async (physicalDice, ownTotals) => {
+    const one = { ...blankCharacter(), id: "one" }, two = { ...blankCharacter(), id: "two" };
+    const env = await loadStore(JSON.stringify({ state: { currentId: "one", chars: { one, two } } }));
+    // A save made before the setting existed: the sheet rolls, and the save is not written over.
+    expect(env.useStore.getState()).toMatchObject({ physicalDice: false, ownTotals: false });
     expect(env.setItem).not.toHaveBeenCalled();
-    expect(env.useStore.getState().chars.one.inspiration).toBe(initial);
-    const saved = env.commitTableResources(chars.one, confirmed)!;
-    expect(saved.inspiration).toBe(!initial);
-    expect(env.commitTableResources(saved, confirmed)).toBe(saved);
-    expect(env.setItem).toHaveBeenCalledOnce();
-    disconnect();
+    env.useStore.setState({ physicalDice, ownTotals });
+    env.useStore.getState().select("two");
+    expect(env.useStore.getState()).toMatchObject({ currentId: "two", physicalDice, ownTotals });
+    const again = await loadStore(env.value());
+    expect(again.useStore.getState()).toMatchObject({ currentId: "two", physicalDice, ownTotals });
+    again.useStore.getState().select(null);
+    again.useStore.getState().select("one");
+    expect(again.useStore.getState()).toMatchObject({ currentId: "one", physicalDice, ownTotals });
+  });
+  it("falls back to the sheet when the saved setting is damaged", async () => {
+    const env = await loadStore(JSON.stringify({ state: { chars: {}, physicalDice: "yes", ownTotals: 1 } }));
+    expect(env.useStore.getState()).toMatchObject({ physicalDice: false, ownTotals: false });
+  });
+});
 
-    const offline = await loadStore(env.value());
-    expect(offline.useStore.getState().chars.one.inspiration).toBe(!initial);
-    offline.useStore.getState().update(hero.id, (x) => { x.inspiration = !x.inspiration; });
-    expect(JSON.parse(offline.value()!).state.chars.one.inspiration).toBe(initial);
+describe("the hero of a table", () => {
+  const thing = (uid: string, notes?: string) => ({ uid, baseId: "longsword", magicId: null, custom: null, qty: 1, equipped: false, attuned: false, ...(notes && { notes }) });
+  const saved = (env: Awaited<ReturnType<typeof loadStore>>) => JSON.parse(env.value()!).state;
+
+  it("lives in the memory: neither he nor his rolls get into the storage, and the other heroes go on", async () => {
+    const reserve = { ...blankCharacter(), id: "two", name: "Запасной" };
+    const env = await loadStore(JSON.stringify({ state: { currentId: null, chars: { two: reserve } } }));
+    const now = () => env.useStore.getState();
+    env.seatHero({ ...blankCharacter(), id: "one", name: "Мира со стола" });
+    now().select("one");
+    now().pushRoll({ label: "Бросок Миры", dice: "к20", parts: [], total: 17 });
+    now().writeNotes("one", "Дневник Миры");
+    now().update("two", c => { c.name = "Друид"; });
+    expect(now().chars.one).toMatchObject({ name: "Мира со стола", notes: "Дневник Миры" });
+    expect(saved(env).chars).toEqual({ two: expect.objectContaining({ name: "Друид" }) });
+    expect(saved(env).currentId).toBeNull();
+    expect(env.value()).not.toMatch(/Мира|Миры/);
+    env.leaveTable();
+    expect(now()).toMatchObject({ seated: null, currentId: null });
+    expect(Object.keys(now().chars)).toEqual(["two"]);
   });
 
-  it("persists only the selected hero's confirmed resources across an unclean shutdown", async () => {
-    const hero = { ...blankCharacter(), id: "one", notes: "Секрет на телефоне" };
-    const reserve = { ...blankCharacter(), id: "two", notes: "Другой персонаж" };
-    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero, two: reserve } } }));
-    const local = env.useStore.getState().chars.one;
-    const projection = structuredClone(local);
-    projection.hp = { current: 6, temp: 1, maxOverride: 13 };
-    projection.slotsUsed[1] = 2;
-    projection.pactUsed = 1;
-    projection.used.ki = 2;
-    projection.concentration = "darkness";
-    projection.concentrationSlot = 2;
-    projection.conditions = ["prone"];
-    projection.turn = { action: "Действие", reaction: null, bonus: null };
-    Object.assign(projection, { notes: "НЕ ЗАПИСЫВАТЬ", key: "secret", self: "seat" });
-    const change = vi.fn();
-    const disconnect = env.installTableSession({ id: hero.id, read: () => projection, change });
-    const next = env.commitTableResources(local, projection)!;
-    expect(next).not.toBe(local);
-    expect(next).toMatchObject({ id: "one", hp: projection.hp, notes: hero.notes, slotsUsed: projection.slotsUsed, used: { ki: 2 } });
-    expect(next).not.toHaveProperty("turn");
-    expect(next).not.toHaveProperty("key");
-    expect(next).not.toHaveProperty("self");
-    expect(env.commitTableResources(next, projection)).toBe(next);
-    expect(env.setItem).toHaveBeenCalledTimes(1);
-    expect(change).not.toHaveBeenCalled();
-    projection.hp.current = 1;
-    projection.slotsUsed[1] = 0;
-    projection.used.ki = 0;
-    expect(next.hp.current).toBe(6);
-    expect(next.slotsUsed[1]).toBe(2);
-    expect(next.used.ki).toBe(2);
-    disconnect();
-    const restart = await loadStore(env.value());
-    expect(restart.useStore.getState().chars.one).toEqual(next);
-    expect(restart.useStore.getState().chars.two).toEqual(reserve);
-    expect(restart.setItem).not.toHaveBeenCalled();
+  it("covers the one of this device with the same number and leaves him as he was", async () => {
+    const home = { ...blankCharacter(), id: "one", name: "Мира", notes: "Дома", hp: { current: 9, temp: 0, maxOverride: null } };
+    const env = await loadStore(JSON.stringify({ state: { currentId: "one", chars: { one: home } } }));
+    const now = () => env.useStore.getState();
+    env.seatHero({ ...home, notes: "За столом", hp: { ...home.hp, current: 2 } });
+    env.seatHero({ ...home, notes: "За столом", hp: { ...home.hp, current: 1 } });
+    now().writeNotes("one", "Новая запись за столом");
+    now().markHint("anything");
+    expect(saved(env).chars).toEqual({ one: home });
+    expect(env.ownHeroes(now())).toEqual({ one: home });
+    env.leaveTable();
+    expect(now().chars.one).toEqual(home);
+    // Once the table has everything, nothing is left here.
+    env.seatHero({ ...home, notes: "За столом" });
+    env.forgetHome("one");
+    expect(saved(env).chars).toEqual({});
+    env.leaveTable();
+    expect(now().chars).toEqual({});
   });
 
-  it("ignores late views for the wrong hero, previous document or unbound session", async () => {
-    const hero = { ...blankCharacter(), id: "one" };
-    const reserve = { ...blankCharacter(), id: "two" };
-    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero, two: reserve } } }));
-    const { chars, select, remove } = env.useStore.getState();
-    const next = { ...hero, hp: { ...hero.hp, current: 3 } };
-    const open = () => env.installTableSession({ id: hero.id, read: () => next, change: vi.fn() });
-    const disconnect = open();
-    expect(env.commitTableResources(chars.one, reserve)).toBeUndefined();
-    expect(env.commitTableResources({ ...chars.one }, next)).toBeUndefined();
-    expect(env.setItem).not.toHaveBeenCalled();
-    select(reserve.id);
-    expect(env.commitTableResources(chars.one, next)).toBeUndefined();
-    expect(env.commitTableResources(chars.two, { ...next, id: reserve.id })).toBeUndefined();
-    select(hero.id);
-    disconnect();
-    expect(env.commitTableResources(chars.one, next)).toBeUndefined();
-    open();
-    expect(env.commitTableResources(chars.one, next)).toBeDefined();
-    expect(env.commitTableResources(chars.one, hero)).toBeUndefined();
-    const latest = env.useStore.getState().chars.one;
-    expect(latest.hp.current).toBe(3);
-    remove(hero.id);
-    expect(env.commitTableResources(latest, hero)).toBeUndefined();
-    expect(env.useStore.getState().chars).toEqual({ two: reserve });
-  });
-
-  it("keeps the confirmed snapshot in memory on quota failure and retries without a second spend", async () => {
-    const hero = { ...blankCharacter(), id: "one" };
-    const initial = JSON.stringify({ state: { currentId: hero.id, chars: { one: hero } } });
-    const env = await loadStore(initial, { writeFails: true });
-    const local = env.useStore.getState().chars.one;
-    const projection = { ...local, used: { ki: 1 } };
-    const change = vi.fn();
-    env.installTableSession({ id: hero.id, read: () => projection, change });
-    env.commitTableResources(local, projection);
-    expect(env.useStore.getState().storageError).toBeTruthy();
-    expect(env.useStore.getState().chars.one.used.ki).toBe(1);
-    expect(env.value()).toBe(initial);
-    env.enableWrites();
-    env.useStore.getState().retrySave();
-    expect(env.useStore.getState().storageError).toBeNull();
-    expect(JSON.parse(env.value()!).state.chars.one.used.ki).toBe(1);
-    expect(change).not.toHaveBeenCalled();
-  });
-
-  it("does not replace another tab's newer heroes while receiving a table update or retrying it", async () => {
-    const hero = { ...blankCharacter(), id: "one" };
-    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero } } }));
-    const local = env.useStore.getState().chars.one;
-    const projection = { ...local, hp: { ...local.hp, current: 3 } };
-    const disconnect = env.installTableSession({ id: hero.id, read: () => projection, change: vi.fn() });
-    const newer = JSON.stringify({ state: { currentId: hero.id, chars: { one: hero, two: blankCharacter() } } });
-    env.setItem(SAVE_KEY, newer);
-    env.setItem.mockClear();
-    env.commitTableResources(local, projection);
-    expect(env.useStore.getState().storageError).toContain("в другом окне");
-    expect(env.useStore.getState().chars.one.hp.current).toBe(3);
-    disconnect();
-    env.useStore.getState().select(null);
-    env.useStore.getState().retrySave();
-    expect(env.useStore.getState().storageError).toContain("в другом окне");
-    expect(env.value()).toBe(newer);
-    expect(env.setItem).not.toHaveBeenCalled();
-  });
-
-  it("always reads the latest confirmed resources and keeps both snapshots separate from local data", async () => {
-    const hero = blankCharacter();
-    const initial = JSON.stringify({ state: { chars: { [hero.id]: hero } } });
-    const env = await loadStore(initial);
-    const local = env.useStore.getState().chars[hero.id];
-    const projected = { ...local, hp: { ...local.hp, current: 11 } };
-    const read = vi.fn(() => projected);
-    const change = vi.fn();
-    env.installTableSession({ id: hero.id, read, change });
-    const { update } = env.useStore.getState();
-    update(hero.id, (draft) => { draft.hp.current -= 3; draft.slotsUsed[1]++; });
-    const [before, after] = change.mock.calls[0];
-    expect(before).toEqual(projected);
-    expect(after.hp.current).toBe(8);
-    expect(after.slotsUsed[1]).toBe(1);
-    expect(before.slotsUsed[1]).toBe(0);
-    before.slotsUsed[1] = 2;
-    expect(after.slotsUsed[1]).toBe(1);
-    projected.hp.current = 6;
-    update(hero.id, (draft) => { draft.hp.current--; });
-    expect(read).toHaveBeenCalledTimes(2);
-    expect(change.mock.calls[1][0].hp.current).toBe(6);
-    expect(change.mock.calls[1][1].hp.current).toBe(5);
-    expect(before.hp.current).toBe(11);
-    expect(env.useStore.getState().chars[hero.id]).toBe(local);
-    expect(local).toEqual(hero);
-    expect(env.setItem).not.toHaveBeenCalled();
-    expect(env.value()).toBe(initial);
-  });
-
-  it("keeps other heroes local and ignores stale cleanup after a remount with the same session", async () => {
-    const hero = { ...blankCharacter(), id: "hero" };
-    const other = { ...blankCharacter(), id: "other" };
-    const env = await loadStore(JSON.stringify({ state: { chars: { hero, other } } }));
-    const session = { id: hero.id, read: () => hero, change: vi.fn() };
-    const stale = env.installTableSession(session);
-    const close = env.installTableSession(session);
+  it("changes through the one door only, and a refusal is said while the number stays", async () => {
+    const hero = { ...blankCharacter(), id: "one" }, other = { ...blankCharacter(), id: "two" };
+    const env = await loadStore(JSON.stringify({ state: { chars: { two: other } } }));
+    const now = () => env.useStore.getState(), mutate = (c: typeof hero) => { c.hp.current = 6; };
+    env.seatHero(hero);
+    now().update("one", mutate);
+    expect(now().refusal?.text).toBe("Ждём стол");
+    const commit = vi.fn(async (edit: (c: typeof hero) => void) => { edit(structuredClone(hero)); return undefined as string | undefined; }), session = { id: "one", commit };
+    const stale = env.installTableSession(session), close = env.installTableSession(session);
     stale();
-    const { update } = env.useStore.getState();
-    update(hero.id, (x) => { x.hp.current = 6; });
-    update(other.id, (x) => { x.name = "Друид"; });
-    expect(session.change).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(env.value()!).state.chars.hero).toEqual(hero);
-    expect(JSON.parse(env.value()!).state.chars.other.name).toBe("Друид");
+    const accepted = now().update("one", c => { mutate(c); return c.hp.current; });
+    expect(commit).toHaveBeenCalledExactlyOnceWith(expect.any(Function), undefined);
+    expect(await accepted).toEqual({ made: 6 });
+    commit.mockResolvedValueOnce("Нет связи.");
+    expect(await now().update("one", mutate)).toEqual({ refusal: "Нет связи." });
+    await vi.waitFor(() => expect(now().refusal?.text).toBe("Нет связи."));
+    expect(now().chars.one).toBe(hero);
+    now().update("two", c => { c.name = "Друид"; });
+    expect(commit).toHaveBeenCalledTimes(2);
+    expect(saved(env).chars.two.name).toBe("Друид");
     close();
-    close();
-    update(hero.id, (x) => { x.hp.current++; });
-    expect(JSON.parse(env.value()!).state.chars.hero.hp.current).toBe(1);
-    expect(session.change).toHaveBeenCalledTimes(1);
   });
 
-  it("blocks recursive updates during read, mutation and dispatch, even if dispatch closes the session", async () => {
-    const hero = { ...blankCharacter(), id: "hero" };
-    const env = await loadStore(JSON.stringify({ state: { chars: { hero } } }));
-    const { update } = env.useStore.getState();
-    const nested = vi.fn();
-    const recurse = () => update(hero.id, nested);
-    const change = vi.fn(() => { recurse(); close(); recurse(); });
-    const close = env.installTableSession({ id: hero.id, read: () => { recurse(); return hero; }, change });
-    update(hero.id, recurse);
-    expect(change).toHaveBeenCalledTimes(1);
-    expect(nested).not.toHaveBeenCalled();
-    expect(env.setItem).not.toHaveBeenCalled();
-    update(hero.id, nested);
-    expect(nested).toHaveBeenCalledTimes(1);
+  it("writes only the texts of an edit and wipes them too", async () => {
+    const hero = { ...blankCharacter(), id: "one", updatedAt: 1000, notes: "Старая запись", story: { history: "Дорога", ideals: "Свобода" },
+      inventory: [thing("sword", "Меч отца"), thing("spare", "Запасной")] };
+    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero } } }));
+    const { writeTexts, writeNotes } = env.useStore.getState(), now = () => env.useStore.getState().chars.one;
+    writeTexts("one", c => {
+      c.notes = "";
+      c.story = { history: "Дорога на запад" };
+      c.hp.current = 99;
+      c.name = "Другая";
+      // The thing itself stays, and its note with it.
+      c.inventory.pop();
+    });
+    expect(now()).toEqual({ ...hero, notes: "", story: { history: "Дорога на запад" }, updatedAt: expect.any(Number) });
+    const same = now();
+    writeTexts("one", c => { c.hp.current = 3; });
+    expect(now()).toBe(same);
+    writeNotes("one", "Новая запись");
+    writeNotes("one", "", "sword");
+    expect(now().notes).toBe("Новая запись");
+    expect(now().inventory).toEqual([thing("sword"), thing("spare", "Запасной")]);
+    expect(now().updatedAt).toBeGreaterThan(1000);
   });
 
-  it("reports errors without falling back to local edits and allows recovery after a disconnect", async () => {
-    const hero = { ...blankCharacter(), id: "hero" };
-    const env = await loadStore(JSON.stringify({ state: { chars: { hero } } }));
-    const read = vi.fn(() => hero).mockImplementationOnce(() => { throw new Error("Связь потеряна"); });
-    const change = vi.fn().mockImplementationOnce(() => { throw new Error("Ход завершён"); });
-    env.installTableSession({ id: hero.id, read, change });
-    const attempt = () => env.useStore.getState().update(hero.id, (x) => { x.hp.temp = 3; });
-    attempt();
-    expect(env.useStore.getState().notice?.text).toContain("Связь потеряна");
-    expect(change).not.toHaveBeenCalled();
-    attempt();
-    expect(env.useStore.getState().notice?.text).toContain("Ход завершён");
-    attempt();
-    expect(change).toHaveBeenCalledTimes(2);
-    expect(change.mock.calls[1][1].hp.temp).toBe(3);
-    expect(env.useStore.getState().chars.hero).toEqual(hero);
-    expect(env.setItem).not.toHaveBeenCalled();
-  });
-
-  it("rejects the wrong character or a session replaced while editing", async () => {
-    const hero = { ...blankCharacter(), id: "hero" };
-    const env = await loadStore(JSON.stringify({ state: { chars: { hero } } }));
-    const change = vi.fn();
-    const { update } = env.useStore.getState();
-    const session = { id: hero.id, read: () => hero, change };
-    env.installTableSession({ ...session, read: () => blankCharacter() });
-    const mut = vi.fn();
-    update(hero.id, mut);
-    expect(mut).not.toHaveBeenCalled();
-    env.installTableSession(session);
-    update(hero.id, (x) => { x.id = "other"; });
-    update(hero.id, () => { env.installTableSession(session); });
-    expect(change).not.toHaveBeenCalled();
-    expect(env.setItem).not.toHaveBeenCalled();
+  it("keeps one catalogue of the books through every number of the table", async () => {
+    const env = await loadStore(), { catalogFor } = await import("../data/personal");
+    const { projectResources } = await import("../table/resources"), { projectRest, planRest } = await import("../rules/rest"), { derive } = await import("../rules/derive");
+    const bare = { ...blankCharacter(), id: "one", classes: [{ classId: "rogue", subclassId: "swashbuckler", level: 5, hpRolls: [] }] };
+    const hero = { ...bare, supplement: heroSupplement(bare, { growth: true })! }, books = catalogFor(hero), sheet = derive(hero);
+    env.useStore.setState({ chars: { one: hero }, currentId: "one" });
+    const profile = heroProfile(hero);
+    const projected = projectResources(hero, { ...profile, self: "figure", turn: null,
+      token: { id: "figure", kind: "hero", inspiration: false, health: profile.hp, slots: { levels: [] } } });
+    const rested = projectRest(hero, sheet, planRest(hero, sheet, "long")).next;
+    env.useStore.getState().update("one", c => { c.hp.current = 3; });
+    for (const next of [projected, rested, env.useStore.getState().chars.one]) expect(catalogFor(next)).toBe(books);
   });
 });

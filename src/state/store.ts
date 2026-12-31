@@ -1,10 +1,13 @@
+import { no } from "@garizs/dnd-core/refusals";
 import { create } from "zustand";
 import { expirePaladin } from "../rules/profiles/paladin";
 import { normalizeChannelUses, recordResourceChanges } from "../rules/resources";
 import { recordVitalChanges } from "../rules/vitals";
 import { catalog } from "../data/catalog";
-import { blankCharacter, newId, type Character } from "../rules/character";
+import { blankCharacter, cloneHero, copyName, newId, renumbered, type Character } from "../rules/character";
 import type { RollMode } from "../rules/dice";
+import type { SpellSet } from "../rules/spellSets";
+import { textsOf, withTexts } from "../table/heroTexts";
 import { normalizeCharacter, parseCharacterImport, readSavedState, writeSavedState, type QuarantinedSave, type SavedState } from "./saves";
 
 export interface RollPart {
@@ -16,11 +19,16 @@ export interface PhysicalPrompt {
   label: string;
   art?: string;
   formula: string;
-  effects?: readonly import("../ui/library/model").EffectPart[];
+  effects?: readonly import("@garizs/dnd-ui/model").EffectPart[];
   face: boolean;
   min: number;
   max: number;
+  /** What to enter when it is neither the d20 nor a total: the die of an effect. */
+  ask?: string;
   submit: (value: number) => void;
+  /** The whole roll at once: every die has its own place, or the player names a ready total. */
+  plan?: import("@garizs/dnd-core/mechanic").RollPlan;
+  onRoll?: (input: import("@garizs/dnd-core/mechanic").RollInput) => void;
 }
 
 export type RollRider = {
@@ -34,10 +42,10 @@ export type RollRider = {
   choice?: string;
   fullRow?: boolean;
   onInfo?: () => void;
-  price?: import("../ui/library/model").Price | null | false;
-  detail?: import("../ui/library/model").FactList;
-  effects?: readonly import("../ui/library/model").EffectPart[];
-  criticalEffects?: readonly import("../ui/library/model").EffectPart[];
+  price?: import("@garizs/dnd-ui/model").Price | null | false;
+  detail?: import("@garizs/dnd-ui/model").FactList;
+  effects?: readonly import("@garizs/dnd-ui/model").EffectPart[];
+  criticalEffects?: readonly import("@garizs/dnd-ui/model").EffectPart[];
   control?: React.ReactNode;
 };
 
@@ -73,10 +81,9 @@ export interface RollResult {
   verdict?: string;
   describe?: (total: number) => string;
   onAdjust?: (total: number) => void;
-  spellAfter?: import("../rules/spellAction").SpellDraft;
   contextKind?: "check" | "attack" | "save";
-  /** A concentration save may end the effect before the result is opened. */
-  blessed?: boolean;
+  /** Rolled by the hero of a table. It lives as long as the page, like him. */
+  atTable?: true;
   forcedHit?: string;
   purpose?: "concentration" | "initiative" | "death";
   dc?: number;
@@ -105,6 +112,8 @@ export interface Notice {
   action?: { label: string; run: () => void };
   /** stays until tapped (an app update), otherwise hides by itself */
   sticky?: boolean;
+  /** What it is about: said once more or no longer true, it goes away, see forgetNotice. */
+  about?: "level";
 }
 
 interface State {
@@ -112,7 +121,13 @@ interface State {
   pendingUpdate: Notice | null;
   notify: (n: Omit<Notice, "id">) => void;
   dismissNotice: () => void;
+  forgetNotice: (about: NonNullable<Notice["about"]>) => void;
+  /** With the hero of the table while the phone sits at it, see seatHero. */
   chars: Record<string, Character>;
+  /** The hero the table has sent. home: the one of this device with the same number, untouched until the phone leaves. */
+  seated: { id: string; home?: Character } | null;
+  /** Why the table has not taken an edit, for the button that was pressed. */
+  refusal: { id: string; text: string } | null;
   transfers?: SavedState["transfers"];
   quarantined: QuarantinedSave[];
   storageError: string | null;
@@ -121,7 +136,10 @@ interface State {
   importFile: (text: string, recover?: boolean) => { imported: number; isolated: number };
   currentId: string | null;
   rollMode: RollMode;
+  /** Who rolls away from the table, a setting of this device. Read it through ownDice and useOwnDice: at the table the table decides. */
   physicalDice: boolean;
+  /** With real dice: the player adds the bonuses too and enters only the total. */
+  ownTotals: boolean;
   physicalPrompt: PhysicalPrompt | null;
   lastRoll: RollResult | null;
   history: RollResult[];
@@ -132,8 +150,13 @@ interface State {
 
   createCharacter: () => string;
   select: (id: string | null) => void;
-  update: (id: string, mut: (c: Character) => void, label?: string) => void;
+  /** At home the hero has changed when it returns. At the table the edit runs later, when its turn has come: what it has
+   * decided and whether the table has taken it is known from the promise alone, see runEdit. A refusal is told by itself. */
+  update: <T>(id: string, mut: (c: Character) => T, label?: string) => Promise<Outcome<T>>;
+  /** Only the texts of the owner are taken from the edit. They go past the table, in a fight and without a connection too. */
+  writeTexts: (id: string, mutate: (c: Character) => void) => void;
   writeNotes: (id: string, text: string, itemId?: string) => void;
+  writeSpellSets: (id: string, change: (sets: readonly SpellSet[]) => SpellSet[]) => void;
   remove: (id: string) => void;
   duplicate: (id: string) => string;
   importCharacter: (c: unknown) => string;
@@ -171,15 +194,17 @@ function persist(state: SavedState): string | null {
   return stale ? "Сохранение изменилось в другом окне. Скачайте резервную копию этой версии перед перезагрузкой." : error;
 }
 
+/** What has come of an edit. made: what its last run has returned. refusal: why nothing has changed. */
+export type Outcome<T> = { made: T; refusal?: undefined } | { made?: undefined; refusal: string };
+
 interface TableSession {
   id: string;
-  read: () => Character;
-  change: (before: Character, after: Character) => void;
+  /** The only door for an edit of the hero at the table. Undefined: accepted, a string: why not. */
+  commit(mutate: (c: Character) => void, label?: string): Promise<string | undefined>;
 }
 
-// Session callbacks and server snapshots never enter the persistent Zustand state.
+// The door never enters the persistent Zustand state.
 let tableSession: TableSession | undefined;
-const updatingAtTable = new Set<string>();
 
 export function installTableSession(session: TableSession): () => void {
   // Each mount owns its registration, even if React remounts with the same callbacks.
@@ -190,43 +215,40 @@ export function installTableSession(session: TableSession): () => void {
   };
 }
 
-/** A follow-up roll may outlive the render that offered it. Read without initiating an update. */
-export function readTableCharacter(projected: Character): Character {
-  const session = tableSession;
-  if (!session) return projected;
-  if (session.id !== projected.id) throw new Error("За столом выбран другой герой.");
-  const current = session.read();
-  if (current.id !== projected.id || session !== tableSession) throw new Error("Привязка героя к столу изменилась.");
-  return current;
+/** Puts the hero the table has sent on the screen, in the memory alone. The hero of this device with the same number
+ * stays saved as he is and comes back with leaveTable. */
+export function seatHero(hero: Character) {
+  const { id } = hero, now = useStore.getState().seated;
+  if (now && now.id !== id) leaveTable();
+  useStore.setState(s => ({ chars: { ...s.chars, [id]: hero }, seated: s.seated ?? { id, home: s.chars[id] } }));
 }
 
-// A validated table projection is built on a detached copy of the local hero.
-// Persist only its resource fields. In particular, the turn, token, table
-// credentials and information about other seats never belong in a save.
-function tableResources(c: Character) {
-  const { hp, deathSaves, inspiration, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot } = c;
-  const { inventory, money, xp, exhaustion } = c;
-  return { hp, deathSaves, inspiration, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot,
-    inventory, money, xp, exhaustion };
+/** The table has everything this device had of the hero. */
+export const forgetHome = (id: string) => useStore.setState(s => {
+  const { [id]: _record, ...transfers } = s.transfers ?? {};
+  if (s.seated?.id !== id) return s;
+  return { seated: { id }, ...(s.transfers && { transfers }) };
+});
+
+export function leaveTable() {
+  useStore.setState(s => s.seated ? { chars: ownHeroes(s), seated: null, currentId: ownCurrent(s) } : s);
 }
 
-export function sameTableResources(a: Character, b: Character): boolean {
-  return JSON.stringify(tableResources(a)) === JSON.stringify(tableResources(b));
+/** The heroes of this device. The one at the table is not among them. */
+export function ownHeroes({ chars, seated }: Pick<State, "chars" | "seated">): Record<string, Character> {
+  if (!seated) return chars;
+  const { [seated.id]: _seated, ...own } = chars;
+  return seated.home ? { ...own, [seated.id]: seated.home } : own;
 }
+const ownCurrent = ({ currentId, seated }: Pick<State, "currentId" | "seated">) =>
+  seated && currentId === seated.id && !seated.home ? null : currentId;
 
-/** Write a confirmed projection without dispatching a second table action. An
- * old render must never repopulate a deleted hero or overwrite a newer edit. */
-export function commitTableResources(local: Character, projected: Character): Character | undefined {
-  const { id } = local;
-  const state = useStore.getState();
-  if (state.currentId !== id || projected.id !== id || tableSession?.id !== id || state.chars[id] !== local) return;
-  if (!local.turn && sameTableResources(local, projected)) return local;
-  const next = { ...local, ...structuredClone(tableResources(projected)), updatedAt: Date.now() };
-  delete next.turn;
-  recordResourceChanges(local, next, "Стол");
-  if (next.concentrationSlot === undefined) delete next.concentrationSlot;
-  useStore.setState({ chars: { ...state.chars, [id]: next } });
-  return next;
+/** What follows from an edit and the journals of the hero. */
+export function settleEdit(before: Character, after: Character, label?: string) {
+  expirePaladin(after);
+  normalizeChannelUses(after);
+  recordResourceChanges(before, after, label);
+  recordVitalChanges(before, after, label);
 }
 
 export const useStore = create<State>()((set, get) => ({
@@ -239,7 +261,10 @@ export const useStore = create<State>()((set, get) => ({
     return { notice, pendingUpdate: s.notice?.sticky && !n.sticky ? s.notice : s.pendingUpdate };
   }),
   dismissNotice: () => set(s => ({ notice: s.pendingUpdate, pendingUpdate: null })),
+  forgetNotice: about => set(s => s.notice?.about === about ? { notice: s.pendingUpdate, pendingUpdate: null } : s),
   ...loaded.state,
+  seated: null,
+  refusal: null,
   storageError: loaded.error,
   storageReadBlocked: loaded.blocked,
   retrySave: () => {
@@ -248,8 +273,15 @@ export const useStore = create<State>()((set, get) => ({
   },
   importFile: (text, recover) => {
     const parsed = parseCharacterImport(text, recover);
-    const imported = parsed.characters.map((raw) => ({ ...raw, id: newId(), updatedAt: Date.now() }));
-    for (const c of imported) delete c.transferId;
+    const taken = new Set(Object.keys(get().chars)), named = [...Object.values(get().chars), ...parsed.characters];
+    // A free number stays: then the next file of this hero still finds him.
+    const imported = parsed.characters.map((raw) => {
+      const c = taken.has(raw.id) ? { ...renumbered(raw), name: copyName(raw.name, named), updatedAt: Date.now() } : { ...raw };
+      delete c.transferId;
+      taken.add(c.id);
+      named.push(c);
+      return c;
+    });
     set((s) => ({
       chars: { ...s.chars, ...Object.fromEntries(imported.map((c) => [c.id, c])) },
       quarantined: [...s.quarantined, ...parsed.quarantined],
@@ -258,7 +290,6 @@ export const useStore = create<State>()((set, get) => ({
     return { imported: imported.length, isolated: parsed.quarantined.length };
   },
   rollMode: "normal",
-  physicalDice: false,
   physicalPrompt: null,
   lastRoll: null,
 
@@ -275,49 +306,32 @@ export const useStore = create<State>()((set, get) => ({
     return c.id;
   },
   select: (id) => set(s => ({
-    currentId: id, rollMode: "normal", lastRoll: null, physicalPrompt: null, physicalDice: false,
+    currentId: id, rollMode: "normal", lastRoll: null, physicalPrompt: null,
     notice: s.notice?.sticky ? s.notice : s.pendingUpdate, pendingUpdate: null,
   })),
-  // Private notes must stay on the device even during a live session.
-  writeNotes: (id, text, itemId) => set(s => {
+  // At the table the texts go there by themselves, see hero-records.ts of the client.
+  writeTexts: (id, mutate) => set(s => {
     const hero = s.chars[id];
     if (!hero) return s;
-    const change = itemId === undefined ? { notes: text } : {
-      inventory: hero.inventory.map(item => item.uid === itemId ? { ...item, notes: text } : item),
-    };
-    return { chars: { ...s.chars, [id]: { ...hero, ...change, updatedAt: Date.now() } } };
+    const draft = cloneHero(hero);
+    mutate(draft);
+    // A wiped text has no key. A thing the edit has thrown away is still in the hero, and so is its note.
+    const things = new Set(draft.inventory.map(item => "item:" + item.uid));
+    const wiped = Object.keys(textsOf(hero)).filter(key => !key.startsWith("item:") || things.has(key));
+    const next = withTexts(hero, { ...Object.fromEntries(wiped.map(key => [key, ""])), ...textsOf(draft) });
+    if (next === hero) return s;
+    return { chars: { ...s.chars, [id]: { ...next, updatedAt: Date.now() } } };
   }),
-  update: (id, mut, label) => {
-    if (updatingAtTable.has(id)) return;
-    const session = tableSession;
-    if (session?.id === id) {
-      updatingAtTable.add(id);
-      try {
-        const before = structuredClone(session.read());
-        if (before.id !== id) throw new Error("За столом выбран другой герой.");
-        const after = structuredClone(before);
-        mut(after);
-        if (after.id !== id || tableSession !== session) throw new Error("Привязка героя к столу изменилась.");
-        session.change(before, after);
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : typeof error === "string" ? error : "";
-        get().notify({ text: `Не удалось передать изменение за стол. ${reason}`.trim() });
-      } finally {
-        updatingAtTable.delete(id);
-      }
-      return;
-    }
-    const cur = get().chars[id];
-    if (!cur) return;
-    const next = structuredClone(cur);
-    mut(next);
-    expirePaladin(next);
-    normalizeChannelUses(next);
-    recordResourceChanges(cur, next, label);
-    recordVitalChanges(cur, next, label);
-    next.updatedAt = Date.now();
-    set((s) => ({ chars: { ...s.chars, [id]: next } }));
-  },
+  writeNotes: (id, text, itemId) => get().writeTexts(id, c => {
+    const place = itemId === undefined ? c : c.inventory.find(item => item.uid === itemId);
+    if (place) place.notes = text;
+  }),
+  writeSpellSets: (id, change) => get().update(id, c => {
+    const next = change(c.spellSets ?? []);
+    if (next.length) c.spellSets = next;
+    else delete c.spellSets;
+  }),
+  update: <T>(id: string, mut: (c: Character) => T, label?: string) => new Promise<Outcome<T>>(resolve => { runEdit(id, mut, label, resolve); }),
   remove: (id) =>
     set((s) => {
       const chars = { ...s.chars };
@@ -328,14 +342,14 @@ export const useStore = create<State>()((set, get) => ({
     }),
   duplicate: (id) => {
     const src = get().chars[id];
-    const c = structuredClone(src);
+    const c = renumbered(src);
     delete c.transferId;
     // A new hero cannot finish an attack or spell declared by the original.
     delete c.pendingAttack;
     delete c.pendingSpell;
     delete c.ready;
-    c.id = newId();
-    c.name = `${src.name} (копия)`;
+    delete c.fight;
+    c.name = copyName(src.name, Object.values(get().chars));
     c.createdAt = c.updatedAt = Date.now();
     set((s) => ({ chars: { ...s.chars, [c.id]: c } }));
     return c.id;
@@ -348,7 +362,8 @@ export const useStore = create<State>()((set, get) => ({
   },
   setRollMode: (rollMode) => set({ rollMode }),
   pushRoll: (r) => {
-    const full: RollResult = { ...r, id: newId(), at: Date.now() };
+    const { seated, currentId } = get(), atTable = !!seated && currentId === seated.id;
+    const full: RollResult = { ...r, id: newId(), at: Date.now(), ...(atTable && { atTable }) };
     // The selected mode belongs to the next d20 check, not incidental damage or tray dice.
     set((s) => ({ lastRoll: full, history: [full, ...s.history].slice(0, 100),
       rollMode: r.face === undefined ? s.rollMode : "normal" }));
@@ -357,15 +372,39 @@ export const useStore = create<State>()((set, get) => ({
   markHint: (id) => set((s) => ({ seenHints: { ...s.seenHints, [id]: true } })),
 }));
 
+/** The edit of a window that waits for what has come of it: told at once at home, and with the answer at the table. */
+export function runEdit<T>(id: string, mut: (c: Character) => T, label: string | undefined, told: (outcome: Outcome<T>) => void) {
+  const { seated, chars: { [id]: cur } } = useStore.getState();
+  if (seated?.id === id) {
+    let made: T;
+    const refuse = (refusal: string) => {
+      useStore.setState({ refusal: { id: newId(), text: refusal } });
+      return { refusal };
+    };
+    if (tableSession?.id !== id) return told(refuse(no.wait));
+    void tableSession.commit(x => { made = mut(x); }, label)
+      .then(problem => problem ? refuse(problem) : { made }, () => refuse("Не удалось сохранить, повторите")).then(told);
+    return;
+  }
+  if (!cur) return told({ refusal: "Герой недоступен." });
+  const next = cloneHero(cur), made = mut(next);
+  settleEdit(cur, next, label);
+  next.updatedAt = Date.now();
+  useStore.setState(s => ({ chars: { ...s.chars, [id]: next } }));
+  told({ made });
+}
+
 function savedState(s: State): SavedState {
   return {
-    chars: s.chars,
+    chars: ownHeroes(s),
     transfers: s.transfers,
-    currentId: s.currentId,
+    currentId: ownCurrent(s),
     seenHints: s.seenHints,
     animateDice: s.animateDice,
+    physicalDice: s.physicalDice,
+    ownTotals: s.ownTotals,
     quarantined: s.quarantined,
-    history: s.history.map(({ followUp, riders, next, onInfo, onMiss, onDismiss, onAdjust, describe, spellAfter, ...saved }) => saved),
+    history: s.history.filter(r => !r.atTable).map(({ followUp, riders, next, onInfo, onMiss, onDismiss, onAdjust, describe, ...saved }) => saved),
   };
 }
 // Startup never rewrites the original snapshot. Keep failed writes in memory and warn visibly.
@@ -382,11 +421,16 @@ export function useCurrent(): Character | null {
   return useStore((s) => (s.currentId ? s.chars[s.currentId] ?? null : null));
 }
 
-/** The receipt and the hero must survive a reload together. Unlike an ordinary
- * edit, a failed export/import must not leave half a transfer in memory. */
-export function saveTransfer(hero: Character, receipt: unknown, select = false, handoff?: () => void) {
+/** The record and the hero must survive a reload together. Unlike an ordinary
+ * edit, a file that has not been saved must not leave half of itself in memory. */
+/** Nothing is written and nothing has changed: the device has no room. */
+export class StorageFull extends Error {
+  constructor() { super("На устройстве не хватило места. В листе ничего не изменилось."); }
+}
+
+export function saveTransfer(hero: Character, receipt: unknown, select = false) {
   const state = useStore.getState();
-  if (tableSession?.id === hero.id && hero !== state.chars[hero.id]) throw new Error("Сначала отключите героя от стола.");
+  if (state.seated?.id === hero.id) throw new Error("Сначала отключите героя от стола.");
   if (state.storageReadBlocked || state.storageError) throw new Error("Сначала восстановите сохранение на устройстве.");
   const patch = {
     chars: { ...state.chars, [hero.id]: hero },
@@ -395,21 +439,8 @@ export function saveTransfer(hero: Character, receipt: unknown, select = false, 
   };
   const snapshot = savedState({ ...state, ...patch });
   const error = persist(snapshot);
-  if (error) {
-    useStore.setState({ storageError: error });
-    throw new Error(error);
-  }
-  try {
-    handoff?.();
-  } catch (error) {
-    // Keep the previous receipt when the browser refuses the synchronous download click.
-    const restore = persist(savedState(state));
-    if (restore) {
-      useStore.setState({ storageError: restore });
-      throw new Error(restore, { cause: error });
-    }
-    throw error;
-  }
+  // Nothing of it is in memory, so there is nothing to rescue: the old save still lies there.
+  if (error) throw stale ? new Error(error) : new StorageFull();
   lastSnapshot = JSON.stringify(snapshot);
   useStore.setState(patch);
 }

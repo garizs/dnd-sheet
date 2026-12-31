@@ -4,9 +4,9 @@
 import { phoneFrame } from "./frame.mjs";
 import { phone, smallest, referencePhone } from "./viewports.mjs";
 import { browserBuild, buildVersion } from "./gameplay-build.mjs";
-import { packedName } from "../../src/data/art-url.ts";
-import artIndex from "../../src/data/art-index.json" with { type: "json" };
-import artLock from "../../src/data/bg3-lock.json" with { type: "json" };
+import { packedName } from "@garizs/dnd-ui/drawings";
+import artIndex from "@garizs/dnd-ui/registry/art-index.json" with { type: "json" };
+import artLock from "@garizs/dnd-ui/registry/bg3-lock.json" with { type: "json" };
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -16,6 +16,7 @@ import { barbarianChecks } from "./gameplay-barbarian.mjs";
 import { fighterChecks } from "./gameplay-fighter.mjs";
 import { pathChecks } from "./gameplay-paths.mjs";
 import { ranger, mark, preferred } from "./equipment-cases.mjs";
+import { diceMode, enterDice } from "./own-dice.mjs";
 
 // Optional isolated Vite process for long recordings during concurrent edits.
 // Keep the app's own configuration, disabling the development page refresh only.
@@ -284,8 +285,7 @@ try {
     expect(after.turn.attacks).toBe(1);
   });
   await run("contest",["combat-14"],leo,async ({tap,btn,snap,reload})=>{
-    await tap(".aa-base summary");
-    await tap('[data-act="base:grapple"] button.game-row-main');
+    await tap('[data-act="base:grapple"] button');
     await snap("grapple");
     await tap(btn(/Атлетика · к20/));
     const r = await snap("athletics");
@@ -561,34 +561,30 @@ try {
   });
   await run("physical",["combat-10"],leo,async({page,loc,btn,tap,close,dagger,snap,reload})=>{
     await tap(".mode-btn");
-    await page.getByLabel("Физические кости").check();
+    await diceMode(page);
     await tap(btn("Готово"));
     await tap(dagger);
-    const input = loc("dialog[open] input[inputmode=numeric]");
-    await input.fill("21");
-    await tap(btn("Подтвердить"));
-    await expect(input).toHaveAttribute("aria-invalid","true");
-    const refused = await snap("face-refused");
-    expect(refused.turn?.attacks).toBeFalsy();
-    await input.fill("11");
-    await tap(btn("Подтвердить"));
+    // A d20 has its twenty faces and no more: a wrong face cannot be named at all.
+    await expect(loc("dialog[open] [data-face-key]")).toHaveCount(20);
+    expect((await snap("face-asked")).turn?.attacks).toBeFalsy();
+    await enterDice(page, 11);
     await expect(loc(".roll .total")).toHaveText("17");
     await tap(".roll-rider .game-row-main");
     await tap(".roll .hit");
-    await input.fill("28");
-    await tap(btn("Подтвердить"));
-    await expect(input).toHaveAttribute("aria-invalid","true");
+    await enterDice(page, 28);
+    await expect(loc("dialog[open] [data-dice-entry] [role=alert]")).toBeVisible();
     const paid = await snap("damage-refused");
     expect(paid.turn.attacks).toBe(1);
     expect(paid.used.ki).toBe(3);
     await close();
     await tap(btn("Продолжить бросок урона"));
-    await input.fill("19");
-    await tap(btn("Подтвердить"));
+    await enterDice(page, 19);
     const total = await snap("accepted");
     expect(total.history[0].total).toBe(19);
     expect(total.history[0].faces).toBeUndefined();
-    expect(total.history[0].parts).toHaveLength(0);
+    // The window of dice asks about every type apart, so the history keeps the share of each.
+    expect(total.history[0].parts.map(p => p.label.split(" · ")[0])).toEqual(["колющий", "психическая энергия"]);
+    expect(total.history[0].parts.reduce((sum, p) => sum + p.value, 0)).toBe(19);
     expect(total.history[0].dice).toContain("Физический бросок");
     expect(total.used.ki).toBe(3);
     await reload();

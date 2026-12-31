@@ -21,6 +21,22 @@
     }
   },
   "Spells": {
+    "faerie-fire": {
+      "classes": [{ "index": "bard" }, { "index": "druid" }],
+      "_why": "SRD 5.1, Spell Lists; PHB pp. 207-211: the bard learns it too. The database names the druid alone"
+    },
+    "divination": {
+      "classes": [{ "index": "cleric" }],
+      "_why": "SRD 5.1, Spell Lists; PHB pp. 207-211: a spell of the cleric. The druid gets it from TCE"
+    },
+    "meld-into-stone": {
+      "classes": [{ "index": "cleric" }, { "index": "druid" }],
+      "_why": "SRD 5.1, Spell Lists; PHB pp. 207-211: cleric and druid"
+    },
+    "create-food-and-water": {
+      "classes": [{ "index": "cleric" }, { "index": "paladin" }],
+      "_why": "SRD 5.1, Spell Lists; PHB pp. 207-211: cleric and paladin, not the druid. The desert gives it to the Circle of the Land"
+    },
     "flame-blade": {
       "attack_type": "melee",
       "_why": "PHB: 'You can use your action to make a melee spell attack with the fiery blade.'"
@@ -73,7 +89,28 @@
     },
     "glyph-of-warding": {
       "duration": "Until dispelled or triggered",
-      "_why": "SRD 5.1 p. 149: the dormant glyph ends when dispelled or triggered"
+      "_why": "SRD 5.1 p. 149: the dormant glyph ends when dispelled or triggered. PHB RU, p. 252: explosive runes, 5d8 of the chosen type, Dexterity saving throw for half, 1d8 more for each slot level above 3rd",
+      "dc": {
+        "dc_type": {
+          "index": "dex",
+          "name": "DEX"
+        },
+        "dc_success": "half"
+      },
+      "damage": [
+        {
+          "damage_at_slot_level": {
+            "3": "5d8",
+            "4": "6d8",
+            "5": "7d8",
+            "6": "8d8",
+            "7": "9d8",
+            "8": "10d8",
+            "9": "11d8"
+          },
+          "note": "Взрывные руны, вид на выбор"
+        }
+      ]
     },
     "symbol": {
       "duration": "Until dispelled or triggered",
@@ -294,7 +331,187 @@
     },
     "arcane-eye": {
       "area_of_effect": null,
-      "_why": "PHB: no area of effect"
+      "classes": [{ "index": "wizard" }],
+      "_why": "PHB: no area of effect. SRD 5.1, Spell Lists; PHB pp. 207-211: the wizard alone. The Knowledge Domain gives it to its cleric"
+    },
+    "flaming-sphere": {
+      "dc": {
+        "dc_type": {
+          "index": "dex",
+          "name": "DEX"
+        },
+        "dc_success": "half"
+      },
+      "_why": "PHB RU, p. 269: Dexterity saving throw, half damage on success. The database has the damage without the save"
+    },
+    "levitate": {
+      "dc": {
+        "dc_type": {
+          "index": "con",
+          "name": "CON"
+        },
+        "dc_success": "none"
+      },
+      "_why": "PHB RU, p. 234: an unwilling creature that succeeds on a Constitution saving throw is unaffected"
+    },
+    "irresistible-dance": {
+      "dc": {
+        "dc_type": {
+          "index": "wis",
+          "name": "WIS"
+        },
+        "dc_success": "other"
+      },
+      "_why": "PHB RU, p. 243: no save at first. The dancing creature uses its action to make a Wisdom saving throw"
+    },
+    "forcecage": {
+      "dc": {
+        "dc_type": {
+          "index": "cha",
+          "name": "CHA"
+        },
+        "dc_success": "other"
+      },
+      "_why": "PHB RU, p. 285: a Charisma saving throw to leave by teleportation or interplanar travel"
+    },
+    "holy-aura": {
+      "dc": {
+        "dc_type": {
+          "index": "con",
+          "name": "CON"
+        },
+        "dc_success": "other"
+      },
+      "_why": "PHB RU, p. 211: a fiend or undead that hits an affected creature in melee makes a Constitution saving throw or is blinded"
+    },
+    "contact-other-plane": {
+      "dc.dc_value": 15,
+      "damage": [
+        {
+          "damage_type": {
+            "index": "psychic"
+          },
+          "damage_at_slot_level": {
+            "5": "6d6"
+          },
+          "note": "Вам, если спасбросок провален"
+        }
+      ],
+      "_why": "PHB RU, p. 274: the caster saves against DC 15 and takes 6d6 psychic damage on a failure"
+    },
+    "geas": {
+      "damage": [
+        {
+          "damage_type": {
+            "index": "psychic"
+          },
+          "damage_at_slot_level": {
+            "5": "5d10"
+          },
+          "note": "Когда нарушает приказ, раз в день"
+        }
+      ],
+      "_why": "PHB RU, p. 243: 5d10 psychic damage no more than once each day"
+    },
+    "forbiddance": {
+      "damage": [
+        {
+          "damage_at_slot_level": {
+            "6": "5d10"
+          },
+          "note": "Излучением или некротической энергией. При входе и в начале хода, раз за ход"
+        }
+      ],
+      "_why": "PHB RU, p. 226: 5d10 radiant or necrotic damage, chosen at casting, no saving throw"
+    },
+    "prismatic-wall": {
+      "dc": {
+        "dc_type": {
+          "index": "dex",
+          "name": "DEX"
+        },
+        "dc_success": "half"
+      },
+      "damage": [
+        {
+          "damage_type": {
+            "index": "fire"
+          },
+          "damage_at_slot_level": {
+            "9": "10d6"
+          },
+          "note": "Красный слой"
+        },
+        {
+          "damage_type": {
+            "index": "acid"
+          },
+          "damage_at_slot_level": {
+            "9": "10d6"
+          },
+          "note": "Оранжевый слой"
+        },
+        {
+          "damage_type": {
+            "index": "lightning"
+          },
+          "damage_at_slot_level": {
+            "9": "10d6"
+          },
+          "note": "Жёлтый слой"
+        },
+        {
+          "damage_type": {
+            "index": "poison"
+          },
+          "damage_at_slot_level": {
+            "9": "10d6"
+          },
+          "note": "Зелёный слой"
+        },
+        {
+          "damage_type": {
+            "index": "cold"
+          },
+          "damage_at_slot_level": {
+            "9": "10d6"
+          },
+          "note": "Голубой слой"
+        }
+      ],
+      "_why": "PHB RU, pp. 269-270: five layers deal 10d6 each, a Dexterity saving throw against every layer, half damage on success. The wall also blinds at 20 feet on a failed Constitution saving throw"
+    },
+    "freezing-sphere": {
+      "damage.0.damage_at_slot_level": {
+        "6": "10d6",
+        "7": "11d6",
+        "8": "12d6",
+        "9": "13d6"
+      },
+      "_why": "PHB RU, p. 251: 1d6 more for each slot level above 6th. The database has the first line only"
+    },
+    "phantasmal-killer": {
+      "damage.0.damage_at_slot_level": {
+        "4": "4d10",
+        "5": "5d10",
+        "6": "6d10",
+        "7": "7d10",
+        "8": "8d10",
+        "9": "9d10"
+      },
+      "damage.0.note": "В конце каждого своего хода при провале",
+      "_why": "PHB RU, p. 217: 1d10 more for each slot level above 4th. The damage comes at the end of the target's turns, not at casting"
+    },
+    "wall-of-fire": {
+      "damage.0.damage_at_slot_level": {
+        "4": "5d8",
+        "5": "6d8",
+        "6": "7d8",
+        "7": "8d8",
+        "8": "9d8",
+        "9": "10d8"
+      },
+      "_why": "PHB RU, pp. 246-247: 1d8 more for each slot level above 4th"
     }
   },
   "Levels": {

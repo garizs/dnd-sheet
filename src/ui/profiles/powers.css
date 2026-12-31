@@ -22,3 +22,7 @@
 .power-form [role="alert"] { color: var(--mobile-damage-fire); }
 .power-events { font-size: var(--mobile-body); overflow-wrap: anywhere; }
 .power-events > summary { color: var(--mobile-gold); padding-block: 11px; min-height: 44px; cursor: pointer; }
+/* The words of the card stand off its edges as the rows do. */
+.infusions > :not(.game-row, [data-mechanic], dialog) { margin-inline:12px }
+.infusions > .game-heading { padding-block:12px; font-size:1.06rem; gap:4px 6px }
+.infusions > .game-heading:not(:last-child) { border-bottom:1px solid var(--mobile-line); margin-inline:0; padding-inline:12px }

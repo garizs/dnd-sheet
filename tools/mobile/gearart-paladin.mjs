@@ -88,7 +88,7 @@ test(5,async({enter,act,tap,modal,input,close,snap,again,hide})=>{
 test(6,async({enter,tap,btn,snap,modal,close,loc,again,spell})=>{
   await enter(ada());
   const choose=async()=>{
-    await tap("Отдых");await tap("Продолжительный");await tap(btn(/Подготовка /));
+    await tap("Отдых");await tap("Долгий");await tap(btn(/Подготовка /));
     await tap(modal.getByText("I уровень",{exact:true}));
     await modal.getByLabel("Подготовка · Приказ").uncheck();
     await modal.getByLabel("Подготовка · Божественное благоволение").check();

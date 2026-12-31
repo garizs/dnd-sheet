@@ -1,0 +1,944 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "monk-drunken-master-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "backgroundId": "noble",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":5,"subclassId":"drunken-master","hpRolls":[]}],
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "elven-accuracy" }
+   },
+   "skills": ["stealth","religion"],
+   "choices": { "monk-starting-tools#0": ["potters-tools"], "noble#0": ["playing-card-set"], "noble#1": ["gnomish"], "feat:elven-accuracy#0": ["int"] },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","magicId":"weapon-3","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true}],
+   "hp": { "current": 33, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+3 · 17 = base 15 + elf 2",
+    "con": "+1 · 13",
+    "int": "+1 · 13 = base 10 + feat:elven-accuracy 1 + ioun-stone-of-intellect 2",
+    "wis": "+2 · 14",
+    "cha": "+0 · 10 = base 8 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "str": "prof · 4 = str 1 + prof 3", "dex": "prof · 6 = dex 3 + prof 3" },
+   "skills": {
+    "history": "prof · 4 = int 1 + prof 3",
+    "perception": "prof · 5 = wis 2 + prof 3",
+    "performance": "prof · 3 = cha 0 + prof 3",
+    "persuasion": "prof · 3 = cha 0 + prof 3",
+    "religion": "prof · 4 = int 1 + prof 3",
+    "stealth": "prof · 6 = dex 3 + prof 3"
+   },
+   "passive": "perception 15, insight 12, investigation 11",
+   "ac": "15 = monk-unarmored-defense 10 + dex 3 + wis 2",
+   "initiative": "3 = dex 3",
+   "speed": "40 = elf 30 + unarmored-movement 10",
+   "walk": 40,
+   "hpMax": "33 = monk-5d8 28 + con×5 5",
+   "hp": "33/33",
+   "hitDice": "5d8",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 16.5/180",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","drunken-master-bonus-proficiencies","drunken-master-drunken-technique"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses"],
+   "feats": ["elven-accuracy"],
+   "profs": ["brewers-supplies","playing-card-set","potters-tools","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-history","skill-perception","skill-performance","skill-persuasion","skill-religion","skill-stealth"],
+   "languages": ["common","elvish","gnomish"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "ki": "5/5 short" },
+   "attacks": {
+    "greatclub": {
+     "hit": "7 = str 1 + prof 3 + weapon-magic 3",
+     "damage": "1d8+4 bludgeoning = 1d8 greatclub, +1 str, +3 weapon-magic",
+     "crit": "20: 2d8+4",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "crossbow-light": {
+     "hit": "8 = dex 3 + prof 3 + ammunition-2 2",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": {
+     "hit": "6 = dex 3 + prof 3",
+     "damage": "1d6+3 bludgeoning = 1d6 martial-arts, +3 dex",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, dex",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 15; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d6+3, +6; shows 1× 1d6+3 bludgeoning",
+    "ki#0": "passive; stats 5, 13; says 30min 13",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +6, 1d6+3; shows 2× 1d6+3 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +10ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+8; stats 1d10+8; says 0; shows other 1d10+8",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +6",
+    "slow-fall#0": "reaction; stats 25",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 13; stats 13; when hit",
+    "drunken-master-bonus-proficiencies#0": "passive",
+    "drunken-master-drunken-technique#0": "passive; stats +10ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "feat:elven-accuracy#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"] },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "33/33+0",
+    "ac": 15,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "13",
+    "attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed martial true","unarmed ability dex"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +5",
+   "short": {
+    "time": "60min",
+    "hp": "1/33 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "33/33", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "attacks/greatclub/payment": null,
+    "attacks/greatclub/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "blocked/needs-attack": null
+   },
+   "drunken technique": { "speed": "50 = elf 30 + unarmored-movement 10 + drunken-technique 10" },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/greatclub/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "greatclub": ["row +3 20 +7 1d8+4 5ft 1d8+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +7 22 +1 1 2","1d8+4 bludgeoning","card +3 6 8 +4 10 1d8+4 1d8 1d8 +1 4","1d8+4 bludgeoning note 13; used.ki +1, turn.kiAction; notice -1","card +3 6 8 +4 10 1d8+4 13 1d8 1d8 +1 4"],
+    "crossbow-light": ["row 20 +8 1d8+5 80/320ft +2 1d8+5","d20+8; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 1 2","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +3 +2 5"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "monk-drunken-master-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "drow",
+   "backgroundId": "outlander",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":11,"subclassId":"drunken-master","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "drow-high-magic" },
+    "monk:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    }
+   },
+   "skills": ["stealth","history"],
+   "choices": {
+    "optional:monk": ["dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+    "monk-starting-tools#0": ["smiths-tools"],
+    "outlander#0": ["viol"],
+    "outlander#1": ["goblin"]
+   },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"frost-brand","equipped":true,"attuned":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true}],
+   "hp": { "current": 64, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "5 = level 4 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+4 · 19 = base 15 + elf 2 + asi-8 2",
+    "con": "+1 · 13",
+    "int": "+0 · 10",
+    "wis": "+2 · 14",
+    "cha": "-1 · 9 = base 8 + drow 1"
+   },
+   "saves": { "str": "prof · 6 = str 1 + prof 5", "dex": "prof · 9 = dex 4 + prof 5" },
+   "skills": {
+    "athletics": "prof · 6 = str 1 + prof 5",
+    "history": "prof · 5 = int 0 + prof 5",
+    "perception": "prof · 7 = wis 2 + prof 5",
+    "performance": "prof · 4 = cha -1 + prof 5",
+    "stealth": "prof · 9 = dex 4 + prof 5",
+    "survival": "prof · 7 = wis 2 + prof 5"
+   },
+   "passive": "perception 17, insight 12, investigation 10",
+   "ac": "17 = monk-unarmored-defense 10 + dex 4 + wis 2 + ioun-stone-of-protection 1",
+   "initiative": "4 = dex 4",
+   "speed": "50 = elf 30 + unarmored-movement 20",
+   "walk": 50,
+   "hpMax": "64 = monk-11d8 53 + con×11 11",
+   "hp": "64/64",
+   "hitDice": "11d8",
+   "guard": { "immune": ["poison"] },
+   "senses": "darkvision 120",
+   "fight": "attacks 2",
+   "gear": "attuned 3, weight 5/180",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","ki-empowered-strikes","monastic-tradition-improvement-1","monk-evasion","stillness-of-mind","monk-ability-score-improvement-2","unarmored-movement-2","purity-of-body","monastic-tradition-improvement-2","drunken-master-bonus-proficiencies","drunken-master-drunken-technique","drunken-master-tipsy-sway","drunken-master-drunkards-luck","dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","superior-darkvision","sunlight-sensitivity","drow-magic","drow-weapon-training"],
+   "feats": ["drow-high-magic"],
+   "profs": ["brewers-supplies","hand-crossbows","rapiers","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-athletics","skill-history","skill-perception","skill-performance","skill-stealth","skill-survival","smiths-tools","viol"],
+   "languages": ["common","elvish","goblin"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "ki": "11/11 short",
+    "drow-magic:faerie-fire": "1/1 long",
+    "drow-magic:darkness": "1/1 long",
+    "feat:drow-high-magic:levitate": "1/1 long",
+    "feat:drow-high-magic:dispel-magic": "1/1 long"
+   },
+   "attacks": {
+    "rapier": {
+     "hit": "9 = dex 4 + prof 5",
+     "damage": "1d8+4 piercing = 1d8 rapier, +4 dex",
+     "crit": "20: 2d8+4 + 2d6",
+     "at": "reach 5, dex, magical",
+     "always": ["1d6 cold"],
+     "extra": ["1d6 cold"],
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "shortbow": {
+     "hit": "12 = dex 4 + prof 5 + ammunition-3 3",
+     "damage": "1d6+7 piercing = 1d6 shortbow, +4 dex, +3 ammunition-3",
+     "crit": "20: 2d6+7",
+     "at": "range 80/320, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": {
+     "hit": "9 = dex 4 + prof 5",
+     "damage": "1d8+4 bludgeoning = 1d8 martial-arts, +4 dex",
+     "crit": "20: 2d8+4",
+     "at": "reach 5, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 16; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d8+4, +9; shows 1× 1d8+4 bludgeoning",
+    "ki#0": "passive; stats 11, 15; says 30min 15",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +9, 1d8+4; shows 2× 1d8+4 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +20ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+15; stats 1d10+15; says 0; shows other 1d10+15",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +9",
+    "slow-fall#0": "reaction; stats 55",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 15; stats 15; when hit",
+    "ki-empowered-strikes#0": "passive",
+    "monk-evasion#0": "passive",
+    "stillness-of-mind#0": "action",
+    "unarmored-movement-2#0": "passive",
+    "purity-of-body#0": "passive",
+    "drunken-master-bonus-proficiencies#0": "passive",
+    "drunken-master-drunken-technique#0": "passive; stats +10ft",
+    "drunken-master-tipsy-sway#0": "passive; says 5ft",
+    "drunken-master-tipsy-sway#1": "reaction; ki 1; says 5ft",
+    "drunken-master-drunkards-luck#0": "none; ki 2; when check",
+    "dedicated-weapon#0": "passive",
+    "focused-aim#0": "none; ki 1; stats +2; says 1 3 +2; when miss",
+    "ki-fueled-attack#0": "bonus; +1 attacks; stats +9, 1d8+4",
+    "quickened-healing#0": "action; ki 2; heal 1d8+5; stats 1d8+5",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:sunlight-sensitivity#0": "passive",
+    "trait:drow-magic#0": "passive; says 3 5",
+    "trait:drow-weapon-training#0": "passive",
+    "feat:drow-high-magic#0": "passive"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"], "needs-ki": ["ki-fueled-attack#0"] },
+   "magic": {
+    "casting": {
+     "owner:drow-magic": { "ability": "cha", "dc": "12 = base 8 + prof 5 + cha -1", "attack": "4 = prof 5 + cha -1", "limits": "cantrips 0, up to 0" },
+     "owner:feat:drow-high-magic": { "ability": "cha", "dc": "12 = base 8 + prof 5 + cha -1", "attack": "4 = prof 5 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:drow-magic": {
+      "dancing-lights": "0 always concentration",
+      "faerie-fire (own use)": "1 always concentration; uses drow-magic:faerie-fire; save dex none",
+      "darkness (own use)": "2 always concentration; uses drow-magic:darkness"
+     },
+     "owner:feat:drow-high-magic": {
+      "levitate (own use)": "2 always concentration; uses feat:drow-high-magic:levitate; save con none",
+      "dispel-magic (own use)": "3 always; uses feat:drow-high-magic:dispel-magic"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "64/64+0",
+    "ac": 17,
+    "speed": 50,
+    "initiative": 4,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 120,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["rapier base rapier","rapier ability dex","shortbow base shortbow","shortbow ability dex","unarmed martial true","unarmed ability dex"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:feat:drow-high-magic:dispel-magic check -1"]
+   }
+  },
+  "rests": {
+   "spent": "ki +11, drow-magic:faerie-fire +1, drow-magic:darkness +1, feat:drow-high-magic:levitate +1, feat:drow-high-magic:dispel-magic +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/64 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "left": {
+     "drow-magic:faerie-fire": "0/1",
+     "drow-magic:darkness": "0/1",
+     "feat:drow-high-magic:levitate": "0/1",
+     "feat:drow-high-magic:dispel-magic": "0/1"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "64/64", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all",
+    "attacks/rapier/payment": null,
+    "attacks/rapier/riders": null,
+    "attacks/shortbow/payment": null,
+    "blocked/needs-attack": null,
+    "blocked/needs-ki": null
+   },
+   "drunken technique": { "speed": "60 = elf 30 + unarmored-movement 20 + drunken-technique 10" },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/drow-magic:faerie-fire": "0/1 long",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "attacks/unarmed/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","owner:drow-magic:darkness (own use)","owner:feat:drow-high-magic:levitate (own use)","owner:feat:drow-high-magic:dispel-magic (own use)"],
+    "magic/blocked/empty": ["owner:drow-magic:faerie-fire (own use)"],
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"],
+    "attacks/rapier/payment": null,
+    "attacks/rapier/riders": null,
+    "attacks/shortbow/payment": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/feat:drow-high-magic:dispel-magic": "0/1 long",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "attacks/unarmed/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","owner:drow-magic:faerie-fire (own use)","owner:drow-magic:darkness (own use)","owner:feat:drow-high-magic:levitate (own use)"],
+    "magic/blocked/empty": ["owner:feat:drow-high-magic:dispel-magic (own use)"],
+    "attacks/rapier/payment": null,
+    "attacks/rapier/riders": null,
+    "attacks/shortbow/payment": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/rapier/payment": "attack-2-of-2",
+    "attacks/shortbow/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "rapier": ["row 20 +9 1d8+4 1d6 5ft 1d8+4 1d6","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +4 +5 1 2 +2","card 15 20 +9 24 +4 +5 1 2 +2 3 26","1d8+4 piercing + 1d6 cold","card 6 8 5 +4 15 10 1d8+4 1d6 1d8+4 1d6","adds 2; used.ki +1, turn.kiAction","card 15 20 +11 26 +4 +5 +2 1 2","1d8+4 piercing + 1d6 cold note 15; used.ki +1, turn.kiAction; notice -1","card 1 +2 10/11 3 5 48","adds -2; used.ki -1"],
+    "shortbow": ["row 20 +12 1d6+7 80/320ft +3 1d6+7","d20+12; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +4 +5 +3 1 2 +2","card 15 20 +12 27 +4 +5 +3 1 2 +2 3 29","1d6+7 piercing","card 5 6 +7 12 1d6+7 1d6 1d6 +4 +3 7","adds 2; used.ki +1, turn.kiAction","card 15 20 +14 29 +4 +5 +3 +2 1 2","adds -2; used.ki -1"],
+    "drunken-master-tipsy-sway#1": ["row 1","used.ki +1, turn.reaction; notice -1"],
+    "drunken-master-drunkards-luck#0": ["row 2","used.ki +2; notice -2"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "monk-drunken-master-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-autumn",
+   "backgroundId": "sage",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":20,"subclassId":"drunken-master","hpRolls":[]}],
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "alert" },
+    "monk:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "monk:12": { "kind": "feat", "featId": "artificer-initiate" },
+    "monk:16": {
+     "kind": "asi",
+     "abilities": { "dex": 1, "wis": 1 }
+    },
+    "monk:19": { "kind": "feat", "featId": "athlete" }
+   },
+   "skills": ["stealth","athletics"],
+   "choices": {
+    "monk-starting-tools#0": ["tinkers-tools"],
+    "sage#0": ["halfling","infernal"],
+    "feat:artificer-initiate#0": ["weavers-tools"],
+    "feat:athlete#0": ["str"]
+   },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"berserker-axe","equipped":true,"attuned":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true}],
+   "hp": { "current": 123, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+1 · 13 = base 12 + feat:athlete 1",
+    "dex": "+5 · 20 = base 15 + elf 2 + asi-8 2 + asi-16 1",
+    "con": "+1 · 13",
+    "int": "+0 · 10",
+    "wis": "+2 · 15 = base 14 + asi-16 1",
+    "cha": "-1 · 9 = base 8 + eladrin-autumn 1"
+   },
+   "saves": {
+    "str": "prof · 7 = str 1 + prof 6",
+    "dex": "prof · 11 = dex 5 + prof 6",
+    "con": "prof · 7 = con 1 + prof 6",
+    "int": "prof · 6 = int 0 + prof 6",
+    "wis": "prof · 8 = wis 2 + prof 6",
+    "cha": "prof · 5 = cha -1 + prof 6"
+   },
+   "deathSave": "6 = base 0 + diamond-soul 6",
+   "skills": {
+    "arcana": "prof · 6 = int 0 + prof 6",
+    "athletics": "prof · 7 = str 1 + prof 6",
+    "history": "prof · 6 = int 0 + prof 6",
+    "perception": "prof · 8 = wis 2 + prof 6",
+    "performance": "prof · 5 = cha -1 + prof 6",
+    "stealth": "prof · 11 = dex 5 + prof 6"
+   },
+   "passive": "perception 18, insight 12, investigation 10",
+   "ac": "17 = monk-unarmored-defense 10 + dex 5 + wis 2",
+   "initiative": "10 = dex 5 + feat:alert 5",
+   "speed": "60 = elf 30 + unarmored-movement 30",
+   "walk": 60,
+   "hpMax": "123 = monk-20d8 103 + con×20 20",
+   "hp": "123/123",
+   "hitDice": "20d8",
+   "guard": { "immune": ["poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 18.5/195",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","ki-empowered-strikes","monastic-tradition-improvement-1","monk-evasion","stillness-of-mind","monk-ability-score-improvement-2","unarmored-movement-2","purity-of-body","monastic-tradition-improvement-2","monk-ability-score-improvement-3","tongue-of-the-sun-and-moon","diamond-soul","monk-timeless-body","monk-ability-score-improvement-4","monastic-tradition-improvement-3","empty-body","monk-ability-score-improvement-5","perfect-self","drunken-master-bonus-proficiencies","drunken-master-drunken-technique","drunken-master-tipsy-sway","drunken-master-drunkards-luck","drunken-master-intoxicated-frenzy"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-autumn"],
+   "feats": ["alert","artificer-initiate","athlete"],
+   "profs": ["brewers-supplies","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-arcana","skill-athletics","skill-history","skill-perception","skill-performance","skill-stealth","tinkers-tools","weavers-tools"],
+   "languages": ["common","elvish","halfling","infernal"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "ki": "20/20 short", "fey-step": "1/1 short" },
+   "attacks": {
+    "handaxe": {
+     "hit": "12 = dex 5 + prof 6 + weapon-magic 1",
+     "damage": "1d10+6 slashing = 1d10 handaxe, +5 dex, +1 weapon-magic",
+     "crit": "20: 2d10+6",
+     "at": "reach 5, range 20/60, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "crossbow-light": {
+     "hit": "11 = dex 5 + prof 6",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +5 dex",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-2"
+    },
+    "javelin-of-lightning": {
+     "hit": "11 = dex 5 + prof 6",
+     "damage": "1d10+5 piercing = 1d10 javelin, +5 dex",
+     "crit": "20: 2d10+5",
+     "at": "reach 5, range 30/120, dex, magical"
+    },
+    "mace-of-disruption": {
+     "hit": "11 = dex 5 + prof 6",
+     "damage": "1d10+5 bludgeoning = 1d10 mace, +5 dex",
+     "crit": "20: 2d10+5",
+     "at": "reach 5, dex, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "mace-of-smiting": {
+     "hit": "12 = dex 5 + prof 6 + weapon-magic 1",
+     "damage": "1d10+6 bludgeoning = 1d10 mace, +5 dex, +1 weapon-magic",
+     "crit": "20: 2d10+6",
+     "at": "reach 5, dex, magical"
+    },
+    "unarmed": {
+     "hit": "11 = dex 5 + prof 6",
+     "damage": "1d10+5 bludgeoning = 1d10 martial-arts, +5 dex",
+     "crit": "20: 2d10+5",
+     "at": "reach 5, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 17; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d10+5, +11; shows 1× 1d10+5 bludgeoning",
+    "ki#0": "passive; stats 20, 16; says 30min 16",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +11, 1d10+5; shows 2× 1d10+5 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +30ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+25; stats 1d10+25; says 0; shows other 1d10+25",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +11",
+    "slow-fall#0": "reaction; stats 100",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 16; stats 16; when hit",
+    "ki-empowered-strikes#0": "passive",
+    "monk-evasion#0": "passive",
+    "stillness-of-mind#0": "action",
+    "unarmored-movement-2#0": "passive",
+    "purity-of-body#0": "passive",
+    "tongue-of-the-sun-and-moon#0": "passive",
+    "diamond-soul#0": "passive",
+    "diamond-soul#1": "none; ki 1; when save",
+    "monk-timeless-body#0": "passive",
+    "empty-body#0": "action; ki 4; for 1min",
+    "empty-body#1": "action; ki 8",
+    "perfect-self#0": "passive; says 4",
+    "drunken-master-bonus-proficiencies#0": "passive",
+    "drunken-master-drunken-technique#0": "passive; stats +10ft",
+    "drunken-master-tipsy-sway#0": "passive; says 5ft",
+    "drunken-master-tipsy-sway#1": "reaction; ki 1; says 5ft",
+    "drunken-master-drunkards-luck#0": "none; ki 2; when check",
+    "drunken-master-intoxicated-frenzy#0": "passive; stats 5",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 13; says 30ft 3",
+    "trait:eladrin-autumn#0": "none; wis 13; range 10ft; for 1min; stats 13; says 10ft; when free",
+    "feat:alert#0": "passive; stats +5",
+    "feat:artificer-initiate#0": "passive; says 1",
+    "feat:athlete#0": "passive; says +1 20 5ft 5ft"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"] },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "123/123+0",
+    "ac": 17,
+    "speed": 60,
+    "initiative": 10,
+    "passivePerception": 18,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["handaxe martial true","handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability dex","crossbow-light base crossbow-light","crossbow-light ability dex","javelin-of-lightning martial true","javelin-of-lightning base javelin","javelin-of-lightning ability dex","mace-of-disruption martial true","mace-of-disruption base mace","mace-of-disruption ability dex","mace-of-smiting martial true","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability dex","unarmed martial true","unarmed ability dex"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +20, fey-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/123 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "123/123", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "attacks/handaxe/payment": null,
+    "attacks/handaxe/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "blocked/needs-attack": null
+   },
+   "drunken technique": { "speed": "70 = elf 30 + unarmored-movement 30 + drunken-technique 10" },
+   "empty body": {
+    "guard/resist": ["acid","bludgeoning","cold","fire","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["invisible"],
+    "effects": ["empty-body 60s"],
+    "attacks/handaxe/advantage": "empty-body",
+    "attacks/crossbow-light/advantage": "empty-body",
+    "attacks/unarmed/advantage": "empty-body",
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/labels": ["1"],
+    "table/effects": ["invisible"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/handaxe/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/ki": "0/20 short",
+    "resources/fey-step": "0/1 short",
+    "blocked/needs-attack": ["martial-arts#0"],
+    "blocked/empty": ["flurry-of-blows#0","patient-defense#0","step-of-the-wind#0","stunning-strike#0","diamond-soul#1","empty-body#0","empty-body#1","drunken-master-tipsy-sway#1","drunken-master-drunkards-luck#0","trait:fey-step#0"]
+   },
+   "wounded, next turn": { "hp": "49/123", "table/hp": "49/123+0" }
+  },
+  "steps": {
+   "1": {
+    "walk": 30,
+    "hitDice": "1d8",
+    "resources/ki": null,
+    "acts/ki#0": null,
+    "acts/flurry-of-blows#0": null,
+    "acts/patient-defense#0": null,
+    "acts/step-of-the-wind#0": null,
+    "acts/unarmored-movement-1#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "resources/ki": "2/2 short",
+    "acts/ki#0": "passive; stats 2, 12; says 30min 12",
+    "acts/deflect-missiles#0": null,
+    "acts/deflect-missiles#1": null,
+    "acts/drunken-master-bonus-proficiencies#0": null,
+    "acts/drunken-master-drunken-technique#0": null,
+    "acts/trait:eladrin-autumn#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "resources/ki": "3/3 short",
+    "acts/ki#0": "passive; stats 3, 12; says 30min 12",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+6; stats 1d10+6; says 0; shows other 1d10+6",
+    "acts/slow-fall#0": null,
+    "acts/feat:alert#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d8",
+    "limits/attacks": "1 left",
+    "resources/ki": "4/4 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d4+3, +5; shows 1× 1d4+3 bludgeoning",
+    "acts/ki#0": "passive; stats 4, 12; says 30min 12",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +5, 1d4+3; shows 2× 1d4+3 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+7; stats 1d10+7; says 0; shows other 1d10+7",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +5",
+    "acts/slow-fall#0": "reaction; stats 20",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 9; says 30ft 3",
+    "acts/trait:eladrin-autumn#0": "none; wis 9; range 10ft; for 1min; stats 9; says 10ft; when free",
+    "attacks/handaxe/hit": "6 = dex 3 + prof 2 + weapon-magic 1",
+    "attacks/unarmed/hit": "5 = dex 3 + prof 2",
+    "attacks/unarmed/damage": "1d4+3 bludgeoning = 1d4 martial-arts, +3 dex",
+    "attacks/unarmed/crit": "20: 2d4+3",
+    "acts/monk-extra-attack#0": null,
+    "acts/stunning-strike#0": null,
+    "attacks/handaxe/payment": null,
+    "attacks/handaxe/riders": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders": null
+   },
+   "5": {
+    "walk": 40,
+    "hitDice": "5d8",
+    "resources/ki": "5/5 short",
+    "acts/ki#0": "passive; stats 5, 13; says 30min 13",
+    "acts/unarmored-movement-1#0": "passive; stats +10ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+8; stats 1d10+8; says 0; shows other 1d10+8",
+    "acts/slow-fall#0": "reaction; stats 25",
+    "attacks/unarmed/at": "reach 5, dex",
+    "acts/ki-empowered-strikes#0": null,
+    "acts/drunken-master-tipsy-sway#0": null,
+    "acts/drunken-master-tipsy-sway#1": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "resources/ki": "6/6 short",
+    "acts/ki#0": "passive; stats 6, 13; says 30min 13",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+9; stats 1d10+9; says 0; shows other 1d10+9",
+    "acts/slow-fall#0": "reaction; stats 30",
+    "acts/monk-evasion#0": null,
+    "acts/stillness-of-mind#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "resources/ki": "7/7 short",
+    "acts/monk-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+3, +6; shows 1× 1d6+3 bludgeoning",
+    "acts/ki#0": "passive; stats 7, 13; says 30min 13",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +6, 1d6+3; shows 2× 1d6+3 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+10; stats 1d10+10; says 0; shows other 1d10+10",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +6",
+    "acts/slow-fall#0": "reaction; stats 35",
+    "attacks/handaxe/hit": "7 = dex 3 + prof 3 + weapon-magic 1",
+    "attacks/handaxe/damage": "1d6+4 slashing = 1d6 handaxe, +3 dex, +1 weapon-magic",
+    "attacks/handaxe/crit": "20: 2d6+4",
+    "attacks/unarmed/hit": "6 = dex 3 + prof 3",
+    "attacks/unarmed/damage": "1d6+3 bludgeoning = 1d6 martial-arts, +3 dex",
+    "attacks/unarmed/crit": "20: 2d6+3"
+   },
+   "8": {
+    "hitDice": "8d8",
+    "resources/ki": "8/8 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+4, +7; shows 1× 1d6+4 bludgeoning",
+    "acts/ki#0": "passive; stats 8, 13; says 30min 13",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +7, 1d6+4; shows 2× 1d6+4 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+12; stats 1d10+12; says 0; shows other 1d10+12",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +7",
+    "acts/slow-fall#0": "reaction; stats 40",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 13; stats 13; when hit",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 10; says 30ft 3",
+    "acts/trait:eladrin-autumn#0": "none; wis 10; range 10ft; for 1min; stats 10; says 10ft; when free",
+    "attacks/handaxe/hit": "8 = dex 4 + prof 3 + weapon-magic 1",
+    "attacks/unarmed/hit": "7 = dex 4 + prof 3",
+    "acts/unarmored-movement-2#0": null
+   },
+   "9": {
+    "walk": 45,
+    "hitDice": "9d8",
+    "resources/ki": "9/9 short",
+    "acts/ki#0": "passive; stats 9, 14; says 30min 14",
+    "acts/unarmored-movement-1#0": "passive; stats +15ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+13; stats 1d10+13; says 0; shows other 1d10+13",
+    "acts/slow-fall#0": "reaction; stats 45",
+    "guard": null,
+    "acts/purity-of-body#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "resources/ki": "10/10 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+4, +8; shows 1× 1d6+4 bludgeoning",
+    "acts/ki#0": "passive; stats 10, 14; says 30min 14",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +8, 1d6+4; shows 2× 1d6+4 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+14; stats 1d10+14; says 0; shows other 1d10+14",
+    "acts/slow-fall#0": "reaction; stats 50",
+    "attacks/handaxe/damage": "1d6+5 slashing = 1d6 handaxe, +4 dex, +1 weapon-magic",
+    "attacks/handaxe/crit": "20: 2d6+5",
+    "attacks/unarmed/damage": "1d6+4 bludgeoning = 1d6 martial-arts, +4 dex",
+    "attacks/unarmed/crit": "20: 2d6+4",
+    "acts/drunken-master-drunkards-luck#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "resources/ki": "11/11 short",
+    "acts/ki#0": "passive; stats 11, 14; says 30min 14",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+15; stats 1d10+15; says 0; shows other 1d10+15",
+    "acts/slow-fall#0": "reaction; stats 55",
+    "acts/feat:artificer-initiate#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "resources/ki": "12/12 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+4, +8; shows 1× 1d8+4 bludgeoning",
+    "acts/ki#0": "passive; stats 12, 14; says 30min 14",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +8, 1d8+4; shows 2× 1d8+4 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+16; stats 1d10+16; says 0; shows other 1d10+16",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +8",
+    "acts/slow-fall#0": "reaction; stats 60",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 14; stats 14; when hit",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 11; says 30ft 3",
+    "acts/trait:eladrin-autumn#0": "none; wis 11; range 10ft; for 1min; stats 11; says 10ft; when free",
+    "attacks/handaxe/hit": "9 = dex 4 + prof 4 + weapon-magic 1",
+    "attacks/unarmed/hit": "8 = dex 4 + prof 4",
+    "acts/tongue-of-the-sun-and-moon#0": null
+   },
+   "13": {
+    "walk": 50,
+    "hitDice": "13d8",
+    "resources/ki": "13/13 short",
+    "acts/ki#0": "passive; stats 13, 15; says 30min 15",
+    "acts/unarmored-movement-1#0": "passive; stats +20ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+17; stats 1d10+17; says 0; shows other 1d10+17",
+    "acts/slow-fall#0": "reaction; stats 65",
+    "acts/diamond-soul#0": null,
+    "acts/diamond-soul#1": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/ki": "14/14 short",
+    "acts/ki#0": "passive; stats 14, 15; says 30min 15",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+18; stats 1d10+18; says 0; shows other 1d10+18",
+    "acts/slow-fall#0": "reaction; stats 70",
+    "acts/monk-timeless-body#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/ki": "15/15 short",
+    "acts/monk-unarmored-defense#0": "passive; stats 16; says 10",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+4, +9; shows 1× 1d8+4 bludgeoning",
+    "acts/ki#0": "passive; stats 15, 15; says 30min 15",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +9, 1d8+4; shows 2× 1d8+4 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+19; stats 1d10+19; says 0; shows other 1d10+19",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +9",
+    "acts/slow-fall#0": "reaction; stats 75",
+    "attacks/handaxe/hit": "10 = dex 4 + prof 5 + weapon-magic 1",
+    "attacks/handaxe/damage": "1d8+5 slashing = 1d8 handaxe, +4 dex, +1 weapon-magic",
+    "attacks/handaxe/crit": "20: 2d8+5",
+    "attacks/unarmed/hit": "9 = dex 4 + prof 5",
+    "attacks/unarmed/damage": "1d8+4 bludgeoning = 1d8 martial-arts, +4 dex",
+    "attacks/unarmed/crit": "20: 2d8+4"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "resources/ki": "16/16 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+5, +10; shows 1× 1d8+5 bludgeoning",
+    "acts/ki#0": "passive; stats 16, 15; says 30min 15",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +10, 1d8+5; shows 2× 1d8+5 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+21; stats 1d10+21; says 0; shows other 1d10+21",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +10",
+    "acts/slow-fall#0": "reaction; stats 80",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 15; stats 15; when hit",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 12; says 30ft 3",
+    "acts/trait:eladrin-autumn#0": "none; wis 12; range 10ft; for 1min; stats 12; says 10ft; when free",
+    "attacks/handaxe/hit": "11 = dex 5 + prof 5 + weapon-magic 1",
+    "attacks/handaxe/damage": "1d8+6 slashing = 1d8 handaxe, +5 dex, +1 weapon-magic",
+    "attacks/handaxe/crit": "20: 2d8+6",
+    "attacks/unarmed/hit": "10 = dex 5 + prof 5",
+    "attacks/unarmed/damage": "1d8+5 bludgeoning = 1d8 martial-arts, +5 dex",
+    "attacks/unarmed/crit": "20: 2d8+5",
+    "acts/drunken-master-intoxicated-frenzy#0": null
+   },
+   "17": {
+    "walk": 55,
+    "hitDice": "17d8",
+    "resources/ki": "17/17 short",
+    "acts/ki#0": "passive; stats 17, 16; says 30min 16",
+    "acts/unarmored-movement-1#0": "passive; stats +25ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+22; stats 1d10+22; says 0; shows other 1d10+22",
+    "acts/slow-fall#0": "reaction; stats 85",
+    "acts/empty-body#0": null,
+    "acts/empty-body#1": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "resources/ki": "18/18 short",
+    "acts/ki#0": "passive; stats 18, 16; says 30min 16",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+23; stats 1d10+23; says 0; shows other 1d10+23",
+    "acts/slow-fall#0": "reaction; stats 90",
+    "acts/feat:athlete#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "resources/ki": "19/19 short",
+    "acts/ki#0": "passive; stats 19, 16; says 30min 16",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+24; stats 1d10+24; says 0; shows other 1d10+24",
+    "acts/slow-fall#0": "reaction; stats 95",
+    "acts/perfect-self#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "handaxe": ["row 20 +12 1d10+6 5ft 1d10+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +12 27 +5 +6 +1 1 2","1d10+6 slashing","card 8 10 +6 14 1d10+6 1d10 1d10 +5 +1 6","1d10+6 slashing note 16; used.ki +1, turn.kiAction; notice -1","card 8 10 +6 14 1d10+6 16 1d10 1d10 +5 +1 6"],
+    "crossbow-light": ["row 20 +11 1d8+5 80/320ft 1d8+5","d20+11; inventory.crossbow-bolt.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 2","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 5"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "drunken-master-tipsy-sway#1": ["row 1","used.ki +1, turn.reaction; notice -1"],
+    "drunken-master-drunkards-luck#0": ["row 2","used.ki +2; notice -2"],
+    "trait:eladrin-autumn#0": ["row 13 10ft 1min","card 13 10ft 1min 62 3"]
+   },
+   "flurry of blows": {
+    "screen": ["no turn.action, no turn.attacks, no turn.once.attack:attempt, no turn.once.attack:unarmed, no turn.once.attack:monk","no turn.bonus, no turn.pool.left, no turn.pool.kind"],
+    "flurry-of-blows#0": ["row 1 1d10+5 20 +11","card 1d10+5 20 +11 5 1","d20+11; turn.once.flurry-total +5, turn.once.flurry-target:A +1, turn.pool.left +2","card 1 5 15 20 +11 26 +5 +6","1d10+5 bludgeoning","card 8 10 +5 13 1d10+5 1d10 1d10 5","1d10+5 bludgeoning note 16; used.ki +1; notice -1","card 8 10 +5 13 1d10+5 16 1d10 1d10 5"]
+   },
+   "drunken technique": { "screen": ["row 70","card 30 +30 +10 70"] },
+   "empty body": {
+    "condition:invisible": ["row 60ft","card 60ft 123/123 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 2 120ft 40ft","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on monk-drunken-master-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn monk-drunken-master-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on monk-drunken-master-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn monk-drunken-master-20, vitals.active.received:feign-death:1.since.n +1","card 0ft 123/123 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on monk-drunken-master-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn monk-drunken-master-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on monk-drunken-master-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn monk-drunken-master-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on monk-drunken-master-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn monk-drunken-master-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on monk-drunken-master-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn monk-drunken-master-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on monk-drunken-master-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn monk-drunken-master-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on monk-drunken-master-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn monk-drunken-master-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on monk-drunken-master-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn monk-drunken-master-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on monk-drunken-master-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn monk-drunken-master-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on monk-drunken-master-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn monk-drunken-master-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on monk-drunken-master-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn monk-drunken-master-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on monk-drunken-master-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn monk-drunken-master-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on monk-drunken-master-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn monk-drunken-master-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on monk-drunken-master-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn monk-drunken-master-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on monk-drunken-master-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn monk-drunken-master-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on monk-drunken-master-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn monk-drunken-master-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on monk-drunken-master-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn monk-drunken-master-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on monk-drunken-master-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn monk-drunken-master-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on monk-drunken-master-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn monk-drunken-master-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on monk-drunken-master-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn monk-drunken-master-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on monk-drunken-master-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn monk-drunken-master-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on monk-drunken-master-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn monk-drunken-master-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on monk-drunken-master-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn monk-drunken-master-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A","vitals.active.received:blink:2.key blink, vitals.active.received:blink:2.until.0.minutes +1, vitals.active.received:blink:2.tick.outcome.0.kind table, vitals.active.received:blink:2.tick.outcome.0.die +20, vitals.active.received:blink:2.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:2.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:2.uid received:blink:2, vitals.active.received:blink:2.on monk-drunken-master-20, vitals.active.received:blink:2.rule blink, vitals.active.received:blink:2.power +3, vitals.active.received:blink:2.since.round +0, vitals.active.received:blink:2.since.turn monk-drunken-master-20, vitals.active.received:blink:2.since.n +2","vitals.active.received:feign-death:2.key feign-death, vitals.active.received:feign-death:2.mods.0.stat speed, vitals.active.received:feign-death:2.mods.0.times +0, vitals.active.received:feign-death:2.mods.1.damage:acid, vitals.active.received:feign-death:2.mods.1.damage:bludgeoning, vitals.active.received:feign-death:2.mods.1.damage:cold, vitals.active.received:feign-death:2.mods.1.damage:fire, vitals.active.received:feign-death:2.mods.1.damage:force, vitals.active.received:feign-death:2.mods.1.damage:lightning, vitals.active.received:feign-death:2.mods.1.damage:necrotic, vitals.active.received:feign-death:2.mods.1.damage:piercing, vitals.active.received:feign-death:2.mods.1.damage:poison, vitals.active.received:feign-death:2.mods.1.damage:radiant, vitals.active.received:feign-death:2.mods.1.damage:slashing, vitals.active.received:feign-death:2.mods.1.damage:thunder, vitals.active.received:feign-death:2.mods.1.how resist, vitals.active.received:feign-death:2.conditions:blinded, vitals.active.received:feign-death:2.conditions:incapacitated, vitals.active.received:feign-death:2.until.0.minutes +60, vitals.active.received:feign-death:2.uid received:feign-death:2, vitals.active.received:feign-death:2.on monk-drunken-master-20, vitals.active.received:feign-death:2.rule feign-death, vitals.active.received:feign-death:2.power +3, vitals.active.received:feign-death:2.since.round +0, vitals.active.received:feign-death:2.since.turn monk-drunken-master-20, vitals.active.received:feign-death:2.since.n +2","vitals.active.received:tree-stride:2.key tree-stride, vitals.active.received:tree-stride:2.until.0.minutes +1, vitals.active.received:tree-stride:2.until.1.concentration, vitals.active.received:tree-stride:2.tick.outcome.0.kind apply, vitals.active.received:tree-stride:2.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:2.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:2.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:2.uid received:tree-stride:2, vitals.active.received:tree-stride:2.on monk-drunken-master-20, vitals.active.received:tree-stride:2.rule tree-stride, vitals.active.received:tree-stride:2.power +5, vitals.active.received:tree-stride:2.since.round +0, vitals.active.received:tree-stride:2.since.turn monk-drunken-master-20, vitals.active.received:tree-stride:2.since.n +2","vitals.active.received:raise-dead:2.key raise-dead:ordeal, vitals.active.received:raise-dead:2.mods.0.to:attack, vitals.active.received:raise-dead:2.mods.0.to:save, vitals.active.received:raise-dead:2.mods.0.to:check, vitals.active.received:raise-dead:2.mods.0.flat -4, vitals.active.received:raise-dead:2.until.0.manual, vitals.active.received:raise-dead:2.wanes, vitals.active.received:raise-dead:2.uid received:raise-dead:2, vitals.active.received:raise-dead:2.on monk-drunken-master-20, vitals.active.received:raise-dead:2.rule raise-dead, vitals.active.received:raise-dead:2.power +5, vitals.active.received:raise-dead:2.since.round +0, vitals.active.received:raise-dead:2.since.turn monk-drunken-master-20, vitals.active.received:raise-dead:2.since.n +2","vitals.active.received:heroes-feast:2.key heroes-feast, vitals.active.received:heroes-feast:2.mods.0.damage:poison, vitals.active.received:heroes-feast:2.mods.0.how immune, vitals.active.received:heroes-feast:2.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:2.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:2.mods.2.to:save, vitals.active.received:heroes-feast:2.mods.2.ability wis, vitals.active.received:heroes-feast:2.mods.2.mode advantage, vitals.active.received:heroes-feast:2.until.0.minutes +1440, vitals.active.received:heroes-feast:2.uid received:heroes-feast:2, vitals.active.received:heroes-feast:2.on monk-drunken-master-20, vitals.active.received:heroes-feast:2.rule heroes-feast, vitals.active.received:heroes-feast:2.power +6, vitals.active.received:heroes-feast:2.since.round +0, vitals.active.received:heroes-feast:2.since.turn monk-drunken-master-20, vitals.active.received:heroes-feast:2.since.n +2","vitals.active.received:word-of-recall:2.key word-of-recall, vitals.active.received:word-of-recall:2.mods.0.away, vitals.active.received:word-of-recall:2.until.0.manual, vitals.active.received:word-of-recall:2.uid received:word-of-recall:2, vitals.active.received:word-of-recall:2.on monk-drunken-master-20, vitals.active.received:word-of-recall:2.rule word-of-recall, vitals.active.received:word-of-recall:2.power +6, vitals.active.received:word-of-recall:2.since.round +0, vitals.active.received:word-of-recall:2.since.turn monk-drunken-master-20, vitals.active.received:word-of-recall:2.since.n +2","vitals.active.received:resurrection:2.key resurrection:ordeal, vitals.active.received:resurrection:2.mods.0.to:attack, vitals.active.received:resurrection:2.mods.0.to:save, vitals.active.received:resurrection:2.mods.0.to:check, vitals.active.received:resurrection:2.mods.0.flat -4, vitals.active.received:resurrection:2.until.0.manual, vitals.active.received:resurrection:2.wanes, vitals.active.received:resurrection:2.uid received:resurrection:2, vitals.active.received:resurrection:2.on monk-drunken-master-20, vitals.active.received:resurrection:2.rule resurrection, vitals.active.received:resurrection:2.power +7, vitals.active.received:resurrection:2.since.round +0, vitals.active.received:resurrection:2.since.turn monk-drunken-master-20, vitals.active.received:resurrection:2.since.n +2","vitals.active.received:feeblemind:2.key feeblemind, vitals.active.received:feeblemind:2.mods.0.forbid:cast, vitals.active.received:feeblemind:2.until.0.manual, vitals.active.received:feeblemind:2.uid received:feeblemind:2, vitals.active.received:feeblemind:2.on monk-drunken-master-20, vitals.active.received:feeblemind:2.rule feeblemind, vitals.active.received:feeblemind:2.power +8, vitals.active.received:feeblemind:2.since.round +0, vitals.active.received:feeblemind:2.since.turn monk-drunken-master-20, vitals.active.received:feeblemind:2.since.n +2","vitals.active.received:shillelagh:2.key shillelagh, vitals.active.received:shillelagh:2.mods.0.weapon.die +8, vitals.active.received:shillelagh:2.mods.0.weapon.ability casting, vitals.active.received:shillelagh:2.mods.0.weapon.magical, vitals.active.received:shillelagh:2.mods.0.weapon.only:club, vitals.active.received:shillelagh:2.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:2.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:2.until.0.minutes +1, vitals.active.received:shillelagh:2.single, vitals.active.received:shillelagh:2.uid received:shillelagh:2, vitals.active.received:shillelagh:2.on monk-drunken-master-20, vitals.active.received:shillelagh:2.rule shillelagh, vitals.active.received:shillelagh:2.power +0, vitals.active.received:shillelagh:2.since.round +0, vitals.active.received:shillelagh:2.since.turn monk-drunken-master-20, vitals.active.received:shillelagh:2.since.n +2","vitals.active.received:light:2.key light, vitals.active.received:light:2.mods.0.light.bright +20, vitals.active.received:light:2.mods.0.light.dim +20, vitals.active.received:light:2.until.0.minutes +60, vitals.active.received:light:2.single, vitals.active.received:light:2.uid received:light:2, vitals.active.received:light:2.on monk-drunken-master-20, vitals.active.received:light:2.rule light, vitals.active.received:light:2.power +0, vitals.active.received:light:2.since.round +0, vitals.active.received:light:2.since.turn monk-drunken-master-20, vitals.active.received:light:2.since.n +2"],
+    "feature:empty-body": ["row 1min","card 18 4 1min 8"]
+   },
+   "everything spent": { "screen": ["row 0 20 30min 0/20","card 0/20 30min 16"] },
+   "wounded, next turn": { "screen": ["row 49 123 49/123"] },
+   "critical hit": {
+    "handaxe": ["row 20 +12 1d10+6 5ft 1d10+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 20 +12 32 +5 +6 +1 1 2","2d10+6 slashing crit","card 10 +6 26 2d10+6 2d10 2d10 2 20 +5 +1 6","2d10+6 slashing crit note 16; used.ki +1, turn.kiAction; notice -1","card 10 +6 26 2d10+6 16 2d10 2d10 2 20 +5 +1 6"]
+   },
+   "last hit points": {
+    "hits": ["card 123","card 0","hp.current +121","card 123 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 123 2 0 3","hp.current +3","card 123 2 5","hp.temp +3, vitals.tempSeconds +180","card 123 0 3 2","card 2 0","hp.current -3","card 123 120 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +10","d20+10; used.ki -4, fight","card 15 20 +10 25 +5"] }
+  }
+ }
+}

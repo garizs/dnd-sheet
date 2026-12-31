@@ -94,8 +94,8 @@ async function run(id) {
     // tap after reading the result is outside the double-tap guard.
     await page.waitForTimeout(300);
     await tap("Отдых");
-    if (kind === "long") await tap("Продолжительный", dialog);
-    const confirm = button(kind === "long" ? "Завершить продолжительный отдых" : "Завершить короткий отдых", dialog);
+    if (kind === "long") await tap("Долгий", dialog);
+    const confirm = button(kind === "long" ? "Завершить долгий отдых" : "Завершить короткий отдых", dialog);
     await expect(confirm).toBeEnabled();
     if (verify) await verify(dialog);
     await capture(kind + "-rest");

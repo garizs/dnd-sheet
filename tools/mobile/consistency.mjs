@@ -11,11 +11,12 @@ import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { seedCharacter, watchErrors, expectNoGarbage } from "../../e2e/helpers.ts";
-import { packedName } from "../../src/data/art-url.ts";
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { leo, mira } from "./profiles.mjs";
 import { hero, profiles } from "./multiclassProfiles.mjs";
 import { nika, sequence } from "./martial-rogue-hero.mjs";
 import { ranger, preferred } from "./equipment-cases.mjs";
+import { diceMode, enterDice } from "./own-dice.mjs";
 
 const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
 const folder = resolve(process.env.MOBILE_FRAME_ROOT || "test-results/mobile", "consistency");
@@ -26,8 +27,8 @@ const elemental = new Map([...readFileSync("docs/mobile/damage.md", "utf8")
   .matchAll(/^\| \x60(\w+)\x60 \| ([^|]+) \| \[([^\]]+)\].*?\x60(#[\da-f]+)\x60 \/ \x60(#[\da-f]+)\x60 \| \[(D6_\w+\.png)\]/gm)]
   .map(([, id, name, icon, dark, light, die]) => [id, { name, icon, dark, light, die }]));
 assert.equal(elemental.size, 13);
-const lock = JSON.parse(readFileSync("src/data/bg3-lock.json", "utf8"));
-const artIndex = JSON.parse(readFileSync("src/data/art-index.json", "utf8"));
+const lock = JSON.parse(readFileSync("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json", "utf8"));
+const artIndex = JSON.parse(readFileSync("node_modules/@garizs/dnd-ui/dist/registry/art-index.json", "utf8"));
 const asset = file => packedName(file, lock[file]);
 const screens = Object.fromEntries(phones.map((p,i)=>[p.width,{...p,theme:i%2?"dark":"light"}]));
 const dagger = { name: "Психический кинжал", uid: "psy", attack: 6 };
@@ -451,16 +452,14 @@ async function rays(t) {
   await t.tab("Бой");
   await t.next();
   await tap(/^к20 обычно/);
-  await modal.getByRole("checkbox", { name:"Физические кости" }).check();
+  await diceMode(modal);
   await t.done();
   const submit = async value => {
-    await expect(modal.getByRole("heading").first()).toContainText("Физический бросок");
     t.steps.push("Ввести вручную " + value);
-    await modal.locator("input").first().fill(String(value));
     // This can be the same tap position as Hit in the previous dialog.
     await t.page.waitForTimeout(300);
-    await tap(/^Подтвердить/,modal);
-    await expect(modal.getByRole("heading").first()).not.toContainText("Физический бросок");
+    await enterDice(t.page, value);
+    await expect(t.page.locator("dialog[open] [data-dice-entry]")).toHaveCount(0);
     await t.page.waitForTimeout(300);
   };
   await tap(line.locator(".game-row-main"));

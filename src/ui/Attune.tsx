@@ -1,15 +1,16 @@
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { SystemMessage } from "./library/Notice";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { unbinds } from "@garizs/dnd-core/items";
 import { useState } from "react";
 import { catalogFor } from "../data/personal";
 import { infused, holder, needsLink, ownLinks } from "../rules/profiles/artificer";
 import { applyAttune, attuneLimit, attuneReason, linkedItems, type AttuneChoice } from "../rules/attune";
 import type { Character, InvItem } from "../rules/character";
 import { inventoryName, type Sheet } from "../rules/derive";
-import { useStore } from "../state/store";
-import { useTable } from "../table/bridge";
-import { itemArt } from "./Art";
-import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "./library/Mechanics";
+import { useEdit } from "./useEdit";
+import { useFighting, useTable } from "../table/bridge";
+import { itemArt } from "@garizs/dnd-ui/drawings";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import "./Attune.css";
 
 const choiceFor = (i: InvItem): AttuneChoice => ({ uid: i.uid, mode: i.attuned ? "end-attunement" : "attune" });
@@ -58,36 +59,35 @@ export function AttuneDialog({ c, item, onClose, onItem, onRest }: {
 }) {
   const [manual, setManual] = useState(false);
   const [error, setError] = useState("");
-  const table = useTable();
-  const update = useStore(s => s.update);
+  const table = useTable(), fighting = useFighting(c);
+  const { pending, edit } = useEdit(c.id);
   const cat = catalogFor(c);
   const linked = linkedItems(c);
   const limit = attuneLimit(c);
   const choice = item && choiceFor(item);
   const magic = item?.magicId && cat.magicItems[item.magicId];
-  const reason = table?.fighting ? "Настройку можно изменить после боя за столом." : choice && attuneReason(c, choice);
+  const permit = table?.seated && item ? unbinds(c.vitals?.active, c.id, item) : undefined;
+  const reason = fighting && !permit ? "Настройка меняется за короткий отдых, в бою его нет." : choice && attuneReason(c, choice, permit?.uid);
   const end = item?.attuned;
   function confirm() {
     if (!choice || reason) return;
-    let issue: string | undefined;
-    update(c.id, x => { issue = applyAttune(x, choice); });
-    if (issue) setError(issue);
-    else onClose();
+    setError("");
+    edit(x => applyAttune(x, choice, permit?.uid), undefined, issue => issue ? setError(issue) : onClose());
   }
-  return <MechanicCard kind="item" mode={reason ? "blocked" : manual ? "apply" : item ? "choose" : "read"}
+  return <MechanicCard kind="item" mode={reason ? "blocked" : manual || permit ? "apply" : item ? "choose" : "read"}
     reason={reason} open title={item ? end ? "Прекратить связь" : "Настроить предмет" : "Настройка"}
     onClose={onClose} className="gear-attune"
     footer={choice && !reason ? <div className="bond-actions">
-      {manual ? <ConfirmButtons onCancel={() => setManual(false)} onConfirm={confirm}>
+      {manual || permit ? <ConfirmButtons disabled={pending} onCancel={permit ? onClose : () => setManual(false)} onConfirm={confirm}>
         {end ? "Подтвердить прекращение" : "Подтвердить настройку"}
       </ConfirmButtons> : <>
-        {!table?.project && <ApplyButton onClick={() => onRest(choice)}>Короткий отдых</ApplyButton>}
+        {(!table?.seated || table.Rest) && <ApplyButton onClick={() => onRest(choice)}>Короткий отдых</ApplyButton>}
         <ApplyButton intent="secondary" onClick={() => setManual(true)}>Уже сделано за столом</ApplyButton>
       </>}
     </div> : undefined}>
     {item && <MechanicRow kind="item" art={itemArt(item)} size={44} title={inventoryName(item,cat)}
       detail={[item.qty > 1 && "Один экземпляр", magic && magic.desc[0]]} />}
-    {manual ? <p>Отметить уже состоявшееся изменение связи? Хиты и другие ресурсы героя останутся без изменений.</p> :
+    {permit ? <p>{permit.name}</p> : manual ? <p>Отметить уже состоявшееся изменение связи? Хиты и другие ресурсы героя останутся без изменений.</p> :
       item ? <p>{end ? "Чтобы добровольно прекратить связь, посвятите предмету ещё один короткий отдых. Проклятый предмет удерживает связь." :
         "Сохраняйте контакт с предметом весь короткий отдых. Изучить его свойства и настроиться за один отдых нельзя."}</p> :
         <p>Некоторые магические предметы дают свои свойства только после установления связи с героем. Для этого нужен короткий отдых с предметом.</p>}

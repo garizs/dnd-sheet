@@ -1,0 +1,961 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "bard-whispers-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "orc",
+   "backgroundId": "entertainer",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":5,"subclassId":"whispers","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "linguist" }
+   },
+   "skills": ["religion","stealth","arcana"],
+   "expertise": ["arcana","religion"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["arcana","religion"],
+    "bard-starting-tools#0": ["drum","dulcimer","flute"],
+    "primal-intuition#0": ["insight","medicine"],
+    "entertainer#0": ["horn"],
+    "feat:linguist#1": ["elvish","giant","gnomish"]
+   },
+   "spells": {
+    "bard": ["prestidigitation","thunderclap","true-strike","identify","illusory-script","longstrider","silent-image","sleep","speak-with-animals","thunderwave","unseen-servant"]
+   },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"dragon-slayer","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"padded-armor","baseId":"padded-armor"},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain","equipped":true},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+4 · 19 = base 8 + orc 2 + gauntlets-of-ogre-power 9",
+    "dex": "+2 · 14",
+    "con": "+2 · 14 = base 13 + orc 1",
+    "int": "+0 · 11 = base 10 + feat:linguist 1",
+    "wis": "+1 · 12",
+    "cha": "+2 · 15"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "cha": "prof · 5 = cha 2 + prof 3" },
+   "checks": {
+    "str": "5 = str 4 + jack-of-all-trades 1",
+    "dex": "3 = dex 2 + jack-of-all-trades 1",
+    "con": "3 = con 2 + jack-of-all-trades 1",
+    "int": "1 = int 0 + jack-of-all-trades 1",
+    "wis": "2 = wis 1 + jack-of-all-trades 1",
+    "cha": "3 = cha 2 + jack-of-all-trades 1"
+   },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 2 + prof 3",
+    "animal-handling": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "arcana": "expert · 6 = int 0 + expertise 6",
+    "athletics": "half · 5 = str 4 + jack-of-all-trades 1",
+    "deception": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "history": "half · 1 = int 0 + jack-of-all-trades 1",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "intimidation": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "investigation": "half · 1 = int 0 + jack-of-all-trades 1",
+    "medicine": "prof · 4 = wis 1 + prof 3",
+    "nature": "half · 1 = int 0 + jack-of-all-trades 1",
+    "perception": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "performance": "prof · 5 = cha 2 + prof 3",
+    "persuasion": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "religion": "expert · 6 = int 0 + expertise 6",
+    "sleight-of-hand": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "stealth": "prof · 5 = dex 2 + prof 3",
+    "survival": "half · 2 = wis 1 + jack-of-all-trades 1"
+   },
+   "passive": "perception 12, insight 14, investigation 11",
+   "ac": "16 = elven-chain 13 + dex 2 + armor-magic 1",
+   "initiative": "3 = dex 2 + jack-of-all-trades 1",
+   "speed": "30 = orc 30",
+   "walk": 30,
+   "hpMax": "40 = bard-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 30.25/285",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","whispers-psychic-blades","whispers-words-of-terror","whispers-psychic-blades-5","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["darkvision","aggressive","primal-intuition","powerful-build"],
+   "feats": ["linguist"],
+   "profs": ["disguise-kit","drum","dulcimer","flute","hand-crossbows","horn","light-armor","longswords","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-acrobatics","skill-arcana","skill-insight","skill-medicine","skill-performance","skill-religion","skill-stealth"],
+   "expertise": ["arcana","religion"],
+   "languages": ["common","elvish","giant","gnomish","orc"],
+   "warnings": ["unproficient-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "2/2 d8 short", "whispers-words-of-terror": "1/1 short" },
+   "attacks": {
+    "rapier": {
+     "hit": "8 = str 4 + prof 3 + weapon-magic 1",
+     "damage": "1d8+5 piercing = 1d8 rapier, +4 str, +1 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, str, magical",
+     "extra": ["3d6 piercing vs-dragon"],
+     "riders": { "whispers-psychic-blades": "+ 3d6 psychic; bardic-inspiration +1, once whispers-psychic-blades" }
+    },
+    "dart": {
+     "hit": "5 = dex 2 + prof 3",
+     "damage": "1d4+2 piercing = 1d4 dart, +2 dex",
+     "crit": "20: 2d4+2",
+     "at": "range 20/60, dex",
+     "riders": { "whispers-psychic-blades": "+ 3d6 psychic; bardic-inspiration +1, once whispers-psychic-blades" }
+    },
+    "unarmed": { "hit": "7 = str 4 + prof 3", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +1",
+    "song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "bard-expertise-1#0": "passive",
+    "bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "font-of-inspiration#0": "passive",
+    "whispers-psychic-blades#0": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 3d6 psychic; stats 3d6; when hit",
+    "whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 13; for 1h; stats 13; when free",
+    "whispers-psychic-blades-5#0": "passive; stats 3d6; says 3d6",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:aggressive#0": "bonus",
+    "trait:primal-intuition#0": "passive",
+    "trait:powerful-build#0": "passive",
+    "feat:linguist#0": "passive; stats 14; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 3, known 8, up to 3" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "bard": {
+      "prestidigitation": "0",
+      "thunderclap": "0; save con none; 2d6 thunder",
+      "true-strike": "0 concentration",
+      "identify": "1 ritual",
+      "illusory-script": "1 ritual",
+      "longstrider": "1",
+      "silent-image": "1 concentration",
+      "sleep": "1; pool 5d8; slot 3: pool 9d8",
+      "speak-with-animals": "1 ritual",
+      "thunderwave": "1; save con half; 2d8 thunder; slot 3: save con half; 4d8 thunder",
+      "unseen-servant": "1 ritual"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["rapier marks [\"enhanced\"]","rapier base rapier","rapier ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +2, whispers-words-of-terror +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/2",
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "1/2 d8 short", "blocked/bonus-spent": ["bardic-inspiration-d8#0","trait:aggressive#0"] },
+   "cast concentration": {
+    "effects": ["silent-image slot 1 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "silent-image 1",
+    "table/effects": ["concentration silent-image power 1 100 rounds"],
+    "attacks/rapier/riders": null,
+    "attacks/dart/riders": null
+   },
+   "cast highest": {
+    "effects": ["unseen-servant slot 1 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "3/4 3/3 2/2",
+    "attacks/rapier/riders": null,
+    "attacks/dart/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all",
+    "attacks/rapier/riders": null,
+    "attacks/dart/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "trait:aggressive#0": ["turn.bonus"],
+    "rapier": ["row 20 +8 1d8+5 5ft 1d8+5","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +4 +3 +1 3d6 1 3d6","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +4 +1 5","1d8+5 piercing + 3d6 psychic; used.bardic-inspiration +1, turn.once.whispers-psychic-blades +1","card 6 8 5 +5 26 11 15 1d8+5 3d6 1d8+5 3d6","1d8+5 piercing + 3d6 piercing"],
+    "whispers-words-of-terror#0": ["row 13 1h 1","used.whispers-words-of-terror +1; notice 1/1 0/1 13"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "bard-whispers-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tabaxi",
+   "backgroundId": "faction-agent",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":11,"subclassId":"whispers","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "lucky" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["acrobatics","deception","history"],
+   "expertise": ["perception","stealth","acrobatics","deception"],
+   "choices": {
+    "bard-expertise-1": ["perception","stealth"],
+    "bard-expertise-2": ["acrobatics","deception"],
+    "magical-secrets-1": ["conjure-minor-elementals","conjure-volley"],
+    "bard-starting-tools#0": ["lute","lyre","pan-flute"],
+    "tabaxi-language#0": ["goblin"],
+    "faction-agent#0": ["investigation"],
+    "faction-agent#1": ["halfling","infernal"]
+   },
+   "spells": {
+    "bard": ["vicious-mockery","blade-ward","dancing-lights","friends","eyebite","find-the-path","guards-and-wards","heroes-feast","irresistible-dance","mass-suggestion","programmed-illusion","true-seeing","animate-objects","awaken","dominate-person","dream","geas"]
+   },
+   "inventory": [{"uid":"shortsword","baseId":"shortsword","magicId":"flame-tongue","equipped":true,"attuned":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-1"},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true}],
+   "hp": { "current": 69, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+4 · 18 = base 14 + tabaxi 2 + ioun-stone-of-agility 2",
+    "con": "+1 · 13",
+    "int": "+4 · 19 = base 10 + headband-of-intellect 9",
+    "wis": "+1 · 12",
+    "cha": "+4 · 18 = base 15 + tabaxi 1 + asi-8 2"
+   },
+   "saves": { "dex": "prof · 8 = dex 4 + prof 4", "cha": "prof · 8 = cha 4 + prof 4" },
+   "checks": {
+    "str": "1 = str -1 + jack-of-all-trades 2",
+    "dex": "6 = dex 4 + jack-of-all-trades 2",
+    "con": "3 = con 1 + jack-of-all-trades 2",
+    "int": "6 = int 4 + jack-of-all-trades 2",
+    "wis": "3 = wis 1 + jack-of-all-trades 2",
+    "cha": "6 = cha 4 + jack-of-all-trades 2"
+   },
+   "skills": {
+    "acrobatics": "expert · 12 = dex 4 + expertise 8",
+    "animal-handling": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "arcana": "half · 6 = int 4 + jack-of-all-trades 2",
+    "athletics": "half · 1 = str -1 + jack-of-all-trades 2",
+    "deception": "expert · 12 = cha 4 + expertise 8",
+    "history": "prof · 8 = int 4 + prof 4",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "intimidation": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "investigation": "prof · 8 = int 4 + prof 4",
+    "medicine": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "nature": "half · 6 = int 4 + jack-of-all-trades 2",
+    "perception": "expert · 9 = wis 1 + expertise 8",
+    "performance": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "persuasion": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "religion": "half · 6 = int 4 + jack-of-all-trades 2",
+    "sleight-of-hand": "half · 6 = dex 4 + jack-of-all-trades 2",
+    "stealth": "expert · 12 = dex 4 + expertise 8",
+    "survival": "half · 3 = wis 1 + jack-of-all-trades 2"
+   },
+   "passive": "perception 19, insight 15, investigation 18",
+   "ac": "17 = glamoured-studded-leather-armor 12 + dex 4 + armor-magic 1",
+   "initiative": "6 = dex 4 + jack-of-all-trades 2",
+   "speed": "30 = tabaxi 30",
+   "walk": 30,
+   "otherSpeeds": "climb 20",
+   "hpMax": "69 = bard-11d8 58 + con×11 11",
+   "hp": "69/69",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 31/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","whispers-psychic-blades","whispers-words-of-terror","whispers-psychic-blades-5","whispers-mantle-of-whispers","whispers-psychic-blades-10"],
+   "traits": ["darkvision","feline-agility","cats-claws","cats-talent","tabaxi-language"],
+   "feats": ["lucky"],
+   "profs": ["hand-crossbows","light-armor","longswords","lute","lyre","pan-flute","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-acrobatics","skill-deception","skill-history","skill-insight","skill-investigation","skill-perception","skill-stealth"],
+   "expertise": ["acrobatics","deception","perception","stealth"],
+   "languages": ["common","goblin","halfling","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "bardic-inspiration": "4/4 d10 short",
+    "whispers-words-of-terror": "1/1 short",
+    "whispers-mantle-of-whispers": "1/1 short",
+    "luck-points": "3/3 long"
+   },
+   "attacks": {
+    "shortsword": {
+     "hit": "8 = dex 4 + prof 4",
+     "damage": "1d6+4 piercing = 1d6 shortsword, +4 dex",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, dex, magical",
+     "extra": ["2d6 fire while-burning"],
+     "riders": { "whispers-psychic-blades": "+ 5d6 psychic; bardic-inspiration +1, once whispers-psychic-blades" }
+    },
+    "shortbow": {
+     "hit": "10 = dex 4 + prof 4 + ammunition-2 2",
+     "damage": "1d6+6 piercing = 1d6 shortbow, +4 dex, +2 ammunition-2",
+     "crit": "20: 2d6+6",
+     "at": "range 80/320, dex, magical, arrow 20 +2",
+     "riders": { "whispers-psychic-blades": "+ 5d6 psychic; bardic-inspiration +1, once whispers-psychic-blades" }
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +2",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "magical-secrets-1#0": "passive",
+    "whispers-psychic-blades#0": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 5d6 psychic; stats 5d6; when hit",
+    "whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 16; for 1h; stats 16; when free",
+    "whispers-psychic-blades-5#0": "passive; stats 3d6; says 3d6",
+    "whispers-mantle-of-whispers#0": "reaction; whispers-mantle-of-whispers 1",
+    "whispers-mantle-of-whispers#1": "action; for 1h; stats +5; says +5",
+    "whispers-psychic-blades-10#0": "passive; stats 5d6; says 5d6",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:feline-agility#0": "none; says 0ft; when free",
+    "trait:cats-claws#0": "passive; stats 20ft, 1d4-1",
+    "trait:cats-talent#0": "passive",
+    "trait:tabaxi-language#0": "passive",
+    "feat:lucky#0": "none; luck-points 1; says 20 20; when check"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 4, known 13, up to 6" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "bard": {
+      "blade-ward": "0",
+      "dancing-lights": "0 concentration",
+      "friends": "0 concentration",
+      "vicious-mockery": "0; save wis none; 3d4 psychic",
+      "conjure-minor-elementals": "4 always concentration",
+      "animate-objects": "5 concentration",
+      "awaken": "5",
+      "conjure-volley": "5 always; save dex half; 8d8",
+      "dominate-person": "5 concentration; save wis other",
+      "dream": "5; save wis none; 3d6 psychic",
+      "geas": "5; save wis none; 5d10 psychic",
+      "eyebite": "6 concentration; save wis none",
+      "find-the-path": "6 concentration",
+      "guards-and-wards": "6",
+      "heroes-feast": "6; hpmax 2d10",
+      "irresistible-dance": "6 concentration; save wis other",
+      "mass-suggestion": "6; save wis none",
+      "programmed-illusion": "6",
+      "true-seeing": "6"
+     }
+    },
+    "blocked": { "needs-choice": ["bard:conjure-volley"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "69/69+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 6,
+    "passivePerception": 19,
+    "travel": "walk 30, climb 20",
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["shortsword base shortsword","shortsword ability dex","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, whispers-words-of-terror +1, whispers-mantle-of-whispers +1, luck-points +3, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/69 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "luck-points": "0/3" },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "69/69",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "3/4 d10 short", "blocked/bonus-spent": ["bardic-inspiration-d10#0"] },
+   "burning blade": { "attacks/shortsword/crit": "20: 2d6+4 + 4d6", "attacks/shortsword/always": ["2d6 fire"], "attacks/shortsword/extra": ["2d6 fire"] },
+   "cast concentration": {
+    "effects": ["animate-objects slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": ["bard:blade-ward","bard:dancing-lights","bard:friends","bard:vicious-mockery","bard:conjure-minor-elementals","bard:animate-objects","bard:awaken","bard:dominate-person","bard:dream","bard:geas","bard:eyebite","bard:find-the-path","bard:guards-and-wards","bard:heroes-feast","bard:irresistible-dance","bard:mass-suggestion","bard:programmed-illusion","bard:true-seeing"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "table/concentration": "animate-objects 5",
+    "table/effects": ["concentration animate-objects power 5 10 rounds"],
+    "attacks/shortsword/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "effects": ["true-seeing slot 6 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["bard:blade-ward","bard:dancing-lights","bard:friends","bard:vicious-mockery","bard:conjure-minor-elementals","bard:animate-objects","bard:awaken","bard:dominate-person","bard:dream","bard:geas"],
+    "magic/blocked/no-slot": ["bard:eyebite","bard:find-the-path","bard:guards-and-wards","bard:heroes-feast","bard:irresistible-dance","bard:mass-suggestion","bard:programmed-illusion","bard:true-seeing"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "attacks/shortsword/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["bard:blade-ward","bard:dancing-lights","bard:friends","bard:vicious-mockery","bard:conjure-minor-elementals","bard:animate-objects","bard:awaken","bard:dominate-person","bard:dream","bard:geas","bard:eyebite","bard:find-the-path","bard:guards-and-wards","bard:heroes-feast","bard:irresistible-dance","bard:mass-suggestion","bard:programmed-illusion","bard:true-seeing"],
+    "attacks/shortsword/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "whispers-mantle-of-whispers#0": ["row 1","used.whispers-mantle-of-whispers +1, turn.reaction"],
+    "shortsword": ["row 20 +8 1d6+4 5ft 1d6+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:shortsword +1","card 15 20 +8 23 +4 5d6 1","1d6+4 piercing","card 5 6 +4 9 1d6+4 1d6 1d6 4","1d6+4 piercing + 5d6 psychic; used.bardic-inspiration +1, turn.once.whispers-psychic-blades +1","card 5 6 +4 34 9 25 1d6+4 5d6 1d6+4 5d6","card 2d6","used.gear:fire:shortsword +1, turn.bonus"],
+    "whispers-mantle-of-whispers#1": ["row +5 1h","turn.action"],
+    "feat:lucky#0": ["row 1","used.luck-points +1"],
+    "whispers-words-of-terror#0": ["row 16 1h 1","used.whispers-words-of-terror +1; notice 1/1 0/1 16"],
+    "trait:feline-agility#0": ["card 0ft 115"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "bard-whispers-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "backgroundId": "far-traveler",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":20,"subclassId":"whispers","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "flames-of-phlegethos" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:12": { "kind": "feat", "featId": "infernal-constitution" },
+    "bard:16": {
+     "kind": "asi",
+     "abilities": { "cha": 1, "dex": 1 }
+    },
+    "bard:19": { "kind": "feat", "featId": "mage-slayer" }
+   },
+   "skills": ["performance","persuasion","religion"],
+   "expertise": ["perception","insight","performance","persuasion"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["perception","insight"],
+    "bard-expertise-2": ["performance","persuasion"],
+    "magical-secrets-1": ["conjure-woodland-beings","contact-other-plane"],
+    "magical-secrets-2": ["contagion","contingency"],
+    "magical-secrets-3": ["control-flames","control-water"],
+    "bard-starting-tools#0": ["shawm","viol","bagpipes"],
+    "far-traveler#0": ["playing-card-set"],
+    "far-traveler#1": ["orc"],
+    "feat:flames-of-phlegethos#0": ["int"]
+   },
+   "spells": {
+    "bard": ["light","mage-hand","mending","message","foresight","mass-polymorph","power-word-heal","power-word-kill","prismatic-wall","psychic-scream","true-polymorph","antipathy-sympathy","dominate-monster","feeblemind","glibness","mind-blank","power-word-stun","arcane-sword","dream-of-the-blue-veil","etherealness"]
+   },
+   "inventory": [{"uid":"sickle","baseId":"sickle","magicId":"weapon-2","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-3","baseId":"sling-bullet","magicId":"ammunition-3","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-2","equipped":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true}],
+   "hp": { "current": 157, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 14 + asi-16 1",
+    "con": "+3 · 16 = base 13 + feat:infernal-constitution 1 + ioun-stone-of-fortitude 2",
+    "int": "+2 · 14 = base 10 + tiefling 1 + feat:flames-of-phlegethos 1 + ioun-stone-of-intellect 2",
+    "wis": "+2 · 14 = base 12 + ioun-stone-of-insight 2",
+    "cha": "+5 · 20 = base 15 + tiefling 2 + asi-8 2 + asi-16 1"
+   },
+   "saves": { "dex": "prof · 8 = dex 2 + prof 6", "cha": "prof · 11 = cha 5 + prof 6" },
+   "checks": {
+    "str": "2 = str -1 + jack-of-all-trades 3",
+    "dex": "5 = dex 2 + jack-of-all-trades 3",
+    "con": "6 = con 3 + jack-of-all-trades 3",
+    "int": "5 = int 2 + jack-of-all-trades 3",
+    "wis": "5 = wis 2 + jack-of-all-trades 3",
+    "cha": "8 = cha 5 + jack-of-all-trades 3"
+   },
+   "skills": {
+    "acrobatics": "half · 5 = dex 2 + jack-of-all-trades 3",
+    "animal-handling": "half · 5 = wis 2 + jack-of-all-trades 3",
+    "arcana": "half · 5 = int 2 + jack-of-all-trades 3",
+    "athletics": "half · 2 = str -1 + jack-of-all-trades 3",
+    "deception": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "history": "half · 5 = int 2 + jack-of-all-trades 3",
+    "insight": "expert · 14 = wis 2 + expertise 12",
+    "intimidation": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "investigation": "half · 5 = int 2 + jack-of-all-trades 3",
+    "medicine": "half · 5 = wis 2 + jack-of-all-trades 3",
+    "nature": "half · 5 = int 2 + jack-of-all-trades 3",
+    "perception": "expert · 14 = wis 2 + expertise 12",
+    "performance": "expert · 17 = cha 5 + expertise 12",
+    "persuasion": "expert · 17 = cha 5 + expertise 12",
+    "religion": "prof · 8 = int 2 + prof 6",
+    "sleight-of-hand": "half · 5 = dex 2 + jack-of-all-trades 3",
+    "stealth": "half · 5 = dex 2 + jack-of-all-trades 3",
+    "survival": "half · 5 = wis 2 + jack-of-all-trades 3"
+   },
+   "passive": "perception 24, insight 24, investigation 15",
+   "ac": "15 = armor-2 11 + dex 2 + armor-magic 2",
+   "initiative": "5 = dex 2 + jack-of-all-trades 3",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "157 = bard-20d8 97 + con×20 60",
+   "hp": "157/157",
+   "hitDice": "20d8",
+   "guard": { "resist": ["cold","fire","poison"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 13.5/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","bard-ability-score-improvement-3","song-of-rest-d10","magical-secrets-2","bard-college-improvement-2","bardic-inspiration-d12","bard-ability-score-improvement-4","song-of-rest-d12","magical-secrets-3","bard-ability-score-improvement-5","superior-inspiration","whispers-psychic-blades","whispers-words-of-terror","whispers-psychic-blades-5","whispers-mantle-of-whispers","whispers-psychic-blades-10","whispers-shadow-lore","whispers-psychic-blades-15","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["darkvision","hellish-resistance","infernal-legacy"],
+   "feats": ["flames-of-phlegethos","infernal-constitution","mage-slayer"],
+   "profs": ["bagpipes","hand-crossbows","light-armor","longswords","playing-card-set","rapiers","saving-throw-cha","saving-throw-dex","shawm","shortswords","simple-weapons","skill-insight","skill-perception","skill-performance","skill-persuasion","skill-religion","viol"],
+   "expertise": ["insight","perception","performance","persuasion"],
+   "languages": ["common","infernal","orc"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "bardic-inspiration": "5/5 d12 short",
+    "infernal-hellish-rebuke": "1/1 long",
+    "infernal-darkness": "1/1 long",
+    "whispers-words-of-terror": "1/1 short",
+    "whispers-mantle-of-whispers": "1/1 short",
+    "whispers-shadow-lore": "1/1 long"
+   },
+   "attacks": {
+    "sickle": {
+     "hit": "7 = str -1 + prof 6 + weapon-magic 2",
+     "damage": "1d4+1 slashing = 1d4 sickle, -1 str, +2 weapon-magic",
+     "crit": "20: 2d4+1",
+     "at": "reach 5, str, magical",
+     "riders": { "whispers-psychic-blades": "+ 8d6 psychic; bardic-inspiration +1, once whispers-psychic-blades" }
+    },
+    "sling": {
+     "hit": "11 = dex 2 + prof 6 + ammunition-3 3",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +3",
+     "riders": { "whispers-psychic-blades": "+ 8d6 psychic; bardic-inspiration +1, once whispers-psychic-blades" }
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +3",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d12#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d12; says 10min 20",
+    "song-of-rest-d12#0": "passive; heal 1d12; stats 1d12; says 1d12",
+    "magical-secrets-3#0": "passive",
+    "superior-inspiration#0": "passive",
+    "whispers-psychic-blades#0": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 8d6 psychic; stats 8d6; when hit",
+    "whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 19; for 1h; stats 19; when free",
+    "whispers-psychic-blades-5#0": "passive; stats 3d6; says 3d6",
+    "whispers-mantle-of-whispers#0": "reaction; whispers-mantle-of-whispers 1",
+    "whispers-mantle-of-whispers#1": "action; for 1h; stats +5; says +5",
+    "whispers-psychic-blades-10#0": "passive; stats 5d6; says 5d6",
+    "whispers-shadow-lore#0": "action; whispers-shadow-lore 1; wis 19; range 30ft; for 8h; stats 19",
+    "whispers-psychic-blades-15#0": "passive; stats 8d6; says 8d6",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:infernal-legacy#0": "passive; says 3 2 5",
+    "feat:flames-of-phlegethos#0": "passive; says +1 20",
+    "feat:flames-of-phlegethos#1": "none; damage 1d4 fire; for special; stats 1d4; says 30ft 30ft 5ft; when spell",
+    "feat:infernal-constitution#0": "passive; says +1 20",
+    "feat:mage-slayer#0": "reaction",
+    "feat:mage-slayer#1": "passive; says 5ft"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 4, known 16, up to 9" },
+     "race": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "bard": {
+      "control-flames": "0 always",
+      "light": "0; save dex none",
+      "mage-hand": "0",
+      "mending": "0",
+      "message": "0",
+      "conjure-woodland-beings": "4 always concentration",
+      "control-water": "4 always concentration; save str half; later 2d8 bludgeoning",
+      "contact-other-plane": "5 always ritual; save int 15 = printed 15 other; 6d6 psychic",
+      "contagion": "5 always; attack; save con other",
+      "contingency": "6 always",
+      "arcane-sword": "7 concentration; attack; 3d10 force",
+      "dream-of-the-blue-veil": "7",
+      "etherealness": "7",
+      "antipathy-sympathy": "8; save wis other",
+      "dominate-monster": "8 concentration; save wis none",
+      "feeblemind": "8; save int other; 4d6 psychic",
+      "glibness": "8",
+      "mind-blank": "8",
+      "power-word-stun": "8; save con other",
+      "foresight": "9",
+      "mass-polymorph": "9 concentration; save wis none",
+      "power-word-heal": "9",
+      "power-word-kill": "9",
+      "prismatic-wall": "9; save dex half; 10d6 fire + 10d6 acid + 10d6 lightning + 10d6 poison + 10d6 cold",
+      "psychic-scream": "9; save int half; 14d6 psychic",
+      "true-polymorph": "9 concentration; save wis other"
+     },
+     "race": {
+      "thaumaturgy": "0 always",
+      "hellish-rebuke (own use)": "1 always; slot 2; uses infernal-hellish-rebuke; save dex half; 3d10 fire",
+      "darkness (own use)": "2 always concentration; uses infernal-darkness"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "157/157+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 24,
+    "resistances": ["fire","cold","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "14",
+    "attacks": ["sickle marks [\"enhanced\"]","sickle base sickle","sickle ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["bard:contagion ability cha","bard:contact-other-plane save {\"ability\":\"int\",\"dc\":15}","bard:arcane-sword ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "infernal-darkness +1, bardic-inspiration +5, infernal-hellish-rebuke +1, whispers-words-of-terror +1, whispers-mantle-of-whispers +1, whispers-shadow-lore +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/157 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "infernal-hellish-rebuke": "0/1", "infernal-darkness": "0/1", "whispers-shadow-lore": "0/1" },
+    "ended": ["darkness","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "157/157",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["darkness","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": { "resources/bardic-inspiration": "4/5 d12 short", "blocked/bonus-spent": ["bardic-inspiration-d12#0"] },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/infernal-darkness": "0/1 long",
+    "attacks/sickle/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["bard:control-flames","bard:light","bard:mage-hand","bard:mending","bard:message","race:thaumaturgy","bard:conjure-woodland-beings","bard:control-water","bard:contact-other-plane","bard:contagion","bard:contingency","bard:arcane-sword","bard:dream-of-the-blue-veil","bard:etherealness","bard:antipathy-sympathy","bard:dominate-monster","bard:feeblemind","bard:glibness","bard:mind-blank","bard:power-word-stun","bard:foresight","bard:mass-polymorph","bard:power-word-heal","bard:power-word-kill","bard:prismatic-wall","bard:psychic-scream","bard:true-polymorph"],
+    "magic/blocked/empty": ["race:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/sickle/riders": null,
+    "attacks/sling/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["bard:control-flames","bard:light","bard:mage-hand","bard:mending","bard:message","race:thaumaturgy","race:darkness (own use)","bard:conjure-woodland-beings","bard:control-water","bard:contact-other-plane","bard:contagion","bard:contingency","bard:arcane-sword","bard:dream-of-the-blue-veil","bard:etherealness","bard:antipathy-sympathy","bard:dominate-monster","bard:feeblemind","bard:glibness","bard:mind-blank","bard:power-word-stun"],
+    "magic/blocked/no-slot": ["bard:foresight","bard:mass-polymorph","bard:power-word-heal","bard:power-word-kill","bard:prismatic-wall","bard:psychic-scream","bard:true-polymorph"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "attacks/sickle/riders": null,
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:mending","bard:contact-other-plane","bard:contingency","bard:dream-of-the-blue-veil","bard:antipathy-sympathy","bard:foresight"],
+    "attacks/sickle/riders": null,
+    "attacks/sling/riders": null
+   },
+   "everything spent": {
+    "resources/bardic-inspiration": "0/5 d12 short",
+    "resources/infernal-hellish-rebuke": "0/1 long",
+    "resources/infernal-darkness": "0/1 long",
+    "resources/whispers-words-of-terror": "0/1 short",
+    "resources/whispers-mantle-of-whispers": "0/1 short",
+    "resources/whispers-shadow-lore": "0/1 long",
+    "attacks/sickle/riders/whispers-psychic-blades": "off: empty; price bardic-inspiration 1",
+    "attacks/sling/riders/whispers-psychic-blades": "off: empty; price bardic-inspiration 1",
+    "blocked/empty": ["bardic-inspiration-d12#0","whispers-psychic-blades#0","whispers-words-of-terror#0","whispers-mantle-of-whispers#0","whispers-shadow-lore#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/bard/conjure-woodland-beings": "4 always concentration; slot 5",
+    "magic/spells/bard/control-water": "4 always concentration; slot 5; save str half; later 2d8 bludgeoning",
+    "magic/blocked/empty": ["race:hellish-rebuke (own use)","race:darkness (own use)"],
+    "magic/blocked/no-slot": ["bard:contingency","bard:arcane-sword","bard:dream-of-the-blue-veil","bard:etherealness","bard:antipathy-sympathy","bard:dominate-monster","bard:feeblemind","bard:glibness","bard:mind-blank","bard:power-word-stun","bard:foresight","bard:mass-polymorph","bard:power-word-heal","bard:power-word-kill","bard:prismatic-wall","bard:psychic-scream","bard:true-polymorph"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "62/157", "table/hp": "62/157+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["bard 2/4 up to 1","race 0/0 up to 0"],
+    "acts/jack-of-all-trades#0": null,
+    "acts/song-of-rest-d6#0": null,
+    "acts/bard-magical-inspiration#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "slots": "3/3",
+    "spells": ["bard 2/5 up to 1","race 0/0 up to 0"],
+    "resources/infernal-hellish-rebuke": null,
+    "resources/whispers-words-of-terror": null,
+    "acts/bard-expertise-1#0": null,
+    "acts/whispers-psychic-blades#0": null,
+    "acts/whispers-words-of-terror#0": null,
+    "attacks/sickle/riders": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "slots": "4/4 2/2",
+    "spells": ["bard 2/6 up to 2","race 0/0 up to 0"],
+    "acts/bard-bardic-versatility#0": null,
+    "acts/feat:flames-of-phlegethos#0": null,
+    "acts/feat:flames-of-phlegethos#1": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "resources/bardic-inspiration": "3/3 d6 long",
+    "acts/bardic-inspiration-d6#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d6; says 10min 20",
+    "acts/whispers-psychic-blades#0": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 2d6 psychic; stats 2d6; when hit",
+    "acts/whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 13; for 1h; stats 13; when free",
+    "attacks/sickle/hit": "3 = str -1 + prof 2 + weapon-magic 2",
+    "attacks/sickle/riders/whispers-psychic-blades": "+ 2d6 psychic; bardic-inspiration +1, once whispers-psychic-blades",
+    "slots": "4/4 3/3",
+    "spells": ["bard 3/7 up to 2","race 0/0 up to 0"],
+    "resources/infernal-darkness": null,
+    "acts/bardic-inspiration-d8#0": null,
+    "acts/font-of-inspiration#0": null,
+    "acts/whispers-psychic-blades-5#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["bard 3/8 up to 3","race 0/0 up to 0"],
+    "resources/whispers-mantle-of-whispers": null,
+    "acts/countercharm#0": null,
+    "acts/whispers-mantle-of-whispers#0": null,
+    "acts/whispers-mantle-of-whispers#1": null
+   },
+   "6": { "hitDice": "6d8", "slots": "4/4 3/3 3/3", "spells": ["bard 3/9 up to 3","race 0/0 up to 0"] },
+   "7": {
+    "hitDice": "7d8",
+    "resources/bardic-inspiration": "3/3 d8 short",
+    "acts/whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 14; for 1h; stats 14; when free",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["bard 3/10 up to 4","race 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/jack-of-all-trades#0": "passive; stats +1",
+    "acts/song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "acts/whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 15; for 1h; stats 15; when free",
+    "attacks/sickle/hit": "4 = str -1 + prof 3 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["bard 3/11 up to 4","race 0/0 up to 0"],
+    "acts/song-of-rest-d8#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "resources/bardic-inspiration": "4/4 d8 short",
+    "acts/bard-expertise-1#0": "passive",
+    "acts/bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "acts/whispers-psychic-blades#0": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 3d6 psychic; stats 3d6; when hit",
+    "attacks/sickle/riders/whispers-psychic-blades": "+ 3d6 psychic; bardic-inspiration +1, once whispers-psychic-blades",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["bard 3/12 up to 5","race 0/0 up to 0"],
+    "acts/bard-expertise-2#0": null,
+    "acts/bardic-inspiration-d10#0": null,
+    "acts/magical-secrets-1#0": null,
+    "acts/whispers-psychic-blades-10#0": null
+   },
+   "10": { "hitDice": "10d8", "slots": "4/4 3/3 3/3 3/3 2/2", "spells": ["bard 4/12 up to 5","race 0/0 up to 0"] },
+   "11": { "guard/resist": ["fire"], "hitDice": "11d8", "acts/feat:infernal-constitution#0": null },
+   "12": {
+    "hitDice": "12d8",
+    "acts/song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "acts/whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 16; for 1h; stats 16; when free",
+    "attacks/sickle/hit": "5 = str -1 + prof 4 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["bard 4/13 up to 6","race 0/0 up to 0"],
+    "acts/song-of-rest-d10#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/magical-secrets-1#0": "passive",
+    "resources/whispers-shadow-lore": null,
+    "acts/magical-secrets-2#0": null,
+    "acts/whispers-shadow-lore#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/bardic-inspiration": "4/4 d10 short",
+    "acts/bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "acts/whispers-psychic-blades#0": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 5d6 psychic; stats 5d6; when hit",
+    "attacks/sickle/riders/whispers-psychic-blades": "+ 5d6 psychic; bardic-inspiration +1, once whispers-psychic-blades",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["bard 4/14 up to 7","race 0/0 up to 0"],
+    "acts/bardic-inspiration-d12#0": null,
+    "acts/whispers-psychic-blades-15#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/bardic-inspiration": "4/4 d12 short",
+    "acts/whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 17; for 1h; stats 17; when free",
+    "acts/whispers-shadow-lore#0": "action; whispers-shadow-lore 1; wis 17; range 30ft; for 8h; stats 17"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/jack-of-all-trades#0": "passive; stats +2",
+    "acts/song-of-rest-d10#0": "passive; heal 1d10; stats 1d10; says 1d10",
+    "acts/whispers-words-of-terror#0": "none; whispers-words-of-terror 1; wis 18; for 1h; stats 18; when free",
+    "acts/whispers-shadow-lore#0": "action; whispers-shadow-lore 1; wis 18; range 30ft; for 8h; stats 18",
+    "attacks/sickle/hit": "6 = str -1 + prof 5 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["bard 4/15 up to 8","race 0/0 up to 0"],
+    "acts/song-of-rest-d12#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/magical-secrets-2#0": "passive", "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1", "acts/magical-secrets-3#0": null },
+   "18": { "hitDice": "18d8", "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1", "acts/feat:mage-slayer#0": null, "acts/feat:mage-slayer#1": null },
+   "19": { "hitDice": "19d8", "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1", "acts/superior-inspiration#0": null }
+  },
+  "ui": {
+   "rested": {
+    "whispers-mantle-of-whispers#0": ["row 1","used.whispers-mantle-of-whispers +1, turn.reaction"],
+    "feat:mage-slayer#0": ["turn.reaction"],
+    "sickle": ["row +2 20 +7 1d4+1 5ft 1d4+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1","card +2 15 20 +7 22 -1 +6 8d6 1","1d4+1 slashing","card +2 3 4 +1 1d4+1 1d4 1d4 -1 1","1d4+1 slashing + 8d6 psychic; used.bardic-inspiration +1, turn.once.whispers-psychic-blades +1","card +2 3 4 5 6 +1 44 40 1d4+1 8d6 1d4+1 8d6"],
+    "whispers-mantle-of-whispers#1": ["row +5 1h","turn.action"],
+    "whispers-shadow-lore#0": ["row 19 30ft 8h 1","used.whispers-shadow-lore +1, turn.action; notice 1/1 0/1 19"],
+    "feat:flames-of-phlegethos#1": ["row 1d4","1d4 fire","card 3 4 1d4 1d4 1d4"],
+    "whispers-words-of-terror#0": ["row 19 1h 1","used.whispers-words-of-terror +1; notice 1/1 0/1 19"]
+   },
+   "inspiration given": { "screen": ["no turn.bonus"] },
+   "wounded, next turn": { "screen": ["row 62 157 62/157"] },
+   "critical hit": {
+    "sickle": ["row +2 20 +7 1d4+1 5ft 1d4+1","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1","card +2 20 +7 27 -1 +6 16d6 1","2d4+1 slashing crit","card +2 4 +1 9 2d4+1 2d4 2d4 2 8 -1 1","2d4+1 slashing + 16d6 psychic crit; used.bardic-inspiration +1, turn.once.whispers-psychic-blades +1","card +2 4 6 +1 105 9 96 2d4+1 16d6 2d4+1 16d6"]
+   },
+   "last hit points": {
+    "hits": ["card 157","card 0","hp.current +155","card 157 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 157 2 0 3","hp.current +3","card 157 2 5","hp.temp +3, vitals.tempSeconds +180","card 157 0 3 2","card 2 0","hp.current -3","card 157 154 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; used.bardic-inspiration -1, fight","card 15 20 +5 +2 +3"] }
+  }
+ }
+}

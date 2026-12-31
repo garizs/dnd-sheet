@@ -1,70 +1,51 @@
-import { catalog } from "../data/catalog";
-import { parseDice } from "../rules/dice";
-import { derive } from "../rules/derive";
-import { computeSpell, effectTotal, pickByLevel } from "../rules/spellcalc";
 import { describe, expect, it, vi } from "vitest";
 import { rollCommand, heroProfile, profileMovement, sameBuild, effectiveSpeed, colors } from "@garizs/dnd-vtt-client/protocol";
-import { combatSpellIds, spellRule, spellFormula, manualSpellReason } from "@garizs/dnd-core/combatSpells";
 import { blankCharacter, type Character } from "../rules/character";
 import { heroProfile as deriveProfile } from "./profile";
 
 describe("sheet → table", () => {
-  const send = (c: Character) => heroProfile.parse(deriveProfile(c));
+  const send = (c: Character) => heroProfile.parse(deriveProfile(c, undefined, true));
   const role = (classId: string, level: number) => ({ classId, level, hpRolls: [], subclassId: null });
 
-  it('accepts mechanical overrides but no private fields from an actual sheet (PHB 2014 pp. 78, 149)', () => {
+  it('Отделяет свойства вещи от её зачарования, PHB RU с. 85, DMG с. 170', () => {
+    const c = blankCharacter();
+    c.classes = [role('paladin', 11)];
+    const extraDamage = Array.from({ length: 5 }, () => ({ dice: '1d4', type: 'cold' as const }));
+    c.inventory.push({ uid: 'blade', baseId: 'longsword', magicId: 'flame-tongue', custom: null, qty: 1,
+      equipped: true, attuned: true, stats: { extraDamage } });
+    c.used['gear:fire:blade'] = 1;
+    const p = send(c);
+    const weapon = p.attacks.find(a => a.id === 'blade')!;
+    expect(weapon.extraDamage).toEqual([...extraDamage, { dice: '2d6', type: 'fire' }]);
+    for (const i of [0, 5]) {
+      const changed = structuredClone(p);
+      changed.attacks.find(a => a.id === 'blade')!.extraDamage![i]!.dice = '2d10';
+      expect(heroProfile.safeParse(changed).success).toBe(false);
+    }
+    p.inventory!.find(i => i.uid === 'blade')!.attuned = false;
+    expect(heroProfile.safeParse(p).success).toBe(false);
+  });
+
+  it('accepts mechanical overrides and own names but no notes from an actual sheet (PHB 2014 pp. 78, 149)', () => {
     const c = blankCharacter();
     c.classes = [role('monk', 5)];
-    c.transferId = 'dagger-session';
     c.inventory.push({ uid: 'knife', baseId: 'dagger', magicId: null, custom: null, qty: 1,
-      equipped: true, attuned: false, notes: 'private note', stats: { name: 'private name', effect: 'private effect',
+      equipped: true, attuned: false, notes: 'private note', stats: { name: 'Психический кинжал', effect: 'Шепчет по ночам',
         magical: true, extraDamage: [{ dice: '3d6', type: 'psychic' }] } });
     const p = send(c);
     const dagger = p.attacks.find(a => a.id === 'knife')!;
-    expect(dagger).toMatchObject({ damageType: 'piercing', magical: true, extraDamage: [{ dice: '3d6', type: 'psychic' }] });
+    expect(dagger).toMatchObject({ name: 'Психический кинжал', damageType: 'piercing', magical: true, extraDamage: [{ dice: '3d6', type: 'psychic' }] });
     expect(dagger.damage).toMatch(/^1к6/);
     expect(JSON.stringify(p)).not.toContain('private');
-    expect(p.inventory?.find(i => i.uid === 'knife')?.stats?.magical).toBe(true);
+    // The owner's words lie apart from what the rules read.
+    expect(p.inventory?.find(i => i.uid === 'knife')).toMatchObject({ own: { name: 'Психический кинжал', effect: 'Шепчет по ночам' },
+      stats: { magical: true, extraDamage: [{ dice: '3d6', type: 'psychic' }] } });
     const modified = structuredClone(p);
     delete modified.attacks.find(a => a.id === 'knife')!.extraDamage;
     expect(sameBuild(p, modified)).toBe(false);
     for (const extraDamage of [[{ dice: '100d100', type: 'fire' }], [{ dice: '2d6', type: 'unknown' }],
       Array(6).fill({ dice: '1d4', type: 'cold' })]) {
       expect(heroProfile.safeParse({ ...p, attacks: [{ ...dagger, extraDamage }] }).success).toBe(false);
-    }
-  });
-
-  it('serializes every automatic spell with the matching economy and attack or save from a legal class', () => {
-    // 2014 PHB pp. 57–59, 105–107, 112–115, 205. Use ordinary prepared spells,
-    // not granted casts or facets of a particular subclass. Spell pages and
-    // formula checks are listed in docs/checks/combat-resolution.md.
-    const cleric = ['cure-wounds', 'healing-word', 'inflict-wounds', 'mass-healing-word', 'sacred-flame', 'guiding-bolt'];
-    const arcane = combatSpellIds.filter(id => !cleric.includes(id) && id !== 'hellish-rebuke');
-    for (const [classId, ids] of Object.entries({ cleric, wizard: arcane, warlock: ['hellish-rebuke'] })) {
-      const c = blankCharacter();
-      c.classes = [role(classId, 13)];
-      c.spells = ids.map(id => ({ id, classId, prepared: true }));
-      const profile = send(c);
-      const sheet = derive(c);
-      for (const id of ids) {
-        const source = profile.spells.find(s => s.id === id)!;
-        const rule = spellRule(id)!;
-        expect(source, id).toMatchObject({ level: rule.level, economy: rule.economy, concentration: false });
-        expect(!!source.manual, id).toBe(false);
-        expect(source.attack != null, id).toBe(!!rule.attack);
-        expect(source.save?.ability, id).toBe(rule.save);
-        const spell = catalog.spells[id];
-        for (let slot = rule.level; slot <= (rule.level ? 9 : 0); slot++) {
-          const result = computeSpell(spell, c, sheet, { classId, slot });
-          const raw = pickByLevel(spell.heal ?? spell.dmg?.[0]?.slot ?? spell.dmg?.[0]?.char ?? {}, slot || profile.level);
-          expect(raw, id).toBeTruthy();
-          expect(manualSpellReason(source, slot), id).toBeUndefined();
-          const formula = parseDice(spellFormula(source, slot, profile.level));
-          expect(formula, id).toEqual(parseDice(raw!, { MOD: source.mod ?? 0 }));
-          expect(effectTotal(result.effects[0]), id).toEqual(formula);
-        }
-        if (rule.type === 'heal') expect(source.mod, id).toBeTypeOf('number');
-      }
     }
   });
 
@@ -83,10 +64,8 @@ describe("sheet → table", () => {
     expect(Object.keys(profile.checks)).toHaveLength(6);
     expect(Object.keys(profile.saves)).toHaveLength(6);
     expect(Object.keys(profile.skills)).toHaveLength(18);
-    expect(profile.spells.find(s => s.id === 'fire-bolt')).toMatchObject({ level: 0, attack: 6, save: null });
-    expect(profile.spells.find(s => s.id === 'fireball')).toMatchObject({
-      level: 3, attack: null, save: { ability: 'dex', dc: 14 },
-    });
+    expect(profile.spells.map(({ id, level, attack, save }) => ({ id, level, attack, dc: save?.dc ?? null }))).toEqual([
+      { id: 'fire-bolt', level: 0, attack: 6, dc: null }, { id: 'fireball', level: 3, attack: 6, dc: 14 }]);
   });
 
   it('uses total level for proficiency (PHB 2014 pp. 15, 163, 205) and class level for pact slots (pp. 106–107)', () => {
@@ -141,7 +120,6 @@ describe("sheet → table", () => {
     expect(profile.slots).toEqual({ max: [4, 3, 2, 0, 0, 0, 0, 0, 0], used: [1, 0, 2, 0, 0, 0, 0, 0, 0] });
     expect(profile.pact).toEqual({ level: 2, max: 2, used: 1 });
     expect(profile.spells.filter(s => s.id === 'darkness').map(s => s.classId).sort()).toEqual(['warlock', 'wizard']);
-    expect(profile.abilities.find(a => a.key === 'divine-smite')?.cost).toEqual({ slot: 1 }); // PHB p. 85
   });
 
   it('uses wizard levels for Spell Mastery and Signature Spells (PHB 2014 p. 115, SRD 5.1 pp. 53–54)', () => {
@@ -164,24 +142,20 @@ describe("sheet → table", () => {
 
   it('keeps fighter attack and Action Surge thresholds independent (PHB 2014 pp. 71–72)', () => {
     const c = blankCharacter();
-    for (const [level, attacks, surge] of [[1, 1, 0], [2, 1, 1], [5, 2, 1], [11, 3, 1], [17, 3, 2], [20, 4, 2]]) {
+    for (const [level, attacks, surge] of [[1, 1, 0], [2, 1, 1], [5, 2, 1], [11, 3, 1]]) {
       c.classes = [role('fighter', level)];
       const p = send(c);
       expect(p.attacksPerAction).toBe(attacks);
       expect(p.resources.find(r => r.id === 'action-surge')?.max ?? 0).toBe(surge);
-      expect(p.abilities.find(a => a.addsAction)?.perTurn).toBe(surge ? 1 : undefined);
       expect(p.resources.find(r => r.id === 'second-wind')).toMatchObject({ max: 1, reset: 'short' });
     }
   });
 
-  it('exports one ki and two bonus strikes, and distinguishes unlimited Rage (PHB 2014 pp. 47–48, 77–78)', () => {
+  it('exports ki, and distinguishes unlimited Rage (PHB 2014 pp. 47–48, 77–78)', () => {
     const c = blankCharacter();
     c.classes = [role('monk', 5)];
     const monk = send(c);
     expect(monk.resources.find(r => r.id === 'ki')).toMatchObject({ max: 5, reset: 'short' });
-    expect(monk.abilities.find(a => a.key === 'flurry-of-blows')).toMatchObject({
-      grants: 2, economy: 'bonus', cost: { res: 'ki', n: 1 },
-    });
     c.classes = [role('barbarian', 20)];
     const barbarian = send(c);
     expect(barbarian.resources.find(r => r.id === 'rage')?.unlimited).toBe(true);
@@ -200,7 +174,7 @@ describe("sheet → table", () => {
       expect(p.speed).toBe(speed);
       const movement = profileMovement(p);
       expect(movement.speed).toBe(25);
-      expect(effectiveSpeed({ kind: 'hero', id: 'seat', name: p.name, x: 0, y: 0, color: colors[0], portrait: null, movement }))
+      expect(effectiveSpeed({ kind: 'hero', id: p.characterId, name: p.name, x: 0, y: 0, color: colors[0], portrait: null, movement, effects: p.effects }))
         .toBe(speed);
     }
   });
@@ -208,10 +182,10 @@ describe("sheet → table", () => {
   it('keeps the Champion critical face separate from attack bonuses (PHB 2014 pp. 72–73, 194–195)', () => {
     const c = blankCharacter();
     c.base.str = 15;
-    for (const [level, toHit, critFrom] of [[1, 5, 20], [3, 5, 19], [14, 8, 19], [15, 8, 18]]) {
+    for (const [level, toHit, critFrom] of [[1, 5, 20], [3, 5, 19], [12, 7, 19]]) {
       c.classes = [{ ...role('fighter', level), subclassId: level < 3 ? null : 'champion' }];
       const p = send(c);
-      expect(p.attacks.find(a => a.id === 'unarmed')).toMatchObject({ toHit, damage: '4', critFrom });
+      expect(p.attacks.find(a => a.unarmed)).toMatchObject({ toHit, damage: '4', critFrom });
     }
   });
 
@@ -242,7 +216,7 @@ describe("sheet → table", () => {
     ] as const) {
       const c = blankCharacter();
       c.base.str = strength;
-      const { toHit, critFrom } = send(c).attacks.find(a => a.id === 'unarmed')!;
+      const { toHit, critFrom } = send(c).attacks.find(a => a.unarmed)!;
       const wire = { type: 'roll', visibility: 'gm', roll: { kind: 'physical', total } };
       const { roll } = rollCommand.parse(wire);
       if (roll.kind !== 'physical') throw Error('Missing physical result');

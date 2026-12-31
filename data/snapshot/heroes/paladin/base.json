@@ -1,0 +1,128 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-base-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "goliath",
+   "backgroundId": "mercenary-veteran",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "classes": [{"classId":"paladin","level":1,"subclassId":null,"hpRolls":[]}],
+   "skills": ["intimidation","medicine"],
+   "choices": { "mercenary-veteran#0": ["dice-set"] },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-1","baseId":"blowgun-needle","magicId":"ammunition-1","qty":20},{"uid":"scale-mail","baseId":"scale-mail","equipped":true}],
+   "hp": { "current": 12, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "+3 · 17 = base 15 + goliath 2",
+    "dex": "+0 · 10",
+    "con": "+2 · 14 = base 13 + goliath 1",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+2 · 14"
+   },
+   "saves": { "wis": "prof · 3 = wis 1 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "athletics": "prof · 5 = str 3 + prof 2",
+    "intimidation": "prof · 4 = cha 2 + prof 2",
+    "medicine": "prof · 3 = wis 1 + prof 2",
+    "persuasion": "prof · 4 = cha 2 + prof 2"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "14 = scale-mail 14",
+   "initiative": "0 = dex 0",
+   "speed": "30 = goliath 30",
+   "walk": 30,
+   "hpMax": "12 = paladin-1d10 10 + con×1 2",
+   "hp": "12/12",
+   "hitDice": "1d10",
+   "guard": { "resist": ["cold"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 48.4/255",
+   "features": ["divine-sense","lay-on-hands"],
+   "traits": ["natural-athlete","stones-endurance","powerful-build","mountain-born"],
+   "profs": ["all-armor","dice-set","land-vehicles","martial-weapons","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-intimidation","skill-medicine","skill-persuasion"],
+   "languages": ["common","giant"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "divine-sense": "3/3 long", "lay-on-hands": "5/5 long", "stones-endurance": "1/1 d12 short" },
+   "attacks": {
+    "war-pick": { "hit": "5 = str 3 + prof 2", "damage": "1d8+3 piercing = 1d8 war-pick, +3 str", "crit": "20: 2d8+3", "at": "reach 5, str" },
+    "blowgun": {
+     "hit": "3 = dex 0 + prof 2 + ammunition-1 1",
+     "damage": "2 piercing = 1 blowgun, +1 ammunition-1",
+     "crit": "20: 2",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +1"
+    },
+    "unarmed": { "hit": "5 = str 3 + prof 2", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 5; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "trait:natural-athlete#0": "passive",
+    "trait:stones-endurance#0": "reaction; stones-endurance 1; reduce 1d12+2; stats 1d12+2; shows other 1d12+2",
+    "trait:powerful-build#0": "passive",
+    "trait:mountain-born#0": "passive; says 20 000ft"
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "12/12+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 11,
+    "resistances": ["cold"],
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["war-pick base war-pick","war-pick ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "divine-sense +3, lay-on-hands +5, stones-endurance +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/12 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "left": { "divine-sense": "0/3", "lay-on-hands": "0/5" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "12/12", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/war-pick/blocked": "attacks-spent",
+    "attacks/blowgun/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "war-pick": ["row 20 +5 1d8+3 5ft 1d8+3","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +3 +2","1d8+3 piercing","card 6 8 +3 9 1d8+3 1d8 1d8 3"],
+    "trait:stones-endurance#0": ["row 1d12+2 1","other 1d12+2; used.stones-endurance +1, turn.reaction; notice 1/1 0/1","card 9 12 +2 11 1d12+2 1d12 1d12 2"],
+    "lay-on-hands#0": ["row 5/5","card 5/5 12 0hp choose-3","card 5/5 5hp 5 0 choose-3","card 5/5 0hp choose-3","used.lay-on-hands +3, turn.action; notice +3hp 2","used.lay-on-hands +5, turn.action; notice 0"],
+    "divine-sense#0": ["row 60ft 3/3","card 1 60ft 2 3","used.divine-sense +1, turn.action, features.divine-sense.id divine-sense, features.divine-sense.remaining +12; notice 60ft"]
+   }
+  }
+ }
+}

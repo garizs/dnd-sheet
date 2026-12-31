@@ -1,0 +1,1677 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "ranger-hunter-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aarakocra",
+   "backgroundId": "criminal",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"ranger","level":5,"subclassId":"hunter","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "ranger:4": { "kind": "feat", "featId": "mage-slayer" }
+   },
+   "skills": ["investigation","nature","perception"],
+   "choices": {
+    "optional:ranger": ["deft-explorer","favored-foe","ranger-martial-versatility","ranger-primal-awareness","ranger-spellcasting-focus"],
+    "ranger-fighting-style": ["ranger-fighting-style-thrown-weapon-fighting"],
+    "hunters-prey": ["hunters-prey-colossus-slayer"],
+    "deft-explorer#0": ["nature"],
+    "deft-explorer#1": ["draconic","dwarvish"],
+    "criminal#0": ["playing-card-set"]
+   },
+   "spells": { "ranger": ["zephyr-strike","animal-messenger","barkskin","beast-sense"] },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","magicId":"weapon-3","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-1","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true}],
+   "hp": { "current": 29, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+9 · 29 = base 12 + belt-of-giant-strength-stone 11 + belt-of-giant-strength-storm 6",
+    "dex": "+3 · 17 = base 15 + aarakocra 2",
+    "con": "+1 · 13",
+    "int": "+0 · 10",
+    "wis": "+2 · 15 = base 14 + aarakocra 1",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 12 = str 9 + prof 3", "dex": "prof · 6 = dex 3 + prof 3" },
+   "skills": {
+    "deception": "prof · 2 = cha -1 + prof 3",
+    "investigation": "prof · 3 = int 0 + prof 3",
+    "nature": "expert · 6 = int 0 + expertise 6",
+    "perception": "prof · 5 = wis 2 + prof 3",
+    "stealth": "prof · 6 = dex 3 + prof 3"
+   },
+   "passive": "perception 15, insight 12, investigation 13",
+   "ac": "17 = armor-1 11 + dex 3 + armor-magic 1 + shield 2",
+   "initiative": "3 = dex 3",
+   "speed": "25 = aarakocra 25",
+   "walk": 25,
+   "otherSpeeds": "fly 50",
+   "hpMax": "29 = ranger-5d10 24 + con×5 5",
+   "hp": "29/29",
+   "hitDice": "5d10",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 35.5/435",
+   "features": ["ranger-fighting-style","ranger-fighting-style-thrown-weapon-fighting","spellcasting-ranger","ranger-archetype","ranger-ability-score-improvement-1","ranger-extra-attack","hunters-prey","hunters-prey-colossus-slayer","deft-explorer","favored-foe","ranger-martial-versatility","ranger-primal-awareness","ranger-spellcasting-focus"],
+   "traits": ["aarakocra-flight","aarakocra-talons","aarakocra-languages"],
+   "feats": ["mage-slayer"],
+   "profs": ["light-armor","martial-weapons","medium-armor","playing-card-set","saving-throw-dex","saving-throw-str","shields","simple-weapons","skill-deception","skill-investigation","skill-nature","skill-perception","skill-stealth","thieves-tools"],
+   "expertise": ["nature"],
+   "languages": ["common","draconic","dwarvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "ranger-primal-awareness:speak-with-animals": "1/1 long", "ranger-primal-awareness:beast-sense": "1/1 long", "favored-foe": "3/3 d4 long" },
+   "attacks": {
+    "war-pick": {
+     "hit": "15 = str 9 + prof 3 + weapon-magic 3",
+     "damage": "1d8+12 piercing = 1d8 war-pick, +9 str, +3 weapon-magic",
+     "crit": "20: 2d8+12",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": {
+      "favored-foe": "+ 1d4 piercing; favored-foe +1, once favored-foe, concentration feature:favored-foe",
+      "hunters-prey-colossus-slayer": "off: needs-wounded-target"
+     }
+    },
+    "crossbow-heavy": {
+     "hit": "8 = dex 3 + prof 3 + ammunition-2 2",
+     "damage": "1d10+5 piercing = 1d10 crossbow-heavy, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d10+5",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2",
+     "riders": {
+      "favored-foe": "+ 1d4 piercing; favored-foe +1, once favored-foe, concentration feature:favored-foe",
+      "hunters-prey-colossus-slayer": "off: needs-wounded-target"
+     }
+    },
+    "unarmed": { "hit": "12 = str 9 + prof 3", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "ranger-fighting-style-thrown-weapon-fighting#0": "passive; stats +2; says +2",
+    "ranger-extra-attack#0": "passive; stats 2",
+    "hunters-prey-colossus-slayer#0": "none; 1/turn; hit-weapon; damage 1d8; stats 1d8; when hit",
+    "deft-explorer#0": "passive; says 6 10",
+    "favored-foe#0": "none; favored-foe 1; hit; for 1min; when hit",
+    "favored-foe#1": "none; 1/turn; hit; damage 1d4; stats 1d4; when hit",
+    "ranger-martial-versatility#0": "passive",
+    "ranger-primal-awareness#0": "passive; says 3 5 9 13 17",
+    "ranger-spellcasting-focus#0": "passive",
+    "trait:aarakocra-flight#0": "passive; stats 50ft",
+    "trait:aarakocra-talons#0": "passive; stats 1d4; says 1d4",
+    "trait:aarakocra-languages#0": "passive",
+    "feat:mage-slayer#0": "reaction",
+    "feat:mage-slayer#1": "passive; says 5ft"
+   },
+   "magic": {
+    "casting": {
+     "ranger": { "ability": "wis", "dc": "13 = base 8 + prof 3 + wis 2", "attack": "5 = prof 3 + wis 2", "limits": "cantrips 0, known 4, up to 2" },
+     "owner:ranger-primal-awareness": { "ability": "wis", "dc": "13 = base 8 + prof 3 + wis 2", "attack": "5 = prof 3 + wis 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 2/2",
+    "spells": {
+     "owner:ranger-primal-awareness": {
+      "speak-with-animals (own use)": "1 always ritual; uses ranger-primal-awareness:speak-with-animals",
+      "beast-sense (own use)": "2 always concentration ritual; uses ranger-primal-awareness:beast-sense"
+     },
+     "ranger": {
+      "speak-with-animals": "1 always ritual",
+      "zephyr-strike": "1 concentration; later rider 1d8 force",
+      "animal-messenger": "2 ritual",
+      "barkskin": "2 concentration",
+      "beast-sense": "2 always concentration ritual"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "29/29+0",
+    "ac": 17,
+    "speed": 25,
+    "initiative": 3,
+    "passivePerception": 15,
+    "travel": "walk 25, fly 50",
+    "size": "medium",
+    "slots": "4/4 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "ranger-primal-awareness:speak-with-animals +1, ranger-primal-awareness:beast-sense +1, favored-foe +3, slot-1 +4, slot-2 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/29 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/2",
+    "left": { "ranger-primal-awareness:speak-with-animals": "0/1", "ranger-primal-awareness:beast-sense": "0/1", "favored-foe": "0/3" },
+    "ended": ["zephyr-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "29/29",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d10",
+    "slots": "4/4 2/2",
+    "ended": ["zephyr-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "favored foe": {
+    "effects": ["feature:favored-foe slot 0 other 60s concentration"],
+    "resources/favored-foe": "2/3 d4 long",
+    "attacks/war-pick/strike": "1d8+12 piercing + 1d4 piercing; once favored-foe",
+    "attacks/crossbow-heavy/strike": "1d10+5 piercing + 1d4 piercing; once favored-foe",
+    "table/effects": ["concentration feature:favored-foe 10 rounds"],
+    "attacks/war-pick/riders/favored-foe": null,
+    "attacks/crossbow-heavy/riders/favored-foe": null
+   },
+   "wounded prey": {
+    "attacks/war-pick/riders/hunters-prey-colossus-slayer": "+ 1d8 piercing; once hunters-prey-colossus-slayer",
+    "attacks/crossbow-heavy/riders/hunters-prey-colossus-slayer": "+ 1d8 piercing; once hunters-prey-colossus-slayer"
+   },
+   "cast concentration": {
+    "effects": ["zephyr-strike slot 1 self 60s concentration"],
+    "attacks/war-pick/riders/favored-foe": "refused: concentration-busy; price favored-foe 1",
+    "attacks/crossbow-heavy/riders/favored-foe": "refused: concentration-busy; price favored-foe 1",
+    "magic/slots": "3/4 2/2",
+    "magic/blocked/bonus-spell-cast": ["every action"],
+    "magic/blocked/bonus-spent": ["ranger:zephyr-strike"],
+    "table/slots": "3/4 2/2",
+    "table/concentration": "zephyr-strike 1",
+    "table/effects": ["zephyr-strike power 1 10 rounds","concentration zephyr-strike power 1 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["animal-messenger slot 2 other 86400s"],
+    "limits/attacks": "0 left",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 1/2",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["ranger:zephyr-strike"],
+    "table/slots": "4/4 1/2",
+    "attacks/war-pick/payment": null,
+    "attacks/war-pick/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/war-pick/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:hunters-prey-colossus-slayer": ["profiles.ranger.wounded false, profiles.ranger.favored false","profiles.ranger.target A, profiles.ranger.wounded, profiles.ranger.favored false"],
+    "war-pick": ["row +3 20 +15 1d8+12 5ft 1d8+12","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +15 30 +9 1 2 1d4 3/3 1d8","card +3 15 20 +15 30 +9 1 2 1d4 3/3 1d8+12 1d4 1d8","card 1d8 3 92 1d8","1d8+12 piercing","card +3 6 8 +12 18 1d8+12 1d8 1d8 +9 12","1d8+12 piercing + 1d4 piercing; used.favored-foe +1, concentration feature:favored-foe, turn.once.favored-foe +1, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, profiles.ranger.target A","card +3 6 8 3 4 +12 21 18 1d8+12 1d4 1d8+12 1d4"],
+    "crossbow-heavy": ["row 20 +8 1d10+5 100/400ft +2 1d10+5","d20+8; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 1 2 1d4 3/3 1d8","card 15 20 +8 23 +3 +2 1 2 1d4 3/3 1d10+5 1d4 1d8","1d10+5 piercing","card 8 10 +5 13 1d10+5 1d10 1d10 +3 +2 5","1d10+5 piercing + 1d4 piercing; used.favored-foe +1, concentration feature:favored-foe, turn.once.favored-foe +1, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, profiles.ranger.target A","card 8 10 3 4 +5 16 13 1d10+5 1d4 1d10+5 1d4"],
+    "feat:mage-slayer#0": ["turn.reaction"]
+   },
+   "favored foe": {
+    "feature:favored-foe": ["card 60 2","profiles.ranger.wounded false, profiles.ranger.favored false","profiles.ranger.wounded, profiles.ranger.favored false","row 1min","card 1min 1d4 1d6 6 1d8 14"],
+    "war-pick": ["row +3 20 +15 1d8+12 5ft 1d8+12","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +15 30 +9 1 2 1d8","card 1d8 3 92 1d8","1d8+12 piercing + 1d4 piercing; turn.once.favored-foe +1","card +3 6 8 3 4 +12 21 18 1d8+12 1d4 1d8+12 1d4"],
+    "crossbow-heavy": ["row 20 +8 1d10+5 100/400ft +2 1d10+5","d20+8; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 1 2 1d8","1d10+5 piercing + 1d4 piercing; turn.once.favored-foe +1","card 8 10 3 4 +5 16 13 1d10+5 1d4 1d10+5 1d4"]
+   },
+   "wounded prey": {
+    "feature:hunters-prey-colossus-slayer": ["profiles.ranger.favored false"],
+    "war-pick": ["row +3 20 +15 1d8+12 5ft 1d8+12","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +15 30 +9 1 2 1d4 3/3 1d8","card +3 15 20 +15 30 +9 1 2 1d4 3/3 1d8+12 1d4 1d8","1d8+12 piercing","card +3 6 8 +12 18 1d8+12 1d8 1d8 +9 12","1d8+12 piercing + 1d4 piercing; used.favored-foe +1, concentration feature:favored-foe, turn.once.favored-foe +1, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A","card +3 6 8 3 4 +12 21 18 1d8+12 1d4 1d8+12 1d4","1d8+12 piercing + 1d8 piercing; turn.once.hunters-prey-colossus-slayer +1","card +3 6 8 +12 24 18 1d8+12 1d8 1d8+12 1d8"],
+    "crossbow-heavy": ["row 20 +8 1d10+5 100/400ft +2 1d10+5","d20+8; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 1 2 1d4 3/3 1d8","card 15 20 +8 23 +3 +2 1 2 1d4 3/3 1d10+5 1d4 1d8","1d10+5 piercing","card 8 10 +5 13 1d10+5 1d10 1d10 +3 +2 5","1d10+5 piercing + 1d4 piercing; used.favored-foe +1, concentration feature:favored-foe, turn.once.favored-foe +1, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A","card 8 10 3 4 +5 16 13 1d10+5 1d4 1d10+5 1d4","1d10+5 piercing + 1d8 piercing; turn.once.hunters-prey-colossus-slayer +1","card 8 10 6 +5 19 13 1d10+5 1d8 1d10+5 1d8"]
+   },
+   "marked target": {
+    "screen": ["card 60min 0hp","profiles.ranger.transfer wait","profiles.ranger.wounded false, profiles.ranger.favored false","profiles.ranger.wounded, profiles.ranger.favored false"],
+    "war-pick": ["row +3 20 +15 1d8+12 5ft 1d8+12","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +15 30 +9 1 2 1d6 1d4 3/3 1d8","card +3 15 20 +15 30 +9 1 2 1d6 1d4 3/3 3600 1d8+12 1d4 1d8","card 1d8 3 92 1d8","1d8+12 piercing","card +3 6 8 +12 18 1d8+12 1d8 1d8 +9 12","1d8+12 piercing + 1d6 piercing","card +3 6 8 5 +12 23 18 1d8+12 1d6 1d8+12 1d6","1d8+12 piercing + 1d4 piercing; used.favored-foe +1, concentration feature:favored-foe, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, turn.once.favored-foe +1, no vitals.effects.hunters-mark","card +3 6 8 3 4 +12 21 18 1d8+12 1d4 1d8+12 1d4"],
+    "crossbow-heavy": ["row 20 +8 1d10+5 100/400ft +2 1d10+5","d20+8; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 1 2 1d6 1d4 3/3 1d8","card 15 20 +8 23 +3 +2 1 2 1d6 1d4 3/3 3600 1d10+5 1d4 1d8","1d10+5 piercing","card 8 10 +5 13 1d10+5 1d10 1d10 +3 +2 5","1d10+5 piercing + 1d6 piercing","card 8 10 5 6 +5 18 13 1d10+5 1d6 1d10+5 1d6","1d10+5 piercing + 1d4 piercing; used.favored-foe +1, concentration feature:favored-foe, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, turn.once.favored-foe +1, no vitals.effects.hunters-mark","card 8 10 3 4 +5 16 13 1d10+5 1d4 1d10+5 1d4"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "ranger-hunter-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar-mpmm",
+   "backgroundId": "entertainer",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "raceBonusChoice": ["dex","wis"],
+   "classes": [{"classId":"ranger","level":11,"subclassId":"hunter","hpRolls":[]}],
+   "asi": {
+    "ranger:4": { "kind": "feat", "featId": "magic-initiate" },
+    "ranger:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    }
+   },
+   "skills": ["investigation","survival","animal-handling"],
+   "languages": ["elvish"],
+   "choices": {
+    "aasimar-mpmm": ["small"],
+    "mpmm-celestial-revelation": ["mpmm-necrotic-shroud"],
+    "favored-enemy-1-type": ["undead"],
+    "natural-explorer-1-terrain-type": ["forest"],
+    "ranger-fighting-style": ["ranger-fighting-style-two-weapon-fighting"],
+    "favored-enemy-2-types": ["beasts"],
+    "natural-explorer-2-terrain-types": ["mountain"],
+    "natural-explorer-3-terrain-types": ["swamp"],
+    "hunters-prey": ["hunters-prey-giant-killer"],
+    "defensive-tactics": ["defensive-tactics-escape-the-horde"],
+    "multiattack": ["multiattack-volley"],
+    "entertainer#0": ["lyre"]
+   },
+   "spells": { "ranger": ["conjure-animals","conjure-barrage","flame-arrows","lightning-arrow","nondetection","plant-growth","speak-with-plants"] },
+   "inventory": [{"uid":"warhammer","baseId":"warhammer","equipped":true,"twoHanded":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-2","equipped":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true,"attuned":true},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true,"attuned":true},{"uid":"dagger-of-venom","magicId":"dagger-of-venom","equipped":true}],
+   "hp": { "current": 81, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+4 · 19 = base 15 + aasimar-mpmm 2 + asi-8 2",
+    "con": "+1 · 13",
+    "int": "+0 · 10",
+    "wis": "+2 · 15 = base 14 + aasimar-mpmm 1",
+    "cha": "-1 · 8"
+   },
+   "saves": {
+    "str": "prof · 6 = str 1 + prof 4 + cloak-of-protection 1",
+    "dex": "prof · 9 = dex 4 + prof 4 + cloak-of-protection 1",
+    "con": "2 = con 1 + cloak-of-protection 1",
+    "int": "1 = int 0 + cloak-of-protection 1",
+    "wis": "3 = wis 2 + cloak-of-protection 1",
+    "cha": "0 = cha -1 + cloak-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + cloak-of-protection 1",
+   "skills": {
+    "acrobatics": "prof · 8 = dex 4 + prof 4",
+    "animal-handling": "prof · 6 = wis 2 + prof 4",
+    "investigation": "prof · 4 = int 0 + prof 4",
+    "performance": "prof · 3 = cha -1 + prof 4",
+    "survival": "prof · 6 = wis 2 + prof 4"
+   },
+   "passive": "perception 12, insight 12, investigation 14",
+   "ac": "19 = armor-2 14 + dex 2 + armor-magic 2 + cloak-of-protection 1",
+   "initiative": "4 = dex 4",
+   "speed": "30 = aasimar-mpmm 30",
+   "walk": 30,
+   "hpMax": "81 = ranger-11d10 70 + con×11 11",
+   "hp": "81/81",
+   "hitDice": "11d10",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 51/180",
+   "features": ["favored-enemy-1-type","natural-explorer-1-terrain-type","ranger-fighting-style","ranger-fighting-style-two-weapon-fighting","spellcasting-ranger","ranger-archetype","primeval-awareness","ranger-ability-score-improvement-1","ranger-extra-attack","favored-enemy-2-types","natural-explorer-2-terrain-types","ranger-archetype-improvement-1","ranger-ability-score-improvement-2","ranger-lands-stride","natural-explorer-3-terrain-types","hide-in-plain-sight","ranger-archetype-improvement-2","hunters-prey","hunters-prey-giant-killer","defensive-tactics","defensive-tactics-escape-the-horde","multiattack","multiattack-volley"],
+   "traits": ["darkvision","celestial-resistance","mpmm-healing-hands","light-bearer","mpmm-celestial-revelation","mpmm-necrotic-shroud"],
+   "feats": ["magic-initiate"],
+   "profs": ["disguise-kit","light-armor","lyre","martial-weapons","medium-armor","saving-throw-dex","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-investigation","skill-performance","skill-survival"],
+   "languages": ["common","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "mpmm-healing-hands": "1/1 long", "mpmm-celestial-revelation": "1/1 long" },
+   "attacks": {
+    "warhammer": {
+     "hit": "5 = str 1 + prof 4",
+     "damage": "1d10+1 bludgeoning = 1d10 warhammer, +1 str",
+     "crit": "20: 2d10+1",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:mpmm-necrotic-shroud#1": "+ 4 necrotic" }
+    },
+    "longbow": {
+     "hit": "11 = dex 4 + prof 4 + ammunition-3 3",
+     "damage": "1d8+7 piercing = 1d8 longbow, +4 dex, +3 ammunition-3",
+     "crit": "20: 2d8+7",
+     "at": "range 150/600, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:mpmm-necrotic-shroud#1": "+ 4 necrotic" }
+    },
+    "dagger-of-venom": {
+     "hit": "9 = dex 4 + prof 4 + weapon-magic 1",
+     "damage": "1d4+5 piercing = 1d4 dagger, +4 dex, +1 weapon-magic",
+     "crit": "20: 2d4+5",
+     "at": "reach 5, range 20/60, dex, magical"
+    },
+    "unarmed": { "hit": "5 = str 1 + prof 4", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" }
+   },
+   "acts": {
+    "ranger-fighting-style-two-weapon-fighting#0": "passive",
+    "primeval-awareness#0": "action; slot 1+; area 1 6; for 1min",
+    "ranger-extra-attack#0": "passive; stats 2",
+    "favored-enemy-2-types#0": "passive; stats 2",
+    "ranger-lands-stride#0": "passive",
+    "natural-explorer-3-terrain-types#0": "passive; stats 3",
+    "hide-in-plain-sight#0": "passive; stats +10; says +10",
+    "hunters-prey-giant-killer#0": "reaction",
+    "defensive-tactics-escape-the-horde#0": "passive",
+    "multiattack-volley#0": "action; area 10ft; says 10ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 4d4; range special; stats 4d4; says 4",
+    "trait:light-bearer#0": "passive",
+    "trait:mpmm-necrotic-shroud#0": "bonus; mpmm-celestial-revelation 1; cha 11; area 10ft; for 1min; stats 11, 4; says 10ft",
+    "trait:mpmm-necrotic-shroud#1": "none; 1/turn; hit; damage 4 necrotic; stats 4; when hit",
+    "trait:mpmm-necrotic-shroud#2": "bonus",
+    "feat:magic-initiate#0": "passive; says 1"
+   },
+   "blocked": { "no-revelation": ["trait:mpmm-necrotic-shroud#1","trait:mpmm-necrotic-shroud#2"] },
+   "magic": {
+    "casting": {
+     "ranger": { "ability": "wis", "dc": "14 = base 8 + prof 4 + wis 2", "attack": "6 = prof 4 + wis 2", "limits": "cantrips 0, known 7, up to 3" },
+     "owner:light-bearer": { "ability": "cha", "dc": "11 = base 8 + prof 4 + cha -1", "attack": "3 = prof 4 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3",
+    "spells": {
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "ranger": {
+      "conjure-animals": "3 concentration",
+      "conjure-barrage": "3; save dex half; 3d8",
+      "flame-arrows": "3 concentration; rider 1d6 fire",
+      "lightning-arrow": "3 concentration; save dex half; rider 4d8 lightning + later 2d8 lightning",
+      "nondetection": "3",
+      "plant-growth": "3",
+      "speak-with-plants": "3"
+     }
+    },
+    "blocked": { "needs-choice": ["ranger:conjure-barrage"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "81/81+0",
+    "ac": 19,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 12,
+    "resistances": ["necrotic","radiant"],
+    "size": "small",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["warhammer base warhammer","warhammer ability str","longbow base longbow","longbow ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "mpmm-healing-hands +1, mpmm-celestial-revelation +1, slot-1 +4, slot-2 +3, slot-3 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/81 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/3 0/3",
+    "left": { "mpmm-healing-hands": "0/1", "mpmm-celestial-revelation": "0/1" },
+    "ended": ["conjure-animals","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "81/81",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d10",
+    "slots": "4/4 3/3 3/3",
+    "ended": ["conjure-animals","probe","temp"]
+   }
+  },
+  "states": {
+   "multiattack-volley": {
+    "fight": "attacks 3",
+    "limits/attacks": "3 left",
+    "attacks/warhammer/denied": "other-weapon",
+    "attacks/warhammer/payment": "attack-1-of-3",
+    "attacks/longbow/payment": "attack-1-of-3",
+    "table/labels": ["3"]
+   },
+   "revelation": { "blocked/active": ["trait:mpmm-necrotic-shroud#0"], "table/labels": ["1"], "blocked/no-revelation": null },
+   "cast concentration": {
+    "effects": ["conjure-animals slot 3 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3",
+    "magic/blocked/action-spent": ["owner:light-bearer:light","ranger:conjure-animals","ranger:flame-arrows","ranger:nondetection","ranger:plant-growth","ranger:speak-with-plants"],
+    "magic/blocked/one-spell-per-turn": ["ranger:lightning-arrow"],
+    "table/slots": "4/4 3/3 2/3",
+    "table/concentration": "conjure-animals 3",
+    "table/effects": ["concentration conjure-animals power 3 600 rounds"],
+    "attacks/warhammer/payment": null,
+    "attacks/warhammer/riders": null,
+    "attacks/longbow/payment": null,
+    "attacks/longbow/riders": null
+   },
+   "cast highest": {
+    "effects": ["speak-with-plants slot 3 self 600s"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3",
+    "magic/blocked/action-spent": ["owner:light-bearer:light","ranger:conjure-animals","ranger:flame-arrows","ranger:nondetection","ranger:plant-growth","ranger:speak-with-plants"],
+    "magic/blocked/one-spell-per-turn": ["ranger:lightning-arrow"],
+    "table/slots": "4/4 3/3 2/3",
+    "table/effects": ["speak-with-plants power 3 100 rounds"],
+    "attacks/warhammer/payment": null,
+    "attacks/warhammer/riders": null,
+    "attacks/longbow/payment": null,
+    "attacks/longbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/warhammer/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:light-bearer:light","ranger:conjure-animals","ranger:flame-arrows","ranger:nondetection","ranger:plant-growth","ranger:speak-with-plants"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "warhammer": ["row 20 +5 1d10+1 5ft 1d10+1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +1 +4 1 2 4","card 4 7 10ft 8","1d10+1 bludgeoning","card 8 10 +1 9 1d10+1 1d10 1d10 1"],
+    "longbow": ["row 20 +11 1d8+7 150/600ft +3 1d8+7","d20+11; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +4 +3 1 2 4","1d8+7 piercing","card 6 8 +7 13 1d8+7 1d8 1d8 +4 +3 7"],
+    "trait:mpmm-necrotic-shroud#0": ["row 11 10ft 1min 1","used.mpmm-celestial-revelation +1, turn.revelation.form mpmm-necrotic-shroud, turn.revelation.rounds +10, turn.bonus; notice 10ft 11"],
+    "trait:mpmm-necrotic-shroud#2": ["card 7 10ft 8"],
+    "hunters-prey-giant-killer#0": ["turn.reaction"],
+    "multiattack-volley#0": ["row 10ft","card 1d8+7 20 +11 10ft 0 choose-1","profiles.ranger.series.kind multiattack-volley, profiles.ranger.series.weapon longbow, profiles.ranger.series.targets:A, profiles.ranger.target A"],
+    "trait:mpmm-healing-hands#0": ["row 4d4 1","heal 4d4; used.mpmm-healing-hands +1, turn.action; notice 1/1 0/1","card 3 4 +0 12 4d4 4d4 +12hp"]
+   },
+   "marked target": {
+    "screen": ["card 60min 0hp","profiles.ranger.transfer wait","profiles.ranger.wounded false, profiles.ranger.favored false"],
+    "warhammer": ["row 20 +5 1d10+1 5ft 1d10+1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +1 +4 1 2 4 1d6","card 4 7 10ft 8","1d10+1 bludgeoning","card 8 10 +1 9 1d10+1 1d10 1d10 1","1d10+1 bludgeoning + 1d6 bludgeoning","card 8 10 5 6 +1 14 9 1d10+1 1d6 1d10+1 1d6"],
+    "longbow": ["row 20 +11 1d8+7 150/600ft +3 1d8+7","d20+11; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +4 +3 1 2 4 1d6","1d8+7 piercing","card 6 8 +7 13 1d8+7 1d8 1d8 +4 +3 7","1d8+7 piercing + 1d6 piercing","card 6 8 5 +7 18 13 1d8+7 1d6 1d8+7 1d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "ranger-hunter-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "backgroundId": "faction-agent",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"ranger","level":20,"subclassId":"hunter","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "ranger:4": { "kind": "feat", "featId": "martial-adept" },
+    "ranger:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "ranger:12": { "kind": "feat", "featId": "medium-armor-master" },
+    "ranger:16": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "ranger:19": { "kind": "feat", "featId": "metamagic-adept" }
+   },
+   "skills": ["investigation","nature","perception"],
+   "choices": {
+    "optional:ranger": ["deft-explorer","favored-foe","natures-veil","ranger-martial-versatility","ranger-primal-awareness","ranger-spellcasting-focus"],
+    "ranger-fighting-style": ["ranger-fighting-style-archery"],
+    "hunters-prey": ["hunters-prey-horde-breaker"],
+    "defensive-tactics": ["defensive-tactics-multiattack-defense"],
+    "multiattack": ["multiattack-whirlwind-attack"],
+    "superior-hunters-defense": ["superior-hunters-defense-evasion"],
+    "deft-explorer#0": ["perception"],
+    "deft-explorer#1": ["giant","gnomish"],
+    "faction-agent#0": ["performance"],
+    "faction-agent#1": ["goblin","halfling"]
+   },
+   "spells": {
+    "ranger": ["steel-wind-strike","swift-quiver","commune-with-nature","conjure-volley","tree-stride","wrath-of-nature","conjure-woodland-beings","dominate-beast","grasping-vine","guardian-of-nature","stoneskin"]
+   },
+   "inventory": [{"uid":"whip","baseId":"whip","magicId":"weapon-1","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 99, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "con": "+1 · 13",
+    "int": "+0 · 10",
+    "wis": "+2 · 14",
+    "cha": "+0 · 10 = base 8 + aasimar 2"
+   },
+   "saves": { "str": "prof · 7 = str 1 + prof 6", "dex": "prof · 10 = dex 4 + prof 6" },
+   "skills": {
+    "insight": "prof · 8 = wis 2 + prof 6",
+    "investigation": "prof · 6 = int 0 + prof 6",
+    "nature": "prof · 6 = int 0 + prof 6",
+    "perception": "expert · 14 = wis 2 + expertise 12",
+    "performance": "prof · 6 = cha 0 + prof 6"
+   },
+   "passive": "perception 24, insight 18, investigation 16",
+   "ac": "18 = dragon-scale-mail-brass 14 + dex 3 + armor-magic 1",
+   "initiative": "4 = dex 4",
+   "speed": "35 = aasimar 30 + deft-explorer-roving 5",
+   "walk": 35,
+   "hpMax": "99 = ranger-20d10 79 + con×20 20",
+   "hp": "99/99",
+   "hitDice": "20d10",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 152.4/180",
+   "dcs": { "feat:martial-adept": 18 },
+   "features": ["ranger-fighting-style","ranger-fighting-style-archery","spellcasting-ranger","ranger-archetype","ranger-ability-score-improvement-1","ranger-extra-attack","ranger-archetype-improvement-1","ranger-ability-score-improvement-2","ranger-lands-stride","ranger-archetype-improvement-2","ranger-ability-score-improvement-3","vanish","ranger-archetype-improvement-3","ranger-ability-score-improvement-4","feral-senses","ranger-ability-score-improvement-5","foe-slayer","hunters-prey","hunters-prey-horde-breaker","defensive-tactics","defensive-tactics-multiattack-defense","multiattack","multiattack-whirlwind-attack","superior-hunters-defense","superior-hunters-defense-evasion","deft-explorer","favored-foe","natures-veil","ranger-martial-versatility","ranger-primal-awareness","ranger-spellcasting-focus","deft-explorer-roving","deft-explorer-tireless"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer"],
+   "feats": ["martial-adept","medium-armor-master","metamagic-adept"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-dex","saving-throw-str","shields","simple-weapons","skill-insight","skill-investigation","skill-nature","skill-perception","skill-performance"],
+   "expertise": ["perception"],
+   "languages": ["celestial","common","giant","gnomish","goblin","halfling"],
+   "warnings": ["choose:feat:martial-adept:2"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "ranger-primal-awareness:speak-with-animals": "1/1 long",
+    "ranger-primal-awareness:beast-sense": "1/1 long",
+    "ranger-primal-awareness:speak-with-plants": "1/1 long",
+    "ranger-primal-awareness:locate-creature": "1/1 long",
+    "ranger-primal-awareness:commune-with-nature": "1/1 long",
+    "favored-foe": "6/6 d8 long",
+    "natures-veil": "6/6 long",
+    "deft-explorer-tireless": "6/6 long",
+    "healing-hands": "1/1 long",
+    "metamagic-adept-points": "2/2 long",
+    "act:feat:martial-adept": "1/1 short"
+   },
+   "attacks": {
+    "whip": {
+     "hit": "11 = dex 4 + prof 6 + weapon-magic 1",
+     "damage": "1d4+5 slashing = 1d4 whip, +4 dex, +1 weapon-magic",
+     "crit": "20: 2d4+5",
+     "at": "reach 10, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "favored-foe": "+ 1d8 slashing; favored-foe +1, once favored-foe, concentration feature:favored-foe" }
+    },
+    "blowgun": {
+     "hit": "12 = dex 4 + prof 6 + style-archery 2",
+     "damage": "5 piercing = 1 blowgun, +4 dex",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, blowgun-needle 20",
+     "payment": "attack-1-of-2",
+     "riders": { "favored-foe": "+ 1d8 piercing; favored-foe +1, once favored-foe, concentration feature:favored-foe" }
+    },
+    "unarmed": { "hit": "7 = str 1 + prof 6", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" }
+   },
+   "acts": {
+    "ranger-fighting-style-archery#0": "passive; stats +2; says +2",
+    "ranger-extra-attack#0": "passive; stats 2",
+    "ranger-lands-stride#0": "passive",
+    "vanish#0": "bonus",
+    "feral-senses#0": "passive; stats 30ft; says 30ft",
+    "foe-slayer#0": "none; 1/turn; hit-weapon; damage 2; stats +2; when hit",
+    "hunters-prey-horde-breaker#0": "none; 1/turn; +1 attacks; says 5ft; when attack",
+    "defensive-tactics-multiattack-defense#0": "passive; stats +4; says 4",
+    "multiattack-whirlwind-attack#0": "action; area 5ft; says 5ft",
+    "superior-hunters-defense-evasion#0": "passive",
+    "deft-explorer#0": "passive; says 6 10",
+    "favored-foe#0": "none; favored-foe 1; hit; for 1min; when hit",
+    "favored-foe#1": "none; 1/turn; hit; damage 1d8; stats 1d8; when hit",
+    "natures-veil#0": "bonus; natures-veil 1; for special",
+    "ranger-martial-versatility#0": "passive",
+    "ranger-primal-awareness#0": "passive; says 3 5 9 13 17",
+    "ranger-spellcasting-focus#0": "passive",
+    "deft-explorer-roving#0": "passive; stats +5ft; says 5ft",
+    "deft-explorer-tireless#0": "action; deft-explorer-tireless 1; temp 1d8+2; stats 1d8+2; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 20; range special; stats 20",
+    "trait:light-bearer#0": "passive",
+    "feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 6; says 6; when free",
+    "feat:medium-armor-master#0": "passive; stats +3; says 16 +3 +2",
+    "feat:metamagic-adept#0": "none; metamagic-adept-points 1; when spell"
+   },
+   "magic": {
+    "casting": {
+     "ranger": { "ability": "wis", "dc": "16 = base 8 + prof 6 + wis 2", "attack": "8 = prof 6 + wis 2", "limits": "cantrips 0, known 11, up to 5" },
+     "owner:ranger-primal-awareness": { "ability": "wis", "dc": "16 = base 8 + prof 6 + wis 2", "attack": "8 = prof 6 + wis 2", "limits": "cantrips 0, up to 0" },
+     "owner:light-bearer": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": {
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "owner:ranger-primal-awareness": {
+      "speak-with-animals (own use)": "1 always ritual; uses ranger-primal-awareness:speak-with-animals",
+      "beast-sense (own use)": "2 always concentration ritual; uses ranger-primal-awareness:beast-sense",
+      "speak-with-plants (own use)": "3 always; uses ranger-primal-awareness:speak-with-plants",
+      "locate-creature (own use)": "4 always concentration; uses ranger-primal-awareness:locate-creature",
+      "commune-with-nature (own use)": "5 always ritual; uses ranger-primal-awareness:commune-with-nature"
+     },
+     "ranger": {
+      "speak-with-animals": "1 always ritual",
+      "beast-sense": "2 always concentration ritual",
+      "speak-with-plants": "3 always",
+      "conjure-woodland-beings": "4 concentration",
+      "dominate-beast": "4 concentration; save wis none",
+      "grasping-vine": "4 concentration; save dex none",
+      "guardian-of-nature": "4 concentration; rider 1d6 force + later temp 10",
+      "locate-creature": "4 always concentration",
+      "stoneskin": "4 concentration",
+      "commune-with-nature": "5 always ritual",
+      "conjure-volley": "5; save dex half; 8d8",
+      "steel-wind-strike": "5; attack; 6d10 force",
+      "swift-quiver": "5 concentration",
+      "tree-stride": "5 concentration",
+      "wrath-of-nature": "5 concentration; attack; save dex none; 4d6 slashing + 3d8 bludgeoning"
+     }
+    },
+    "blocked": { "needs-choice": ["ranger:conjure-volley"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "99/99+0",
+    "ac": 18,
+    "speed": 35,
+    "initiative": 4,
+    "passivePerception": 24,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability dex","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["ranger:wrath-of-nature ability wis","ranger:steel-wind-strike ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "ranger-primal-awareness:beast-sense +1, ranger-primal-awareness:speak-with-animals +1, ranger-primal-awareness:speak-with-plants +1, ranger-primal-awareness:locate-creature +1, ranger-primal-awareness:commune-with-nature +1, favored-foe +6, natures-veil +6, deft-explorer-tireless +6, healing-hands +1, metamagic-adept-points +2, act:feat:martial-adept +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/99 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/3 0/3 0/3 0/2",
+    "left": {
+     "ranger-primal-awareness:speak-with-animals": "0/1",
+     "ranger-primal-awareness:beast-sense": "0/1",
+     "ranger-primal-awareness:speak-with-plants": "0/1",
+     "ranger-primal-awareness:locate-creature": "0/1",
+     "ranger-primal-awareness:commune-with-nature": "0/1",
+     "favored-foe": "0/6",
+     "natures-veil": "0/6",
+     "deft-explorer-tireless": "0/6",
+     "healing-hands": "0/1",
+     "metamagic-adept-points": "0/2"
+    },
+    "ended": ["beast-sense","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "99/99",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "ended": ["beast-sense","probe","temp"]
+   }
+  },
+  "states": {
+   "favored foe": {
+    "effects": ["feature:favored-foe slot 0 other 60s concentration"],
+    "resources/favored-foe": "5/6 d8 long",
+    "attacks/whip/strike": "1d4+5 slashing + 1d8 slashing; once favored-foe",
+    "attacks/whip/riders/foe-slayer": "1d4+7 slashing + 1d8 slashing; once foe-slayer, once favored-foe",
+    "attacks/blowgun/strike": "5 piercing + 1d8 piercing; once favored-foe",
+    "attacks/blowgun/riders/foe-slayer": "7 piercing + 1d8 piercing; once foe-slayer, once favored-foe",
+    "table/effects": ["concentration feature:favored-foe 10 rounds"],
+    "attacks/whip/riders/favored-foe": null,
+    "attacks/blowgun/riders/favored-foe": null
+   },
+   "multiattack-whirlwind-attack": {
+    "fight": "attacks 3",
+    "limits/attacks": "3 left",
+    "attacks/whip/payment": "attack-1-of-3",
+    "attacks/blowgun/denied": "other-weapon",
+    "attacks/blowgun/payment": "attack-1-of-3",
+    "table/labels": ["3"]
+   },
+   "natures veil": {
+    "conditions": ["invisible"],
+    "resources/natures-veil": "5/6 long",
+    "blocked/bonus-spent": ["vanish#0","natures-veil#0"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/effects": ["invisible"]
+   },
+   "cast concentration": {
+    "effects": ["beast-sense slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/ranger-primal-awareness:beast-sense": "0/1 long",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:light-bearer:light","owner:ranger-primal-awareness:speak-with-animals (own use)","ranger:speak-with-animals","ranger:beast-sense","owner:ranger-primal-awareness:speak-with-plants (own use)","ranger:speak-with-plants","ranger:conjure-woodland-beings","ranger:dominate-beast","owner:ranger-primal-awareness:locate-creature (own use)","ranger:locate-creature","ranger:stoneskin","ranger:commune-with-nature","owner:ranger-primal-awareness:commune-with-nature (own use)","ranger:commune-with-nature","ranger:steel-wind-strike","ranger:tree-stride","ranger:wrath-of-nature"],
+    "magic/blocked/empty": ["owner:ranger-primal-awareness:beast-sense (own use)"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/concentration": "beast-sense 2",
+    "table/effects": ["concentration beast-sense power 2 600 rounds"],
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2",
+    "magic/blocked/action-spent": ["owner:light-bearer:light","owner:ranger-primal-awareness:speak-with-animals (own use)","ranger:speak-with-animals","owner:ranger-primal-awareness:beast-sense (own use)","ranger:beast-sense","owner:ranger-primal-awareness:speak-with-plants (own use)","ranger:speak-with-plants","ranger:conjure-woodland-beings","ranger:dominate-beast","owner:ranger-primal-awareness:locate-creature (own use)","ranger:locate-creature","ranger:stoneskin","ranger:commune-with-nature","owner:ranger-primal-awareness:commune-with-nature (own use)","ranger:commune-with-nature","ranger:steel-wind-strike","ranger:tree-stride","ranger:wrath-of-nature"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2",
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/whip/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:light-bearer:light","owner:ranger-primal-awareness:speak-with-animals (own use)","ranger:speak-with-animals","owner:ranger-primal-awareness:beast-sense (own use)","ranger:beast-sense","owner:ranger-primal-awareness:speak-with-plants (own use)","ranger:speak-with-plants","ranger:conjure-woodland-beings","ranger:dominate-beast","owner:ranger-primal-awareness:locate-creature (own use)","ranger:locate-creature","ranger:stoneskin","ranger:commune-with-nature","owner:ranger-primal-awareness:commune-with-nature (own use)","ranger:commune-with-nature","ranger:steel-wind-strike","ranger:tree-stride","ranger:wrath-of-nature"]
+   },
+   "everything spent": {
+    "resources/ranger-primal-awareness:speak-with-animals": "0/1 long",
+    "resources/ranger-primal-awareness:beast-sense": "0/1 long",
+    "resources/ranger-primal-awareness:speak-with-plants": "0/1 long",
+    "resources/ranger-primal-awareness:locate-creature": "0/1 long",
+    "resources/ranger-primal-awareness:commune-with-nature": "0/1 long",
+    "resources/favored-foe": "0/6 d8 long",
+    "resources/natures-veil": "0/6 long",
+    "resources/deft-explorer-tireless": "0/6 long",
+    "resources/healing-hands": "0/1 long",
+    "resources/metamagic-adept-points": "0/2 long",
+    "resources/act:feat:martial-adept": "0/1 short",
+    "attacks/whip/riders/favored-foe": "off: empty; price favored-foe 1",
+    "attacks/blowgun/riders/favored-foe": "off: empty; price favored-foe 1",
+    "blocked/empty": ["favored-foe#0","natures-veil#0","deft-explorer-tireless#0","trait:healing-hands#0","feat:martial-adept#0","feat:metamagic-adept#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/2",
+    "magic/spells/ranger/speak-with-animals": "1 always ritual; slot 5",
+    "magic/spells/ranger/beast-sense": "2 always concentration ritual; slot 5",
+    "magic/spells/ranger/speak-with-plants": "3 always; slot 5",
+    "magic/spells/ranger/conjure-woodland-beings": "4 concentration; slot 5",
+    "magic/spells/ranger/dominate-beast": "4 concentration; slot 5; save wis none",
+    "magic/spells/ranger/grasping-vine": "4 concentration; slot 5; save dex none",
+    "magic/spells/ranger/guardian-of-nature": "4 concentration; slot 5; rider 1d6 force + later temp 10",
+    "magic/spells/ranger/locate-creature": "4 always concentration; slot 5",
+    "magic/spells/ranger/stoneskin": "4 concentration; slot 5",
+    "magic/blocked/empty": ["owner:ranger-primal-awareness:speak-with-animals (own use)","owner:ranger-primal-awareness:beast-sense (own use)","owner:ranger-primal-awareness:speak-with-plants (own use)","owner:ranger-primal-awareness:locate-creature (own use)","owner:ranger-primal-awareness:commune-with-nature (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/2"
+   },
+   "wounded, next turn": { "hp": "39/99", "table/hp": "39/99+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 1; range special; stats 1",
+    "slots": "0/0",
+    "spells": ["owner:light-bearer 0/0 up to 0"],
+    "acts/ranger-fighting-style-archery#0": null,
+    "acts/ranger-spellcasting-focus#0": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 2; range special; stats 2",
+    "slots": "2/2",
+    "spells": ["ranger 0/2 up to 1","owner:light-bearer 0/0 up to 0"],
+    "resources/ranger-primal-awareness:speak-with-animals": null,
+    "acts/hunters-prey-horde-breaker#0": null,
+    "acts/ranger-primal-awareness#0": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 3; range special; stats 3",
+    "dcs": null,
+    "resources/act:feat:martial-adept": null,
+    "acts/ranger-martial-versatility#0": null,
+    "acts/feat:martial-adept#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "dcs/feat:martial-adept": 12,
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "resources/favored-foe": "2/2 d4 long",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 4; range special; stats 4",
+    "acts/feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 2; says 6; when free",
+    "attacks/whip/hit": "5 = dex 2 + prof 2 + weapon-magic 1",
+    "slots": "3/3",
+    "spells": ["ranger 0/3 up to 1","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "resources/ranger-primal-awareness:beast-sense": null,
+    "acts/ranger-extra-attack#0": null,
+    "attacks/whip/payment": null
+   },
+   "5": {
+    "walk": 30,
+    "hitDice": "5d10",
+    "resources/favored-foe": "3/3 d4 long",
+    "acts/favored-foe#1": "none; 1/turn; hit; damage 1d4; stats 1d4; when hit",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 5; range special; stats 5",
+    "attacks/whip/riders/favored-foe": "+ 1d4 slashing; favored-foe +1, once favored-foe, concentration feature:favored-foe",
+    "acts/deft-explorer-roving#0": null
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 6; range special; stats 6",
+    "slots": "4/4 2/2",
+    "spells": ["ranger 0/4 up to 2","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "acts/defensive-tactics-multiattack-defense#0": null
+   },
+   "7": {
+    "dcs/feat:martial-adept": 13,
+    "hitDice": "7d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 7; range special; stats 7",
+    "attacks/whip/hit": "6 = dex 2 + prof 3 + weapon-magic 1",
+    "attacks/whip/damage": "1d4+3 slashing = 1d4 whip, +2 dex, +1 weapon-magic",
+    "attacks/whip/crit": "20: 2d4+3",
+    "acts/ranger-lands-stride#0": null
+   },
+   "8": {
+    "dcs/feat:martial-adept": 14,
+    "hitDice": "8d10",
+    "resources/favored-foe": "3/3 d6 long",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 8; range special; stats 8",
+    "acts/feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 3; says 6; when free",
+    "attacks/whip/hit": "7 = dex 3 + prof 3 + weapon-magic 1",
+    "slots": "4/4 3/3",
+    "spells": ["ranger 0/5 up to 2","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "resources/ranger-primal-awareness:speak-with-plants": null
+   },
+   "9": {
+    "hitDice": "9d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 9; range special; stats 9",
+    "resources/natures-veil": null,
+    "resources/deft-explorer-tireless": null,
+    "acts/natures-veil#0": null,
+    "acts/deft-explorer-tireless#0": null
+   },
+   "10": {
+    "hitDice": "10d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 10; range special; stats 10",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["ranger 0/6 up to 3","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "acts/multiattack-whirlwind-attack#0": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 11; range special; stats 11",
+    "acts/feat:medium-armor-master#0": null
+   },
+   "12": {
+    "dcs/feat:martial-adept": 15,
+    "hitDice": "12d10",
+    "resources/favored-foe": "4/4 d6 long",
+    "resources/natures-veil": "4/4 long",
+    "resources/deft-explorer-tireless": "4/4 long",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 12; range special; stats 12",
+    "acts/feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 4; says 6; when free",
+    "attacks/whip/hit": "8 = dex 3 + prof 4 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["ranger 0/7 up to 3","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "resources/ranger-primal-awareness:locate-creature": null
+   },
+   "13": {
+    "hitDice": "13d10",
+    "resources/favored-foe": "5/5 d6 long",
+    "acts/favored-foe#1": "none; 1/turn; hit; damage 1d6; stats 1d6; when hit",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 13; range special; stats 13",
+    "attacks/whip/riders/favored-foe": "+ 1d6 slashing; favored-foe +1, once favored-foe, concentration feature:favored-foe",
+    "acts/vanish#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 14; range special; stats 14",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["ranger 0/8 up to 4","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "acts/superior-hunters-defense-evasion#0": null
+   },
+   "15": {
+    "dcs/feat:martial-adept": 16,
+    "hitDice": "15d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 15; range special; stats 15",
+    "attacks/whip/hit": "9 = dex 3 + prof 5 + weapon-magic 1",
+    "attacks/whip/damage": "1d4+4 slashing = 1d4 whip, +3 dex, +1 weapon-magic",
+    "attacks/whip/crit": "20: 2d4+4"
+   },
+   "16": {
+    "dcs/feat:martial-adept": 17,
+    "hitDice": "16d10",
+    "resources/favored-foe": "5/5 d8 long",
+    "resources/natures-veil": "5/5 long",
+    "resources/deft-explorer-tireless": "5/5 long",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 16; range special; stats 16",
+    "acts/feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 5; says 6; when free",
+    "attacks/whip/hit": "10 = dex 4 + prof 5 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["ranger 0/9 up to 4","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "resources/ranger-primal-awareness:commune-with-nature": null
+   },
+   "17": { "hitDice": "17d10", "acts/trait:healing-hands#0": "action; healing-hands 1; heal 17; range special; stats 17", "acts/feral-senses#0": null },
+   "18": {
+    "hitDice": "18d10",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 18; range special; stats 18",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["ranger 0/10 up to 5","owner:ranger-primal-awareness 0/0 up to 0","owner:light-bearer 0/0 up to 0"],
+    "resources/metamagic-adept-points": null,
+    "acts/feat:metamagic-adept#0": null
+   },
+   "19": { "hitDice": "19d10", "acts/trait:healing-hands#0": "action; healing-hands 1; heal 19; range special; stats 19", "acts/foe-slayer#0": null }
+  },
+  "ui": {
+   "rested": {
+    "whip": ["row +1 20 +11 1d4+5 10ft 1d4+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +11 26 +4 +6 1 2 1d8 6/6","card +1 15 20 +11 26 +4 +6 1 2 1d8 6/6 1d4+5 1d8","1d4+5 slashing","card +1 3 4 +5 8 1d4+5 1d4 1d4 +4 5","1d4+5 slashing + 1d8 slashing; used.favored-foe +1, concentration feature:favored-foe, turn.once.favored-foe +1, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, profiles.ranger.target A","card +1 3 4 6 8 +5 14 1d4+5 1d8 1d4+5 1d8"],
+    "blowgun": ["row 20 +12 5 25/100ft","d20+12; inventory.blowgun-needle.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +4 +6 +2 1 2 1d8 6/6","card 15 20 +12 27 +4 +6 +2 1 2 1d8 6/6 5 1d8","5 piercing","card 5 +4","5 piercing + 1d8 piercing; used.favored-foe +1, concentration feature:favored-foe, turn.once.favored-foe +1, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, profiles.ranger.target A","card 6 8 +5 11 5 1d8 1d8"],
+    "multiattack-whirlwind-attack#0": ["row 5ft","card 1d4+5 20 +11 +1 5ft 0 choose-2","profiles.ranger.series.kind multiattack-whirlwind-attack, profiles.ranger.series.weapon whip, profiles.ranger.series.targets:A, profiles.ranger.target A","profiles.ranger.series.kind multiattack-whirlwind-attack, profiles.ranger.series.weapon unarmed, profiles.ranger.series.targets:A, profiles.ranger.target A"],
+    "trait:healing-hands#0": ["row 20 1","heal 20; used.healing-hands +1, turn.action; notice 1/1 0/1","card 20 +0 +20hp"],
+    "hunters-prey-horde-breaker#0": ["turn.once.hunters-prey-horde-breaker +1, turn.pool.left +1; notice 1"],
+    "feat:metamagic-adept#0": ["row 1","used.metamagic-adept-points +1"],
+    "feat:martial-adept#0": ["row 1d6 1","used.act:feat:martial-adept +1; notice -1"]
+   },
+   "favored foe": {
+    "feature:favored-foe": ["card 60 5","profiles.ranger.wounded false, profiles.ranger.favored false","row 1min","card 1min 1d4 1d6 6 1d8 14"],
+    "whip": ["row +1 20 +11 1d4+5 10ft 1d4+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +11 26 +4 +6 1 2 +2 28","adds 2; turn.once.foe-slayer +1","card +1 15 20 +13 28 +4 +6 +2 1 2","1d4+5 slashing + 1d8 slashing; turn.once.favored-foe +1","card +1 3 4 6 8 +5 14 1d4+5 1d8 1d4+5 1d8","1d4+7 slashing + 1d8 slashing; turn.once.foe-slayer +1, turn.once.favored-foe +1","card +1 3 4 6 8 +7 16 10 1d4+7 1d8 1d4+7 1d8"],
+    "blowgun": ["row 20 +12 5 25/100ft","d20+12; inventory.blowgun-needle.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +4 +6 +2 1 2 29","adds 2; turn.once.foe-slayer +1","card 15 20 +14 29 +4 +6 +2 1 2","5 piercing + 1d8 piercing; turn.once.favored-foe +1","card 6 8 +5 11 5 1d8 1d8","7 piercing + 1d8 piercing; turn.once.foe-slayer +1, turn.once.favored-foe +1","card 6 8 +7 13 7 1d8 1d8"]
+   },
+   "multiattack-whirlwind-attack": {
+    "feature:favored-foe": ["profiles.ranger.wounded false, profiles.ranger.favored false"],
+    "screen": ["no profiles.ranger.series.kind, no profiles.ranger.series.weapon, no profiles.ranger.series.targets:A, no profiles.ranger.series.targets:B, no profiles.ranger.series.targets:C"]
+   },
+   "natures veil": {
+    "screen": ["no turn.bonus"],
+    "condition:invisible": ["row 35ft","card 35ft 99/99 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","no conditions:invisible","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on ranger-hunter-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn ranger-hunter-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on ranger-hunter-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn ranger-hunter-20, vitals.active.received:feign-death:1.since.n +1","card 0ft 99/99 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on ranger-hunter-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn ranger-hunter-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on ranger-hunter-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn ranger-hunter-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on ranger-hunter-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn ranger-hunter-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on ranger-hunter-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn ranger-hunter-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on ranger-hunter-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn ranger-hunter-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on ranger-hunter-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn ranger-hunter-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on ranger-hunter-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn ranger-hunter-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on ranger-hunter-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn ranger-hunter-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on ranger-hunter-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn ranger-hunter-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on ranger-hunter-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn ranger-hunter-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on ranger-hunter-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn ranger-hunter-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on ranger-hunter-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn ranger-hunter-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on ranger-hunter-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn ranger-hunter-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on ranger-hunter-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn ranger-hunter-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on ranger-hunter-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn ranger-hunter-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on ranger-hunter-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn ranger-hunter-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on ranger-hunter-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn ranger-hunter-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on ranger-hunter-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn ranger-hunter-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on ranger-hunter-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn ranger-hunter-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on ranger-hunter-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn ranger-hunter-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on ranger-hunter-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn ranger-hunter-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on ranger-hunter-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn ranger-hunter-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A"]
+   },
+   "wounded, next turn": { "screen": ["row 39 99 39/99"] },
+   "marked target": {
+    "screen": ["card 60min 0hp","profiles.ranger.transfer wait","profiles.ranger.wounded false, profiles.ranger.favored false"],
+    "whip": ["row +1 20 +11 1d4+5 10ft 1d4+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +11 26 +4 +6 1 2 1d6 1d8 6/6","card +1 15 20 +11 26 +4 +6 1 2 1d6 1d8 6/6 3600 1d4+5 1d8","1d4+5 slashing","card +1 3 4 +5 8 1d4+5 1d4 1d4 +4 5","1d4+5 slashing + 1d6 slashing","card +1 3 4 5 6 +5 13 8 1d4+5 1d6 1d4+5 1d6","1d4+5 slashing + 1d8 slashing; used.favored-foe +1, concentration feature:favored-foe, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, turn.once.favored-foe +1, no vitals.effects.hunters-mark","card +1 3 4 6 8 +5 14 1d4+5 1d8 1d4+5 1d8"],
+    "blowgun": ["row 20 +12 5 25/100ft","d20+12; inventory.blowgun-needle.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +4 +6 +2 1 2 1d6 1d8 6/6","card 15 20 +12 27 +4 +6 +2 1 2 1d6 1d8 6/6 3600 5 1d8","5 piercing","card 5 +4","5 piercing + 1d6 piercing","card 5 6 +5 10 1d6 1d6","5 piercing + 1d8 piercing; used.favored-foe +1, concentration feature:favored-foe, effects.feature:favored-foe.id feature:favored-foe, effects.feature:favored-foe.target other, effects.feature:favored-foe.slot +0, effects.feature:favored-foe.remaining +60, effects.feature:favored-foe.concentration, effects.feature:favored-foe.featureName, effects.feature:favored-foe.targetName A, turn.once.favored-foe +1, no vitals.effects.hunters-mark","card 6 8 +5 11 5 1d8 1d8"]
+   },
+   "critical hit": {
+    "screen": ["card 60min 0hp","profiles.ranger.transfer wait","profiles.ranger.wounded false, profiles.ranger.favored false"],
+    "whip": ["row +1 20 +11 1d4+5 10ft 1d4+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 20 +11 31 +4 +6 1 2 2d6 2d8 6/6","card +1 20 +11 31 +4 +6 1 2 2d6 2d8 6/6 3600 1d4+5 1d8","2d4+5 slashing crit","card +1 4 +5 13 2d4+5 2d4 2d4 2 8 +4 5","2d4+5 slashing + 2d6 slashing crit","card +1 4 6 +5 25 13 12 2d4+5 2d6 2d4+5 2d6"]
+   },
+   "last hit points": {
+    "hits": ["card 99","card 0","hp.current +97","card 99 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 99 2 0 3","hp.current +3","card 99 2 5","hp.temp +3, vitals.tempSeconds +180","card 99 0 3 2","card 2 0","hp.current -3","card 99 96 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +4","d20+4; fight","card 15 20 +4 19","row 18","card 18"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "ranger-hunter-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral",
+   "backgroundId": "charlatan",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"ranger","level":20,"subclassId":"hunter","hpRolls":[]}],
+   "asi": {
+    "ranger:4": { "kind": "feat", "featId": "spell-sniper" },
+    "ranger:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "ranger:12": { "kind": "feat", "featId": "war-caster" },
+    "ranger:16": {
+     "kind": "asi",
+     "abilities": { "dex": 1, "wis": 1 }
+    },
+    "ranger:19": { "kind": "feat", "featId": "dungeon-delver" }
+   },
+   "skills": ["stealth","athletics","survival"],
+   "choices": {
+    "favored-enemy-1-type": ["undead"],
+    "natural-explorer-1-terrain-type": ["forest"],
+    "ranger-fighting-style": ["ranger-fighting-style-archery"],
+    "favored-enemy-2-types": ["beasts"],
+    "natural-explorer-2-terrain-types": ["mountain"],
+    "natural-explorer-3-terrain-types": ["swamp"],
+    "favored-enemy-3-enemies": ["fiends"],
+    "hunters-prey": ["hunters-prey-colossus-slayer"],
+    "defensive-tactics": ["defensive-tactics-steel-will"],
+    "multiattack": ["multiattack-volley"],
+    "superior-hunters-defense": ["superior-hunters-defense-stand-against-the-tide"]
+   },
+   "spells": {
+    "ranger": ["cordon-of-arrows","silence","ensnaring-strike","hail-of-thorns","hunters-mark","zephyr-strike","conjure-volley","swift-quiver","conjure-barrage","lightning-arrow","meld-into-stone"]
+   },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-1","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","magicId":"armor-2"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 144, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+5 · 20 = base 15 + tiefling-feral 2 + asi-8 2 + asi-16 1",
+    "con": "+1 · 13",
+    "int": "+0 · 11 = base 10 + tiefling-feral 1",
+    "wis": "+2 · 15 = base 14 + asi-16 1",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 7 = str 1 + prof 6", "dex": "prof · 11 = dex 5 + prof 6" },
+   "skills": {
+    "athletics": "prof · 7 = str 1 + prof 6",
+    "deception": "prof · 5 = cha -1 + prof 6",
+    "sleight-of-hand": "prof · 11 = dex 5 + prof 6",
+    "stealth": "prof · 11 = dex 5 + prof 6",
+    "survival": "prof · 8 = wis 2 + prof 6"
+   },
+   "passive": "perception 12, insight 12, investigation 10",
+   "ac": "17 = dragon-scale-mail-brass 14 + dex 2 + armor-magic 1",
+   "initiative": "5 = dex 5",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "144 = ranger-20d10 124 + con×20 20",
+   "hp": "144/144",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 177.5/180",
+   "features": ["favored-enemy-1-type","natural-explorer-1-terrain-type","ranger-fighting-style","ranger-fighting-style-archery","spellcasting-ranger","ranger-archetype","primeval-awareness","ranger-ability-score-improvement-1","ranger-extra-attack","favored-enemy-2-types","natural-explorer-2-terrain-types","ranger-archetype-improvement-1","ranger-ability-score-improvement-2","ranger-lands-stride","natural-explorer-3-terrain-types","hide-in-plain-sight","ranger-archetype-improvement-2","ranger-ability-score-improvement-3","favored-enemy-3-enemies","vanish","ranger-archetype-improvement-3","ranger-ability-score-improvement-4","feral-senses","ranger-ability-score-improvement-5","foe-slayer","hunters-prey","hunters-prey-colossus-slayer","defensive-tactics","defensive-tactics-steel-will","multiattack","multiattack-volley","superior-hunters-defense","superior-hunters-defense-stand-against-the-tide"],
+   "traits": ["darkvision","hellish-resistance","infernal-legacy"],
+   "feats": ["spell-sniper","war-caster","dungeon-delver"],
+   "profs": ["disguise-kit","forgery-kit","light-armor","martial-weapons","medium-armor","saving-throw-dex","saving-throw-str","shields","simple-weapons","skill-athletics","skill-deception","skill-sleight-of-hand","skill-stealth","skill-survival"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "infernal-hellish-rebuke": "1/1 long", "infernal-darkness": "1/1 long" },
+   "attacks": {
+    "pike": {
+     "hit": "8 = str 1 + prof 6 + weapon-magic 1",
+     "damage": "1d10+2 piercing = 1d10 pike, +1 str, +1 weapon-magic",
+     "crit": "20: 2d10+2",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "hunters-prey-colossus-slayer": "off: needs-wounded-target" }
+    },
+    "crossbow-hand": {
+     "hit": "14 = dex 5 + prof 6 + style-archery 2 + ammunition-1 1",
+     "damage": "1d6+6 piercing = 1d6 crossbow-hand, +5 dex, +1 ammunition-1",
+     "crit": "20: 2d6+6",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2",
+     "riders": { "hunters-prey-colossus-slayer": "off: needs-wounded-target" }
+    },
+    "unarmed": { "hit": "7 = str 1 + prof 6", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" }
+   },
+   "acts": {
+    "ranger-fighting-style-archery#0": "passive; stats +2; says +2",
+    "primeval-awareness#0": "action; slot 1+; area 1 6; for 1min",
+    "ranger-extra-attack#0": "passive; stats 2",
+    "ranger-lands-stride#0": "passive",
+    "natural-explorer-3-terrain-types#0": "passive; stats 3",
+    "hide-in-plain-sight#0": "passive; stats +10; says +10",
+    "favored-enemy-3-enemies#0": "passive; stats 3",
+    "vanish#0": "bonus",
+    "feral-senses#0": "passive; stats 30ft; says 30ft",
+    "foe-slayer#0": "none; 1/turn; hit-weapon; damage 2; stats +2; when hit",
+    "hunters-prey-colossus-slayer#0": "none; 1/turn; hit-weapon; damage 1d8; stats 1d8; when hit",
+    "defensive-tactics-steel-will#0": "passive",
+    "multiattack-volley#0": "action; area 10ft; says 10ft",
+    "superior-hunters-defense-stand-against-the-tide#0": "reaction",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:infernal-legacy#0": "passive; says 3 2 5",
+    "feat:spell-sniper#0": "passive",
+    "feat:war-caster#0": "passive",
+    "feat:war-caster#1": "reaction; says 1day",
+    "feat:dungeon-delver#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "ranger": { "ability": "wis", "dc": "16 = base 8 + prof 6 + wis 2", "attack": "8 = prof 6 + wis 2", "limits": "cantrips 0, known 11, up to 5" },
+     "race": { "ability": "cha", "dc": "13 = base 8 + prof 6 + cha -1", "attack": "5 = prof 6 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": {
+     "race": {
+      "thaumaturgy": "0 always",
+      "hellish-rebuke (own use)": "1 always; slot 2; uses infernal-hellish-rebuke; save dex half; 3d10 fire",
+      "darkness (own use)": "2 always concentration; uses infernal-darkness"
+     },
+     "ranger": {
+      "ensnaring-strike": "1 concentration; save str none; later 1d6 piercing; slot 5: save str none; later 5d6 piercing",
+      "hail-of-thorns": "1 concentration; save dex half; later 1d10 piercing; slot 5: save dex half; later 5d10 piercing",
+      "hunters-mark": "1 concentration; rider 1d6",
+      "zephyr-strike": "1 concentration; later rider 1d8 force",
+      "cordon-of-arrows": "2; save dex none; 1d6 piercing",
+      "silence": "2 concentration ritual",
+      "conjure-barrage": "3; save dex half; 3d8",
+      "lightning-arrow": "3 concentration; save dex half; rider 4d8 lightning + later 2d8 lightning; slot 5: save dex half; rider 6d8 lightning + later 4d8 lightning",
+      "meld-into-stone": "3 ritual",
+      "conjure-volley": "5; save dex half; 8d8",
+      "swift-quiver": "5 concentration"
+     }
+    },
+    "blocked": { "needs-choice": ["ranger:conjure-barrage","ranger:conjure-volley"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "144/144+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 12,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "11",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "infernal-hellish-rebuke +1, infernal-darkness +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/144 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/3 0/3 0/3 0/2",
+    "left": { "infernal-hellish-rebuke": "0/1", "infernal-darkness": "0/1" },
+    "ended": ["ensnaring-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "144/144",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "ended": ["ensnaring-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "multiattack-volley": {
+    "fight": "attacks 3",
+    "limits/attacks": "3 left",
+    "attacks/pike/denied": "other-weapon",
+    "attacks/pike/payment": "attack-1-of-3",
+    "attacks/crossbow-hand/payment": "attack-1-of-3",
+    "table/labels": ["3"]
+   },
+   "wounded prey": {
+    "attacks/pike/riders/hunters-prey-colossus-slayer": "+ 1d8 piercing; once hunters-prey-colossus-slayer",
+    "attacks/crossbow-hand/riders/hunters-prey-colossus-slayer": "+ 1d8 piercing; once hunters-prey-colossus-slayer"
+   },
+   "cast concentration": {
+    "effects": ["ensnaring-strike slot 1 self 60s concentration"],
+    "blocked/bonus-spent": ["vanish#0"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2",
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["race:hellish-rebuke (own use)","ranger:cordon-of-arrows","race:darkness (own use)","ranger:silence","ranger:meld-into-stone"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2",
+    "table/concentration": "ensnaring-strike 1",
+    "table/effects": ["ensnaring-strike power 1 10 rounds","concentration ensnaring-strike power 1 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["meld-into-stone slot 3 other 28800s"],
+    "limits/attacks": "0 left",
+    "attacks/pike/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3 3/3 2/2",
+    "magic/blocked/action-spent": ["race:thaumaturgy","ranger:cordon-of-arrows","race:darkness (own use)","ranger:silence","ranger:meld-into-stone"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 2/3 3/3 2/2",
+    "attacks/pike/payment": null,
+    "attacks/pike/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/pike/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:thaumaturgy","ranger:cordon-of-arrows","race:darkness (own use)","ranger:silence","ranger:meld-into-stone"]
+   },
+   "everything spent": {
+    "resources/infernal-hellish-rebuke": "0/1 long",
+    "resources/infernal-darkness": "0/1 long",
+    "magic/slots": "0/4 0/3 0/3 0/3 1/2",
+    "magic/spells/ranger/ensnaring-strike": "1 concentration; slot 5; save str none; later 5d6 piercing",
+    "magic/spells/ranger/hail-of-thorns": "1 concentration; slot 5; save dex half; later 5d10 piercing",
+    "magic/spells/ranger/hunters-mark": "1 concentration; slot 5; rider 1d6",
+    "magic/spells/ranger/zephyr-strike": "1 concentration; slot 5; later rider 1d8 force",
+    "magic/spells/ranger/cordon-of-arrows": "2; slot 5; save dex none; 1d6 piercing",
+    "magic/spells/ranger/silence": "2 concentration ritual; slot 5",
+    "magic/spells/ranger/conjure-barrage": "3; slot 5; save dex half; 3d8",
+    "magic/spells/ranger/lightning-arrow": "3 concentration; slot 5; save dex half; rider 6d8 lightning + later 4d8 lightning",
+    "magic/spells/ranger/meld-into-stone": "3 ritual; slot 5",
+    "magic/blocked/empty": ["race:hellish-rebuke (own use)","race:darkness (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/2"
+   },
+   "wounded, next turn": { "hp": "57/144", "table/hp": "57/144+0" }
+  },
+  "ui": {
+   "rested": {
+    "feature:hunters-prey-colossus-slayer": ["profiles.ranger.wounded false, profiles.ranger.favored false","profiles.ranger.target A, profiles.ranger.wounded, profiles.ranger.favored"],
+    "superior-hunters-defense-stand-against-the-tide#0": ["turn.reaction"],
+    "feat:war-caster#1": ["turn.reaction"],
+    "multiattack-volley#0": ["row 10ft","card 1d6+6 20 +14 10ft 0 choose-1","profiles.ranger.series.kind multiattack-volley, profiles.ranger.series.weapon crossbow-hand, profiles.ranger.series.targets:A, profiles.ranger.target A"]
+   }
+  }
+ },
+ "20 #3": {
+  "hero": {
+   "v": 1,
+   "id": "ranger-hunter-20-3",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral-devils-tongue",
+   "backgroundId": "city-watch",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"ranger","level":20,"subclassId":"hunter","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "ranger:4": { "kind": "feat", "featId": "durable" },
+    "ranger:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "ranger:12": { "kind": "feat", "featId": "eldritch-adept" },
+    "ranger:16": {
+     "kind": "asi",
+     "abilities": { "dex": 1, "wis": 1 }
+    },
+    "ranger:19": { "kind": "feat", "featId": "elemental-adept" }
+   },
+   "skills": ["stealth","animal-handling","perception"],
+   "choices": {
+    "optional:ranger": ["deft-explorer","favored-foe","natures-veil","ranger-martial-versatility","ranger-primal-awareness","ranger-spellcasting-focus"],
+    "ranger-fighting-style": ["ranger-fighting-style-blind-fighting"],
+    "hunters-prey": ["hunters-prey-giant-killer"],
+    "defensive-tactics": ["defensive-tactics-escape-the-horde"],
+    "multiattack": ["multiattack-whirlwind-attack"],
+    "superior-hunters-defense": ["superior-hunters-defense-uncanny-dodge"],
+    "deft-explorer#0": ["animal-handling"],
+    "deft-explorer#1": ["goblin","halfling"],
+    "city-watch#0": ["infernal","orc"]
+   },
+   "spells": {
+    "ranger": ["cordon-of-arrows","silence","spike-growth","summon-beast","animal-friendship","beast-bond","ensnaring-strike","entangle","goodberry","hail-of-thorns","hunters-mark"]
+   },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"half-plate-armor","baseId":"half-plate-armor","magicId":"armor-3"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold","equipped":true,"attuned":true}],
+   "hp": { "current": 119, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+5 · 20 = base 15 + tiefling-feral-devils-tongue 2 + asi-8 2 + asi-16 1",
+    "con": "+2 · 14 = base 13 + feat:durable 1",
+    "int": "+0 · 11 = base 10 + tiefling-feral-devils-tongue 1",
+    "wis": "+2 · 15 = base 14 + asi-16 1",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 7 = str 1 + prof 6", "dex": "prof · 11 = dex 5 + prof 6" },
+   "skills": {
+    "animal-handling": "expert · 14 = wis 2 + expertise 12",
+    "athletics": "prof · 7 = str 1 + prof 6",
+    "insight": "prof · 8 = wis 2 + prof 6",
+    "perception": "prof · 8 = wis 2 + prof 6",
+    "stealth": "prof · 11 = dex 5 + prof 6"
+   },
+   "passive": "perception 18, insight 18, investigation 10",
+   "ac": "17 = dragon-scale-mail-gold 14 + dex 2 + armor-magic 1",
+   "initiative": "5 = dex 5",
+   "speed": "35 = tiefling 30 + deft-explorer-roving 5",
+   "walk": 35,
+   "hpMax": "119 = ranger-20d10 79 + con×20 40",
+   "hp": "119/119",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "senses": "blindsight 10",
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 196.5/180",
+   "features": ["ranger-fighting-style","ranger-fighting-style-blind-fighting","spellcasting-ranger","ranger-archetype","ranger-ability-score-improvement-1","ranger-extra-attack","ranger-archetype-improvement-1","ranger-ability-score-improvement-2","ranger-lands-stride","ranger-archetype-improvement-2","ranger-ability-score-improvement-3","vanish","ranger-archetype-improvement-3","ranger-ability-score-improvement-4","feral-senses","ranger-ability-score-improvement-5","foe-slayer","hunters-prey","hunters-prey-giant-killer","defensive-tactics","defensive-tactics-escape-the-horde","multiattack","multiattack-whirlwind-attack","superior-hunters-defense","superior-hunters-defense-uncanny-dodge","deft-explorer","favored-foe","natures-veil","ranger-martial-versatility","ranger-primal-awareness","ranger-spellcasting-focus","deft-explorer-roving","deft-explorer-tireless"],
+   "traits": ["darkvision","hellish-resistance","devils-tongue"],
+   "feats": ["durable","eldritch-adept","elemental-adept"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-dex","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-insight","skill-perception","skill-stealth"],
+   "expertise": ["animal-handling"],
+   "languages": ["common","goblin","halfling","infernal","orc"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "ranger-primal-awareness:speak-with-animals": "1/1 long",
+    "ranger-primal-awareness:beast-sense": "1/1 long",
+    "ranger-primal-awareness:speak-with-plants": "1/1 long",
+    "ranger-primal-awareness:locate-creature": "1/1 long",
+    "ranger-primal-awareness:commune-with-nature": "1/1 long",
+    "devils-tongue:charm-person": "1/1 long",
+    "devils-tongue:enthrall": "1/1 long",
+    "favored-foe": "6/6 d8 long",
+    "natures-veil": "6/6 long",
+    "deft-explorer-tireless": "6/6 long"
+   },
+   "attacks": {
+    "war-pick": {
+     "hit": "9 = str 1 + prof 6 + weapon-magic 2",
+     "damage": "1d8+3 piercing = 1d8 war-pick, +1 str, +2 weapon-magic",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "favored-foe": "+ 1d8 piercing; favored-foe +1, once favored-foe, concentration feature:favored-foe" }
+    },
+    "crossbow-heavy": {
+     "hit": "13 = dex 5 + prof 6 + ammunition-2 2",
+     "damage": "1d10+7 piercing = 1d10 crossbow-heavy, +5 dex, +2 ammunition-2",
+     "crit": "20: 2d10+7",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2",
+     "riders": { "favored-foe": "+ 1d8 piercing; favored-foe +1, once favored-foe, concentration feature:favored-foe" }
+    },
+    "unarmed": { "hit": "7 = str 1 + prof 6", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" }
+   },
+   "acts": {
+    "ranger-fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "ranger-extra-attack#0": "passive; stats 2",
+    "ranger-lands-stride#0": "passive",
+    "vanish#0": "bonus",
+    "feral-senses#0": "passive; stats 30ft; says 30ft",
+    "foe-slayer#0": "none; 1/turn; hit-weapon; damage 2; stats +2; when hit",
+    "hunters-prey-giant-killer#0": "reaction",
+    "defensive-tactics-escape-the-horde#0": "passive",
+    "multiattack-whirlwind-attack#0": "action; area 5ft; says 5ft",
+    "superior-hunters-defense-uncanny-dodge#0": "reaction",
+    "deft-explorer#0": "passive; says 6 10",
+    "favored-foe#0": "none; favored-foe 1; hit; for 1min; when hit",
+    "favored-foe#1": "none; 1/turn; hit; damage 1d8; stats 1d8; when hit",
+    "natures-veil#0": "bonus; natures-veil 1; for special",
+    "ranger-martial-versatility#0": "passive",
+    "ranger-primal-awareness#0": "passive; says 3 5 9 13 17",
+    "ranger-spellcasting-focus#0": "passive",
+    "deft-explorer-roving#0": "passive; stats +5ft; says 5ft",
+    "deft-explorer-tireless#0": "action; deft-explorer-tireless 1; temp 1d8+2; stats 1d8+2; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:devils-tongue#0": "passive; says 3 2 5",
+    "feat:durable#0": "passive; stats 4; says +1 20 2",
+    "feat:eldritch-adept#0": "passive",
+    "feat:elemental-adept#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "ranger": { "ability": "wis", "dc": "16 = base 8 + prof 6 + wis 2", "attack": "8 = prof 6 + wis 2", "limits": "cantrips 0, known 11, up to 5" },
+     "owner:ranger-primal-awareness": { "ability": "wis", "dc": "16 = base 8 + prof 6 + wis 2", "attack": "8 = prof 6 + wis 2", "limits": "cantrips 0, up to 0" },
+     "owner:devils-tongue": { "ability": "cha", "dc": "13 = base 8 + prof 6 + cha -1", "attack": "5 = prof 6 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": {
+     "owner:devils-tongue": {
+      "vicious-mockery": "0 always; save wis none; 4d4 psychic",
+      "charm-person (own use)": "1 always; uses devils-tongue:charm-person; save wis none",
+      "enthrall (own use)": "2 always; uses devils-tongue:enthrall; save wis none"
+     },
+     "ranger": {
+      "animal-friendship": "1; save wis none",
+      "beast-bond": "1 concentration",
+      "ensnaring-strike": "1 concentration; save str none; later 1d6 piercing; slot 5: save str none; later 5d6 piercing",
+      "entangle": "1 concentration; save str none",
+      "goodberry": "1; later heal 1",
+      "hail-of-thorns": "1 concentration; save dex half; later 1d10 piercing; slot 5: save dex half; later 5d10 piercing",
+      "hunters-mark": "1 concentration; rider 1d6",
+      "speak-with-animals": "1 always ritual",
+      "beast-sense": "2 always concentration ritual",
+      "cordon-of-arrows": "2; save dex none; 1d6 piercing",
+      "silence": "2 concentration ritual",
+      "spike-growth": "2 concentration; 2d4 piercing",
+      "summon-beast": "2 concentration",
+      "speak-with-plants": "3 always",
+      "locate-creature": "4 always concentration",
+      "commune-with-nature": "5 always ritual"
+     },
+     "owner:ranger-primal-awareness": {
+      "speak-with-animals (own use)": "1 always ritual; uses ranger-primal-awareness:speak-with-animals",
+      "beast-sense (own use)": "2 always concentration ritual; uses ranger-primal-awareness:beast-sense",
+      "speak-with-plants (own use)": "3 always; uses ranger-primal-awareness:speak-with-plants",
+      "locate-creature (own use)": "4 always concentration; uses ranger-primal-awareness:locate-creature",
+      "commune-with-nature (own use)": "5 always ritual; uses ranger-primal-awareness:commune-with-nature"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "119/119+0",
+    "ac": 17,
+    "speed": 35,
+    "initiative": 5,
+    "passivePerception": 18,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "11",
+    "attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["ranger:summon-beast attack 8"]
+   }
+  },
+  "rests": {
+   "spent": "ranger-primal-awareness:speak-with-animals +1, ranger-primal-awareness:beast-sense +1, ranger-primal-awareness:speak-with-plants +1, ranger-primal-awareness:locate-creature +1, ranger-primal-awareness:commune-with-nature +1, devils-tongue:charm-person +1, devils-tongue:enthrall +1, favored-foe +6, natures-veil +6, deft-explorer-tireless +6, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/119 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3 0/3 0/3 0/2",
+    "left": {
+     "ranger-primal-awareness:speak-with-animals": "0/1",
+     "ranger-primal-awareness:beast-sense": "0/1",
+     "ranger-primal-awareness:speak-with-plants": "0/1",
+     "ranger-primal-awareness:locate-creature": "0/1",
+     "ranger-primal-awareness:commune-with-nature": "0/1",
+     "devils-tongue:charm-person": "0/1",
+     "devils-tongue:enthrall": "0/1",
+     "favored-foe": "0/6",
+     "natures-veil": "0/6",
+     "deft-explorer-tireless": "0/6"
+    },
+    "ended": ["beast-bond","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "119/119",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "ended": ["beast-bond","probe","temp"]
+   }
+  },
+  "states": {
+   "favored foe": {
+    "effects": ["feature:favored-foe slot 0 other 60s concentration"],
+    "resources/favored-foe": "5/6 d8 long",
+    "attacks/war-pick/strike": "1d8+3 piercing + 1d8 piercing; once favored-foe",
+    "attacks/war-pick/riders/foe-slayer": "1d8+5 piercing + 1d8 piercing; once foe-slayer, once favored-foe",
+    "attacks/crossbow-heavy/strike": "1d10+7 piercing + 1d8 piercing; once favored-foe",
+    "attacks/crossbow-heavy/riders/foe-slayer": "1d10+9 piercing + 1d8 piercing; once foe-slayer, once favored-foe",
+    "table/effects": ["concentration feature:favored-foe 10 rounds"],
+    "attacks/war-pick/riders/favored-foe": null,
+    "attacks/crossbow-heavy/riders/favored-foe": null
+   },
+   "multiattack-whirlwind-attack": {
+    "fight": "attacks 3",
+    "limits/attacks": "3 left",
+    "attacks/war-pick/payment": "attack-1-of-3",
+    "attacks/crossbow-heavy/denied": "other-weapon",
+    "attacks/crossbow-heavy/payment": "attack-1-of-3",
+    "table/labels": ["3"]
+   },
+   "natures veil": {
+    "conditions": ["invisible"],
+    "resources/natures-veil": "5/6 long",
+    "blocked/bonus-spent": ["vanish#0","natures-veil#0"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/effects": ["invisible"]
+   },
+   "cast concentration": {
+    "effects": ["beast-bond slot 1 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2",
+    "magic/blocked/action-spent": ["every action","owner:ranger-primal-awareness:commune-with-nature (own use)","ranger:commune-with-nature"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2",
+    "table/concentration": "beast-bond 1",
+    "table/effects": ["concentration beast-bond power 1 100 rounds"],
+    "attacks/war-pick/payment": null,
+    "attacks/war-pick/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null
+   },
+   "cast highest": {
+    "effects": ["speak-with-plants slot 3 self 600s"],
+    "limits/attacks": "0 left",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3 3/3 2/2",
+    "magic/blocked/action-spent": ["every action","owner:ranger-primal-awareness:commune-with-nature (own use)","ranger:commune-with-nature"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 2/3 3/3 2/2",
+    "table/effects": ["speak-with-plants power 3 100 rounds"],
+    "attacks/war-pick/payment": null,
+    "attacks/war-pick/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/war-pick/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","owner:ranger-primal-awareness:commune-with-nature (own use)","ranger:commune-with-nature"]
+   },
+   "everything spent": {
+    "resources/ranger-primal-awareness:speak-with-animals": "0/1 long",
+    "resources/ranger-primal-awareness:beast-sense": "0/1 long",
+    "resources/ranger-primal-awareness:speak-with-plants": "0/1 long",
+    "resources/ranger-primal-awareness:locate-creature": "0/1 long",
+    "resources/ranger-primal-awareness:commune-with-nature": "0/1 long",
+    "resources/devils-tongue:charm-person": "0/1 long",
+    "resources/devils-tongue:enthrall": "0/1 long",
+    "resources/favored-foe": "0/6 d8 long",
+    "resources/natures-veil": "0/6 long",
+    "resources/deft-explorer-tireless": "0/6 long",
+    "attacks/war-pick/riders/favored-foe": "off: empty; price favored-foe 1",
+    "attacks/crossbow-heavy/riders/favored-foe": "off: empty; price favored-foe 1",
+    "blocked/empty": ["favored-foe#0","natures-veil#0","deft-explorer-tireless#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/2",
+    "magic/spells/ranger/animal-friendship": "1; slot 5; save wis none",
+    "magic/spells/ranger/beast-bond": "1 concentration; slot 5",
+    "magic/spells/ranger/ensnaring-strike": "1 concentration; slot 5; save str none; later 5d6 piercing",
+    "magic/spells/ranger/entangle": "1 concentration; slot 5; save str none",
+    "magic/spells/ranger/goodberry": "1; slot 5; later heal 1",
+    "magic/spells/ranger/hail-of-thorns": "1 concentration; slot 5; save dex half; later 5d10 piercing",
+    "magic/spells/ranger/hunters-mark": "1 concentration; slot 5; rider 1d6",
+    "magic/spells/ranger/speak-with-animals": "1 always ritual; slot 5",
+    "magic/spells/ranger/beast-sense": "2 always concentration ritual; slot 5",
+    "magic/spells/ranger/cordon-of-arrows": "2; slot 5; save dex none; 1d6 piercing",
+    "magic/spells/ranger/silence": "2 concentration ritual; slot 5",
+    "magic/spells/ranger/spike-growth": "2 concentration; slot 5; 2d4 piercing",
+    "magic/spells/ranger/summon-beast": "2 concentration; slot 5",
+    "magic/spells/ranger/speak-with-plants": "3 always; slot 5",
+    "magic/spells/ranger/locate-creature": "4 always concentration; slot 5",
+    "magic/blocked/empty": ["owner:devils-tongue:charm-person (own use)","owner:ranger-primal-awareness:speak-with-animals (own use)","owner:ranger-primal-awareness:beast-sense (own use)","owner:devils-tongue:enthrall (own use)","owner:ranger-primal-awareness:speak-with-plants (own use)","owner:ranger-primal-awareness:locate-creature (own use)","owner:ranger-primal-awareness:commune-with-nature (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/2"
+   },
+   "wounded, next turn": { "hp": "47/119", "table/hp": "47/119+0" }
+  },
+  "ui": {
+   "rested": {
+    "hunters-prey-giant-killer#0": ["turn.reaction"],
+    "superior-hunters-defense-uncanny-dodge#0": ["turn.reaction"],
+    "multiattack-whirlwind-attack#0": ["row 5ft","card 1d8+3 20 +9 +2 5ft 0 choose-2","profiles.ranger.series.kind multiattack-whirlwind-attack, profiles.ranger.series.weapon war-pick, profiles.ranger.series.targets:A, profiles.ranger.target A","profiles.ranger.series.kind multiattack-whirlwind-attack, profiles.ranger.series.weapon unarmed, profiles.ranger.series.targets:A, profiles.ranger.target A"]
+   }
+  }
+ }
+}

@@ -1,0 +1,995 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "bard-swords-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "hobgoblin",
+   "backgroundId": "charlatan",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":5,"subclassId":"swords","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "eldritch-adept" }
+   },
+   "skills": ["religion","arcana","history"],
+   "expertise": ["religion","sleight-of-hand"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["religion","sleight-of-hand"],
+    "swords-fighting-style": ["fighter-fighting-style-dueling"],
+    "bard-starting-tools#0": ["flute","horn","lute"]
+   },
+   "spells": {
+    "bard": ["true-strike","vicious-mockery","blade-ward","nondetection","plant-growth","sending","slow","speak-with-dead","speak-with-plants","stinking-cloud","tiny-hut"]
+   },
+   "inventory": [{"uid":"scimitar","baseId":"scimitar","magicId":"defender","equipped":true,"attuned":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-2","equipped":true},{"uid":"scimitar-4","baseId":"scimitar","equipped":true,"offHand":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+9 · 29 = base 8 + belt-of-giant-strength-storm 21",
+    "dex": "+2 · 14",
+    "con": "+2 · 15 = base 13 + hobgoblin 2",
+    "int": "+0 · 11 = base 10 + hobgoblin 1",
+    "wis": "+1 · 12",
+    "cha": "+2 · 15"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "cha": "prof · 5 = cha 2 + prof 3" },
+   "checks": {
+    "str": "10 = str 9 + jack-of-all-trades 1",
+    "dex": "3 = dex 2 + jack-of-all-trades 1",
+    "con": "3 = con 2 + jack-of-all-trades 1",
+    "int": "1 = int 0 + jack-of-all-trades 1",
+    "wis": "2 = wis 1 + jack-of-all-trades 1",
+    "cha": "3 = cha 2 + jack-of-all-trades 1"
+   },
+   "skills": {
+    "acrobatics": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "animal-handling": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "arcana": "prof · 3 = int 0 + prof 3",
+    "athletics": "half · 10 = str 9 + jack-of-all-trades 1",
+    "deception": "prof · 5 = cha 2 + prof 3",
+    "history": "prof · 3 = int 0 + prof 3",
+    "insight": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "intimidation": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "investigation": "half · 1 = int 0 + jack-of-all-trades 1",
+    "medicine": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "nature": "half · 1 = int 0 + jack-of-all-trades 1",
+    "perception": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "performance": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "persuasion": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "religion": "expert · 6 = int 0 + expertise 6",
+    "sleight-of-hand": "expert · 8 = dex 2 + expertise 6",
+    "stealth": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "survival": "half · 2 = wis 1 + jack-of-all-trades 1"
+   },
+   "passive": "perception 12, insight 12, investigation 11",
+   "ac": "18 = armor-2 14 + dex 2 + armor-magic 2",
+   "initiative": "3 = dex 2 + jack-of-all-trades 1",
+   "speed": "30 = hobgoblin 30",
+   "walk": 30,
+   "hpMax": "40 = bard-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 54/435",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","swords-bonus-proficiencies","swords-fighting-style","fighter-fighting-style-dueling","swords-blade-flourish","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["darkvision","martial-training-hobgoblin","saving-face"],
+   "feats": ["eldritch-adept"],
+   "profs": ["disguise-kit","flute","forgery-kit","hand-crossbows","horn","light-armor","longswords","lute","medium-armor","rapiers","saving-throw-cha","saving-throw-dex","scimitars","shortswords","simple-weapons","skill-arcana","skill-deception","skill-history","skill-religion","skill-sleight-of-hand"],
+   "expertise": ["religion","sleight-of-hand"],
+   "languages": ["common","goblin"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "2/2 d8 short", "saving-face": "1/1 short" },
+   "attacks": {
+    "scimitar": {
+     "hit": "15 = str 9 + prof 3 + weapon-magic 3",
+     "damage": "1d6+12 slashing = 1d6 scimitar, +9 str, +3 weapon-magic",
+     "crit": "20: 2d6+12",
+     "at": "reach 5, str, magical",
+     "riders": { "swords-blade-flourish": "+ 3 slashing; bardic-inspiration +1, once swords-blade-flourish" }
+    },
+    "shortbow": {
+     "hit": "5 = dex 2 + prof 3",
+     "damage": "1d6+2 piercing = 1d6 shortbow, +2 dex",
+     "crit": "20: 2d6+2",
+     "at": "range 80/320, dex, arrow 20",
+     "riders": { "swords-blade-flourish": "+ 3 piercing; bardic-inspiration +1, once swords-blade-flourish" }
+    },
+    "scimitar-4": { "hit": "12 = str 9 + prof 3", "damage": "1d6 slashing", "crit": "20: 2d6", "at": "reach 5, str, off-hand" },
+    "unarmed": { "hit": "12 = str 9 + prof 3", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +1",
+    "song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "bard-expertise-1#0": "passive",
+    "bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "font-of-inspiration#0": "passive",
+    "swords-bonus-proficiencies#0": "passive",
+    "swords-fighting-style#0": "passive; says +2",
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "swords-blade-flourish#0": "passive; stats +10ft",
+    "swords-blade-flourish#1": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 1d8; stats 1d8; says 5ft 5ft 5ft; when hit",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:martial-training-hobgoblin#0": "passive",
+    "trait:saving-face#0": "none; saving-face 1; stats +5; says 30ft +5; when check",
+    "feat:eldritch-adept#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 3, known 8, up to 3" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "bard": {
+      "blade-ward": "0",
+      "true-strike": "0 concentration",
+      "vicious-mockery": "0; save wis none; 2d4 psychic",
+      "nondetection": "3",
+      "plant-growth": "3",
+      "sending": "3",
+      "slow": "3 concentration; save wis none",
+      "speak-with-dead": "3",
+      "speak-with-plants": "3",
+      "stinking-cloud": "3 concentration; save con none",
+      "tiny-hut": "3 ritual"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["scimitar marks [\"enhanced\"]","scimitar base scimitar","scimitar ability str","shortbow base shortbow","shortbow ability dex","scimitar-4 base scimitar","scimitar-4 ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +2, saving-face +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/2",
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "flourish": {
+    "ac": "23 = armor-2 14 + dex 2 + armor-magic 2 + blade-flourish-defensive 5",
+    "speed": "40 = hobgoblin 30 + blade-flourish 10",
+    "table/labels": ["5"]
+   },
+   "inspiration given": { "resources/bardic-inspiration": "1/2 d8 short", "blocked/bonus-spent": ["bardic-inspiration-d8#0"] },
+   "cast concentration": {
+    "effects": ["slow slot 3 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/scimitar/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 1/2",
+    "table/concentration": "slow 3",
+    "table/effects": ["concentration slow power 3 10 rounds"],
+    "attacks/scimitar/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "effects": ["speak-with-plants slot 3 self 600s"],
+    "limits/attacks": "0 left",
+    "attacks/scimitar/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 1/2",
+    "table/effects": ["speak-with-plants power 3 100 rounds"],
+    "attacks/scimitar/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "speed": "40 = hobgoblin 30 + blade-flourish 10",
+    "limits/attacks": "0 left",
+    "attacks/scimitar/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/other hand": ["scimitar-4 1d6"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all",
+    "attacks/scimitar/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "scimitar": ["row 20 +15 1d6+12 5ft 1d6+12","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:scimitar +1, turn.once.swords-blade-flourish:speed +1","card 15 20 +15 30 +9 +3 1d8 1","card 15 20 +15 30 +9 +3 1d8 1 8 choose-3","1d6+12 slashing","card 5 6 +12 17 1d6+12 1d6 1d6 +9 +3 12","1d6+12 slashing + 6 slashing note +6; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, profiles.powers.flourish +6","card 5 6 +18 23 17 1d6+12 +6 1d6+12","1d6+12 slashing + 3 slashing note +3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, profiles.powers.flourish +3","card 5 6 +15 20 17 3 1d6+12 +3 1d6+12","1d6+12 slashing + 3 slashing note 3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1","card 5 6 +15 20 17 3 1d6+12 1d6+12","1d6+12 slashing + 3 slashing note 8ft; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, turn.reaction","card 5 6 +15 20 17 3 1d6+12 8ft 1d6+12"],
+    "trait:saving-face#0": ["row +5 1","used.saving-face +1; notice 1/1 0/1"]
+   },
+   "flourish": {
+    "feature:swords-blade-flourish#1": ["row +5"],
+    "screen": ["row 23","card 23 +2 14 +5 20 1","row 40","card 30 +10 40"],
+    "scimitar": ["row 20 +15 1d6+12 5ft 1d6+12","d20+15; turn.once.swords-blade-flourish:speed +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:scimitar +1, turn.action, turn.attacks +1","card 15 20 +15 30 +9 +3 1d8 1","card 15 20 +15 30 +9 +3 1d8 1 8 choose-3","1d6+12 slashing","card 5 6 +12 17 1d6+12 1d6 1d6 +9 +3 12","1d6+12 slashing + 6 slashing note +6; used.bardic-inspiration +1, profiles.powers.flourish +1, turn.once.swords-blade-flourish +1","card 5 6 +18 23 17 1d6+12 +6 1d6+12","1d6+12 slashing + 3 slashing note +3; used.bardic-inspiration +1, profiles.powers.flourish -2, turn.once.swords-blade-flourish +1","card 5 6 +15 20 17 3 1d6+12 +3 1d6+12","1d6+12 slashing + 3 slashing note 3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1","card 5 6 +15 20 17 3 1d6+12 1d6+12","1d6+12 slashing + 3 slashing note 8ft; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, turn.reaction","card 5 6 +15 20 17 3 1d6+12 8ft 1d6+12"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "bard-swords-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "human",
+   "backgroundId": "city-watch",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":11,"subclassId":"swords","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "elemental-adept" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["deception","investigation","medicine"],
+   "expertise": ["athletics","investigation","medicine","deception"],
+   "languages": ["primordial"],
+   "choices": {
+    "bard-expertise-1": ["athletics","investigation"],
+    "bard-expertise-2": ["medicine","deception"],
+    "magical-secrets-1": ["chill-touch","chromatic-orb"],
+    "swords-fighting-style": ["fighter-fighting-style-two-weapon-fighting"],
+    "bard-starting-tools#0": ["lyre","pan-flute","shawm"],
+    "city-watch#0": ["sylvan","undercommon"]
+   },
+   "spells": {
+    "bard": ["dancing-lights","friends","light","mage-hand","legend-lore","mass-cure-wounds","mislead","modify-memory","planar-binding","raise-dead","scrying","seeming","synaptic-static","telepathic-bond","teleportation-circle","charm-monster","compulsion"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-1","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-1","baseId":"sling-bullet","magicId":"ammunition-1","qty":20},{"uid":"breastplate","baseId":"breastplate","magicId":"armor-3"},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true,"attuned":true},{"uid":"dagger-of-venom","magicId":"dagger-of-venom","equipped":true},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 9 = base 8 + human 1",
+    "dex": "+2 · 15 = base 14 + human 1",
+    "con": "+2 · 14 = base 13 + human 1",
+    "int": "+0 · 11 = base 10 + human 1",
+    "wis": "+1 · 13 = base 12 + human 1",
+    "cha": "+4 · 18 = base 15 + human 1 + asi-8 2"
+   },
+   "saves": {
+    "str": "0 = str -1 + cloak-of-protection 1",
+    "dex": "prof · 7 = dex 2 + prof 4 + cloak-of-protection 1",
+    "con": "3 = con 2 + cloak-of-protection 1",
+    "int": "1 = int 0 + cloak-of-protection 1",
+    "wis": "2 = wis 1 + cloak-of-protection 1",
+    "cha": "prof · 9 = cha 4 + prof 4 + cloak-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + cloak-of-protection 1",
+   "checks": {
+    "str": "1 = str -1 + jack-of-all-trades 2",
+    "dex": "4 = dex 2 + jack-of-all-trades 2",
+    "con": "4 = con 2 + jack-of-all-trades 2",
+    "int": "2 = int 0 + jack-of-all-trades 2",
+    "wis": "3 = wis 1 + jack-of-all-trades 2",
+    "cha": "6 = cha 4 + jack-of-all-trades 2"
+   },
+   "skills": {
+    "acrobatics": "half · 4 = dex 2 + jack-of-all-trades 2",
+    "animal-handling": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "arcana": "half · 2 = int 0 + jack-of-all-trades 2",
+    "athletics": "expert · 7 = str -1 + expertise 8",
+    "deception": "expert · 12 = cha 4 + expertise 8",
+    "history": "half · 2 = int 0 + jack-of-all-trades 2",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "intimidation": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "investigation": "expert · 8 = int 0 + expertise 8",
+    "medicine": "expert · 9 = wis 1 + expertise 8",
+    "nature": "half · 2 = int 0 + jack-of-all-trades 2",
+    "perception": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "performance": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "persuasion": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "religion": "half · 2 = int 0 + jack-of-all-trades 2",
+    "sleight-of-hand": "half · 4 = dex 2 + jack-of-all-trades 2",
+    "stealth": "half · 4 = dex 2 + jack-of-all-trades 2",
+    "survival": "half · 3 = wis 1 + jack-of-all-trades 2"
+   },
+   "passive": "perception 13, insight 15, investigation 18",
+   "ac": "18 = dragon-scale-mail-black 14 + dex 2 + armor-magic 1 + cloak-of-protection 1",
+   "initiative": "4 = dex 2 + jack-of-all-trades 2",
+   "speed": "30 = human 30",
+   "walk": 30,
+   "hpMax": "80 = bard-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 71.5/135",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","swords-bonus-proficiencies","swords-fighting-style","fighter-fighting-style-two-weapon-fighting","swords-blade-flourish","swords-extra-attack"],
+   "feats": ["elemental-adept"],
+   "profs": ["hand-crossbows","light-armor","longswords","lyre","medium-armor","pan-flute","rapiers","saving-throw-cha","saving-throw-dex","scimitars","shawm","shortswords","simple-weapons","skill-athletics","skill-deception","skill-insight","skill-investigation","skill-medicine"],
+   "expertise": ["athletics","deception","investigation","medicine"],
+   "languages": ["common","primordial","sylvan","undercommon"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "4/4 d10 short" },
+   "attacks": {
+    "mace": {
+     "hit": "4 = str -1 + prof 4 + weapon-magic 1",
+     "damage": "1d6 bludgeoning = 1d6 mace, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "swords-blade-flourish": "+ 3 bludgeoning; bardic-inspiration +1, once swords-blade-flourish" }
+    },
+    "sling": {
+     "hit": "7 = dex 2 + prof 4 + ammunition-1 1",
+     "damage": "1d4+3 bludgeoning = 1d4 sling, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d4+3",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +1",
+     "payment": "attack-1-of-2",
+     "riders": { "swords-blade-flourish": "+ 3 bludgeoning; bardic-inspiration +1, once swords-blade-flourish" }
+    },
+    "dagger-of-venom": {
+     "hit": "7 = dex 2 + prof 4 + weapon-magic 1",
+     "damage": "1d4+3 piercing = 1d4 dagger, +2 dex, +1 weapon-magic",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, range 20/60, dex, magical"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +2",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "magical-secrets-1#0": "passive",
+    "swords-bonus-proficiencies#0": "passive",
+    "swords-fighting-style#0": "passive; says +2",
+    "fighter-fighting-style-two-weapon-fighting#0": "passive",
+    "swords-blade-flourish#0": "passive; stats +10ft",
+    "swords-blade-flourish#1": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 1d10; stats 1d10; says 5ft 5ft 5ft; when hit",
+    "swords-extra-attack#0": "passive; stats 2",
+    "feat:elemental-adept#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 4, known 13, up to 6" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "bard": {
+      "chill-touch": "0 always; attack; 3d8 necrotic",
+      "dancing-lights": "0 concentration",
+      "friends": "0 concentration",
+      "light": "0; save dex none",
+      "mage-hand": "0",
+      "chromatic-orb": "1 always; attack; 3d8 fire; slot 6: attack; 8d8 fire",
+      "charm-monster": "4; save wis none",
+      "compulsion": "4 concentration; save wis none",
+      "legend-lore": "5",
+      "mass-cure-wounds": "5; heal 3d8+4 = 3d8, +4 cha; slot 6: heal 4d8+4 = 4d8, +4 cha",
+      "mislead": "5 concentration",
+      "modify-memory": "5 concentration; save wis none",
+      "planar-binding": "5; save cha none",
+      "raise-dead": "5",
+      "scrying": "5 concentration; save wis none",
+      "seeming": "5; save cha other",
+      "synaptic-static": "5; save int half; 8d6 psychic",
+      "telepathic-bond": "5 ritual",
+      "teleportation-circle": "5"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 13,
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "11",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","sling base sling","sling ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["bard:chill-touch ability cha","bard:chromatic-orb ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "flourish": {
+    "ac": "23 = dragon-scale-mail-black 14 + dex 2 + armor-magic 1 + cloak-of-protection 1 + blade-flourish-defensive 5",
+    "speed": "40 = human 30 + blade-flourish 10",
+    "table/labels": ["5"]
+   },
+   "inspiration given": { "resources/bardic-inspiration": "3/4 d10 short", "blocked/bonus-spent": ["bardic-inspiration-d10#0"] },
+   "cast concentration": {
+    "effects": ["compulsion slot 4 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "table/concentration": "compulsion 4",
+    "table/effects": ["concentration compulsion power 4 10 rounds"],
+    "attacks/mace/payment": null,
+    "attacks/mace/riders": null,
+    "attacks/sling/payment": null,
+    "attacks/sling/riders": null
+   },
+   "cast highest": {
+    "effects": ["telepathic-bond slot 5 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "attacks/mace/payment": null,
+    "attacks/mace/riders": null,
+    "attacks/sling/payment": null,
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "speed": "40 = human 30 + blade-flourish 10",
+    "limits/attacks": "1 left",
+    "attacks/mace/payment": "attack-2-of-2",
+    "attacks/sling/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "mace": ["row +1 20 +4 1d6 5ft 1d6","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.swords-blade-flourish:speed +1","card +1 15 20 +4 19 -1 1 2 1d10","card +1 15 20 +4 19 -1 1 2 1d10 10 choose-3","1d6 bludgeoning","card +1 5 6 1d6 1d6 1d6","1d6 bludgeoning + 8 bludgeoning note +8; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, profiles.powers.flourish +8","card +1 5 6 +8 13 8 1d6 1d6","1d6 bludgeoning + 3 bludgeoning note +3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, profiles.powers.flourish +3","card +1 5 6 +3 8 3 1d6 1d6","1d6 bludgeoning + 3 bludgeoning note 3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1","1d6 bludgeoning + 3 bludgeoning note 8ft; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, turn.reaction","card +1 5 6 +3 8 3 1d6 8ft 1d6"]
+   },
+   "flourish": {
+    "feature:swords-blade-flourish#1": ["row +5"],
+    "screen": ["row 23","card 23 14 +2 +1 +5 20 1","row 40","card 30 +10 40"],
+    "mace": ["row +1 20 +4 1d6 5ft 1d6","d20+4; turn.once.swords-blade-flourish:speed +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card +1 15 20 +4 19 -1 1 2 1d10","card +1 15 20 +4 19 -1 1 2 1d10 10 choose-3","1d6 bludgeoning","card +1 5 6 1d6 1d6 1d6","1d6 bludgeoning + 8 bludgeoning note +8; used.bardic-inspiration +1, profiles.powers.flourish +3, turn.once.swords-blade-flourish +1","card +1 5 6 +8 13 8 1d6 1d6","1d6 bludgeoning + 3 bludgeoning note +3; used.bardic-inspiration +1, profiles.powers.flourish -2, turn.once.swords-blade-flourish +1","card +1 5 6 +3 8 3 1d6 1d6","1d6 bludgeoning + 3 bludgeoning note 3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1","1d6 bludgeoning + 3 bludgeoning note 8ft; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, turn.reaction","card +1 5 6 +3 8 3 1d6 8ft 1d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "bard-swords-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "human",
+   "subraceId": "variant-human",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":20,"subclassId":"swords","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "great-weapon-master" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:12": { "kind": "feat", "featId": "gunner" },
+    "bard:16": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:19": { "kind": "feat", "featId": "healer" }
+   },
+   "skills": ["performance","persuasion","religion"],
+   "expertise": ["insight","performance","persuasion","religion"],
+   "languages": ["abyssal"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["insight","performance"],
+    "bard-expertise-2": ["persuasion","religion"],
+    "magical-secrets-1": ["circle-of-power","cloudkill"],
+    "magical-secrets-2": ["chain-lightning","circle-of-death"],
+    "magical-secrets-3": ["clone","commune"],
+    "swords-fighting-style": ["fighter-fighting-style-dueling"],
+    "bard-starting-tools#0": ["viol","bagpipes","drum"],
+    "variant-human-traits#0": ["wis","con"],
+    "variant-human-traits#1": ["sleight-of-hand"],
+    "variant-human-traits#2": ["fey-touched"],
+    "clan-crafter#0": ["cobblers-tools"],
+    "clan-crafter#1": ["celestial"],
+    "feat:fey-touched#0": ["int"]
+   },
+   "spells": {
+    "bard": ["mending","message","minor-illusion","prestidigitation","resurrection","symbol","teleport","confusion","dimension-door","greater-invisibility","hallucinatory-terrain","locate-creature","phantasmal-killer","polymorph","tongues","animal-messenger","blindness-deafness","calm-emotions","cloud-of-daggers","crown-of-madness"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-2","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze","equipped":true,"attuned":true}],
+   "hp": { "current": 137, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 14 + feat:gunner 1",
+    "con": "+2 · 14 = base 13 + variant-human-traits 1",
+    "int": "+0 · 11 = base 10 + feat:fey-touched 1",
+    "wis": "+1 · 13 = base 12 + variant-human-traits 1",
+    "cha": "+4 · 19 = base 15 + asi-8 2 + asi-16 2"
+   },
+   "saves": { "dex": "prof · 8 = dex 2 + prof 6", "cha": "prof · 10 = cha 4 + prof 6" },
+   "checks": {
+    "str": "2 = str -1 + jack-of-all-trades 3",
+    "dex": "5 = dex 2 + jack-of-all-trades 3",
+    "con": "5 = con 2 + jack-of-all-trades 3",
+    "int": "3 = int 0 + jack-of-all-trades 3",
+    "wis": "4 = wis 1 + jack-of-all-trades 3",
+    "cha": "7 = cha 4 + jack-of-all-trades 3"
+   },
+   "skills": {
+    "acrobatics": "half · 5 = dex 2 + jack-of-all-trades 3",
+    "animal-handling": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "arcana": "half · 3 = int 0 + jack-of-all-trades 3",
+    "athletics": "half · 2 = str -1 + jack-of-all-trades 3",
+    "deception": "half · 7 = cha 4 + jack-of-all-trades 3",
+    "history": "prof · 6 = int 0 + prof 6",
+    "insight": "expert · 13 = wis 1 + expertise 12",
+    "intimidation": "half · 7 = cha 4 + jack-of-all-trades 3",
+    "investigation": "half · 3 = int 0 + jack-of-all-trades 3",
+    "medicine": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "nature": "half · 3 = int 0 + jack-of-all-trades 3",
+    "perception": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "performance": "expert · 16 = cha 4 + expertise 12",
+    "persuasion": "expert · 16 = cha 4 + expertise 12",
+    "religion": "expert · 12 = int 0 + expertise 12",
+    "sleight-of-hand": "prof · 8 = dex 2 + prof 6",
+    "stealth": "half · 5 = dex 2 + jack-of-all-trades 3",
+    "survival": "half · 4 = wis 1 + jack-of-all-trades 3"
+   },
+   "passive": "perception 14, insight 23, investigation 13",
+   "ac": "17 = dragon-scale-mail-bronze 14 + dex 2 + armor-magic 1",
+   "initiative": "5 = dex 2 + jack-of-all-trades 3",
+   "speed": "30 = human 30",
+   "walk": 30,
+   "hpMax": "137 = bard-20d8 97 + con×20 40",
+   "hp": "137/137",
+   "hitDice": "20d8",
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 165.5/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","bard-ability-score-improvement-3","song-of-rest-d10","magical-secrets-2","bard-college-improvement-2","bardic-inspiration-d12","bard-ability-score-improvement-4","song-of-rest-d12","magical-secrets-3","bard-ability-score-improvement-5","superior-inspiration","swords-bonus-proficiencies","swords-fighting-style","fighter-fighting-style-dueling","swords-blade-flourish","swords-extra-attack","swords-master-flourish","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["variant-human-traits"],
+   "feats": ["great-weapon-master","gunner","healer","fey-touched"],
+   "profs": ["bagpipes","cobblers-tools","drum","hand-crossbows","light-armor","longswords","medium-armor","rapiers","saving-throw-cha","saving-throw-dex","scimitars","shortswords","simple-weapons","skill-history","skill-insight","skill-performance","skill-persuasion","skill-religion","skill-sleight-of-hand","viol"],
+   "expertise": ["insight","performance","persuasion","religion"],
+   "languages": ["abyssal","celestial","common"],
+   "warnings": ["choose:feat:fey-touched:1","noisy-armor","overloaded"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "4/4 d12 short", "feat:fey-touched:misty-step": "1/1 long" },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "7 = str -1 + prof 6 + weapon-magic 2",
+     "damage": "1d6+3 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic, +2 style-dueling",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": {
+      "feat:great-weapon-master#0": "card",
+      "swords-blade-flourish": "+ 3 bludgeoning; bardic-inspiration +1, once swords-blade-flourish; price choose"
+     }
+    },
+    "crossbow-light": {
+     "hit": "10 = dex 2 + prof 6 + ammunition-2 2",
+     "damage": "1d8+4 piercing = 1d8 crossbow-light, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d8+4",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2",
+     "riders": { "swords-blade-flourish": "+ 3 piercing; bardic-inspiration +1, once swords-blade-flourish; price choose" }
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +3",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d12#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d12; says 10min 20",
+    "song-of-rest-d12#0": "passive; heal 1d12; stats 1d12; says 1d12",
+    "magical-secrets-3#0": "passive",
+    "superior-inspiration#0": "passive",
+    "swords-bonus-proficiencies#0": "passive",
+    "swords-fighting-style#0": "passive; says +2",
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "swords-blade-flourish#0": "passive; stats +10ft",
+    "swords-blade-flourish#1": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 1d12; stats 1d12; says 5ft 5ft 5ft; when hit",
+    "swords-extra-attack#0": "passive; stats 2",
+    "swords-master-flourish#0": "none; damage 1d6; says 6; when free",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:variant-human-traits#0": "passive; says +1",
+    "feat:great-weapon-master#0": "bonus; hit-held-melee; +1 attacks",
+    "feat:great-weapon-master#1": "none; stats -5, +10; says -5 10; when attack",
+    "feat:gunner#0": "passive; says +1 20 5ft",
+    "feat:healer#0": "passive; says 1hp",
+    "feat:healer#1": "action; heal 1d6+4; stats 1d6+4; says 1d6+4",
+    "feat:fey-touched#0": "passive; says +1 20 1"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "18 = base 8 + prof 6 + cha 4", "attack": "10 = prof 6 + cha 4", "limits": "cantrips 4, known 16, up to 9" },
+     "owner:feat:fey-touched": { "ability": "int", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "bard": {
+      "mending": "0",
+      "message": "0",
+      "minor-illusion": "0",
+      "prestidigitation": "0",
+      "animal-messenger": "2 ritual",
+      "blindness-deafness": "2; save con none",
+      "calm-emotions": "2 concentration; save cha none",
+      "cloud-of-daggers": "2 concentration; 4d4 slashing; slot 9: 18d4 slashing",
+      "crown-of-madness": "2 concentration; save wis none",
+      "tongues": "3",
+      "confusion": "4 concentration; save wis none",
+      "dimension-door": "4; later 4d6 force",
+      "greater-invisibility": "4 concentration",
+      "hallucinatory-terrain": "4",
+      "locate-creature": "4 concentration",
+      "phantasmal-killer": "4 concentration; save wis none; later 4d10 psychic; slot 9: save wis none; later 9d10 psychic",
+      "polymorph": "4 concentration; save wis none",
+      "circle-of-power": "5 always concentration",
+      "cloudkill": "5 always concentration; save con half; 5d8 poison; slot 9: save con half; 9d8 poison",
+      "commune": "5 always ritual",
+      "chain-lightning": "6 always; save dex half; 10d8 lightning",
+      "circle-of-death": "6 always; save con half; 8d6 necrotic; slot 9: save con half; 14d6 necrotic",
+      "resurrection": "7",
+      "symbol": "7",
+      "teleport": "7",
+      "clone": "8 always"
+     },
+     "owner:feat:fey-touched": { "misty-step (own use)": "2 always; uses feat:fey-touched:misty-step", "misty-step": "2 always" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "137/137+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 14,
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "11",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, feat:fey-touched:misty-step +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/137 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "feat:fey-touched:misty-step": "0/1" },
+    "ended": ["calm-emotions","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "137/137",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["calm-emotions","probe","temp"]
+   }
+  },
+  "states": {
+   "flourish": {
+    "ac": "22 = dragon-scale-mail-bronze 14 + dex 2 + armor-magic 1 + blade-flourish-defensive 5",
+    "speed": "40 = human 30 + blade-flourish 10",
+    "table/labels": ["5"]
+   },
+   "inspiration given": {
+    "resources/bardic-inspiration": "3/4 d12 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d12#0","feat:great-weapon-master#0"],
+    "magic/blocked/bonus-spent": ["owner:feat:fey-touched:misty-step (own use)","owner:feat:fey-touched:misty-step"]
+   },
+   "cast concentration": {
+    "effects": ["calm-emotions slot 2 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","bard:mending","bard:hallucinatory-terrain","bard:commune","bard:resurrection","bard:symbol","bard:clone"],
+    "magic/blocked/one-spell-per-turn": ["owner:feat:fey-touched:misty-step (own use)","owner:feat:fey-touched:misty-step"],
+    "table/slots": "4/4 2/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "calm-emotions 2",
+    "table/effects": ["concentration calm-emotions power 2 10 rounds"],
+    "attacks/quarterstaff/payment": null,
+    "attacks/quarterstaff/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "attacks/crossbow-light/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","bard:mending","bard:hallucinatory-terrain","bard:commune","bard:resurrection","bard:symbol","bard:clone"],
+    "magic/blocked/one-spell-per-turn": ["owner:feat:fey-touched:misty-step (own use)","owner:feat:fey-touched:misty-step"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/2 1/1 1/1",
+    "attacks/quarterstaff/payment": null,
+    "attacks/quarterstaff/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "attacks/crossbow-light/riders": null
+   },
+   "attacked": {
+    "speed": "40 = human 30 + blade-flourish 10",
+    "limits/attacks": "1 left",
+    "attacks/quarterstaff/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:mending","bard:hallucinatory-terrain","bard:commune","bard:resurrection","bard:symbol","bard:clone"]
+   },
+   "everything spent": {
+    "resources/bardic-inspiration": "0/4 d12 short",
+    "resources/feat:fey-touched:misty-step": "0/1 long",
+    "attacks/quarterstaff/riders/swords-blade-flourish": "refused: gone; price choose",
+    "attacks/crossbow-light/riders/swords-blade-flourish": "refused: gone; price choose",
+    "blocked/empty": ["bardic-inspiration-d12#0","swords-blade-flourish#1"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/bard/animal-messenger": "2 ritual; slot 5",
+    "magic/spells/bard/blindness-deafness": "2; slot 5; save con none",
+    "magic/spells/bard/calm-emotions": "2 concentration; slot 5; save cha none",
+    "magic/spells/bard/cloud-of-daggers": "2 concentration; slot 5; 10d4 slashing; slot 9: 18d4 slashing",
+    "magic/spells/bard/crown-of-madness": "2 concentration; slot 5; save wis none",
+    "magic/spells/bard/tongues": "3; slot 5",
+    "magic/spells/bard/confusion": "4 concentration; slot 5; save wis none",
+    "magic/spells/bard/dimension-door": "4; slot 5; later 4d6 force",
+    "magic/spells/bard/greater-invisibility": "4 concentration; slot 5",
+    "magic/spells/bard/hallucinatory-terrain": "4; slot 5",
+    "magic/spells/bard/locate-creature": "4 concentration; slot 5",
+    "magic/spells/bard/phantasmal-killer": "4 concentration; slot 5; save wis none; later 5d10 psychic; slot 9: save wis none; later 9d10 psychic",
+    "magic/spells/bard/polymorph": "4 concentration; slot 5; save wis none",
+    "magic/spells/owner:feat:fey-touched/misty-step": "2 always; slot 5",
+    "magic/blocked/empty": ["owner:feat:fey-touched:misty-step (own use)"],
+    "magic/blocked/no-slot": ["bard:chain-lightning","bard:circle-of-death","bard:resurrection","bard:symbol","bard:teleport","bard:clone"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "54/137", "table/hp": "54/137+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["bard 2/4 up to 1","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/jack-of-all-trades#0": null,
+    "acts/song-of-rest-d6#0": null,
+    "acts/bard-magical-inspiration#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "attacks/quarterstaff/damage": "1d6+1 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic",
+    "attacks/quarterstaff/crit": "20: 2d6+1",
+    "slots": "3/3",
+    "spells": ["bard 2/5 up to 1","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/bard-expertise-1#0": null,
+    "acts/swords-bonus-proficiencies#0": null,
+    "acts/swords-fighting-style#0": null,
+    "acts/fighter-fighting-style-dueling#0": null,
+    "acts/swords-blade-flourish#0": null,
+    "acts/swords-blade-flourish#1": null,
+    "attacks/quarterstaff/riders": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "slots": "4/4 2/2",
+    "spells": ["bard 2/6 up to 2","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/bard-bardic-versatility#0": null,
+    "acts/feat:great-weapon-master#0": null,
+    "acts/feat:great-weapon-master#1": null,
+    "attacks/quarterstaff/riders/feat:great-weapon-master#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "resources/bardic-inspiration": "2/2 d6 long",
+    "acts/bardic-inspiration-d6#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d6; says 10min 20",
+    "acts/swords-blade-flourish#1": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 1d6; stats 1d6; says 5ft 5ft 5ft; when hit",
+    "attacks/quarterstaff/hit": "3 = str -1 + prof 2 + weapon-magic 2",
+    "slots": "4/4 3/3",
+    "spells": ["bard 3/7 up to 2","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/bardic-inspiration-d8#0": null,
+    "acts/font-of-inspiration#0": null
+   },
+   "5": {
+    "fight": "attacks 1",
+    "hitDice": "5d8",
+    "limits/attacks": "1 left",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["bard 3/8 up to 3","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/countercharm#0": null,
+    "acts/swords-extra-attack#0": null,
+    "attacks/quarterstaff/payment": null
+   },
+   "6": { "hitDice": "6d8", "slots": "4/4 3/3 3/3", "spells": ["bard 3/9 up to 3","owner:feat:fey-touched 0/0 up to 0"] },
+   "7": {
+    "hitDice": "7d8",
+    "resources/bardic-inspiration": "2/2 d8 short",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["bard 3/10 up to 4","owner:feat:fey-touched 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/jack-of-all-trades#0": "passive; stats +1",
+    "acts/song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "attacks/quarterstaff/hit": "4 = str -1 + prof 3 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["bard 3/11 up to 4","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/song-of-rest-d8#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "resources/bardic-inspiration": "3/3 d8 short",
+    "acts/bard-expertise-1#0": "passive",
+    "acts/bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "acts/swords-blade-flourish#1": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 1d8; stats 1d8; says 5ft 5ft 5ft; when hit",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["bard 3/12 up to 5","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/bard-expertise-2#0": null,
+    "acts/bardic-inspiration-d10#0": null,
+    "acts/magical-secrets-1#0": null
+   },
+   "10": { "hitDice": "10d8", "slots": "4/4 3/3 3/3 3/3 2/2", "spells": ["bard 4/12 up to 5","owner:feat:fey-touched 0/0 up to 0"] },
+   "11": { "hitDice": "11d8", "acts/feat:gunner#0": null },
+   "12": {
+    "hitDice": "12d8",
+    "acts/song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "attacks/quarterstaff/hit": "5 = str -1 + prof 4 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["bard 4/13 up to 6","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/song-of-rest-d10#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/magical-secrets-1#0": "passive",
+    "attacks/quarterstaff/riders/swords-blade-flourish": "+ 3 bludgeoning; bardic-inspiration +1, once swords-blade-flourish",
+    "acts/magical-secrets-2#0": null,
+    "acts/swords-master-flourish#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/bardic-inspiration": "3/3 d10 short",
+    "acts/bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "acts/swords-blade-flourish#1": "none; bardic-inspiration 1; 1/turn; hit-weapon; damage 1d10; stats 1d10; says 5ft 5ft 5ft; when hit",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["bard 4/14 up to 7","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/bardic-inspiration-d12#0": null
+   },
+   "15": { "hitDice": "15d8", "resources/bardic-inspiration": "3/3 d12 short" },
+   "16": {
+    "hitDice": "16d8",
+    "acts/jack-of-all-trades#0": "passive; stats +2",
+    "acts/song-of-rest-d10#0": "passive; heal 1d10; stats 1d10; says 1d10",
+    "attacks/quarterstaff/hit": "6 = str -1 + prof 5 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["bard 4/15 up to 8","owner:feat:fey-touched 0/0 up to 0"],
+    "acts/song-of-rest-d12#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/magical-secrets-2#0": "passive", "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1", "acts/magical-secrets-3#0": null },
+   "18": { "hitDice": "18d8", "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1", "acts/feat:healer#0": null, "acts/feat:healer#1": null },
+   "19": { "hitDice": "19d8", "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1", "acts/superior-inspiration#0": null }
+  },
+  "ui": {
+   "rested": {
+    "feat:great-weapon-master#0": ["card 0hp 167 -5 10"],
+    "quarterstaff": ["row +2 20 +7 1d6+3 5ft 1d6+3","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.swords-blade-flourish:speed +1","card +2 15 20 +7 22 -1 +6 1 2","card +2 15 20 +7 22 -1 +6 1 2 6 12 1d12 choose-3","1d6+3 bludgeoning","card +2 5 6 +3 8 1d6+3 1d6 1d6 -1 3","1d6+3 bludgeoning; turn.bonus, turn.pool.left +1","1d6+3 bludgeoning + 9 bludgeoning note +9; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, profiles.powers.flourish +9","card +2 5 6 +12 17 8 9 1d6+3 +9 1d6+3","1d6+3 bludgeoning + 3 bludgeoning note +3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, profiles.powers.flourish +3","card +2 5 6 +6 11 8 3 1d6+3 +3 1d6+3","1d6+3 bludgeoning + 3 bludgeoning note 3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1","card +2 5 6 +6 11 8 3 1d6+3 1d6+3","1d6+3 bludgeoning + 3 bludgeoning note 8ft; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, turn.reaction","card +2 5 6 +6 11 8 3 1d6+3 8ft 1d6+3"],
+    "feat:healer#1": ["row 1d6+4","card 1d6+4 1d6+4 1d6+4 167 1hp 1d6+4","turn.action"],
+    "feat:great-weapon-master#1": ["row -5 +10","card -5 +10 10 167 0hp"],
+    "swords-master-flourish#0": ["row 1d6","1d6","card 5 6 1d6 1d6 1d6"],
+    "spell:animal-messenger": ["row 2 30ft","card 1day 30ft 24h 10min 50 25 3 48h 2 262 2/3 3/3 2/2 1/1","card 1day 30ft 3day 10min 50 24h 25 3 48h 2 262 2/3 3/3 2/2 1/1","card 1day 30ft 5day 10min 50 24h 25 3 48h 2 262 2/3 3/3 2/2 1/1","card 1day 30ft 7day 10min 50 24h 25 3 48h 2 262 2/3 3/3 2/2 1/1","card 1day 30ft 9day 10min 50 24h 25 3 48h 2 262 1/2 3/3 2/2 1/1","card 1day 30ft 11day 10min 50 24h 25 3 48h 2 262 1/2 3/3 2/2 1/1","card 1day 30ft 13day 10min 50 24h 25 3 48h 2 262 0/1 3/3 2/2 1/1","card 1day 30ft 15day 10min 50 24h 25 3 48h 2 262 0/1 3/3 2/2 1/1","slotsUsed.1 +1, turn.action, effects.animal-messenger.id animal-messenger, effects.animal-messenger.slot +2, effects.animal-messenger.remaining +86400, effects.animal-messenger.concentration false, effects.animal-messenger.target other","slotsUsed.1 +1, concentration animal-messenger, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action, effects.animal-messenger.id animal-messenger, effects.animal-messenger.slot +3, effects.animal-messenger.remaining +86400, effects.animal-messenger.concentration false, effects.animal-messenger.target other","slotsUsed.3 +1, turn.action, effects.animal-messenger.id animal-messenger, effects.animal-messenger.slot +4, effects.animal-messenger.remaining +86400, effects.animal-messenger.concentration false, effects.animal-messenger.target other"]
+   },
+   "flourish": {
+    "feature:swords-blade-flourish#1": ["row +5"],
+    "screen": ["row 22","card 22 14 +2 +1 +5 20 1","row 40","card 30 +10 40"],
+    "quarterstaff": ["row +2 20 +7 1d6+3 5ft 1d6+3","d20+7; turn.once.swords-blade-flourish:speed +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.action, turn.attacks +1","card +2 15 20 +7 22 -1 +6 1 2","card +2 15 20 +7 22 -1 +6 1 2 6 12 1d12 choose-3","1d6+3 bludgeoning","card +2 5 6 +3 8 1d6+3 1d6 1d6 -1 3","1d6+3 bludgeoning; turn.bonus, turn.pool.left +1","1d6+3 bludgeoning + 9 bludgeoning note +9; used.bardic-inspiration +1, profiles.powers.flourish +4, turn.once.swords-blade-flourish +1","card +2 5 6 +12 17 8 9 1d6+3 +9 1d6+3","1d6+3 bludgeoning + 3 bludgeoning note +3; used.bardic-inspiration +1, profiles.powers.flourish -2, turn.once.swords-blade-flourish +1","card +2 5 6 +6 11 8 3 1d6+3 +3 1d6+3","1d6+3 bludgeoning + 3 bludgeoning note 3; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1","card +2 5 6 +6 11 8 3 1d6+3 1d6+3","1d6+3 bludgeoning + 3 bludgeoning note 8ft; used.bardic-inspiration +1, turn.once.swords-blade-flourish +1, turn.reaction","card +2 5 6 +6 11 8 3 1d6+3 8ft 1d6+3"]
+   },
+   "inspiration given": { "screen": ["no turn.bonus"] },
+   "wounded, next turn": { "screen": ["row 54 137 54/137"] },
+   "critical hit": {
+    "quarterstaff": ["row +2 20 +7 1d6+3 5ft 1d6+3","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.swords-blade-flourish:speed +1","card +2 20 +7 27 -1 +6 1 2","card +2 20 +7 27 -1 +6 1 2 6 12 1d12 choose-3","2d6+3 bludgeoning crit","card +2 6 +3 15 2d6+3 2d6 2d6 2 12 -1 3","2d6+3 bludgeoning crit; turn.bonus, turn.pool.left +1"]
+   },
+   "last hit points": {
+    "hits": ["card 137","card 0","hp.current +135","card 137 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 137 2 0 3","hp.current +3","card 137 2 5","hp.temp +3, vitals.tempSeconds +180","card 137 0 3 2","card 2 0","hp.current -3","card 137 134 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +5","d20+5; used.bardic-inspiration -1, fight","card 15 20 +5 +2 +3"] }
+  }
+ }
+}

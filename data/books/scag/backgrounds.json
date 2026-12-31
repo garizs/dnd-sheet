@@ -1,7 +1,7 @@
 {
   "backgrounds": [
     {
-      "id": "city-watch", "name": "Городской стражник", "en": "City Watch", "page": 146,
+      "id": "city-watch", "name": "Городской стражник", "en": "City Watch", "page": 145,
       "profs": ["skill-athletics", "skill-insight"],
       "effects": [{ "k": "languageChoice", "n": 2 }],
       "equipment": [{ "id": "clothes-common", "qty": 1 }, { "id": "manacles", "qty": 1 }], "gold": 10,
@@ -11,7 +11,7 @@
                "Вариант «Сыщик»: вместо Атлетики вы владеете Анализом."]
     },
     {
-      "id": "clan-crafter", "name": "Клановый ремесленник", "en": "Clan Crafter", "page": 146,
+      "id": "clan-crafter", "name": "Клановый ремесленник", "en": "Clan Crafter", "page": 145,
       "profs": ["skill-history", "skill-insight"],
       "effects": [{ "k": "toolChoice", "n": 1, "from": ["alchemists-supplies", "brewers-supplies", "calligraphers-supplies", "carpenters-tools", "cartographers-tools", "cobblers-tools", "cooks-utensils", "glassblowers-tools", "jewelers-tools", "leatherworkers-tools", "masons-tools", "painters-supplies", "potters-tools", "smiths-tools", "tinkers-tools", "weavers-tools", "woodcarvers-tools"] },
                   { "k": "languageChoice", "n": 1 }],
@@ -21,7 +21,7 @@
                "Снаряжение: набор ремесленных инструментов, которыми вы владеете; клановое долото для клейма; одежда путешественника; кошель с 5 зм и самоцвет стоимостью 10 зм."]
     },
     {
-      "id": "cloistered-scholar", "name": "Учёный-затворник", "en": "Cloistered Scholar", "page": 147,
+      "id": "cloistered-scholar", "name": "Учёный-затворник", "en": "Cloistered Scholar", "page": 146,
       "profs": ["skill-history"],
       "effects": [{ "k": "skillChoice", "n": 1, "from": ["arcana", "nature", "religion"] }, { "k": "languageChoice", "n": 2 }],
       "equipment": [{ "id": "robes", "qty": 1 }, { "id": "ink-1-ounce-bottle", "qty": 1 }, { "id": "ink-pen", "qty": 1 }, { "id": "parchment-one-sheet", "qty": 1 }, { "id": "small-knife", "qty": 1 }, { "id": "book", "qty": 1 }], "gold": 10,
@@ -30,7 +30,7 @@
                "Снаряжение: учёная роба, набор писца, временно взятая книга по предмету изучения, кошель с 10 зм."]
     },
     {
-      "id": "courtier", "name": "Придворный", "en": "Courtier", "page": 147,
+      "id": "courtier", "name": "Придворный", "en": "Courtier", "page": 146,
       "profs": ["skill-insight", "skill-persuasion"],
       "effects": [{ "k": "languageChoice", "n": 2 }],
       "equipment": [{ "id": "clothes-fine", "qty": 1 }], "gold": 5,
@@ -39,7 +39,7 @@
                "Снаряжение: набор качественной одежды и кошель с 5 зм."]
     },
     {
-      "id": "faction-agent", "name": "Представитель фракции", "en": "Faction Agent", "page": 148,
+      "id": "faction-agent", "name": "Представитель фракции", "en": "Faction Agent", "page": 147,
       "profs": ["skill-insight"],
       "effects": [{ "k": "skillChoice", "n": 1, "from": ["arcana", "history", "investigation", "nature", "religion", "animal-handling", "medicine", "perception", "survival", "deception", "intimidation", "performance", "persuasion"] },
                   { "k": "languageChoice", "n": 2 }],
@@ -49,7 +49,7 @@
                "Снаряжение: значок или эмблема фракции, копия устава (или шифр-книга), обычный костюм, кошель с 15 зм."]
     },
     {
-      "id": "far-traveler", "name": "Дальний путешественник", "en": "Far Traveler", "page": 149,
+      "id": "far-traveler", "name": "Дальний путешественник", "en": "Far Traveler", "page": 148,
       "profs": ["skill-insight", "skill-perception"],
       "effects": [{ "k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set", "bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol"] },
                   { "k": "languageChoice", "n": 1 }],
@@ -59,7 +59,7 @@
                "Инструмент или игровой набор на выбор, скорее всего характерный для вашей родины. Снаряжение: одежда путника, этот инструмент или набор, карта родины, украшение стоимостью 10 зм, кошель с 5 зм."]
     },
     {
-      "id": "inheritor", "name": "Наследник", "en": "Inheritor", "page": 151,
+      "id": "inheritor", "name": "Наследник", "en": "Inheritor", "page": 150,
       "profs": ["skill-survival"],
       "effects": [{ "k": "skillChoice", "n": 1, "from": ["arcana", "history", "religion"] },
                   { "k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set", "bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol"] },
@@ -70,7 +70,7 @@
                "Снаряжение: само наследство, одежда путника, выбранный инструмент или игровой набор, кошель с 15 зм."]
     },
     {
-      "id": "knight-of-the-order", "name": "Рыцарь ордена", "en": "Knight of the Order", "page": 152,
+      "id": "knight-of-the-order", "name": "Рыцарь ордена", "en": "Knight of the Order", "page": 151,
       "profs": ["skill-persuasion"],
       "effects": [{ "k": "skillChoice", "n": 1, "from": ["arcana", "history", "nature", "religion"] },
                   { "k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set", "bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol"] },
@@ -81,7 +81,7 @@
                "Снаряжение: походная одежда, перстень-печатка, знамя или печать с вашим рангом в ордене, кошель с 10 зм."]
     },
     {
-      "id": "mercenary-veteran", "name": "Ветеран-наёмник", "en": "Mercenary Veteran", "page": 152,
+      "id": "mercenary-veteran", "name": "Ветеран-наёмник", "en": "Mercenary Veteran", "page": 151,
       "profs": ["skill-athletics", "skill-persuasion", "land-vehicles"],
       "effects": [{ "k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set"] }],
       "equipment": [{ "id": "clothes-common", "qty": 1 }], "gold": 10,
@@ -90,7 +90,7 @@
                "Снаряжение: форма вашего отряда (по качеству как дорожная одежда), знак ранга, игровой набор на выбор, кошель с остатком жалования — 10 зм."]
     },
     {
-      "id": "urban-bounty-hunter", "name": "Городской охотник за головами", "en": "Urban Bounty Hunter", "page": 153,
+      "id": "urban-bounty-hunter", "name": "Городской охотник за головами", "en": "Urban Bounty Hunter", "page": 152,
       "profs": [],
       "effects": [{ "k": "skillChoice", "n": 2, "from": ["deception", "insight", "persuasion", "stealth"] },
                   { "k": "toolChoice", "n": 2, "from": ["dice-set", "playing-card-set", "bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol", "thieves-tools"] }],
@@ -100,7 +100,7 @@
                "Снаряжение: одежда под вашу специализацию и кошель с 20 зм. Инструменты: два из следующих — игровой набор, музыкальный инструмент, воровские инструменты."]
     },
     {
-      "id": "uthgardt-tribe-member", "name": "Утгардтский соплеменник", "en": "Uthgardt Tribe Member", "page": 154,
+      "id": "uthgardt-tribe-member", "name": "Утгардтский соплеменник", "en": "Uthgardt Tribe Member", "page": 153,
       "profs": ["skill-athletics", "skill-survival"],
       "effects": [{ "k": "toolChoice", "n": 1, "from": ["bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol", "alchemists-supplies", "brewers-supplies", "calligraphers-supplies", "carpenters-tools", "cartographers-tools", "cobblers-tools", "cooks-utensils", "glassblowers-tools", "jewelers-tools", "leatherworkers-tools", "masons-tools", "painters-supplies", "potters-tools", "smiths-tools", "tinkers-tools", "weavers-tools", "woodcarvers-tools"] },
                   { "k": "languageChoice", "n": 1 }],
@@ -110,7 +110,7 @@
                "Снаряжение: охотничья ловушка, тотемная фигурка или татуировки с вашим племенем, одежда путника, кошель с 10 зм."]
     },
     {
-      "id": "waterdhavian-noble", "name": "Дворянин Глубоководья", "en": "Waterdhavian Noble", "page": 155,
+      "id": "waterdhavian-noble", "name": "Дворянин Глубоководья", "en": "Waterdhavian Noble", "page": 154,
       "profs": ["skill-history", "skill-persuasion"],
       "effects": [{ "k": "toolChoice", "n": 1, "from": ["dice-set", "playing-card-set", "bagpipes", "drum", "dulcimer", "flute", "lute", "lyre", "horn", "pan-flute", "shawm", "viol"] },
                   { "k": "languageChoice", "n": 1 }],

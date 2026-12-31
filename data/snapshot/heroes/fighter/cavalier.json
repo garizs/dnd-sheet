@@ -1,0 +1,1165 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-cavalier-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "levistus-tiefling",
+   "backgroundId": "noble",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"cavalier","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "dual-wielder" }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-superior-technique"],
+    "cavalier-bonus-proficiency#0": ["performance"],
+    "noble#0": ["playing-card-set"],
+    "noble#1": ["sylvan"],
+    "fighter-fighting-style-superior-technique": ["maneuver-ambush"]
+   },
+   "inventory": [{"uid":"halberd","baseId":"halberd","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper","equipped":true,"attuned":true}],
+   "hp": { "current": 34, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + levistus-tiefling 1",
+    "int": "+1 · 12",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + levistus-tiefling 2"
+   },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "history": "prof · 4 = int 1 + prof 3",
+    "intimidation": "prof · 3 = cha 0 + prof 3",
+    "performance": "prof · 3 = cha 0 + prof 3",
+    "persuasion": "prof · 3 = cha 0 + prof 3"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "16 = dragon-scale-mail-copper 14 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "34 = fighter-5d10 24 + con×5 10",
+   "hp": "34/34",
+   "hitDice": "5d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 180.5/225",
+   "dcs": { "fighter-fighting-style-superior-technique": 13 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-superior-technique","maneuver-ambush","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","cavalier-bonus-proficiency","cavalier-born-to-the-saddle","cavalier-unwavering-mark","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-stygia"],
+   "feats": ["dual-wielder"],
+   "profs": ["all-armor","martial-weapons","playing-card-set","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-history","skill-intimidation","skill-performance","skill-persuasion"],
+   "languages": ["common","infernal","sylvan"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "legacy-of-stygia:armor-of-agathys": "1/1 long",
+    "legacy-of-stygia:darkness": "1/1 long",
+    "superior-technique-die": "1/1 d6 short",
+    "cavalier-unwavering-mark": "2/2 long"
+   },
+   "attacks": {
+    "halberd": {
+     "hit": "7 = str 2 + prof 3 + weapon-magic 2",
+     "damage": "1d10+4 slashing = 1d10 halberd, +2 str, +2 weapon-magic",
+     "crit": "20: 2d10+4",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "cavalier-unwavering-mark#0": "price free" }
+    },
+    "crossbow-heavy": {
+     "hit": "5 = dex 1 + prof 3 + ammunition-1 1",
+     "damage": "1d10+2 piercing = 1d10 crossbow-heavy, +1 dex, +1 ammunition-1",
+     "crit": "20: 2d10+2",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-superior-technique#0": "passive; stats 1d6; says 6 8",
+    "maneuver-ambush#0": "none; superior-technique-die 1; check 1d6; when check; shows other 1d6",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "cavalier-bonus-proficiency#0": "passive",
+    "cavalier-born-to-the-saddle#0": "passive; says 10ft 5ft",
+    "cavalier-unwavering-mark#0": "none; hit-melee-weapon; for special; says 5ft; when hit",
+    "cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 2; +1 attacks; stats 2",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-stygia#0": "passive; says 3 2 5",
+    "feat:dual-wielder#0": "passive; stats +1; says +1"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-stygia": { "ability": "cha", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-stygia": {
+      "ray-of-frost": "0 always; attack; 2d8 cold",
+      "armor-of-agathys (own use)": "1 always; uses legacy-of-stygia:armor-of-agathys; temp 5 + 5 cold",
+      "darkness (own use)": "2 always concentration; uses legacy-of-stygia:darkness"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "extraDie": ["initiative maneuver-ambush#0 superior-technique-die 1d6","stealth maneuver-ambush#0 superior-technique-die 1d6"],
+    "schema": "ok",
+    "level": 5,
+    "hp": "34/34+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "12",
+    "attacks": ["halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": ["owner:legacy-of-stygia:ray-of-frost ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, legacy-of-stygia:armor-of-agathys +1, legacy-of-stygia:darkness +1, superior-technique-die +1, cavalier-unwavering-mark +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/34 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "legacy-of-stygia:armor-of-agathys": "0/1", "legacy-of-stygia:darkness": "0/1", "cavalier-unwavering-mark": "0/2" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "34/34", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "unwavering mark": { "attacks/halberd/ways": ["opportunity","ready","bonus"], "attacks/halberd/bonus": "unwavering-mark" },
+   "action surge": { "attacks/halberd/payment": "surge-attack-1-of-2", "attacks/crossbow-heavy/payment": "surge-attack-1-of-2" },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-stygia:darkness": "0/1 long",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-stygia:ray-of-frost","owner:legacy-of-stygia:armor-of-agathys (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-stygia:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/halberd/payment": null,
+    "attacks/halberd/riders": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "cast highest": {
+    "effects": ["armor-of-agathys slot 1 self 3600s"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-stygia:armor-of-agathys": "0/1 long",
+    "attacks/halberd/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-stygia:ray-of-frost","owner:legacy-of-stygia:darkness (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-stygia:armor-of-agathys (own use)"],
+    "table/effects": ["armor-of-agathys power 1 600 rounds"],
+    "attacks/halberd/payment": null,
+    "attacks/halberd/riders": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/halberd/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "halberd": ["row +2 20 +7 1d10+4 10ft 1d10+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +7 22 +3 1 2 1turn","1d10+4 slashing","card +2 8 10 +4 12 1d10+4 1d10 1d10 4","1d10+4 slashing; profiles.warrior.marked A"],
+    "crossbow-heavy": ["row 20 +5 1d10+2 100/400ft +1 1d10+2","d20+5; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +1 +3 1 2","1d10+2 piercing","card 8 10 +2 1d10+2 1d10 1d10 +1 2"],
+    "maneuver-ambush#0": ["row 1d6 1","other 1d6; used.superior-technique-die +1","card 5 6 1d6 1d6 1d6"]
+   },
+   "unwavering mark": {
+    "feature:cavalier-unwavering-mark": ["row 5ft 2/2"],
+    "halberd": ["row +2 20 +7 1d10+4 10ft 1d10+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +7 22 +3 1 2 1turn","1d10+4 slashing","card +2 8 10 +4 12 1d10+4 1d10 1d10 4"],
+    "crossbow-heavy": ["row 20 +5 1d10+2 100/400ft +1 1d10+2","d20+5; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +1 +3 1 2","1d10+2 piercing","card 8 10 +2 1d10+2 1d10 1d10 +1 2"],
+    "item:halberd": ["row +2 1d10+4 2 20 +7","d20+7; used.cavalier-unwavering-mark +1, turn.bonus, no profiles.warrior.reprisal","card +2 15 20 +7 22 +3 2 3 1turn","1d10+4 slashing + 2 slashing note +2","card +2 8 10 +6 14 12 2 1d10+4 1d10+4"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-cavalier-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "mammon-tiefling",
+   "backgroundId": "outlander",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"cavalier","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "dungeon-delver" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "durable" }
+   },
+   "skills": ["acrobatics","intimidation"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-thrown-weapon-fighting"],
+    "cavalier-bonus-proficiency#0": ["performance"],
+    "outlander#0": ["dulcimer"],
+    "outlander#1": ["undercommon"]
+   },
+   "inventory": [{"uid":"lance","baseId":"lance","magicId":"weapon-3","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","magicId":"armor-2"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red","equipped":true,"attuned":true}],
+   "hp": { "current": 92, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-6 2",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + feat:durable 1",
+    "int": "+1 · 13 = base 12 + mammon-tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + mammon-tiefling 2"
+   },
+   "saves": { "str": "prof · 7 = str 3 + prof 4", "con": "prof · 6 = con 2 + prof 4" },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 1 + prof 4",
+    "athletics": "prof · 7 = str 3 + prof 4",
+    "intimidation": "prof · 4 = cha 0 + prof 4",
+    "performance": "prof · 4 = cha 0 + prof 4",
+    "survival": "prof · 4 = wis 0 + prof 4"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "16 = dragon-scale-mail-red 14 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "92 = fighter-11d10 70 + con×11 22",
+   "hp": "92/92",
+   "hitDice": "11d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 3",
+   "gear": "attuned 1, weight 184/255",
+   "features": ["fighter-fighting-style","fighter-fighting-style-thrown-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","cavalier-bonus-proficiency","cavalier-born-to-the-saddle","cavalier-unwavering-mark","cavalier-warding-maneuver","cavalier-hold-the-line"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-minauros"],
+   "feats": ["dungeon-delver","durable"],
+   "profs": ["all-armor","dulcimer","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-intimidation","skill-performance","skill-survival"],
+   "languages": ["common","infernal","undercommon"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "indomitable": "1/1 long",
+    "legacy-of-minauros:floating-disk": "1/1 long",
+    "legacy-of-minauros:arcane-lock": "1/1 long",
+    "cavalier-unwavering-mark": "3/3 long",
+    "cavalier-warding-maneuver": "2/2 long"
+   },
+   "attacks": {
+    "lance": {
+     "hit": "10 = str 3 + prof 4 + weapon-magic 3",
+     "damage": "1d12+6 piercing = 1d12 lance, +3 str, +3 weapon-magic",
+     "crit": "20: 2d12+6",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-3",
+     "riders": { "cavalier-unwavering-mark#0": "price free" }
+    },
+    "longbow": {
+     "hit": "7 = dex 1 + prof 4 + ammunition-2 2",
+     "damage": "1d8+3 piercing = 1d8 longbow, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +2",
+     "payment": "attack-1-of-3"
+    },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-thrown-weapon-fighting#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "cavalier-bonus-proficiency#0": "passive",
+    "cavalier-born-to-the-saddle#0": "passive; says 10ft 5ft",
+    "cavalier-unwavering-mark#0": "none; hit-melee-weapon; for special; says 5ft; when hit",
+    "cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 5; +1 attacks; stats 5",
+    "cavalier-warding-maneuver#0": "reaction; cavalier-warding-maneuver 1; check 1d8; stats 1d8; price cavalier-warding-maneuver; shows other 1d8",
+    "cavalier-hold-the-line#0": "reaction; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-minauros#0": "passive; says 3 5",
+    "feat:dungeon-delver#0": "passive",
+    "feat:durable#0": "passive; stats 4; says +1 20 2"
+   },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-minauros": { "ability": "cha", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-minauros": {
+      "mage-hand": "0 always",
+      "floating-disk (own use)": "1 always ritual; uses legacy-of-minauros:floating-disk",
+      "arcane-lock (own use)": "2 always; uses legacy-of-minauros:arcane-lock"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "92/92+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "13",
+    "attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1, legacy-of-minauros:floating-disk +1, legacy-of-minauros:arcane-lock +1, cavalier-unwavering-mark +3, cavalier-warding-maneuver +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/92 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": {
+     "indomitable": "0/1",
+     "legacy-of-minauros:floating-disk": "0/1",
+     "legacy-of-minauros:arcane-lock": "0/1",
+     "cavalier-unwavering-mark": "0/3",
+     "cavalier-warding-maneuver": "0/2"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "92/92", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "unwavering mark": { "attacks/lance/ways": ["opportunity","ready","bonus"], "attacks/lance/bonus": "unwavering-mark" },
+   "action surge": { "attacks/lance/payment": "surge-attack-1-of-3", "attacks/longbow/payment": "surge-attack-1-of-3" },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/legacy-of-minauros:arcane-lock": "0/1 long",
+    "attacks/lance/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-minauros:mage-hand","owner:legacy-of-minauros:floating-disk (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-minauros:arcane-lock (own use)"],
+    "attacks/lance/payment": null,
+    "attacks/lance/riders": null,
+    "attacks/longbow/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/lance/payment": "attack-2-of-3",
+    "attacks/longbow/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "lance": ["row +3 20 +10 1d12+6 10ft 1d12+6","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +4 1 3 1turn","1d12+6 piercing","card +3 9 12 +6 15 1d12+6 1d12 1d12 6","1d12+6 piercing; profiles.warrior.marked A"],
+    "longbow": ["row 20 +7 1d8+3 150/600ft +2 1d8+3","d20+7; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +1 +4 +2 1 3","1d8+3 piercing","card 6 8 +3 9 1d8+3 1d8 1d8 +1 +2 3"],
+    "cavalier-warding-maneuver#0": ["row 1d8 2/2","card 2/2 1d8 5ft","1d8 says +6; used.cavalier-warding-maneuver +1, turn.reaction","card 6 8 +6 1d8 1d8"],
+    "cavalier-hold-the-line#0": ["turn.reaction"]
+   },
+   "unwavering mark": {
+    "feature:cavalier-unwavering-mark": ["row 5ft 3/3"],
+    "lance": ["row +3 20 +10 1d12+6 10ft 1d12+6","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +4 1 3 1turn","1d12+6 piercing","card +3 9 12 +6 15 1d12+6 1d12 1d12 6"],
+    "longbow": ["row 20 +7 1d8+3 150/600ft +2 1d8+3","d20+7; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +1 +4 +2 1 3","1d8+3 piercing","card 6 8 +3 9 1d8+3 1d8 1d8 +1 +2 3"],
+    "item:lance": ["row +3 1d12+6 5 20 +10","d20+10; used.cavalier-unwavering-mark +1, turn.bonus, no profiles.warrior.reprisal","card +3 15 20 +10 25 +4 3 4 1turn","1d12+6 piercing + 5 piercing note +5","card +3 9 12 +11 20 15 5 1d12+6 +5 1d12+6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-cavalier-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "mephistopheles-tiefling",
+   "backgroundId": "sage",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"cavalier","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "fey-touched" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "fighting-initiate" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "flames-of-phlegethos" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "grappler" }
+   },
+   "skills": ["athletics","acrobatics"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-two-weapon-fighting"],
+    "cavalier-bonus-proficiency#0": ["performance"],
+    "sage#0": ["abyssal","celestial"],
+    "feat:fey-touched#0": ["cha"],
+    "feat:flames-of-phlegethos#0": ["int"]
+   },
+   "inventory": [{"uid":"maul","baseId":"maul","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-3"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate","equipped":true}],
+   "hp": { "current": 119, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + asi-16 1",
+    "int": "+2 · 14 = base 12 + mephistopheles-tiefling 1 + feat:flames-of-phlegethos 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 11 = base 8 + mephistopheles-tiefling 2 + feat:fey-touched 1"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 8 = con 2 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 7 = dex 1 + prof 6",
+    "arcana": "prof · 8 = int 2 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "history": "prof · 8 = int 2 + prof 6",
+    "performance": "prof · 6 = cha 0 + prof 6"
+   },
+   "passive": "perception 10, insight 10, investigation 12",
+   "ac": "20 = dwarven-plate 18 + armor-magic 2",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "119 = fighter-20d10 79 + con×20 40",
+   "hp": "119/119",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4",
+   "gear": "attuned 0, weight 226.4/300",
+   "dcs": { "cavalier-ferocious-charger": 19 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-two-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","cavalier-bonus-proficiency","cavalier-born-to-the-saddle","cavalier-unwavering-mark","cavalier-warding-maneuver","cavalier-hold-the-line","cavalier-ferocious-charger","cavalier-vigilant-defender","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-cania"],
+   "feats": ["fey-touched","fighting-initiate","flames-of-phlegethos","grappler"],
+   "profs": ["all-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-arcana","skill-athletics","skill-history","skill-performance"],
+   "languages": ["abyssal","celestial","common","infernal"],
+   "warnings": ["choose:feat:fey-touched:1","noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-cania:burning-hands": "1/1 long",
+    "legacy-of-cania:flame-blade": "1/1 long",
+    "feat:fey-touched:misty-step": "1/1 long",
+    "cavalier-unwavering-mark": "5/5 long",
+    "cavalier-warding-maneuver": "2/2 long"
+   },
+   "attacks": {
+    "maul": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "2d6+5 bludgeoning = 2d6 maul, +5 str",
+     "crit": "20: 4d6+5",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-4",
+     "riders": { "cavalier-ferocious-charger#0": "card", "cavalier-unwavering-mark#0": "price free" }
+    },
+    "blowgun": {
+     "hit": "10 = dex 1 + prof 6 + ammunition-3 3",
+     "damage": "5 piercing = 1 blowgun, +1 dex, +3 ammunition-3",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3",
+     "payment": "attack-1-of-4",
+     "riders": { "cavalier-ferocious-charger#0": "card" }
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-two-weapon-fighting#0": "passive",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "cavalier-bonus-proficiency#0": "passive",
+    "cavalier-born-to-the-saddle#0": "passive; says 10ft 5ft",
+    "cavalier-unwavering-mark#0": "none; hit-melee-weapon; for special; says 5ft; when hit",
+    "cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 10; +1 attacks; stats 10",
+    "cavalier-warding-maneuver#0": "reaction; cavalier-warding-maneuver 1; check 1d8; stats 1d8; price cavalier-warding-maneuver; shows other 1d8",
+    "cavalier-hold-the-line#0": "reaction; says 0",
+    "cavalier-ferocious-charger#0": "none; 1/turn; hit; str 19; stats 19; when hit",
+    "cavalier-vigilant-defender#0": "reaction",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-cania#0": "passive; says 3 2 5",
+    "feat:fey-touched#0": "passive; says +1 20 1",
+    "feat:fighting-initiate#0": "passive",
+    "feat:flames-of-phlegethos#0": "passive; says +1 20",
+    "feat:flames-of-phlegethos#1": "none; damage 1d4 fire; for special; stats 1d4; says 30ft 30ft 5ft; when spell",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action"
+   },
+   "blocked": { "not-my-turn-needed": ["cavalier-vigilant-defender#0"] },
+   "magic": {
+    "casting": {
+     "owner:legacy-of-cania": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" },
+     "owner:feat:fey-touched": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:legacy-of-cania": {
+      "mage-hand": "0 always",
+      "burning-hands (own use)": "1 always; uses legacy-of-cania:burning-hands; save dex half; 3d6 fire",
+      "flame-blade (own use)": "2 always concentration; uses legacy-of-cania:flame-blade; attack; later 3d6 fire"
+     },
+     "owner:feat:fey-touched": { "misty-step (own use)": "2 always; uses feat:fey-touched:misty-step" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "119/119+0",
+    "ac": 20,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "14",
+    "attacks": ["maul base maul","maul ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["owner:legacy-of-cania:flame-blade ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-cania:burning-hands +1, legacy-of-cania:flame-blade +1, feat:fey-touched:misty-step +1, cavalier-unwavering-mark +5, cavalier-warding-maneuver +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/119 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": {
+     "indomitable": "0/3",
+     "legacy-of-cania:burning-hands": "0/1",
+     "legacy-of-cania:flame-blade": "0/1",
+     "feat:fey-touched:misty-step": "0/1",
+     "cavalier-unwavering-mark": "0/5",
+     "cavalier-warding-maneuver": "0/2"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "119/119", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "unwavering mark": { "attacks/maul/ways": ["opportunity","ready","bonus"], "attacks/maul/bonus": "unwavering-mark" },
+   "action surge": { "attacks/maul/payment": "surge-attack-1-of-4", "attacks/blowgun/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["flame-blade slot 2 self 600s concentration"],
+    "resources/legacy-of-cania:flame-blade": "0/1 long",
+    "blocked/bonus-spent": ["second-wind#0","cavalier-unwavering-mark#1"],
+    "magic/blocked/bonus-spell-cast": ["owner:legacy-of-cania:burning-hands (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-cania:flame-blade (own use)"],
+    "magic/blocked/bonus-spent": ["owner:feat:fey-touched:misty-step (own use)"],
+    "table/concentration": "flame-blade 2",
+    "table/effects": ["flame-blade power 2 100 rounds","concentration flame-blade power 2 100 rounds"]
+   },
+   "cast highest": {
+    "resources/feat:fey-touched:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["second-wind#0","cavalier-unwavering-mark#1"],
+    "magic/blocked/bonus-spell-cast": ["owner:legacy-of-cania:burning-hands (own use)"],
+    "magic/blocked/bonus-spent": ["owner:legacy-of-cania:flame-blade (own use)"],
+    "magic/blocked/empty": ["owner:feat:fey-touched:misty-step (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/maul/payment": "attack-2-of-4",
+    "attacks/blowgun/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-cania:mage-hand","owner:legacy-of-cania:burning-hands (own use)"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-cania:burning-hands": "0/1 long",
+    "resources/legacy-of-cania:flame-blade": "0/1 long",
+    "resources/feat:fey-touched:misty-step": "0/1 long",
+    "resources/cavalier-unwavering-mark": "0/5 long",
+    "resources/cavalier-warding-maneuver": "0/2 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","cavalier-unwavering-mark#1","cavalier-warding-maneuver#0"],
+    "magic/blocked/empty": ["owner:legacy-of-cania:burning-hands (own use)","owner:legacy-of-cania:flame-blade (own use)","owner:feat:fey-touched:misty-step (own use)"]
+   },
+   "wounded, next turn": { "hp": "47/119", "table/hp": "47/119+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+1; stats 1d10+1; price second-wind",
+    "resources/action-surge": null,
+    "acts/action-surge-1-use#0": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+2; stats 1d10+2; price second-wind",
+    "resources/legacy-of-cania:burning-hands": null,
+    "resources/cavalier-unwavering-mark": null,
+    "acts/cavalier-bonus-proficiency#0": null,
+    "acts/cavalier-born-to-the-saddle#0": null,
+    "acts/cavalier-unwavering-mark#0": null,
+    "acts/cavalier-unwavering-mark#1": null,
+    "attacks/maul/riders": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 1; +1 attacks; stats 1",
+    "spells": ["owner:legacy-of-cania 0/0 up to 0"],
+    "resources/feat:fey-touched:misty-step": null,
+    "acts/fighter-martial-versatility#0": null,
+    "acts/feat:fey-touched#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+4; stats 1d10+4; price second-wind",
+    "attacks/maul/hit": "4 = str 2 + prof 2",
+    "resources/legacy-of-cania:flame-blade": null,
+    "acts/extra-attack-1#0": null,
+    "attacks/maul/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "resources/cavalier-unwavering-mark": "2/2 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 2; +1 attacks; stats 2",
+    "attacks/maul/hit": "5 = str 2 + prof 3",
+    "attacks/maul/damage": "2d6+2 bludgeoning = 2d6 maul, +2 str",
+    "attacks/maul/crit": "20: 4d6+2"
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+6; stats 1d10+6; price second-wind",
+    "resources/cavalier-warding-maneuver": null,
+    "acts/cavalier-warding-maneuver#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 3; +1 attacks; stats 3",
+    "acts/feat:fighting-initiate#0": null
+   },
+   "8": {
+    "hitDice": "8d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+8; stats 1d10+8; price second-wind",
+    "attacks/maul/hit": "6 = str 3 + prof 3",
+    "resources/indomitable": null,
+    "acts/indomitable-1-use#0": null
+   },
+   "9": {
+    "hitDice": "9d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+9; stats 1d10+9; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 4; +1 attacks; stats 4",
+    "acts/cavalier-hold-the-line#0": null
+   },
+   "10": {
+    "fight": "attacks 2",
+    "hitDice": "10d10",
+    "limits/attacks": "2 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+10; stats 1d10+10; price second-wind",
+    "acts/extra-attack-1#0": "passive; stats 2",
+    "attacks/maul/payment": "attack-1-of-2",
+    "acts/extra-attack-2#0": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "resources/cavalier-unwavering-mark": "3/3 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 5; +1 attacks; stats 5",
+    "attacks/maul/hit": "7 = str 3 + prof 4",
+    "attacks/maul/damage": "2d6+3 bludgeoning = 2d6 maul, +3 str",
+    "attacks/maul/crit": "20: 4d6+3"
+   },
+   "12": {
+    "hitDice": "12d10",
+    "resources/indomitable": "1/1 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+12; stats 1d10+12; price second-wind",
+    "acts/indomitable-1-use#0": "none; indomitable 1; when save",
+    "attacks/maul/hit": "8 = str 4 + prof 4",
+    "acts/indomitable-2-uses#0": null
+   },
+   "13": {
+    "hitDice": "13d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+13; stats 1d10+13; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 6; +1 attacks; stats 6",
+    "acts/feat:flames-of-phlegethos#0": null,
+    "acts/feat:flames-of-phlegethos#1": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+14; stats 1d10+14; price second-wind",
+    "dcs": null,
+    "acts/cavalier-ferocious-charger#0": null,
+    "attacks/maul/riders/cavalier-ferocious-charger#0": null
+   },
+   "15": {
+    "dcs/cavalier-ferocious-charger": 17,
+    "hitDice": "15d10",
+    "resources/cavalier-unwavering-mark": "4/4 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+15; stats 1d10+15; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 7; +1 attacks; stats 7",
+    "acts/cavalier-ferocious-charger#0": "none; 1/turn; hit; str 17; stats 17; when hit",
+    "attacks/maul/hit": "9 = str 4 + prof 5",
+    "attacks/maul/damage": "2d6+4 bludgeoning = 2d6 maul, +4 str",
+    "attacks/maul/crit": "20: 4d6+4"
+   },
+   "16": {
+    "dcs/cavalier-ferocious-charger": 18,
+    "hitDice": "16d10",
+    "resources/action-surge": "1/1 short",
+    "resources/indomitable": "2/2 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+16; stats 1d10+16; price second-wind",
+    "acts/action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "acts/indomitable-2-uses#0": "none; indomitable 1; when save",
+    "acts/cavalier-ferocious-charger#0": "none; 1/turn; hit; str 18; stats 18; when hit",
+    "attacks/maul/hit": "10 = str 5 + prof 5",
+    "acts/action-surge-2-uses#0": null,
+    "acts/indomitable-3-uses#0": null
+   },
+   "17": {
+    "hitDice": "17d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+17; stats 1d10+17; price second-wind",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 8; +1 attacks; stats 8",
+    "acts/cavalier-vigilant-defender#0": null
+   },
+   "18": {
+    "hitDice": "18d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+18; stats 1d10+18; price second-wind",
+    "acts/feat:grappler#0": null,
+    "acts/feat:grappler#1": null
+   },
+   "19": {
+    "fight": "attacks 3",
+    "hitDice": "19d10",
+    "limits/attacks": "3 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+19; stats 1d10+19; price second-wind",
+    "acts/extra-attack-2#0": "passive; stats 3",
+    "acts/cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 9; +1 attacks; stats 9",
+    "attacks/maul/payment": "attack-1-of-3",
+    "acts/extra-attack-3#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "maul": ["row 20 +11 2d6+5 5ft 2d6+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 4 19 1turn","2d6+5 bludgeoning","card 5 6 +5 15 2d6+5 2d6 2d6 10","2d6+5 bludgeoning note 19; turn.once.cavalier-ferocious-charger +1","card 5 6 +5 15 2d6+5 19 2d6 2d6 10","2d6+5 bludgeoning; profiles.warrior.marked A"],
+    "blowgun": ["row 20 +10 5 25/100ft +3","d20+10; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +10 25 +1 +6 +3 1 4 19","5 piercing","card 5 +1 +3","5 piercing note 19; turn.once.cavalier-ferocious-charger +1","card 5 19 +1 +3"],
+    "cavalier-warding-maneuver#0": ["row 1d8 2/2","card 2/2 1d8 5ft","1d8 says +6; used.cavalier-warding-maneuver +1, turn.reaction","card 6 8 +6 1d8 1d8"],
+    "cavalier-hold-the-line#0": ["turn.reaction"],
+    "cavalier-vigilant-defender#0": ["card 18 19"],
+    "feat:grappler#1": ["turn.action"],
+    "feat:flames-of-phlegethos#1": ["row 1d4","1d4 fire","card 3 4 1d4 1d4 1d4"],
+    "feature:cavalier-ferocious-charger": ["row 19","card 19"]
+   },
+   "unwavering mark": {
+    "feature:cavalier-unwavering-mark": ["row 5ft 5/5"],
+    "maul": ["row 20 +11 2d6+5 5ft 2d6+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 4 19 1turn","2d6+5 bludgeoning","card 5 6 +5 15 2d6+5 2d6 2d6 10","2d6+5 bludgeoning note 19; turn.once.cavalier-ferocious-charger +1","card 5 6 +5 15 2d6+5 19 2d6 2d6 10"],
+    "blowgun": ["row 20 +10 5 25/100ft +3","d20+10; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +10 25 +1 +6 +3 1 4 19","5 piercing","card 5 +1 +3","5 piercing note 19; turn.once.cavalier-ferocious-charger +1","card 5 19 +1 +3"],
+    "item:maul": ["row 2d6+5 10 20 +11","d20+11; used.cavalier-unwavering-mark +1, turn.bonus, no profiles.warrior.reprisal","card 15 20 +11 26 +5 +6 5 6 19 1turn","2d6+5 bludgeoning + 10 bludgeoning note +10","card 5 6 +15 25 15 10 2d6+5 +10 2d6+5","2d6+5 bludgeoning + 10 bludgeoning note 19 +10; turn.once.cavalier-ferocious-charger +1","card 5 6 +15 25 15 10 2d6+5 19 +10 2d6+5"]
+   },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "wounded, next turn": { "screen": ["row 47 119 47/119"] },
+   "critical hit": {
+    "maul": ["row 20 +11 2d6+5 5ft 2d6+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +11 31 +5 +6 1 4 19 1turn","4d6+5 bludgeoning crit","card 6 +5 29 4d6+5 4d6 4d6 2 24 5","4d6+5 bludgeoning crit note 19; turn.once.cavalier-ferocious-charger +1","card 6 +5 29 4d6+5 19 4d6 4d6 2 24 5"]
+   },
+   "last hit points": {
+    "hits": ["card 119","card 0","hp.current +117","card 119 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 119 2 0 3","hp.current +3","card 119 2 5","hp.temp +3, vitals.tempSeconds +180","card 119 0 3 2","card 2 0","hp.current -3","card 119 116 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-cavalier-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "drow",
+   "backgroundId": "uthgardt-tribe-member",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"cavalier","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "drow-high-magic" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "elven-accuracy" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "dungeon-delver" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "durable" }
+   },
+   "skills": ["animal-handling","acrobatics"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-superior-technique"],
+    "cavalier-bonus-proficiency#0": ["performance"],
+    "uthgardt-tribe-member#0": ["weavers-tools"],
+    "uthgardt-tribe-member#1": ["celestial"],
+    "fighter-fighting-style-superior-technique": ["maneuver-disarming-attack"],
+    "feat:elven-accuracy#0": ["int"]
+   },
+   "inventory": [{"uid":"morningstar","baseId":"morningstar","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-3","equipped":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true},{"uid":"sun-blade","magicId":"sun-blade","equipped":true,"attuned":true}],
+   "hp": { "current": 184, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+3 · 16 = base 14 + asi-16 1 + feat:durable 1",
+    "int": "+1 · 13 = base 12 + feat:elven-accuracy 1",
+    "wis": "+0 · 10",
+    "cha": "-1 · 9 = base 8 + drow 1"
+   },
+   "saves": {
+    "str": "prof · 12 = str 5 + prof 6 + stone-of-good-luck-luckstone 1",
+    "dex": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "con": "prof · 10 = con 3 + prof 6 + stone-of-good-luck-luckstone 1",
+    "int": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "wis": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "cha": "0 = cha -1 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "1 = base 0 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "6 = str 5 + stone-of-good-luck-luckstone 1",
+    "dex": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "con": "4 = con 3 + stone-of-good-luck-luckstone 1",
+    "int": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "wis": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "cha": "0 = cha -1 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "prof · 9 = dex 2 + prof 6 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "prof · 7 = wis 0 + prof 6 + stone-of-good-luck-luckstone 1",
+    "arcana": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "athletics": "prof · 12 = str 5 + prof 6 + stone-of-good-luck-luckstone 1",
+    "deception": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "history": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "insight": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "intimidation": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "investigation": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "medicine": "1 = wis 0 + stone-of-good-luck-luckstone 1",
+    "nature": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "perception": "prof · 7 = wis 0 + prof 6 + stone-of-good-luck-luckstone 1",
+    "performance": "prof · 6 = cha -1 + prof 6 + stone-of-good-luck-luckstone 1",
+    "persuasion": "0 = cha -1 + stone-of-good-luck-luckstone 1",
+    "religion": "2 = int 1 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "stealth": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "survival": "prof · 7 = wis 0 + prof 6 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 17, insight 11, investigation 12",
+   "ac": "21 = armor-3 18 + armor-magic 3",
+   "initiative": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "184 = fighter-20d10 124 + con×20 60",
+   "hp": "184/184",
+   "hitDice": "20d10",
+   "senses": "darkvision 120",
+   "fight": "attacks 4",
+   "gear": "attuned 3, weight 79.5/300",
+   "dcs": { "fighter-fighting-style-superior-technique": 19, "cavalier-ferocious-charger": 19 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-superior-technique","maneuver-disarming-attack","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","cavalier-bonus-proficiency","cavalier-born-to-the-saddle","cavalier-unwavering-mark","cavalier-warding-maneuver","cavalier-hold-the-line","cavalier-ferocious-charger","cavalier-vigilant-defender"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","superior-darkvision","sunlight-sensitivity","drow-magic","drow-weapon-training"],
+   "feats": ["drow-high-magic","elven-accuracy","dungeon-delver","durable"],
+   "profs": ["all-armor","hand-crossbows","martial-weapons","rapiers","saving-throw-con","saving-throw-str","shields","shortswords","simple-weapons","skill-acrobatics","skill-animal-handling","skill-athletics","skill-perception","skill-performance","skill-survival","weavers-tools"],
+   "languages": ["celestial","common","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "drow-magic:faerie-fire": "1/1 long",
+    "drow-magic:darkness": "1/1 long",
+    "feat:drow-high-magic:levitate": "1/1 long",
+    "feat:drow-high-magic:dispel-magic": "1/1 long",
+    "superior-technique-die": "1/1 d6 short",
+    "cavalier-unwavering-mark": "5/5 long",
+    "cavalier-warding-maneuver": "3/3 long"
+   },
+   "attacks": {
+    "morningstar": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d8+5 piercing = 1d8 morningstar, +5 str",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-4",
+     "riders": {
+      "cavalier-ferocious-charger#0": "card",
+      "cavalier-unwavering-mark#0": "price free",
+      "maneuver-disarming-attack#0": "+ 1d6 piercing; superior-technique-die +1"
+     }
+    },
+    "crossbow-hand": {
+     "hit": "8 = dex 2 + prof 6",
+     "damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+     "crit": "20: 2d6+2",
+     "at": "range 30/120, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-4",
+     "riders": { "cavalier-ferocious-charger#0": "card", "maneuver-disarming-attack#0": "+ 1d6 piercing; superior-technique-die +1" }
+    },
+    "scimitar-of-speed": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d6+7 slashing = 1d6 scimitar, +5 str, +2 weapon-magic",
+     "crit": "20: 2d6+7",
+     "at": "reach 5, str, magical"
+    },
+    "sun-blade": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d8+7 radiant = 1d8 longsword, +5 str, +2 weapon-magic",
+     "crit": "20: 2d8+7",
+     "at": "reach 5, str, magical",
+     "extra": ["1d8 radiant vs-undead"]
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-superior-technique#0": "passive; stats 1d6; says 6 8",
+    "maneuver-disarming-attack#0": "none; superior-technique-die 1; hit-weapon; damage 1d6; str 19; stats 1d6, 19; when hit",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "cavalier-bonus-proficiency#0": "passive",
+    "cavalier-born-to-the-saddle#0": "passive; says 10ft 5ft",
+    "cavalier-unwavering-mark#0": "none; hit-melee-weapon; for special; says 5ft; when hit",
+    "cavalier-unwavering-mark#1": "bonus; cavalier-unwavering-mark 1; damage 10; +1 attacks; stats 10",
+    "cavalier-warding-maneuver#0": "reaction; cavalier-warding-maneuver 1; check 1d8; stats 1d8; price cavalier-warding-maneuver; shows other 1d8",
+    "cavalier-hold-the-line#0": "reaction; says 0",
+    "cavalier-ferocious-charger#0": "none; 1/turn; hit; str 19; stats 19; when hit",
+    "cavalier-vigilant-defender#0": "reaction",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:sunlight-sensitivity#0": "passive",
+    "trait:drow-magic#0": "passive; says 3 5",
+    "trait:drow-weapon-training#0": "passive",
+    "feat:drow-high-magic#0": "passive",
+    "feat:elven-accuracy#0": "passive; says +1 20",
+    "feat:dungeon-delver#0": "passive",
+    "feat:durable#0": "passive; stats 6; says +1 20 2"
+   },
+   "blocked": { "not-my-turn-needed": ["cavalier-vigilant-defender#0"] },
+   "magic": {
+    "casting": {
+     "owner:drow-magic": { "ability": "cha", "dc": "13 = base 8 + prof 6 + cha -1", "attack": "5 = prof 6 + cha -1", "limits": "cantrips 0, up to 0" },
+     "owner:feat:drow-high-magic": { "ability": "cha", "dc": "13 = base 8 + prof 6 + cha -1", "attack": "5 = prof 6 + cha -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:drow-magic": {
+      "dancing-lights": "0 always concentration",
+      "faerie-fire (own use)": "1 always concentration; uses drow-magic:faerie-fire; save dex none",
+      "darkness (own use)": "2 always concentration; uses drow-magic:darkness"
+     },
+     "owner:feat:drow-high-magic": {
+      "levitate (own use)": "2 always concentration; uses feat:drow-high-magic:levitate; save con none",
+      "dispel-magic (own use)": "3 always; uses feat:drow-high-magic:dispel-magic"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "184/184+0",
+    "ac": 21,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 120,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["owner:feat:drow-high-magic:dispel-magic check 0"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, drow-magic:faerie-fire +1, drow-magic:darkness +1, feat:drow-high-magic:levitate +1, feat:drow-high-magic:dispel-magic +1, superior-technique-die +1, cavalier-unwavering-mark +5, cavalier-warding-maneuver +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/184 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 13",
+    "left": {
+     "indomitable": "0/3",
+     "drow-magic:faerie-fire": "0/1",
+     "drow-magic:darkness": "0/1",
+     "feat:drow-high-magic:levitate": "0/1",
+     "feat:drow-high-magic:dispel-magic": "0/1",
+     "cavalier-unwavering-mark": "0/5",
+     "cavalier-warding-maneuver": "0/3"
+    },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "184/184", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "unwavering mark": { "attacks/morningstar/ways": ["opportunity","ready","bonus"], "attacks/morningstar/bonus": "unwavering-mark" },
+   "action surge": { "attacks/morningstar/payment": "surge-attack-1-of-4", "attacks/crossbow-hand/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/drow-magic:faerie-fire": "0/1 long",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","owner:drow-magic:darkness (own use)","owner:feat:drow-high-magic:levitate (own use)","owner:feat:drow-high-magic:dispel-magic (own use)"],
+    "magic/blocked/empty": ["owner:drow-magic:faerie-fire (own use)"],
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"],
+    "attacks/morningstar/payment": null,
+    "attacks/morningstar/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/feat:drow-high-magic:dispel-magic": "0/1 long",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","owner:drow-magic:faerie-fire (own use)","owner:drow-magic:darkness (own use)","owner:feat:drow-high-magic:levitate (own use)"],
+    "magic/blocked/empty": ["owner:feat:drow-high-magic:dispel-magic (own use)"],
+    "attacks/morningstar/payment": null,
+    "attacks/morningstar/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/morningstar/payment": "attack-2-of-4",
+    "attacks/crossbow-hand/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/drow-magic:faerie-fire": "0/1 long",
+    "resources/drow-magic:darkness": "0/1 long",
+    "resources/feat:drow-high-magic:levitate": "0/1 long",
+    "resources/feat:drow-high-magic:dispel-magic": "0/1 long",
+    "resources/superior-technique-die": "0/1 d6 short",
+    "resources/cavalier-unwavering-mark": "0/5 long",
+    "resources/cavalier-warding-maneuver": "0/3 long",
+    "attacks/morningstar/riders/maneuver-disarming-attack#0": "off: empty; price superior-technique-die 1",
+    "attacks/crossbow-hand/riders/maneuver-disarming-attack#0": "off: empty; price superior-technique-die 1",
+    "blocked/empty": ["maneuver-disarming-attack#0","second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","cavalier-unwavering-mark#1","cavalier-warding-maneuver#0"],
+    "magic/blocked/empty": ["owner:drow-magic:faerie-fire (own use)","owner:drow-magic:darkness (own use)","owner:feat:drow-high-magic:levitate (own use)","owner:feat:drow-high-magic:dispel-magic (own use)"]
+   },
+   "wounded, next turn": { "hp": "73/184", "table/hp": "73/184+0" }
+  },
+  "ui": {
+   "rested": {
+    "cavalier-warding-maneuver#0": ["row 1d8 3/3","card 3/3 1d8 5ft","1d8 says +6; used.cavalier-warding-maneuver +1, turn.reaction","card 6 8 +6 1d8 1d8"],
+    "cavalier-hold-the-line#0": ["turn.reaction"],
+    "cavalier-vigilant-defender#0": ["card 18 19"],
+    "feature:cavalier-ferocious-charger": ["row 19","card 19"]
+   }
+  }
+ }
+}

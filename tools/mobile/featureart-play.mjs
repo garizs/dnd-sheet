@@ -7,8 +7,8 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { seedCharacter, watchErrors, expectNoGarbage, expectNoOverflow } from "../../e2e/helpers.ts";
 import { assertBG3 } from "../../docs/mobile/reference/assert-bg3.mjs";
-import hashes from "../../src/data/bg3-lock.json" with { type: "json" };
-import { packedName } from "../../src/data/art-url.ts";
+import hashes from "@garizs/dnd-ui/registry/bg3-lock.json" with { type: "json" };
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { catalogArt } from "./catalog-art.mjs";
 
 const out = resolve("test-results/mobile/featureart");

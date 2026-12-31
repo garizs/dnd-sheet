@@ -4,7 +4,7 @@ import { gearCounter, wandId } from "./itemGear";
 import { interventionRemaining } from "./resourcesBase";
 import { slotKey, slotName } from "./resourcesSlot";
 import { REVELATION } from "./aasimar";
-import { itemArtKey, fileForArt } from "../data/art";
+import { itemArtKey, fileForArt } from "@garizs/dnd-ui/drawings";
 
 type Change = { id: string; name: string; from: number; to: number; art?: string };
 export interface ResourceEvent {

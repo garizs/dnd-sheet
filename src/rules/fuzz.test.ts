@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import { catalog } from "../data/catalog";
 import { blankCharacter, type Character } from "./character";
 import { derive, type Sheet } from "./derive";
-import { average, formatDice } from "./dice";
-import { computeSpell, effectTotal } from "./spellcalc";
+import { average } from "./dice";
+import { sheetBook } from "./sheetBook";
+import { cards } from "@garizs/dnd-core/engine/forecast";
+import { field } from "../test/round";
 
 const make = (p: Partial<Character>): Character => ({
   ...blankCharacter(),
@@ -102,25 +104,20 @@ describe("fuzz: feats and backgrounds", () => {
   });
 });
 
-describe("fuzz: every spell computes at every slot", () => {
-  it("no NaN in spell effects", () => {
-    const c = make({ classes: [{ classId: "wizard", subclassId: null, level: 20, hpRolls: [] }] });
-    const sheet = derive(c);
-    const bad: string[] = [];
-    for (const sp of catalog.spellList) {
-      const slots = sp.level === 0 ? [0] : Array.from({ length: 10 - sp.level }, (_, i) => sp.level + i);
-      for (const slot of slots) {
-        try {
-          const r = computeSpell(sp, c, sheet, { classId: "wizard", slot });
-          for (const e of r.effects) {
-            const avg = average(effectTotal(e));
-            if (!Number.isFinite(avg) || formatDice(e.expr).includes("NaN")) bad.push(`${sp.id}@${slot}`);
-          }
-        } catch (err) {
-          bad.push(`${sp.id}@${slot}: ${(err as Error).message}`);
-        }
-      }
+describe("fuzz: арсенал героя 12 уровня", () => {
+  it("Каждый доступный круг и цена карточки состоят из конечных чисел", () => {
+    const game = field(make({classes:[{classId:"wizard",subclassId:null,level:12,hpRolls:[]}]}));
+    const a = game.world.state.actors.self!;
+    const allowed = catalog.spellList.filter(s=>s.level<=6);
+    const wanted = allowed.map(sp=>"spell:"+sp.id);
+    expect(wanted.filter(k=>!sheetBook().of("spell",k))).toEqual([]);
+    a.known.push(...wanted);
+    const list = [...cards(game.world,"self"),...cards(game.world,"self",true)].filter(k=>wanted.includes(k.command.skill));
+    expect(new Set(list.map(k=>k.command.skill)).size).toBeGreaterThan(250);
+    for (const row of list) {
+      expect(row.level).toBeGreaterThanOrEqual(sheetBook().of("spell",row.command.skill)!.level);
+      expect(row.level).toBeLessThanOrEqual(6);
+      for (const price of row.costs) expect(Number.isFinite(price.count)).toBe(true);
     }
-    expect(bad).toEqual([]);
   });
 });

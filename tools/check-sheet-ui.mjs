@@ -59,7 +59,7 @@ function displayedLiterals(node) {
 }
 
 const uiFiles = ["src/App.tsx", ...sourceFiles("src/ui")];
-const files = [...uiFiles, ...sourceFiles("src/rules"), ...sourceFiles("src/data/acts")];
+const files = [...uiFiles, ...sourceFiles("src/rules")];
 const inventory = [];
 const violations = [];
 let displayCount = 0;

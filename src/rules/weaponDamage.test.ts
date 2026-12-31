@@ -15,12 +15,6 @@ describe("ordinary weapon hit preview", () => {
     expect(dagger.extra).toHaveLength(2);
   });
 
-  it("keeps the improved divine smite on an ordinary hit", () => {
-    expect(weaponDamageRange({...dagger, extra:[{
-      type:"radiant", dice:"1d8", when:"Улучшенная божественная кара, каждое попадание",
-    }]})).toEqual({low:5, high:17});
-  });
-
   it("applies signed terms before the nonnegative lower bound", () => {
     const range = (expr:string)=>weaponDamageRange({damage:parseDice(expr),damageType:null,extra:[]});
     expect(range("1d8-1d4+2")).toEqual({low:0, high:9});

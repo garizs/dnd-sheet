@@ -1,0 +1,1474 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-war-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "backgroundId": "faction-agent",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":1,"subclassId":"war","hpRolls":[]}],
+   "skills": ["medicine","persuasion"],
+   "choices": { "faction-agent#0": ["investigation"], "faction-agent#1": ["abyssal","celestial"] },
+   "spells": { "cleric": ["word-of-radiance","guidance","light","bane","bless","ceremony"] },
+   "inventory": [{"uid":"lance","baseId":"lance","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"ring-mail","baseId":"ring-mail","equipped":true},{"uid":"shield","baseId":"shield","equipped":true}],
+   "hp": { "current": 9, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": { "str": "+2 · 14", "dex": "+0 · 10", "con": "+1 · 13", "int": "+0 · 10 = base 8 + gnome 2", "wis": "+2 · 15", "cha": "+1 · 12" },
+   "saves": { "wis": "prof · 4 = wis 2 + prof 2", "cha": "prof · 3 = cha 1 + prof 2" },
+   "skills": {
+    "insight": "prof · 4 = wis 2 + prof 2",
+    "investigation": "prof · 2 = int 0 + prof 2",
+    "medicine": "prof · 4 = wis 2 + prof 2",
+    "persuasion": "prof · 3 = cha 1 + prof 2"
+   },
+   "passive": "perception 12, insight 14, investigation 12",
+   "ac": "16 = ring-mail 14 + shield 2",
+   "initiative": "0 = dex 0",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "9 = cleric-1d8 8 + con×1 1",
+   "hp": "9/9",
+   "hitDice": "1d8",
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 56.5/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","war-bonus-proficiencies","war-war-priest"],
+   "traits": ["darkvision","gnome-cunning"],
+   "profs": ["heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-insight","skill-investigation","skill-medicine","skill-persuasion"],
+   "languages": ["abyssal","celestial","common","gnomish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "war-war-priest": "2/2 long" },
+   "attacks": {
+    "lance": { "hit": "4 = str 2 + prof 2", "damage": "1d12+2 piercing = 1d12 lance, +2 str", "crit": "20: 2d12+2", "at": "reach 10, str" },
+    "crossbow-hand": {
+     "hit": "4 = dex 0 + prof 2 + ammunition-2 2",
+     "damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 ammunition-2",
+     "crit": "20: 2d6+2",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +2"
+    },
+    "unarmed": { "hit": "4 = str 2 + prof 2", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "domain-spells-1#0": "passive",
+    "war-bonus-proficiencies#0": "passive",
+    "war-war-priest#0": "bonus; war-war-priest 1; price bonus + war-war-priest 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive"
+   },
+   "blocked": { "after-attack": ["war-war-priest#0"] },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "12 = base 8 + prof 2 + wis 2",
+      "attack": "4 = prof 2 + wis 2",
+      "limits": "cantrips 3, prepared 3 = wis 2 + class-level 1, up to 1"
+     }
+    },
+    "slots": "2/2",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "word-of-radiance": "0; save con none; 1d6 radiant",
+      "bane": "1 concentration; save cha none",
+      "bless": "1 concentration",
+      "ceremony": "1 ritual",
+      "divine-favor": "1 always concentration; rider 1d4 radiant",
+      "shield-of-faith": "1 always concentration"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "9/9+0",
+    "ac": 16,
+    "speed": 25,
+    "initiative": 0,
+    "passivePerception": 12,
+    "size": "small",
+    "darkvision": 60,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "war-war-priest +2, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/9 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 8",
+    "slots": "0/2",
+    "left": { "war-war-priest": "0/2" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "9/9",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "slots": "2/2",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["bane slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": ["every action","cleric:ceremony"],
+    "magic/blocked/one-spell-per-turn": ["cleric:divine-favor","cleric:shield-of-faith"],
+    "table/slots": "1/2",
+    "table/concentration": "bane 1",
+    "table/effects": ["concentration bane power 1 10 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/lance/ways": ["opportunity","ready","bonus"],
+    "attacks/lance/blocked": "attacks-spent",
+    "attacks/crossbow-hand/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:ceremony"],
+    "blocked/after-attack": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "lance": ["row 20 +4 1d12+2 10ft 1d12+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 +2","1d12+2 piercing","card 9 12 +2 11 1d12+2 1d12 1d12 2"],
+    "war-war-priest#0": ["row 1d12+2 20 +4 1","card 1 1d12+2 20 +4","card 1 2/2 60","row 1d6+2 20 +4 1","card 1 1d6+2 20 +4"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-war-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "deep-gnome",
+   "backgroundId": "far-traveler",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":5,"subclassId":"war","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "svirfneblin-magic" }
+   },
+   "skills": ["religion","history"],
+   "choices": { "optional:cleric": ["cleric-cantrip-versatility","cleric-harness-divine-power"], "far-traveler#0": ["dulcimer"], "far-traveler#1": ["common"] },
+   "spells": {
+    "cleric": ["mending","resistance","sacred-flame","spare-the-dying","animate-dead","aura-of-vitality","beacon-of-hope","bestow-curse","clairvoyance","create-food-and-water","daylight"]
+   },
+   "inventory": [{"uid":"maul","baseId":"maul","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-3","equipped":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true}],
+   "hp": { "current": 35, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+1 · 13 = base 10 + deep-gnome 1 + ioun-stone-of-agility 2",
+    "con": "+1 · 13",
+    "int": "+4 · 19 = base 8 + gnome 2 + headband-of-intellect 9",
+    "wis": "+2 · 15",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 5 = wis 2 + prof 3", "cha": "prof · 4 = cha 1 + prof 3" },
+   "skills": {
+    "history": "prof · 7 = int 4 + prof 3",
+    "insight": "prof · 5 = wis 2 + prof 3",
+    "perception": "prof · 5 = wis 2 + prof 3",
+    "religion": "prof · 7 = int 4 + prof 3"
+   },
+   "passive": "perception 15, insight 15, investigation 14",
+   "ac": "20 = armor-3 17 + armor-magic 3",
+   "initiative": "1 = dex 1",
+   "speed": "15 = gnome 25 + armor-too-heavy -10",
+   "walk": 15,
+   "hpMax": "35 = cleric-5d8 30 + con×5 5",
+   "hp": "35/35",
+   "hitDice": "5d8",
+   "senses": "darkvision 120",
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 89.5/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","war-bonus-proficiencies","war-war-priest","war-channel-divinity-guided-strike","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["darkvision","gnome-cunning","superior-darkvision","stone-camouflage","deep-gnome-language"],
+   "feats": ["svirfneblin-magic"],
+   "profs": ["dulcimer","heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-history","skill-insight","skill-perception","skill-religion"],
+   "languages": ["common","gnomish"],
+   "warnings": ["armor-too-heavy","noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "1/1 short",
+    "feat:svirfneblin-magic:blindness-deafness": "1/1 long",
+    "feat:svirfneblin-magic:blur": "1/1 long",
+    "feat:svirfneblin-magic:disguise-self": "1/1 long",
+    "war-war-priest": "2/2 long",
+    "cleric-harness-divine-power": "1/1 long"
+   },
+   "attacks": {
+    "maul": { "hit": "5 = str 2 + prof 3", "damage": "2d6+2 bludgeoning = 2d6 maul, +2 str", "crit": "20: 4d6+2", "at": "reach 5, str" },
+    "crossbow-heavy": {
+     "hit": "7 = dex 1 + prof 3 + ammunition-3 3",
+     "damage": "1d10+4 piercing = 1d10 crossbow-heavy, +1 dex, +3 ammunition-3",
+     "crit": "20: 2d10+4",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "domain-spells-3#0": "passive",
+    "destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "war-bonus-proficiencies#0": "passive",
+    "war-war-priest#0": "bonus; war-war-priest 1; price bonus + war-war-priest 1",
+    "war-channel-divinity-guided-strike#0": "none; channel-divinity 1; stats +10; says +10; when attack",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 2; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:stone-camouflage#0": "passive",
+    "trait:deep-gnome-language#0": "passive",
+    "feat:svirfneblin-magic#0": "passive"
+   },
+   "blocked": { "after-attack": ["war-war-priest#0"], "at-roll": ["war-channel-divinity-guided-strike#0"] },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "13 = base 8 + prof 3 + wis 2",
+      "attack": "5 = prof 3 + wis 2",
+      "limits": "cantrips 4, prepared 7 = wis 2 + class-level 5, up to 3"
+     },
+     "owner:feat:svirfneblin-magic": { "ability": "int", "dc": "15 = base 8 + prof 3 + int 4", "attack": "7 = prof 3 + int 4", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "cleric": {
+      "mending": "0",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 2d8 radiant",
+      "spare-the-dying": "0",
+      "divine-favor": "1 always concentration; rider 1d4 radiant",
+      "shield-of-faith": "1 always concentration",
+      "magic-weapon": "2 always concentration; rider 1",
+      "spiritual-weapon": "2 always; attack; 1d8+2 force = 1d8, +2 wis",
+      "animate-dead": "3",
+      "aura-of-vitality": "3 concentration; heal 2d6",
+      "beacon-of-hope": "3 concentration",
+      "bestow-curse": "3 concentration; save wis none; later rider 1d8 necrotic",
+      "clairvoyance": "3 concentration",
+      "create-food-and-water": "3",
+      "crusaders-mantle": "3 always concentration; rider 1d4 radiant",
+      "daylight": "3",
+      "spirit-guardians": "3 always concentration; save wis half; 3d8"
+     },
+     "owner:feat:svirfneblin-magic": {
+      "disguise-self (own use)": "1 always; uses feat:svirfneblin-magic:disguise-self",
+      "blindness-deafness (own use)": "2 always; uses feat:svirfneblin-magic:blindness-deafness; save con none",
+      "blur (own use)": "2 always concentration; uses feat:svirfneblin-magic:blur"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "splint-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "35/35+0",
+    "ac": 20,
+    "speed": 15,
+    "initiative": 1,
+    "passivePerception": 15,
+    "size": "small",
+    "darkvision": 120,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["maul base maul","maul ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:spiritual-weapon ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +1, feat:svirfneblin-magic:blindness-deafness +1, feat:svirfneblin-magic:blur +1, feat:svirfneblin-magic:disguise-self +1, war-war-priest +2, cleric-harness-divine-power +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/35 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/2",
+    "left": {
+     "feat:svirfneblin-magic:blindness-deafness": "0/1",
+     "feat:svirfneblin-magic:blur": "0/1",
+     "feat:svirfneblin-magic:disguise-self": "0/1",
+     "war-war-priest": "0/2",
+     "cleric-harness-divine-power": "0/1"
+    },
+    "ended": ["resistance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "35/35",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["resistance","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["divine-favor slot 1 self 60s concentration"],
+    "blocked/bonus-spent": ["war-war-priest#0","cleric-harness-divine-power#0"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/bonus-spell-cast": ["cleric:mending","owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blindness-deafness (own use)","owner:feat:svirfneblin-magic:blur (own use)","cleric:animate-dead","cleric:aura-of-vitality","cleric:beacon-of-hope","cleric:bestow-curse","cleric:clairvoyance","cleric:create-food-and-water","cleric:crusaders-mantle","cleric:daylight","cleric:spirit-guardians"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "divine-favor 1",
+    "table/effects": ["divine-favor power 1 10 rounds","concentration divine-favor power 1 10 rounds"],
+    "blocked/after-attack": null
+   },
+   "cast highest": {
+    "effects": ["daylight slot 3 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/maul/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:animate-dead","cleric:clairvoyance"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/maul/ways": ["opportunity","ready","bonus"],
+    "attacks/maul/blocked": "attacks-spent",
+    "attacks/crossbow-heavy/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:animate-dead","cleric:clairvoyance"],
+    "blocked/after-attack": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "maul": ["row 20 +5 2d6+2 5ft 2d6+2","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +2 +3 +10 1","adds 10; used.channel-divinity +1","card 15 20 +15 30 +2 +3 +10","2d6+2 bludgeoning","card 5 6 +2 12 2d6+2 2d6 2d6 10 2"],
+    "war-war-priest#0": ["row 2d6+2 20 +5 1","card 1 2d6+2 20 +5","card 1 2/2 60","row 1d10+4 20 +7 1","card 1 1d10+4 20 +7"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-war-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "forest-gnome",
+   "backgroundId": "folk-hero",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":11,"subclassId":"war","hpRolls":[]}],
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "fade-away" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["insight","medicine"],
+   "choices": { "folk-hero#0": ["weavers-tools"], "feat:fade-away#0": ["int"] },
+   "spells": {
+    "cleric": ["thaumaturgy","toll-the-dead","word-of-radiance","guidance","light","greater-restoration","hallow","holy-weapon","insect-plague","legend-lore","mass-cure-wounds","planar-binding","raise-dead","scrying","summon-celestial","arcane-eye","aura-of-life","aura-of-purity","banishment"]
+   },
+   "inventory": [{"uid":"morningstar","baseId":"morningstar","magicId":"weapon-1","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"chain-mail","baseId":"chain-mail","equipped":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 11 = base 10 + forest-gnome 1",
+    "con": "+2 · 15 = base 13 + ioun-stone-of-fortitude 2",
+    "int": "+1 · 13 = base 8 + gnome 2 + feat:fade-away 1 + ioun-stone-of-intellect 2",
+    "wis": "+4 · 19 = base 15 + asi-8 2 + ioun-stone-of-insight 2",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 8 = wis 4 + prof 4", "cha": "prof · 5 = cha 1 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 8 = wis 4 + prof 4",
+    "insight": "prof · 8 = wis 4 + prof 4",
+    "medicine": "prof · 8 = wis 4 + prof 4",
+    "survival": "prof · 8 = wis 4 + prof 4"
+   },
+   "passive": "perception 14, insight 18, investigation 11",
+   "ac": "16 = chain-mail 16",
+   "initiative": "0 = dex 0",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "80 = cleric-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 62/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","war-bonus-proficiencies","war-war-priest","war-channel-divinity-guided-strike","war-channel-divinity-war-gods-blessing","war-divine-strike"],
+   "traits": ["darkvision","gnome-cunning","natural-illusionist","speak-with-small-beasts"],
+   "feats": ["fade-away"],
+   "profs": ["heavy-armor","land-vehicles","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-animal-handling","skill-insight","skill-medicine","skill-survival","weavers-tools"],
+   "languages": ["common","gnomish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity": "2/2 short", "war-war-priest": "4/4 long", "fade-away": "1/1 short", "act:divine-intervention": "1/1 long" },
+   "attacks": {
+    "morningstar": {
+     "hit": "7 = str 2 + prof 4 + weapon-magic 1",
+     "damage": "1d8+3 piercing = 1d8 morningstar, +2 str, +1 weapon-magic",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, str, magical",
+     "riders": { "war-divine-strike#0": "+ 1d8" }
+    },
+    "longbow": {
+     "hit": "4 = dex 0 + prof 4",
+     "damage": "1d8 piercing",
+     "crit": "20: 2d8",
+     "at": "range 150/600, dex, arrow 20",
+     "riders": { "war-divine-strike#0": "+ 1d8" }
+    },
+    "unarmed": { "hit": "6 = str 2 + prof 4", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "war-bonus-proficiencies#0": "passive",
+    "war-war-priest#0": "bonus; war-war-priest 1; price bonus + war-war-priest 1",
+    "war-channel-divinity-guided-strike#0": "none; channel-divinity 1; stats +10; says +10; when attack",
+    "war-channel-divinity-war-gods-blessing#0": "reaction; channel-divinity 1; range 30ft; stats +10; says +10",
+    "war-divine-strike#0": "none; 1/turn; hit-weapon; damage 1d8 same-as-weapon; stats 1d8; says 14 2d8; when hit",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:natural-illusionist#0": "passive",
+    "trait:speak-with-small-beasts#0": "passive",
+    "feat:fade-away#0": "reaction; fade-away 1; for special; says +1 20"
+   },
+   "blocked": { "after-attack": ["war-war-priest#0"], "at-roll": ["war-channel-divinity-guided-strike#0"] },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "16 = base 8 + prof 4 + wis 4",
+      "attack": "8 = prof 4 + wis 4",
+      "limits": "cantrips 5, prepared 15 = wis 4 + class-level 11, up to 6"
+     },
+     "owner:natural-illusionist": { "ability": "int", "dc": "13 = base 8 + prof 4 + int 1", "attack": "5 = prof 4 + int 1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "thaumaturgy": "0",
+      "toll-the-dead": "0; save wis none; 3d8 necrotic",
+      "word-of-radiance": "0; save con none; 3d6 radiant",
+      "divine-favor": "1 always concentration; rider 1d4 radiant",
+      "shield-of-faith": "1 always concentration",
+      "magic-weapon": "2 always concentration; rider 1; slot 6: rider 3",
+      "spiritual-weapon": "2 always; attack; 1d8+4 force = 1d8, +4 wis; slot 6: attack; 3d8+4 force = 3d8, +4 wis",
+      "crusaders-mantle": "3 always concentration; rider 1d4 radiant",
+      "spirit-guardians": "3 always concentration; save wis half; 3d8; slot 6: save wis half; 6d8",
+      "arcane-eye": "4 concentration",
+      "aura-of-life": "4 concentration; heal 1",
+      "aura-of-purity": "4 concentration",
+      "banishment": "4 concentration; save cha none",
+      "freedom-of-movement": "4 always",
+      "stoneskin": "4 always concentration",
+      "flame-strike": "5 always; save dex half; 4d6 fire + 4d6 radiant; slot 6: save dex half; 4d6 fire + 4d6 radiant + 1d6",
+      "greater-restoration": "5",
+      "hallow": "5; save cha none",
+      "hold-monster": "5 always concentration; save wis none",
+      "holy-weapon": "5 concentration; save con half; rider 2d8 radiant + later 4d8 radiant",
+      "insect-plague": "5 concentration; save con half; 4d10 piercing; slot 6: save con half; 5d10 piercing",
+      "legend-lore": "5",
+      "mass-cure-wounds": "5; heal 3d8+4 = 3d8, +4 wis; slot 6: heal 4d8+4 = 4d8, +4 wis",
+      "planar-binding": "5; save cha none",
+      "raise-dead": "5",
+      "scrying": "5 concentration; save wis none",
+      "summon-celestial": "5 concentration"
+     },
+     "owner:natural-illusionist": { "minor-illusion": "0 always" }
+    },
+    "blocked": { "needs-choice": ["cleric:greater-restoration"] }
+   },
+   "rolls": {
+    "disadvantage": { "chain-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 16,
+    "speed": 25,
+    "initiative": 0,
+    "passivePerception": 14,
+    "size": "small",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "13",
+    "attacks": ["morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:spiritual-weapon ability wis","cleric:summon-celestial attack 8"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +2, war-war-priest +4, fade-away +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "war-war-priest": "0/4", "act:divine-intervention": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:light","owner:natural-illusionist:minor-illusion","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:crusaders-mantle","cleric:spirit-guardians","cleric:arcane-eye","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:freedom-of-movement","cleric:stoneskin","cleric:flame-strike","cleric:hallow","cleric:hold-monster","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "attacks/morningstar/riders": null,
+    "attacks/longbow/riders": null
+   },
+   "cast concentration": {
+    "effects": ["divine-favor slot 1 self 60s concentration"],
+    "blocked/bonus-spent": ["war-war-priest#0"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["cleric:crusaders-mantle","cleric:spirit-guardians","cleric:arcane-eye","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:freedom-of-movement","cleric:stoneskin","cleric:flame-strike","cleric:hallow","cleric:hold-monster","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "divine-favor 1",
+    "table/effects": ["divine-favor power 1 10 rounds","concentration divine-favor power 1 10 rounds"],
+    "blocked/after-attack": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:light","owner:natural-illusionist:minor-illusion","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:crusaders-mantle","cleric:spirit-guardians","cleric:arcane-eye","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:freedom-of-movement","cleric:stoneskin","cleric:flame-strike","cleric:hallow","cleric:hold-monster","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "attacks/morningstar/riders": null,
+    "attacks/longbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/morningstar/ways": ["opportunity","ready","bonus"],
+    "attacks/morningstar/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:light","owner:natural-illusionist:minor-illusion","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:crusaders-mantle","cleric:spirit-guardians","cleric:arcane-eye","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:freedom-of-movement","cleric:stoneskin","cleric:flame-strike","cleric:hallow","cleric:hold-monster","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "attacks/morningstar/riders": null,
+    "attacks/longbow/riders": null,
+    "blocked/after-attack": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "war-channel-divinity-war-gods-blessing#0": ["row +10 30ft 1","used.channel-divinity +1, turn.reaction"],
+    "feat:fade-away#0": ["row 1","used.fade-away +1, turn.reaction; notice 1/1 0/1"],
+    "morningstar": ["row +1 20 +7 1d8+3 5ft 1d8+3","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +7 22 +2 +4 +10 1 1d8","adds 10; used.channel-divinity +1","card +1 15 20 +17 32 +2 +4 +10 1d8","1d8+3 piercing","card +1 6 8 +3 9 1d8+3 1d8 1d8 +2 3","1d8+3 piercing + 1d8 note +1 8; turn.once.war-divine-strike +1","card +1 6 8 +3 15 9 1d8+3 1d8 1d8+3 1d8"],
+    "war-war-priest#0": ["row 1d8+3 +1 20 +7 1","card 1 1d8+3 +1 20 +7","card 1 4/4 60","row 1d8 20 +4 1","card 1 1d8 20 +4"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-war-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "rock-gnome",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":20,"subclassId":"war","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "fade-away" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:12": { "kind": "feat", "featId": "lightly-armored" },
+    "cleric:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:19": { "kind": "feat", "featId": "linguist" }
+   },
+   "skills": ["religion","history"],
+   "choices": {
+    "optional:cleric": ["blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+    "guild-artisan#0": ["woodcarvers-tools"],
+    "guild-artisan#1": ["deep-speech"],
+    "feat:fade-away#0": ["dex"],
+    "feat:lightly-armored#0": ["str"],
+    "feat:linguist#1": ["draconic","dwarvish","elvish"]
+   },
+   "spells": {
+    "cleric": ["mending","resistance","sacred-flame","spare-the-dying","thaumaturgy","control-water","death-ward","guardian-of-faith","locate-creature","stone-shape","dispel-magic","feign-death","glyph-of-warding","life-transference","magic-circle","mass-healing-word","meld-into-stone","protection-from-energy","remove-curse","revivify","sending","speak-with-dead","spirit-shroud","tongues","water-walk","aid","augury","blindness-deafness","calm-emotions"]
+   },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-2","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-1","baseId":"blowgun-needle","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1","equipped":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true}],
+   "hp": { "current": 137, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "7 = level 6 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+2 · 15 = base 14 + feat:lightly-armored 1",
+    "dex": "+0 · 11 = base 10 + feat:fade-away 1",
+    "con": "+2 · 14 = base 13 + rock-gnome 1",
+    "int": "+0 · 11 = base 8 + gnome 2 + feat:linguist 1",
+    "wis": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "cha": "+2 · 14 = base 12 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "wis": "prof · 11 = wis 4 + prof 7", "cha": "prof · 9 = cha 2 + prof 7" },
+   "skills": {
+    "history": "prof · 7 = int 0 + prof 7",
+    "insight": "prof · 11 = wis 4 + prof 7",
+    "persuasion": "prof · 9 = cha 2 + prof 7",
+    "religion": "prof · 7 = int 0 + prof 7"
+   },
+   "passive": "perception 14, insight 21, investigation 10",
+   "ac": "20 = armor-1 18 + armor-magic 1 + ioun-stone-of-protection 1",
+   "initiative": "0 = dex 0",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "137 = cleric-20d8 97 + con×20 40",
+   "hp": "137/137",
+   "hitDice": "20d8",
+   "guard": { "resist": ["bludgeoning","piercing","slashing"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 84.4/225",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","cleric-ability-score-improvement-3","destroy-undead-cr-3-or-below","cleric-ability-score-improvement-4","destroy-undead-cr-4-or-below","divine-domain-improvement-4","channel-divinity-3-rest","cleric-ability-score-improvement-5","divine-intervention-improvement","war-bonus-proficiencies","war-war-priest","war-channel-divinity-guided-strike","war-channel-divinity-war-gods-blessing","war-avatar-of-battle","blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["darkvision","gnome-cunning","artificers-lore","tinker"],
+   "feats": ["fade-away","lightly-armored","linguist"],
+   "profs": ["heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-history","skill-insight","skill-persuasion","skill-religion","tinkers-tools","woodcarvers-tools"],
+   "languages": ["common","deep-speech","draconic","dwarvish","elvish","gnomish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "3/3 short",
+    "war-war-priest": "4/4 long",
+    "cleric-harness-divine-power": "3/3 long",
+    "fade-away": "1/1 short",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "pike": {
+     "hit": "11 = str 2 + prof 7 + weapon-magic 2",
+     "damage": "1d10+4 piercing = 1d10 pike, +2 str, +2 weapon-magic",
+     "crit": "20: 2d10+4",
+     "at": "reach 10, str, magical",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "blowgun": {
+     "hit": "8 = dex 0 + prof 7 + ammunition-1 1",
+     "damage": "2 piercing = 1 blowgun, +1 ammunition-1",
+     "crit": "20: 2",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +1",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "unarmed": { "hit": "9 = str 2 + prof 7", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 19; area 30ft; for 1min; stats 19; says 30ft; price action + channel-divinity 1",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 20; says 7day",
+    "destroy-undead-cr-4-or-below#0": "passive; stats 4; says 4",
+    "channel-divinity-3-rest#0": "passive; stats 3, 19",
+    "divine-intervention-improvement#0": "passive",
+    "war-bonus-proficiencies#0": "passive",
+    "war-war-priest#0": "bonus; war-war-priest 1; price bonus + war-war-priest 1",
+    "war-channel-divinity-guided-strike#0": "none; channel-divinity 1; stats +10; says +10; when attack",
+    "war-channel-divinity-war-gods-blessing#0": "reaction; channel-divinity 1; range 30ft; stats +10; says +10",
+    "war-avatar-of-battle#0": "passive",
+    "blessed-strikes#0": "none; 1/turn; hit; damage 1d8 radiant; stats 1d8; when hit",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 4; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:artificers-lore#0": "passive; stats +14",
+    "trait:tinker#0": "passive; stats 3; says 1h 10 5 1hp 24h 1h",
+    "feat:fade-away#0": "reaction; fade-away 1; for special; says +1 20",
+    "feat:lightly-armored#0": "passive; says +1 20",
+    "feat:linguist#0": "passive; stats 18; says +1 20"
+   },
+   "blocked": { "after-attack": ["war-war-priest#0"], "at-roll": ["war-channel-divinity-guided-strike#0"] },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "19 = base 8 + prof 7 + wis 4",
+      "attack": "11 = prof 7 + wis 4",
+      "limits": "cantrips 5, prepared 24 = wis 4 + class-level 20, up to 9"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "cleric": {
+      "mending": "0",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 4d8 radiant",
+      "spare-the-dying": "0",
+      "thaumaturgy": "0",
+      "divine-favor": "1 always concentration; rider 1d4 radiant",
+      "shield-of-faith": "1 always concentration",
+      "aid": "2; hpmax 5; slot 9: hpmax 40",
+      "augury": "2 ritual",
+      "blindness-deafness": "2; save con none",
+      "calm-emotions": "2 concentration; save cha none",
+      "magic-weapon": "2 always concentration; rider 1; slot 9: rider 3",
+      "spiritual-weapon": "2 always; attack; 1d8+4 force = 1d8, +4 wis; slot 9: attack; 4d8+4 force = 4d8, +4 wis",
+      "crusaders-mantle": "3 always concentration; rider 1d4 radiant",
+      "dispel-magic": "3",
+      "feign-death": "3 ritual",
+      "glyph-of-warding": "3; save dex half; 5d8; slot 9: save dex half; 11d8",
+      "life-transference": "3; 4d8 necrotic; slot 9: 10d8 necrotic",
+      "magic-circle": "3; save cha other",
+      "mass-healing-word": "3; heal 1d4+4 = 1d4, +4 wis; slot 9: heal 7d4+4 = 7d4, +4 wis",
+      "meld-into-stone": "3 ritual",
+      "protection-from-energy": "3 concentration",
+      "remove-curse": "3",
+      "revivify": "3",
+      "sending": "3",
+      "speak-with-dead": "3",
+      "spirit-guardians": "3 always concentration; save wis half; 3d8; slot 9: save wis half; 9d8",
+      "spirit-shroud": "3 concentration; rider 1d8 radiant + rider 1d8 necrotic + rider 1d8 cold; slot 9: rider 4d8 radiant + rider 4d8 necrotic + rider 4d8 cold",
+      "tongues": "3",
+      "water-walk": "3 ritual",
+      "control-water": "4 concentration; save str half; later 2d8 bludgeoning",
+      "death-ward": "4",
+      "freedom-of-movement": "4 always",
+      "guardian-of-faith": "4; save dex half; 20 radiant",
+      "locate-creature": "4 concentration",
+      "stone-shape": "4",
+      "stoneskin": "4 always concentration",
+      "flame-strike": "5 always; save dex half; 4d6 fire + 4d6 radiant; slot 9: save dex half; 4d6 fire + 4d6 radiant + 4d6",
+      "hold-monster": "5 always concentration; save wis none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "137/137+0",
+    "ac": 20,
+    "speed": 25,
+    "initiative": 0,
+    "passivePerception": 14,
+    "resistances": ["bludgeoning","piercing","slashing"],
+    "size": "small",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:spiritual-weapon ability wis","cleric:dispel-magic check 4"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +3, war-war-priest +4, cleric-harness-divine-power +3, fade-away +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/137 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "war-war-priest": "0/4", "cleric-harness-divine-power": "0/3", "act:divine-intervention": "0/1" },
+    "ended": ["resistance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "137/137",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["resistance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/pike/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:augury","cleric:glyph-of-warding","cleric:magic-circle"],
+    "attacks/pike/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "cast concentration": {
+    "effects": ["divine-favor slot 1 self 60s concentration"],
+    "blocked/bonus-spent": ["war-war-priest#0","cleric-harness-divine-power#0"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/bonus-spell-cast": ["cleric:mending","cleric:aid","cleric:augury","cleric:blindness-deafness","cleric:calm-emotions","cleric:crusaders-mantle","cleric:dispel-magic","cleric:feign-death","cleric:glyph-of-warding","cleric:life-transference","cleric:magic-circle","cleric:meld-into-stone","cleric:protection-from-energy","cleric:remove-curse","cleric:revivify","cleric:sending","cleric:speak-with-dead","cleric:spirit-guardians","cleric:tongues","cleric:water-walk","cleric:control-water","cleric:death-ward","cleric:freedom-of-movement","cleric:guardian-of-faith","cleric:locate-creature","cleric:stone-shape","cleric:stoneskin","cleric:flame-strike","cleric:hold-monster"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "divine-favor 1",
+    "table/effects": ["divine-favor power 1 10 rounds","concentration divine-favor power 1 10 rounds"],
+    "blocked/after-attack": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/pike/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:augury","cleric:glyph-of-warding","cleric:magic-circle"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "attacks/pike/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/pike/ways": ["opportunity","ready","bonus"],
+    "attacks/pike/blocked": "attacks-spent",
+    "attacks/blowgun/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:augury","cleric:glyph-of-warding","cleric:magic-circle"],
+    "attacks/pike/riders": null,
+    "attacks/blowgun/riders": null,
+    "blocked/after-attack": null
+   },
+   "everything spent": {
+    "resources/channel-divinity": "0/3 short",
+    "resources/war-war-priest": "0/4 long",
+    "resources/cleric-harness-divine-power": "0/3 long",
+    "resources/fade-away": "0/1 short",
+    "resources/act:divine-intervention": "0/1 long",
+    "blocked/empty": ["channel-divinity-turn-undead#0","divine-intervention#0","war-war-priest#0","war-channel-divinity-war-gods-blessing#0","cleric-harness-divine-power#0","feat:fade-away#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/cleric/divine-favor": "1 always concentration; slot 5; rider 1d4 radiant",
+    "magic/spells/cleric/shield-of-faith": "1 always concentration; slot 5",
+    "magic/spells/cleric/aid": "2; slot 5; hpmax 20; slot 9: hpmax 40",
+    "magic/spells/cleric/augury": "2 ritual; slot 5",
+    "magic/spells/cleric/blindness-deafness": "2; slot 5; save con none",
+    "magic/spells/cleric/calm-emotions": "2 concentration; slot 5; save cha none",
+    "magic/spells/cleric/magic-weapon": "2 always concentration; slot 5; rider 2; slot 9: rider 3",
+    "magic/spells/cleric/spiritual-weapon": "2 always; slot 5; attack; 2d8+4 force = 2d8, +4 wis; slot 9: attack; 4d8+4 force = 4d8, +4 wis",
+    "magic/spells/cleric/crusaders-mantle": "3 always concentration; slot 5; rider 1d4 radiant",
+    "magic/spells/cleric/dispel-magic": "3; slot 5",
+    "magic/spells/cleric/feign-death": "3 ritual; slot 5",
+    "magic/spells/cleric/glyph-of-warding": "3; slot 5; save dex half; 7d8; slot 9: save dex half; 11d8",
+    "magic/spells/cleric/life-transference": "3; slot 5; 6d8 necrotic; slot 9: 10d8 necrotic",
+    "magic/spells/cleric/magic-circle": "3; slot 5; save cha other",
+    "magic/spells/cleric/mass-healing-word": "3; slot 5; heal 3d4+4 = 3d4, +4 wis; slot 9: heal 7d4+4 = 7d4, +4 wis",
+    "magic/spells/cleric/meld-into-stone": "3 ritual; slot 5",
+    "magic/spells/cleric/protection-from-energy": "3 concentration; slot 5",
+    "magic/spells/cleric/remove-curse": "3; slot 5",
+    "magic/spells/cleric/revivify": "3; slot 5",
+    "magic/spells/cleric/sending": "3; slot 5",
+    "magic/spells/cleric/speak-with-dead": "3; slot 5",
+    "magic/spells/cleric/spirit-guardians": "3 always concentration; slot 5; save wis half; 5d8; slot 9: save wis half; 9d8",
+    "magic/spells/cleric/spirit-shroud": "3 concentration; slot 5; rider 2d8 radiant + rider 2d8 necrotic + rider 2d8 cold; slot 9: rider 4d8 radiant + rider 4d8 necrotic + rider 4d8 cold",
+    "magic/spells/cleric/tongues": "3; slot 5",
+    "magic/spells/cleric/water-walk": "3 ritual; slot 5",
+    "magic/spells/cleric/control-water": "4 concentration; slot 5; save str half; later 2d8 bludgeoning",
+    "magic/spells/cleric/death-ward": "4; slot 5",
+    "magic/spells/cleric/freedom-of-movement": "4 always; slot 5",
+    "magic/spells/cleric/guardian-of-faith": "4; slot 5; save dex half; 20 radiant",
+    "magic/spells/cleric/locate-creature": "4 concentration; slot 5",
+    "magic/spells/cleric/stone-shape": "4; slot 5",
+    "magic/spells/cleric/stoneskin": "4 always concentration; slot 5",
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "blocked/after-attack": null
+   },
+   "wounded, next turn": { "hp": "54/137", "table/hp": "54/137+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["cleric 3/3 up to 1"],
+    "resources/channel-divinity": null,
+    "resources/cleric-harness-divine-power": null,
+    "acts/channel-divinity-1-rest#0": null,
+    "acts/channel-divinity-turn-undead#0": null,
+    "acts/war-channel-divinity-guided-strike#0": null,
+    "acts/cleric-harness-divine-power#0": null
+   },
+   "2": { "hitDice": "2d8", "acts/domain-spells-1#0": "passive", "slots": "3/3", "spells": ["cleric 3/4 up to 1"], "acts/domain-spells-2#0": null },
+   "3": {
+    "hitDice": "3d8",
+    "slots": "4/4 2/2",
+    "spells": ["cleric 3/5 up to 2"],
+    "resources/fade-away": null,
+    "acts/cleric-cantrip-versatility#0": null,
+    "acts/feat:fade-away#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "acts/domain-spells-2#0": "passive",
+    "acts/trait:artificers-lore#0": "passive; stats +6",
+    "attacks/pike/hit": "7 = str 2 + prof 3 + weapon-magic 2",
+    "slots": "4/4 3/3",
+    "spells": ["cleric 4/6 up to 2"],
+    "acts/domain-spells-3#0": null,
+    "acts/destroy-undead-cr-1-2-or-below#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "resources/channel-divinity": "1/1 short",
+    "resources/cleric-harness-divine-power": "1/1 long",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 14",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["cleric 4/7 up to 3"],
+    "acts/channel-divinity-2-rest#0": null,
+    "acts/war-channel-divinity-war-gods-blessing#0": null
+   },
+   "6": { "hitDice": "6d8", "acts/domain-spells-3#0": "passive", "slots": "4/4 3/3 3/3", "spells": ["cleric 4/8 up to 3"], "acts/domain-spells-4#0": null },
+   "7": {
+    "hitDice": "7d8",
+    "resources/war-war-priest": "2/2 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 14; area 30ft; for 1min; stats 14; says 30ft; price action + channel-divinity 1",
+    "acts/destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 14",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["cleric 4/9 up to 4"],
+    "acts/destroy-undead-cr-1-or-below#0": null,
+    "acts/blessed-strikes#0": null,
+    "attacks/pike/riders": null
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "acts/domain-spells-4#0": "passive",
+    "acts/cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 2; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "acts/trait:artificers-lore#0": "passive; stats +8",
+    "attacks/pike/hit": "8 = str 2 + prof 4 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["cleric 4/11 up to 4"],
+    "acts/domain-spells-5#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["cleric 4/12 up to 5"],
+    "resources/act:divine-intervention": null,
+    "acts/divine-intervention#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/destroy-undead-cr-1-or-below#0": "passive; stats 1; says 1",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 10; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["cleric 5/13 up to 5"],
+    "acts/destroy-undead-cr-2-or-below#0": null
+   },
+   "11": {
+    "walk": 15,
+    "hitDice": "11d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "spells": ["cleric 5/14 up to 6"],
+    "acts/feat:lightly-armored#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 12; says 7day",
+    "acts/trait:artificers-lore#0": "passive; stats +10",
+    "attacks/pike/hit": "9 = str 2 + prof 5 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["cleric 5/15 up to 6"]
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 13; says 7day",
+    "acts/destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "spells": ["cleric 5/16 up to 7"],
+    "acts/destroy-undead-cr-3-or-below#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 14; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["cleric 5/17 up to 7"]
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/war-war-priest": "3/3 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 17; area 30ft; for 1min; stats 17; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 17",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 15; says 7day",
+    "spells": ["cleric 5/18 up to 8"]
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 18; area 30ft; for 1min; stats 18; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 18",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 16; says 7day",
+    "acts/destroy-undead-cr-3-or-below#0": "passive; stats 3; says 3",
+    "acts/cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 3; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "acts/trait:artificers-lore#0": "passive; stats +12",
+    "attacks/pike/hit": "10 = str 2 + prof 6 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/20 up to 8"],
+    "guard": null,
+    "acts/destroy-undead-cr-4-or-below#0": null,
+    "acts/war-avatar-of-battle#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "resources/channel-divinity": "2/2 short",
+    "resources/cleric-harness-divine-power": "2/2 long",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 19",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 17; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/21 up to 9"],
+    "acts/channel-divinity-3-rest#0": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 18; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/22 up to 9"],
+    "acts/feat:linguist#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 19; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/23 up to 9"],
+    "acts/divine-intervention-improvement#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "war-channel-divinity-war-gods-blessing#0": ["row +10 30ft 1","used.channel-divinity +1, turn.reaction"],
+    "feat:fade-away#0": ["row 1","used.fade-away +1, turn.reaction; notice 1/1 0/1"],
+    "pike": ["row +2 20 +11 1d10+4 10ft 1d10+4","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +11 26 +7 +10 1 1d8","adds 10; used.channel-divinity +1","card +2 15 20 +21 36 +7 +10 1d8","1d10+4 piercing","card +2 8 10 +4 12 1d10+4 1d10 1d10 4","1d10+4 piercing + 1d8 radiant note +1 8; turn.once.blessed-strikes +1","card +2 8 10 6 +4 18 12 1d10+4 1d8 +1 1d10+4 1d8"],
+    "war-war-priest#0": ["row 1d10+4 +2 20 +11 1","card 1 1d10+4 +2 20 +11","card 1 4/4 60","row 2 20 +8 1","card 1 2 20 +8"]
+   },
+   "intervention answered": { "screen": ["no turn.action"] },
+   "wounded, next turn": { "screen": ["row 54 137 54/137"] },
+   "critical hit": {
+    "pike": ["row +2 20 +11 1d10+4 10ft 1d10+4","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 20 +11 31 +7 +10 1 2d8","adds 10; used.channel-divinity +1","card +2 20 +21 41 +7 +10 2d8","2d10+4 piercing crit","card +2 10 +4 24 2d10+4 2d10 2d10 2 20 4"]
+   },
+   "blessed cantrip": {
+    "spell:sacred-flame": ["row 4d8 60ft 19","card 1day 4d8 4 32 60ft 19 8 7 4d8 18 4d8 1d8 1d8 5 2d8 11 3d8 17 4d8 275 4d8 4d8 4d8","4d8 radiant note 4d8","card 6 8 24 4d8 4d8 4d8 4d8","4d8 radiant note 19; turn.action","card 6 8 24 4d8 19 4d8 4d8 +1 1d8","concentration sacred-flame, turn.action, concentrationSlot +0","adds 6; turn.once.blessed-strikes +1","card 6 8 30 4d8+1 19 1d8 +6 4d8 1d8 4d8 24 1d8"]
+   },
+   "last hit points": {
+    "hits": ["card 137","card 0","hp.current +135","card 137 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 137 2 0 3","hp.current +3","card 137 2 5","hp.temp +3, vitals.tempSeconds +180","card 137 0 3 2","card 2 0","hp.current -3","card 137 134 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +0","d20+0; fight","card 15 20 +0"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-war-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "deep-gnome",
+   "backgroundId": "charlatan",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":20,"subclassId":"war","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "svirfneblin-magic" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:12": { "kind": "feat", "featId": "fade-away" },
+    "cleric:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:19": { "kind": "feat", "featId": "telepathic" }
+   },
+   "skills": ["insight","medicine"],
+   "choices": { "feat:fade-away#0": ["int"], "feat:telepathic#0": ["cha"] },
+   "spells": {
+    "cleric": ["word-of-radiance","guidance","light","mending","resistance","plane-shift","regenerate","resurrection","symbol","temple-of-the-gods","blade-barrier","create-undead","find-the-path","forbiddance","harm","heal","heroes-feast","planar-ally","sunbeam","true-seeing","word-of-recall","commune","contagion","dawn","dispel-evil-and-good","geas","greater-restoration","hallow","holy-weapon"]
+   },
+   "inventory": [{"uid":"flail","baseId":"flail","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-2","baseId":"blowgun-needle","magicId":"ammunition-2","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-3"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate","equipped":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true}],
+   "hp": { "current": 137, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 11 = base 10 + deep-gnome 1",
+    "con": "+2 · 15 = base 13 + ioun-stone-of-fortitude 2",
+    "int": "+0 · 11 = base 8 + gnome 2 + feat:fade-away 1",
+    "wis": "+5 · 20 = base 15 + asi-8 2 + asi-16 2 + ioun-stone-of-insight 1",
+    "cha": "+1 · 13 = base 12 + feat:telepathic 1"
+   },
+   "saves": { "wis": "prof · 11 = wis 5 + prof 6", "cha": "prof · 7 = cha 1 + prof 6" },
+   "skills": {
+    "deception": "prof · 7 = cha 1 + prof 6",
+    "insight": "prof · 11 = wis 5 + prof 6",
+    "medicine": "prof · 11 = wis 5 + prof 6",
+    "sleight-of-hand": "prof · 6 = dex 0 + prof 6"
+   },
+   "passive": "perception 15, insight 21, investigation 10",
+   "ac": "20 = dwarven-plate 18 + armor-magic 2",
+   "initiative": "0 = dex 0",
+   "speed": "15 = gnome 25 + armor-too-heavy -10",
+   "walk": 15,
+   "hpMax": "137 = cleric-20d8 97 + con×20 40",
+   "hp": "137/137",
+   "hitDice": "20d8",
+   "guard": { "resist": ["bludgeoning","piercing","slashing"] },
+   "senses": "darkvision 120",
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 133.4/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","cleric-ability-score-improvement-3","destroy-undead-cr-3-or-below","cleric-ability-score-improvement-4","destroy-undead-cr-4-or-below","divine-domain-improvement-4","channel-divinity-3-rest","cleric-ability-score-improvement-5","divine-intervention-improvement","war-bonus-proficiencies","war-war-priest","war-channel-divinity-guided-strike","war-channel-divinity-war-gods-blessing","war-divine-strike","war-avatar-of-battle"],
+   "traits": ["darkvision","gnome-cunning","superior-darkvision","stone-camouflage","deep-gnome-language"],
+   "feats": ["svirfneblin-magic","fade-away","telepathic"],
+   "profs": ["disguise-kit","forgery-kit","heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-deception","skill-insight","skill-medicine","skill-sleight-of-hand"],
+   "languages": ["common","gnomish"],
+   "warnings": ["armor-too-heavy","noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "3/3 short",
+    "feat:svirfneblin-magic:blindness-deafness": "1/1 long",
+    "feat:svirfneblin-magic:blur": "1/1 long",
+    "feat:svirfneblin-magic:disguise-self": "1/1 long",
+    "feat:telepathic:detect-thoughts": "1/1 long",
+    "war-war-priest": "5/5 long",
+    "fade-away": "1/1 short",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "flail": {
+     "hit": "11 = str 2 + prof 6 + weapon-magic 3",
+     "damage": "1d8+5 bludgeoning = 1d8 flail, +2 str, +3 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, str, magical",
+     "riders": { "war-divine-strike#0": "+ 2d8" }
+    },
+    "blowgun": {
+     "hit": "8 = dex 0 + prof 6 + ammunition-2 2",
+     "damage": "3 piercing = 1 blowgun, +2 ammunition-2",
+     "crit": "20: 3",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +2",
+     "riders": { "war-divine-strike#0": "+ 2d8" }
+    },
+    "unarmed": { "hit": "8 = str 2 + prof 6", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 19; area 30ft; for 1min; stats 19; says 30ft; price action + channel-divinity 1",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 20; says 7day",
+    "destroy-undead-cr-4-or-below#0": "passive; stats 4; says 4",
+    "channel-divinity-3-rest#0": "passive; stats 3, 19",
+    "divine-intervention-improvement#0": "passive",
+    "war-bonus-proficiencies#0": "passive",
+    "war-war-priest#0": "bonus; war-war-priest 1; price bonus + war-war-priest 1",
+    "war-channel-divinity-guided-strike#0": "none; channel-divinity 1; stats +10; says +10; when attack",
+    "war-channel-divinity-war-gods-blessing#0": "reaction; channel-divinity 1; range 30ft; stats +10; says +10",
+    "war-divine-strike#0": "none; 1/turn; hit-weapon; damage 2d8 same-as-weapon; stats 2d8; says 14 2d8; when hit",
+    "war-avatar-of-battle#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:stone-camouflage#0": "passive",
+    "trait:deep-gnome-language#0": "passive",
+    "feat:svirfneblin-magic#0": "passive",
+    "feat:fade-away#0": "reaction; fade-away 1; for special; says +1 20",
+    "feat:telepathic#0": "passive; range 60ft; says +1 20 2"
+   },
+   "blocked": { "after-attack": ["war-war-priest#0"], "at-roll": ["war-channel-divinity-guided-strike#0"] },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "19 = base 8 + prof 6 + wis 5",
+      "attack": "11 = prof 6 + wis 5",
+      "limits": "cantrips 5, prepared 25 = wis 5 + class-level 20, up to 9"
+     },
+     "owner:feat:svirfneblin-magic": { "ability": "int", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telepathic": { "ability": "cha", "dc": "15 = base 8 + prof 6 + cha 1", "attack": "7 = prof 6 + cha 1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "mending": "0",
+      "resistance": "0 concentration",
+      "word-of-radiance": "0; save con none; 4d6 radiant",
+      "divine-favor": "1 always concentration; rider 1d4 radiant",
+      "shield-of-faith": "1 always concentration",
+      "magic-weapon": "2 always concentration; rider 1; slot 9: rider 3",
+      "spiritual-weapon": "2 always; attack; 1d8+5 force = 1d8, +5 wis; slot 9: attack; 4d8+5 force = 4d8, +5 wis",
+      "crusaders-mantle": "3 always concentration; rider 1d4 radiant",
+      "spirit-guardians": "3 always concentration; save wis half; 3d8; slot 9: save wis half; 9d8",
+      "freedom-of-movement": "4 always",
+      "stoneskin": "4 always concentration",
+      "commune": "5 ritual",
+      "contagion": "5; attack; save con other",
+      "dawn": "5 concentration; save con half; 4d10 radiant",
+      "dispel-evil-and-good": "5 concentration; save cha other",
+      "flame-strike": "5 always; save dex half; 4d6 fire + 4d6 radiant; slot 9: save dex half; 4d6 fire + 4d6 radiant + 4d6",
+      "geas": "5; save wis none; 5d10 psychic",
+      "greater-restoration": "5",
+      "hallow": "5; save cha none",
+      "hold-monster": "5 always concentration; save wis none",
+      "holy-weapon": "5 concentration; save con half; rider 2d8 radiant + later 4d8 radiant",
+      "blade-barrier": "6 concentration; save dex half; 6d10 slashing",
+      "create-undead": "6",
+      "find-the-path": "6 concentration",
+      "forbiddance": "6 ritual; 5d10",
+      "harm": "6; save con half; 14d6 necrotic",
+      "heal": "6; heal 70; slot 9: heal 100",
+      "heroes-feast": "6; hpmax 2d10",
+      "planar-ally": "6",
+      "sunbeam": "6 concentration; save con half; later 6d8 radiant",
+      "true-seeing": "6",
+      "word-of-recall": "6",
+      "plane-shift": "7; attack; save cha none",
+      "regenerate": "7; heal 4d8+15",
+      "resurrection": "7",
+      "symbol": "7",
+      "temple-of-the-gods": "7; save cha other"
+     },
+     "owner:feat:svirfneblin-magic": {
+      "disguise-self (own use)": "1 always; uses feat:svirfneblin-magic:disguise-self",
+      "blindness-deafness (own use)": "2 always; uses feat:svirfneblin-magic:blindness-deafness; save con none",
+      "blur (own use)": "2 always concentration; uses feat:svirfneblin-magic:blur"
+     },
+     "owner:feat:telepathic": {
+      "detect-thoughts (own use)": "2 always concentration; uses feat:telepathic:detect-thoughts; save wis other",
+      "detect-thoughts": "2 always concentration; save wis other"
+     }
+    },
+    "blocked": { "needs-choice": ["cleric:greater-restoration"] }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "137/137+0",
+    "ac": 20,
+    "speed": 15,
+    "initiative": 0,
+    "passivePerception": 15,
+    "resistances": ["bludgeoning","piercing","slashing"],
+    "size": "small",
+    "darkvision": 120,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:spiritual-weapon ability wis","cleric:contagion ability wis","cleric:dispel-evil-and-good attack 11","cleric:plane-shift ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +3, feat:svirfneblin-magic:blindness-deafness +1, feat:svirfneblin-magic:blur +1, feat:svirfneblin-magic:disguise-self +1, feat:telepathic:detect-thoughts +1, war-war-priest +5, fade-away +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/137 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": {
+     "feat:svirfneblin-magic:blindness-deafness": "0/1",
+     "feat:svirfneblin-magic:blur": "0/1",
+     "feat:svirfneblin-magic:disguise-self": "0/1",
+     "feat:telepathic:detect-thoughts": "0/1",
+     "war-war-priest": "0/5",
+     "act:divine-intervention": "0/1"
+    },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "137/137",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:light","cleric:mending","cleric:resistance","cleric:word-of-radiance","owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blindness-deafness (own use)","owner:feat:svirfneblin-magic:blur (own use)","owner:feat:telepathic:detect-thoughts (own use)","owner:feat:telepathic:detect-thoughts","cleric:crusaders-mantle","cleric:spirit-guardians","cleric:freedom-of-movement","cleric:stoneskin","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:hold-monster","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods"],
+    "attacks/flail/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "cast concentration": {
+    "effects": ["divine-favor slot 1 self 60s concentration"],
+    "blocked/bonus-spent": ["war-war-priest#0"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/bonus-spell-cast": ["cleric:mending","owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blindness-deafness (own use)","owner:feat:svirfneblin-magic:blur (own use)","owner:feat:telepathic:detect-thoughts (own use)","owner:feat:telepathic:detect-thoughts","cleric:crusaders-mantle","cleric:spirit-guardians","cleric:freedom-of-movement","cleric:stoneskin","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:hold-monster","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "divine-favor 1",
+    "table/effects": ["divine-favor power 1 10 rounds","concentration divine-favor power 1 10 rounds"],
+    "blocked/after-attack": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/2 1/1 1/1",
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:light","cleric:mending","cleric:resistance","cleric:word-of-radiance","owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blindness-deafness (own use)","owner:feat:svirfneblin-magic:blur (own use)","owner:feat:telepathic:detect-thoughts (own use)","owner:feat:telepathic:detect-thoughts","cleric:crusaders-mantle","cleric:spirit-guardians","cleric:freedom-of-movement","cleric:stoneskin","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:hold-monster","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/2 1/1 1/1",
+    "attacks/flail/riders": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/flail/ways": ["opportunity","ready","bonus"],
+    "attacks/flail/blocked": "attacks-spent",
+    "attacks/blowgun/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:light","cleric:mending","cleric:resistance","cleric:word-of-radiance","owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blindness-deafness (own use)","owner:feat:svirfneblin-magic:blur (own use)","owner:feat:telepathic:detect-thoughts (own use)","owner:feat:telepathic:detect-thoughts","cleric:crusaders-mantle","cleric:spirit-guardians","cleric:freedom-of-movement","cleric:stoneskin","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:hold-monster","cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods"],
+    "attacks/flail/riders": null,
+    "attacks/blowgun/riders": null,
+    "blocked/after-attack": null
+   },
+   "everything spent": {
+    "resources/channel-divinity": "0/3 short",
+    "resources/feat:svirfneblin-magic:blindness-deafness": "0/1 long",
+    "resources/feat:svirfneblin-magic:blur": "0/1 long",
+    "resources/feat:svirfneblin-magic:disguise-self": "0/1 long",
+    "resources/feat:telepathic:detect-thoughts": "0/1 long",
+    "resources/war-war-priest": "0/5 long",
+    "resources/fade-away": "0/1 short",
+    "resources/act:divine-intervention": "0/1 long",
+    "blocked/empty": ["channel-divinity-turn-undead#0","divine-intervention#0","war-war-priest#0","war-channel-divinity-war-gods-blessing#0","feat:fade-away#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/cleric/divine-favor": "1 always concentration; slot 5; rider 1d4 radiant",
+    "magic/spells/cleric/shield-of-faith": "1 always concentration; slot 5",
+    "magic/spells/cleric/magic-weapon": "2 always concentration; slot 5; rider 2; slot 9: rider 3",
+    "magic/spells/cleric/spiritual-weapon": "2 always; slot 5; attack; 2d8+5 force = 2d8, +5 wis; slot 9: attack; 4d8+5 force = 4d8, +5 wis",
+    "magic/spells/cleric/crusaders-mantle": "3 always concentration; slot 5; rider 1d4 radiant",
+    "magic/spells/cleric/spirit-guardians": "3 always concentration; slot 5; save wis half; 5d8; slot 9: save wis half; 9d8",
+    "magic/spells/cleric/freedom-of-movement": "4 always; slot 5",
+    "magic/spells/cleric/stoneskin": "4 always concentration; slot 5",
+    "magic/spells/owner:feat:telepathic/detect-thoughts": "2 always concentration; slot 5; save wis other",
+    "magic/blocked/empty": ["owner:feat:svirfneblin-magic:disguise-self (own use)","owner:feat:svirfneblin-magic:blindness-deafness (own use)","owner:feat:svirfneblin-magic:blur (own use)","owner:feat:telepathic:detect-thoughts (own use)"],
+    "magic/blocked/no-slot": ["cleric:blade-barrier","cleric:create-undead","cleric:find-the-path","cleric:forbiddance","cleric:harm","cleric:heal","cleric:heroes-feast","cleric:planar-ally","cleric:sunbeam","cleric:true-seeing","cleric:word-of-recall","cleric:plane-shift","cleric:regenerate","cleric:resurrection","cleric:symbol","cleric:temple-of-the-gods"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "blocked/after-attack": null
+   },
+   "wounded, next turn": { "hp": "54/137", "table/hp": "54/137+0" }
+  },
+  "ui": {
+   "rested": {
+    "war-channel-divinity-war-gods-blessing#0": ["row +10 30ft 1","used.channel-divinity +1, turn.reaction"],
+    "feat:fade-away#0": ["row 1","used.fade-away +1, turn.reaction; notice 1/1 0/1"],
+    "war-war-priest#0": ["row 1d8+5 +3 20 +11 1","card 1 1d8+5 +3 20 +11","card 1 5/5 60","row 3 20 +8 1","card 1 3 20 +8"]
+   }
+  }
+ }
+}

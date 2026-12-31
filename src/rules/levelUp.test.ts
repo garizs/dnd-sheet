@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "../data/catalog";
 import { listedSpells } from "../ui/tabs/MagicTab";
-import { blankCharacter } from "./character";
+import { commitHero } from "../ui/useCommit";
+import { blankCharacter, type Character } from "./character";
 import { derive } from "./derive";
 import { featureCount, grantedChoices, optionRestriction, pickedGrants, subclassSpells } from "./featureOptions";
-import { abilityImprovements, advance, applyLevel, cannotAddClass, hasAsi, levelFeatures, optionProblem } from "./levelUp";
-import { castSpell } from "./spellcasting";
+import { abilityImprovements, advance, applyLevel, cannotAddClass, grownOver, hasAsi, levelFeatures, optionProblem, raiseLevel } from "./levelUp";
+import { canRitualCast, readySpell } from "./spellcasting";
+import { field } from "../test/round";
+import { offers, enter } from "../test/play";
 import { spellSelectionStatus } from "./spellselection";
 
 function hero(classId: string, level: number, subclassId: string | null = null) {
@@ -15,7 +18,7 @@ function hero(classId: string, level: number, subclassId: string | null = null) 
 }
 
 describe("one-level drafts and acceptance", () => {
-  for (const cls of catalog.classList) it(`${cls.name} · every subclass from 1 to 20 with damage and spent resources`, () => {
+  for (const cls of catalog.classList) it(`${cls.name} · повышение до 12 и чтение старших уровней с уроном и тратами`, () => {
     for (const id of cls.subclasses) {
       const sub = catalog.subclasses[id];
       const c = hero(cls.id, 1, sub.levels[0].level === 1 ? id : null);
@@ -24,7 +27,10 @@ describe("one-level drafts and acceptance", () => {
       c.hp.temp = 5;
       c.used = { "an-expended-use": 1 };
       for (let level = 2; level <= 20; level++) {
-        const draft = advance(c, cls.id);
+        const snapshot = structuredClone(c);
+        if (level > 12) expect(() => advance(c, cls.id)).toThrow(/12/);
+        const draft = level > 12 ? structuredClone(c) : advance(c, cls.id);
+        if (level > 12) draft.classes[0].level = level;
         if (level === sub.levels[0].level) draft.classes[0].subclassId = id;
         const next = derive(draft);
         const label = id + " " + level;
@@ -39,13 +45,23 @@ describe("one-level drafts and acceptance", () => {
           }
         }
         if (hasAsi(cls.id, level)) expect(abilityImprovements(draft).at(-1)?.key).toBe(cls.id + ":" + level);
-        applyLevel(c, draft, before, next);
-        expect(c.hp.current, label).toBe(next.hpMax.value - 2);
+        if (level <= 12) {
+          expect(applyLevel(c, draft, before, next)).toBe(true);
+          expect(c.hp.current, label).toBe(next.hpMax.value - 2);
+        } else {
+          expect(applyLevel(c, draft, before, next)).toBe(false);
+          expect(c).toEqual(snapshot);
+          const saved = structuredClone(draft);
+          Object.assign(c, JSON.parse(JSON.stringify(saved)));
+          expect(derive(c).level).toBe(level);
+          expect(c).toEqual(saved);
+          expect(c.hp.current).toBe(snapshot.hp.current);
+        }
         expect(c.hp.temp).toBe(5);
         expect(c.used["an-expended-use"]).toBe(1);
         before = next;
       }
-      expect(() => advance(c, cls.id)).toThrow(/20/);
+      expect(() => advance(c, cls.id)).toThrow(/12/);
     }
   });
 
@@ -65,17 +81,17 @@ describe("one-level drafts and acceptance", () => {
     expect(hasAsi("cleric", 10)).toBe(false);
   });
 
-  it("never revives a character, and switching to rolled HP does not resurrect old rolls", () => {
+  // PHB 2014 p. 15: the average of a d10 is 6. The owner: the die of a new level is never thrown.
+  it("never revives a character, gives the average and keeps the rolls of an older hero", () => {
     const c = hero("fighter", 2);
-    c.classes[0].hpRolls = [null, 10];
+    c.hpMethod = "rolled";
+    c.classes[0].hpRolls = [null, 4];
     c.hp.current = 0;
-    const draft = advance(c, "fighter");
-    draft.hpMethod = "rolled";
-    draft.classes[0].hpRolls[2] = 4;
-    expect(draft.classes[0].hpRolls).toEqual([null, null, 4]);
+    const before = derive(c).hpMax.value, draft = advance(c, "fighter");
+    expect(draft.classes[0].hpRolls).toEqual([null, 4, null]);
     applyLevel(c, draft, derive(c), derive(draft));
     expect(c.hp.current).toBe(0);
-    expect(derive(c).hpMax.value).toBe(20);
+    expect(derive(c).hpMax.value).toBe(before + 6);
   });
 
   it("Knowledge domain doubles the two selected skills and grants both languages", () => {
@@ -162,12 +178,79 @@ describe("one-level drafts and acceptance", () => {
     const spell = spells[0];
     expect(spell.spell.id).toBe("true-seeing");
     expect(sheet.resources.filter((r) => r.id === spell.resourceId)).toHaveLength(1);
-    expect(castSpell(c, sheet, spell)).toBeNull();
-    expect(c.used[spell.resourceId!]).toBe(1);
-    expect(c.pactUsed).toBe(0);
-    expect(c.slotsUsed.every((n) => n === 0)).toBe(true);
-    delete c.turn;
-    expect(castSpell(c, sheet, spell)).toMatch(/отдыха/);
+    const home = field(c);
+    const key = "mystic-arcanum-6th-level";
+    const stock = home.world.state.actors.self!;
+    stock.items.push({id:"ointment",name:"Мазь",count:1,kind:"item",gold:25,materials:["true-seeing"]});
+    home.use(key,{targets:["self"]});
+    expect(home.world.state.actors.self!.items.find(i=>i.id==="ointment")?.count ?? 0).toBe(0);
+    expect(home.world.state.actors.self!.pact?.left).toBe(sheet.pact!.count);
+    expect(Object.values(home.world.state.actors.self!.slots).every(n=>n===0)).toBe(true);
+    home.act({type:"next",actor:"self"});
+    home.act({type:"next",actor:"other"});
+    expect(home.menu().some(k=>k.art===key&&!k.reason)).toBe(false);
+  });
+});
+
+describe("a level sent to the table", () => {
+  const unfit = "Повышение недоступно. Откройте актуальный лист.";
+  function proposal() {
+    const c = hero("rogue", 5, "thief");
+    c.base.con = 14;
+    c.hp.current = 30;
+    const draft = advance(c, "rogue"), before = derive(c), sheet = derive(draft);
+    draft.choices["rogue-expertise-2"] = ["stealth", "perception"];
+    return { c, draft, raise: (x: Character) => raiseLevel(x, c, draft, before, sheet) };
+  }
+  /** Runs the change on every version in turn. The table keeps the last. */
+  const table = (versions: Character[], answer?: string) => async (mutate: (x: Character) => void) => { versions.forEach(mutate); return answer; };
+
+  it("a refusal is told as it is, and the draft stays whole", async () => {
+    const { c, draft, raise } = proposal(), kept = structuredClone(draft), x = structuredClone(c);
+    expect(await commitHero(table([x], "Новый уровень за столом даёт мастер"), raise, unfit)).toBe("Новый уровень за столом даёт мастер");
+    x.classes[0].level = 1;
+    x.choices["rogue-expertise-2"].push("arcana");
+    expect(draft).toEqual(kept);
+    expect(await commitHero(async () => { throw new Error("offline"); }, raise, unfit)).toBe("Не удалось сохранить, повторите");
+    expect(await commitHero(async () => undefined, raise, unfit)).toBe(unfit);
+  });
+
+  it("the second run counts the hits of the second version, and gives one level", async () => {
+    const { c, draft, raise } = proposal(), first = structuredClone(c), hit = structuredClone(c);
+    Object.assign(hit, { hp: { ...c.hp, current: 25, temp: 4 }, used: { "sneak-attack": 1 }, exhaustion: 1 });
+    expect(await commitHero(table([first, hit]), raise, unfit)).toBeUndefined();
+    expect(hit.classes[0].level).toBe(6);
+    // PHB 2014 p. 15: к8 rogue, average 5, Constitution +2.
+    expect(hit.hp).toEqual({ current: 32, temp: 4, maxOverride: null });
+    expect(hit).toMatchObject({ used: { "sneak-attack": 1 }, exhaustion: 1, choices: draft.choices });
+    // The answer was lost, the level was not.
+    expect(await commitHero(table([hit]), raise, unfit)).toBeUndefined();
+    expect(hit.classes[0].level).toBe(6);
+  });
+
+  it("another build on the way: nothing is given, nothing is overwritten", async () => {
+    const { c, raise } = proposal(), x = structuredClone(c);
+    x.skills = ["arcana"];
+    const was = structuredClone(x);
+    expect(await commitHero(table([structuredClone(c), x]), raise, unfit)).toBe(unfit);
+    expect(x).toEqual(was);
+  });
+
+  it("halved hits stay halved, zero stays zero", () => {
+    // PHB 2014 p. 291, exhaustion 4: the maximum is halved.
+    const { c, raise } = proposal(), tired = { ...structuredClone(c), exhaustion: 4, hp: { ...c.hp, current: 10 } }, down = structuredClone(c);
+    const max = derive(tired).hpMax.value;
+    raise(tired);
+    expect(tired.hp.current - 10).toBe(derive(tired).hpMax.value - max);
+    expect(tired.hp.current).toBeLessThan(15);
+    down.hp.current = 0;
+    raise(down);
+    expect(down.hp.current).toBe(0);
+  });
+
+  it("the comparison shows the hero as he is now", () => {
+    const { c, draft } = proposal(), shown = grownOver({ ...c, hp: { ...c.hp, current: 7 }, inspiration: true }, draft);
+    expect(shown).toMatchObject({ hp: { current: 7 }, inspiration: true, classes: draft.classes, choices: draft.choices });
   });
 });
 
@@ -187,21 +270,14 @@ describe("book and pact choices", () => {
     const get = (id: string) => spells.find((s) => s.spell.id === id)!;
     expect(spells.length).toBe(4);
     expect(spellSelectionStatus(c, sheet.casting[0])).toMatchObject({ book: { count: 4 }, prepared: { count: 1 } });
-    expect(castSpell(c, sheet, get("web"), "mastery")).toMatch(/подготовьте/);
-    expect(castSpell(c, sheet, get("magic-missile"), "mastery")).toBeNull();
-    delete c.turn;
-    expect(castSpell(c, sheet, get("magic-missile"), "mastery")).toBeNull();
-    delete c.turn;
+    expect(get("web").prepared).toBe(false);
+    expect(get("magic-missile").prepared).toBe(true);
     expect(get("fireball").always).toBe(true);
-    expect(castSpell(c, sheet, get("fireball"), "signature-spell:fireball")).toBeNull();
-    delete c.turn;
-    expect(castSpell(c, sheet, get("fireball"), "signature-spell:fireball")).toBeTruthy();
-    expect(castSpell(c, sheet, get("fly"), "signature-spell:fly")).toBeNull();
+    expect(get("fly").always).toBe(true);
+    expect(sheet.resources.filter(r=>r.id.startsWith("signature-spell:") && r.reset==="short")).toHaveLength(2);
+    expect(offers(c)).toEqual([]);
+    expect(enter(c)).toBe(false);
     expect(c.slotsUsed.every((n) => n === 0)).toBe(true);
-    expect(derive(c).resources.filter((r) => r.id.startsWith("signature-spell:") && r.reset === "short" && r.used === 1)).toHaveLength(2);
-    delete c.turn;
-    expect(castSpell(c, sheet, get("fireball"), "spellcasting:5")).toBeNull();
-    expect(c.slotsUsed[4]).toBe(1);
   });
 
   it("Pact of the Chain grants Find Familiar without counting it as a known class spell", () => {
@@ -210,7 +286,7 @@ describe("book and pact choices", () => {
     const sheet = derive(c);
     const familiar = listedSpells(c, sheet).find((s) => s.spell.id === "find-familiar")!;
     expect(familiar.always).toBe(true);
-    expect(castSpell(c, sheet, familiar, undefined, true)).toBeNull();
+    expect(canRitualCast(familiar)).toBe(true);
     expect(c.pactUsed).toBe(0);
   });
 
@@ -223,8 +299,8 @@ describe("book and pact choices", () => {
     const sheet = derive(c);
     const spells = listedSpells(c, sheet);
     expect(spells.map((s) => s.spell.id).sort()).toEqual(["alarm", "identify"]);
-    expect(castSpell(c, sheet, spells[0], "pact")).toMatch(/ритуал/);
-    expect(castSpell(c, sheet, spells[0], undefined, true)).toBeNull();
+    expect(readySpell(spells[0])).toBe(false);
+    expect(canRitualCast(spells[0])).toBe(true);
     expect(c.pactUsed).toBe(0);
   });
 });

@@ -210,8 +210,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     await menu.focus();
     await menu.press("Enter");
     await expect(dialog).toHaveAttribute("data-kind","character");
-    for(const token of ["game-export","game-return"])await expect(dialog.getByTestId(token)).toHaveAttribute("data-button","button");
-    await expect(button(dialog,/Сохранить героя/)).toHaveAttribute("data-button","button");
+    for(const token of ["hero-save","hero-open"])await expect(dialog.getByTestId(token)).toHaveAttribute("data-button","button");
     await capture("keyboard");
     await button(dialog,"Закрыть").tap();
     await expect(dialog).not.toBeVisible();

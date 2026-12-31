@@ -1,11 +1,14 @@
-import { SelectField } from "../ui/library/Fields";
-import { Button, IconButton } from "../ui/library/Button";
+import "@garizs/dnd-ui/components.css";
+import "./art";
+import { SelectField } from "@garizs/dnd-ui/Fields";
+import { Button, IconButton } from "@garizs/dnd-ui/Button";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { IconArrowLeft, IconArrowRight, IconRefresh } from "@tabler/icons-react";
-import { Art } from "../ui/Art";
+import { Art } from "@garizs/dnd-ui/Art";
 import { examples, sections, type Section } from "./cases";
 import { Scene } from "./Scenes";
+import "@garizs/dnd-ui/base.css";
 import "../styles.css";
 import "../mobile.css";
 import "./library.css";

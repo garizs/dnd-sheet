@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "../data/catalog";
-import { fileForArt } from "../data/art";
-import lock from "../data/bg3-lock.json";
+import { fileForArt } from "@garizs/dnd-ui/drawings";
+import lock from "@garizs/dnd-ui/registry/bg3-lock.json";
 import { blankCharacter, type Character } from "./character";
 import { derive, optionalKey, type Sheet } from "./derive";
 import { availableAt, optionalFeature } from "./featureOptions";
@@ -22,65 +22,65 @@ const talisman = "pact-of-the-talisman";
 const tome = "pact-of-the-tome";
 const chain = "pact-of-the-chain";
 const rows: Spec[] = [
-  ["barbarian", "primal-knowledge", 3, 25],
-  ["barbarian", "primal-knowledge-improvement", 10, 25, undefined, "primal-knowledge"],
-  ["barbarian", "instinctive-pounce", 7, 25],
-  ["bard", "bard-magical-inspiration", 2, 29],
-  ["bard", "bard-bardic-versatility", 4, 29],
-  ["cleric", "cleric-harness-divine-power", 2, 32],
-  ["cleric", "cleric-cantrip-versatility", 4, 32],
-  ["cleric", "blessed-strikes", 8, 32],
-  ["druid", "wild-companion", 2, 37],
-  ["druid", "druid-cantrip-versatility", 4, 37],
-  ["fighter", "fighter-martial-versatility", 4, 43],
-  ["monk", "dedicated-weapon", 2, 49],
-  ["monk", "ki-fueled-attack", 3, 49],
-  ["monk", "quickened-healing", 4, 49],
-  ["monk", "focused-aim", 5, 49],
-  ["paladin", "paladin-harness-divine-power", 3, 54],
-  ["paladin", "paladin-martial-versatility", 4, 54],
-  ["ranger", deft, 1, 57],
-  ["ranger", "deft-explorer-roving", 6, 57, undefined, deft],
-  ["ranger", "deft-explorer-tireless", 10, 57, undefined, deft],
-  ["ranger", "favored-foe", 1, 57],
-  ["ranger", "ranger-spellcasting-focus", 2, 58],
-  ["ranger", awareness, 3, 58],
-  ["ranger", "ranger-martial-versatility", 4, 58],
-  ["ranger", "natures-veil", 10, 58],
-  ["rogue", "steady-aim", 3, 63],
-  ["sorcerer", "sorcerer-sorcerous-versatility", 4, 67],
-  ["sorcerer", "magical-guidance", 5, 67],
-  ["warlock", "warlock-eldritch-versatility", 4, 71],
-  ["wizard", "wizard-cantrip-formulas", 3, 77],
-  ["fighter", "fighter-fighting-style-blind-fighting", 1, 42, styles],
-  ["fighter", "fighter-fighting-style-interception", 1, 42, styles],
-  ["fighter", superior, 1, 42, styles],
-  ["fighter", "fighter-fighting-style-thrown-weapon-fighting", 1, 43, styles],
-  ["fighter", "fighter-fighting-style-unarmed-fighting", 1, 43, styles],
-  ["paladin", "fighting-style-blessed-warrior", 2, 53, "paladin-fighting-style"],
-  ["paladin", "fighting-style-blind-fighting", 2, 54, "paladin-fighting-style"],
-  ["paladin", "fighting-style-interception", 2, 53, "paladin-fighting-style"],
-  ["ranger", "ranger-fighting-style-blind-fighting", 2, 58, "ranger-fighting-style"],
-  ["ranger", "ranger-fighting-style-druidic-warrior", 2, 58, "ranger-fighting-style"],
-  ["ranger", "ranger-fighting-style-thrown-weapon-fighting", 2, 58, "ranger-fighting-style"],
-  ["fighter", "maneuver-grappling-strike", 3, 43, maneuvers],
-  ["fighter", "maneuver-quick-toss", 3, 43, maneuvers],
-  ["fighter", "maneuver-ready", 3, 43, maneuvers],
-  ["fighter", "maneuver-ambush", 3, 43, maneuvers],
-  ["fighter", "maneuver-commanding-presence", 3, 43, maneuvers],
-  ["fighter", "maneuver-bait-and-switch", 3, 43, maneuvers],
-  ["fighter", "maneuver-tactical-assessment", 3, 43, maneuvers],
-  ["sorcerer", "metamagic-seeking-spell", 3, 67, metamagic],
-  ["sorcerer", "metamagic-transmuted-spell", 3, 67, metamagic],
-  ["warlock", "eldritch-invocation-undying-servitude", 5, 71, invocations],
-  ["warlock", "eldritch-invocation-gift-of-the-protectors", 9, 72, invocations, undefined, tome],
-  ["warlock", "eldritch-invocation-investment-of-the-chain-master", 2, 72, invocations, undefined, chain],
-  ["warlock", "eldritch-invocation-protection-of-the-talisman", 7, 72, invocations, undefined, talisman],
-  ["warlock", "eldritch-invocation-far-scribe", 5, 72, invocations, undefined, tome],
-  ["warlock", "eldritch-invocation-eldritch-mind", 2, 72, invocations],
-  ["warlock", "eldritch-invocation-rebuke-of-the-talisman", 2, 72, invocations, undefined, talisman],
-  ["warlock", "eldritch-invocation-bond-of-the-talisman", 12, 72, invocations, undefined, talisman],
-  ["warlock", talisman, 3, 71, boon],
+  ["barbarian", "primal-knowledge", 3, 24],
+  ["barbarian", "primal-knowledge-improvement", 10, 24, undefined, "primal-knowledge"],
+  ["barbarian", "instinctive-pounce", 7, 24],
+  ["bard", "bard-magical-inspiration", 2, 28],
+  ["bard", "bard-bardic-versatility", 4, 28],
+  ["cleric", "cleric-harness-divine-power", 2, 31],
+  ["cleric", "cleric-cantrip-versatility", 4, 31],
+  ["cleric", "blessed-strikes", 8, 31],
+  ["druid", "wild-companion", 2, 36],
+  ["druid", "druid-cantrip-versatility", 4, 36],
+  ["fighter", "fighter-martial-versatility", 4, 42],
+  ["monk", "dedicated-weapon", 2, 48],
+  ["monk", "ki-fueled-attack", 3, 48],
+  ["monk", "quickened-healing", 4, 48],
+  ["monk", "focused-aim", 5, 48],
+  ["paladin", "paladin-harness-divine-power", 3, 53],
+  ["paladin", "paladin-martial-versatility", 4, 53],
+  ["ranger", deft, 1, 56],
+  ["ranger", "deft-explorer-roving", 6, 56, undefined, deft],
+  ["ranger", "deft-explorer-tireless", 10, 56, undefined, deft],
+  ["ranger", "favored-foe", 1, 56],
+  ["ranger", "ranger-spellcasting-focus", 2, 57],
+  ["ranger", awareness, 3, 57],
+  ["ranger", "ranger-martial-versatility", 4, 57],
+  ["ranger", "natures-veil", 10, 57],
+  ["rogue", "steady-aim", 3, 62],
+  ["sorcerer", "sorcerer-sorcerous-versatility", 4, 66],
+  ["sorcerer", "magical-guidance", 5, 66],
+  ["warlock", "warlock-eldritch-versatility", 4, 70],
+  ["wizard", "wizard-cantrip-formulas", 3, 76],
+  ["fighter", "fighter-fighting-style-blind-fighting", 1, 41, styles],
+  ["fighter", "fighter-fighting-style-interception", 1, 41, styles],
+  ["fighter", superior, 1, 41, styles],
+  ["fighter", "fighter-fighting-style-thrown-weapon-fighting", 1, 42, styles],
+  ["fighter", "fighter-fighting-style-unarmed-fighting", 1, 42, styles],
+  ["paladin", "fighting-style-blessed-warrior", 2, 52, "paladin-fighting-style"],
+  ["paladin", "fighting-style-blind-fighting", 2, 53, "paladin-fighting-style"],
+  ["paladin", "fighting-style-interception", 2, 52, "paladin-fighting-style"],
+  ["ranger", "ranger-fighting-style-blind-fighting", 2, 57, "ranger-fighting-style"],
+  ["ranger", "ranger-fighting-style-druidic-warrior", 2, 57, "ranger-fighting-style"],
+  ["ranger", "ranger-fighting-style-thrown-weapon-fighting", 2, 57, "ranger-fighting-style"],
+  ["fighter", "maneuver-grappling-strike", 3, 42, maneuvers],
+  ["fighter", "maneuver-quick-toss", 3, 42, maneuvers],
+  ["fighter", "maneuver-ready", 3, 42, maneuvers],
+  ["fighter", "maneuver-ambush", 3, 42, maneuvers],
+  ["fighter", "maneuver-commanding-presence", 3, 42, maneuvers],
+  ["fighter", "maneuver-bait-and-switch", 3, 42, maneuvers],
+  ["fighter", "maneuver-tactical-assessment", 3, 42, maneuvers],
+  ["sorcerer", "metamagic-seeking-spell", 3, 66, metamagic],
+  ["sorcerer", "metamagic-transmuted-spell", 3, 66, metamagic],
+  ["warlock", "eldritch-invocation-undying-servitude", 5, 70, invocations],
+  ["warlock", "eldritch-invocation-gift-of-the-protectors", 9, 71, invocations, undefined, tome],
+  ["warlock", "eldritch-invocation-investment-of-the-chain-master", 2, 71, invocations, undefined, chain],
+  ["warlock", "eldritch-invocation-protection-of-the-talisman", 7, 71, invocations, undefined, talisman],
+  ["warlock", "eldritch-invocation-far-scribe", 5, 71, invocations, undefined, tome],
+  ["warlock", "eldritch-invocation-eldritch-mind", 2, 71, invocations],
+  ["warlock", "eldritch-invocation-rebuke-of-the-talisman", 2, 71, invocations, undefined, talisman],
+  ["warlock", "eldritch-invocation-bond-of-the-talisman", 12, 71, invocations, undefined, talisman],
+  ["warlock", talisman, 3, 70, boon],
 ];
 const subclass: Record<string, [number, string]> = {
   barbarian: [3, "berserker"], bard: [3, "lore"], cleric: [1, "life"], druid: [2, "moon"],
@@ -161,11 +161,19 @@ describe("progression · TCE", () => {
       }
       const c = make(id, 1, branch);
       for (let n = 1; n <= 20; n++) {
-        const draft = n === 1 ? c : advance(c, id);
+        const before = structuredClone(c);
+        if (n > 12) expect(() => advance(c, id)).toThrow(/12/);
+        const draft = n === 1 ? c : n <= 12 ? advance(c, id) : structuredClone(c);
+        if (n > 12) draft.classes[0].level = n;
         if (n === subclass[id][0]) draft.classes[0].subclassId = branch;
         setup(draft, n, true);
         if (parent && n >= gate) expect(optionProblem(catalog.features[parent], draft, n)).toBeUndefined();
-        if (n > 1) expect(applyLevel(c, draft, derive(c), derive(draft))).toBe(true);
+        if (n > 1) expect(applyLevel(c, draft, derive(c), derive(draft))).toBe(n <= 12);
+        if (n > 12) {
+          expect(c).toEqual(before);
+          Object.assign(c, JSON.parse(JSON.stringify(draft)));
+          expect(c.classes[0].level).toBe(n);
+        }
         const active = derive(c);
         const reloaded: Character = JSON.parse(JSON.stringify(c));
         expect(ids(derive(reloaded))).toEqual(ids(active));

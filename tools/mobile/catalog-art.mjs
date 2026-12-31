@@ -4,7 +4,7 @@
 // node tools/mobile/catalog-art.mjs --audit       print bindings, sources and open gaps
 // node tools/mobile/catalog-art.mjs               check the committed index
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { origins } from "./featureart-origins.mjs";
@@ -13,8 +13,12 @@ import { shapes } from "./featureart-shapes.mjs";
 import { historicalMatches } from "./featureart-review.mjs";
 
 const docs = new URL("../../docs/mobile/", import.meta.url);
-const indexPath = new URL("../../src/data/art-index.json", import.meta.url);
-const basePath = new URL("../../src/data/art-bases.json", import.meta.url);
+// The registry lives with the components. Next to a checkout of Core it can be regenerated there,
+// then run node tools/art.mjs --lock in dnd-core/packages/ui.
+const sources = new URL("../../../dnd-core/packages/ui/src/registry/", import.meta.url);
+const registry = existsSync(sources) ? sources : new URL("../../node_modules/@garizs/dnd-ui/dist/registry/", import.meta.url);
+const indexPath = new URL("art-index.json", registry);
+const basePath = new URL("art-bases.json", registry);
 const mobilePath = new URL("../../src/data/mobile-art.json", import.meta.url);
 const read = name => readFileSync(new URL(name, docs), "utf8").replaceAll("\r\n", "\n");
 const json = name => JSON.parse(read(name));
@@ -47,7 +51,7 @@ const symbols = {
   "metamagic-adept-points": "Sorcery_Points_Icons.png",
   "arcane-recovery": "Arcane_Recovery_Charges_Icons.png",
   "spell-slot": "Spell_Slot_Icon.png",
-  "pact-magic": "Warlock_Spell_Slot_Icon.webp",
+  "pact-magic": "Class_Warlock_Badge_Icon.png",
   inspiration: "Inspiration_Icon.png",
   "luck-points": "Luck_Point_Resource_Icon.png",
   "relentless-endurance": "Relentless_Endurance_Icon.webp",
@@ -247,6 +251,8 @@ export function catalogArt() {
   symbol("feature:sneak-attack/ranged", "Sneak_Attack_Ranged_Icon.webp");
   alias("feature:sneak-attack/melee", "feature:sneak-attack");
   alias("resource:scribes-awakened-spellbook", "feature:scribes-awakened-spellbook");
+  // Concentration held by the item names the charge, not the feature that has made it.
+  alias("feature:spell-storing-item", "feature:artificer-spell-storing-item");
 
   // Each section of the index cites the owner. Resolve personal uses to the
   // specific variant, magic grants to the spell, pool charges to their source.

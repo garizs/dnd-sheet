@@ -1,0 +1,966 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-bladesinging-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "air-genasi",
+   "backgroundId": "entertainer",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":5,"subclassId":"bladesinging","hpRolls":[]}],
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "moderately-armored" }
+   },
+   "skills": ["medicine","insight"],
+   "choices": { "entertainer#0": ["lute"], "feat:moderately-armored#0": ["dex"] },
+   "spells": {
+    "wizard": ["dancing-lights","fire-bolt","gust","message","catnap","erupting-earth","haste","lightning-bolt","melfs-minute-meteors","sleet-storm","slow","-tidal-wave","-tiny-hut","-tiny-servant","-wall-of-water","-acid-arrow","-aganazzars-scorcher","-alter-self"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-2","equipped":true,"twoHanded":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-1","baseId":"sling-bullet","magicId":"ammunition-1","qty":20},{"uid":"breastplate","baseId":"breastplate","magicId":"armor-2"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 32, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 16 = base 14 + air-genasi 1 + feat:moderately-armored 1",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+2 · 15",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 5 = int 2 + prof 3", "wis": "prof · 4 = wis 1 + prof 3" },
+   "skills": {
+    "acrobatics": "prof · 6 = dex 3 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "medicine": "prof · 4 = wis 1 + prof 3",
+    "performance": "prof · 3 = cha 0 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 12",
+   "ac": "17 = dragon-scale-mail-brass 14 + dex 2 + armor-magic 1",
+   "initiative": "3 = dex 3",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "32 = wizard-5d6 22 + con×5 10",
+   "hp": "32/32",
+   "hitDice": "5d6",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 115.5/120",
+   "toggles": ["bladesong"],
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","bladesinging-training-in-war-and-song","bladesinging-bladesong"],
+   "traits": ["unending-breath","mingle-with-the-wind"],
+   "feats": ["moderately-armored"],
+   "profs": ["crossbows-light","daggers","darts","disguise-kit","light-armor","lute","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","shields","skill-acrobatics","skill-insight","skill-medicine","skill-performance","slings"],
+   "languages": ["common","primordial"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long", "mingle-with-the-wind:levitate": "1/1 long", "bladesinging-bladesong": "3/3 long" },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "4 = str -1 + prof 3 + weapon-magic 2",
+     "damage": "1d8+1 bludgeoning = 1d8 quarterstaff, -1 str, +2 weapon-magic",
+     "crit": "20: 2d8+1",
+     "at": "reach 5, str, magical"
+    },
+    "sling": {
+     "hit": "7 = dex 3 + prof 3 + ammunition-1 1",
+     "damage": "1d4+4 bludgeoning = 1d4 sling, +3 dex, +1 ammunition-1",
+     "crit": "20: 2d4+4",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +1"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "bladesinging-training-in-war-and-song#0": "passive",
+    "bladesinging-bladesong#0": "bonus; bladesinging-bladesong 1; for 1min; stats +2, +10ft, +2",
+    "trait:unending-breath#0": "passive",
+    "trait:mingle-with-the-wind#0": "passive",
+    "feat:moderately-armored#0": "passive; says +1 20"
+   },
+   "blocked": { "armor-worn": ["bladesinging-bladesong#0"] },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "13 = base 8 + prof 3 + int 2",
+      "attack": "5 = prof 3 + int 2",
+      "limits": "cantrips 4, prepared 7 = int 2 + class-level 5, up to 3"
+     },
+     "owner:mingle-with-the-wind": { "ability": "con", "dc": "13 = base 8 + prof 3 + con 2", "attack": "5 = prof 3 + con 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "wizard": {
+      "dancing-lights": "0 concentration",
+      "fire-bolt": "0; attack; 2d10 fire",
+      "gust": "0; save str none",
+      "message": "0",
+      "acid-arrow": "2 unprepared; attack; 4d4 acid + later 2d4 acid; slot 3: attack; 5d4 acid + later 3d4 acid",
+      "aganazzars-scorcher": "2 unprepared; save dex half; 3d8 fire; slot 3: save dex half; 4d8 fire",
+      "alter-self": "2 unprepared concentration; rider 1d6 + rider 1",
+      "catnap": "3",
+      "erupting-earth": "3; save dex half; 3d12 bludgeoning",
+      "haste": "3 concentration",
+      "lightning-bolt": "3; save dex half; 8d6 lightning",
+      "melfs-minute-meteors": "3 concentration; save dex half; later 2d6 fire",
+      "sleet-storm": "3 concentration; save dex other",
+      "slow": "3 concentration; save wis none",
+      "tidal-wave": "3 unprepared; save dex half; 4d8 bludgeoning",
+      "tiny-hut": "3 unprepared ritual",
+      "tiny-servant": "3 unprepared",
+      "wall-of-water": "3 unprepared concentration"
+     },
+     "owner:mingle-with-the-wind": { "levitate (own use)": "2 always concentration; uses mingle-with-the-wind:levitate; save con none" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "32/32+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 11,
+    "size": "medium",
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "15",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:fire-bolt ability int","wizard:tiny-hut ritualOnly true","wizard:acid-arrow absent","wizard:aganazzars-scorcher absent","wizard:alter-self absent","wizard:wall-of-water absent","wizard:tiny-servant absent","wizard:tidal-wave absent"]
+   }
+  },
+  "rests": {
+   "spent": "mingle-with-the-wind:levitate +1, bladesinging-bladesong +3, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/32 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 1/2",
+    "left": { "arcane-recovery": "0/1", "mingle-with-the-wind:levitate": "0/1", "bladesinging-bladesong": "0/3" },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "32/32",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d6",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "toggle bladesong": {
+    "ac": "19 = dragon-scale-mail-brass 14 + dex 2 + armor-magic 1 + bladesinging-bladesong 2",
+    "speed": "40 = genasi 30 + bladesinging-bladesong 10",
+    "walk": 40,
+    "effects": ["bladesinging-bladesong 60s"]
+   },
+   "cast concentration": {
+    "effects": ["levitate slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/mingle-with-the-wind:levitate": "0/1 long",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["wizard:dancing-lights","wizard:fire-bolt","wizard:gust","wizard:message","wizard:catnap","wizard:erupting-earth","wizard:haste","wizard:lightning-bolt","wizard:melfs-minute-meteors","wizard:sleet-storm","wizard:slow"],
+    "magic/blocked/empty": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "table/concentration": "levitate 2",
+    "table/effects": ["concentration levitate power 2 100 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "quarterstaff": ["row +2 20 +4 1d8+1 5ft 1d8+1","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +4 19 -1 +3","1d8+1 bludgeoning","card +2 6 8 +1 7 1d8+1 1d8 1d8 -1 1"],
+    "bladesinging-bladesong#0": ["row +2 1min 1","card 1 +2 +10ft 1min 3/3 2 78 +1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-bladesinging-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "earth-genasi",
+   "backgroundId": "faction-agent",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":11,"subclassId":"bladesinging","hpRolls":[1,6,5,4,3,2,1,6,5,4,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "poisoner" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["medicine","religion"],
+   "choices": { "optional:wizard": ["wizard-cantrip-formulas"], "faction-agent#0": ["animal-handling"], "faction-agent#1": ["deep-speech","draconic"] },
+   "spells": {
+    "wizard": ["mold-earth","ray-of-frost","shape-water","shocking-grasp","acid-splash","instant-summons","magic-jar","tensers-transformation","wall-of-ice","passwall","wall-of-force","contingency","create-homunculus","chain-lightning","disintegrate","freezing-sphere","globe-of-invulnerability","guards-and-wards","-investiture-of-wind","-irresistible-dance","-mass-suggestion","-mental-prison","-move-earth","-programmed-illusion","-scatter","-soul-cage","-summon-fiend","-tashas-otherworldly-guise","-animate-objects","-cloudkill","-conjure-elemental"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-3","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-3","equipped":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"staff-of-power","magicId":"staff-of-power","equipped":true,"attuned":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true}],
+   "hp": { "current": 67, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 9 = base 8 + earth-genasi 1",
+    "dex": "+2 · 14",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+3 · 17 = base 15 + asi-8 2",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": {
+    "str": "2 = str -1 + staff-of-power 2 + stone-of-good-luck-luckstone 1",
+    "dex": "5 = dex 2 + staff-of-power 2 + stone-of-good-luck-luckstone 1",
+    "con": "5 = con 2 + staff-of-power 2 + stone-of-good-luck-luckstone 1",
+    "int": "prof · 10 = int 3 + prof 4 + staff-of-power 2 + stone-of-good-luck-luckstone 1",
+    "wis": "prof · 8 = wis 1 + prof 4 + staff-of-power 2 + stone-of-good-luck-luckstone 1",
+    "cha": "3 = cha 0 + staff-of-power 2 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "3 = base 0 + staff-of-power 2 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "dex": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "con": "3 = con 2 + stone-of-good-luck-luckstone 1",
+    "int": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "wis": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "cha": "1 = cha 0 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "prof · 6 = wis 1 + prof 4 + stone-of-good-luck-luckstone 1",
+    "arcana": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "athletics": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "deception": "1 = cha 0 + stone-of-good-luck-luckstone 1",
+    "history": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "insight": "prof · 6 = wis 1 + prof 4 + stone-of-good-luck-luckstone 1",
+    "intimidation": "1 = cha 0 + stone-of-good-luck-luckstone 1",
+    "investigation": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "medicine": "prof · 6 = wis 1 + prof 4 + stone-of-good-luck-luckstone 1",
+    "nature": "4 = int 3 + stone-of-good-luck-luckstone 1",
+    "perception": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "performance": "prof · 5 = cha 0 + prof 4 + stone-of-good-luck-luckstone 1",
+    "persuasion": "1 = cha 0 + stone-of-good-luck-luckstone 1",
+    "religion": "prof · 8 = int 3 + prof 4 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "stealth": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+    "survival": "2 = wis 1 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 12, insight 16, investigation 14",
+   "ac": "18 = armor-3 11 + dex 2 + armor-magic 3 + staff-of-power 2",
+   "initiative": "3 = dex 2 + stone-of-good-luck-luckstone 1",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "67 = wizard-11d6 45 + con×11 22",
+   "hp": "67/67",
+   "hitDice": "11d6",
+   "fight": "attacks 2, spell attack items 2",
+   "gear": "attuned 3, weight 16.25/135",
+   "toggles": ["bladesong"],
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","bladesinging-training-in-war-and-song","bladesinging-bladesong","bladesinging-extra-attack","bladesinging-song-of-defense","wizard-cantrip-formulas"],
+   "traits": ["earth-walk","merge-with-stone"],
+   "feats": ["poisoner"],
+   "profs": ["crossbows-light","daggers","darts","light-armor","poisoners-kit","quarterstaffs","saving-throw-int","saving-throw-wis","skill-animal-handling","skill-insight","skill-medicine","skill-performance","skill-religion","slings"],
+   "languages": ["common","deep-speech","draconic","primordial"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long", "merge-with-stone:pass-without-trace": "1/1 long", "bladesinging-bladesong": "4/4 long" },
+   "attacks": {
+    "dagger": {
+     "hit": "9 = dex 2 + prof 4 + weapon-magic 3",
+     "damage": "1d4+5 piercing = 1d4 dagger, +2 dex, +3 weapon-magic",
+     "crit": "20: 2d4+5",
+     "at": "reach 5, range 20/60, dex, magical",
+     "payment": "attack-1-of-2"
+    },
+    "dart": {
+     "hit": "6 = dex 2 + prof 4",
+     "damage": "1d4+2 piercing = 1d4 dart, +2 dex",
+     "crit": "20: 2d4+2",
+     "at": "range 20/60, dex",
+     "payment": "attack-1-of-2"
+    },
+    "scimitar-of-speed": {
+     "hit": "4 = dex 2 + weapon-magic 2",
+     "damage": "1d6+4 slashing = 1d6 scimitar, +2 dex, +2 weapon-magic",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, dex, magical, unproficient"
+    },
+    "staff-of-power": {
+     "hit": "5 = str -1 + prof 4 + weapon-magic 2",
+     "damage": "1d6+1 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" },
+    "as off-hand": "dagger 1d4+3"
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "bladesinging-training-in-war-and-song#0": "passive",
+    "bladesinging-bladesong#0": "bonus; bladesinging-bladesong 1; for 1min; stats +3, +10ft, +3",
+    "bladesinging-extra-attack#0": "passive; stats 2",
+    "bladesinging-song-of-defense#0": "reaction; slot 1+; stats 5; says 5",
+    "wizard-cantrip-formulas#0": "passive",
+    "trait:earth-walk#0": "passive",
+    "trait:merge-with-stone#0": "passive",
+    "feat:poisoner#0": "passive; stats 4; says 50",
+    "feat:poisoner#1": "bonus; damage 2d8 poison; con 14; for 1min; stats 14, 2d8"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "15 = base 8 + prof 4 + int 3",
+      "attack": "9 = prof 4 + int 3 + staff-of-power 2",
+      "limits": "cantrips 5, prepared 14 = int 3 + class-level 11, up to 6"
+     },
+     "owner:merge-with-stone": { "ability": "con", "dc": "14 = base 8 + prof 4 + con 2", "attack": "8 = prof 4 + con 2 + staff-of-power 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "wizard": {
+      "acid-splash": "0; save dex none; 3d6 acid",
+      "mold-earth": "0",
+      "ray-of-frost": "0; attack; 3d8 cold",
+      "shape-water": "0",
+      "shocking-grasp": "0; attack; 3d8 lightning",
+      "animate-objects": "5 unprepared concentration",
+      "cloudkill": "5 unprepared concentration; save con half; 5d8 poison; slot 6: save con half; 6d8 poison",
+      "conjure-elemental": "5 unprepared concentration",
+      "passwall": "5",
+      "wall-of-force": "5 concentration",
+      "chain-lightning": "6; save dex half; 10d8 lightning",
+      "contingency": "6",
+      "create-homunculus": "6",
+      "disintegrate": "6; save dex none; 10d6+40 force",
+      "freezing-sphere": "6; save con half; 10d6 cold",
+      "globe-of-invulnerability": "6 concentration",
+      "guards-and-wards": "6",
+      "instant-summons": "6 ritual",
+      "investiture-of-wind": "6 unprepared concentration; save con half; later 2d10 bludgeoning",
+      "irresistible-dance": "6 unprepared concentration; save wis other",
+      "magic-jar": "6; save cha other",
+      "mass-suggestion": "6 unprepared; save wis none",
+      "mental-prison": "6 unprepared concentration; save int other; 5d10 psychic + later 10d10 psychic",
+      "move-earth": "6 unprepared concentration",
+      "programmed-illusion": "6 unprepared",
+      "scatter": "6 unprepared; save wis none",
+      "soul-cage": "6 unprepared; heal 2d8",
+      "summon-fiend": "6 unprepared concentration",
+      "tashas-otherworldly-guise": "6 unprepared concentration",
+      "tensers-transformation": "6 concentration; temp 50 + rider 2d12 force",
+      "wall-of-ice": "6 concentration; save dex half; 10d6 cold"
+     },
+     "owner:merge-with-stone": { "pass-without-trace (own use)": "2 always concentration; uses merge-with-stone:pass-without-trace" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "67/67+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "17",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability dex","dart base dart","dart ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability dex","staff-of-power marks [\"enhanced\"]","staff-of-power base quarterstaff","staff-of-power ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:ray-of-frost ability int","wizard:shocking-grasp ability int","wizard:cloudkill absent","wizard:animate-objects absent","wizard:conjure-elemental absent","wizard:move-earth absent","wizard:programmed-illusion absent","wizard:soul-cage absent","wizard:mental-prison absent","wizard:mass-suggestion absent","wizard:irresistible-dance absent","wizard:investiture-of-wind absent","wizard:tashas-otherworldly-guise absent","wizard:summon-fiend absent","wizard:scatter absent"]
+   }
+  },
+  "rests": {
+   "spent": "merge-with-stone:pass-without-trace +1, bladesinging-bladesong +4, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/67 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "1/4 0/3 0/3 0/3 1/2 0/1",
+    "left": { "arcane-recovery": "0/1", "merge-with-stone:pass-without-trace": "0/1", "bladesinging-bladesong": "0/4" },
+    "ended": ["pass-without-trace","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "67/67",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["pass-without-trace","probe","temp"]
+   }
+  },
+  "states": {
+   "toggle bladesong": {
+    "ac": "21 = armor-3 11 + dex 2 + armor-magic 3 + staff-of-power 2 + bladesinging-bladesong 3",
+    "speed": "40 = genasi 30 + bladesinging-bladesong 10",
+    "walk": 40,
+    "effects": ["bladesinging-bladesong 60s"],
+    "blocked/active": ["bladesinging-bladesong#0"],
+    "rolls/advantage/bladesinging-bladesong": ["acrobatics"],
+    "table/effects": ["bladesinging-bladesong 10 rounds"]
+   },
+   "cast concentration": {
+    "effects": ["pass-without-trace slot 2 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/merge-with-stone:pass-without-trace": "0/1 long",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["wizard:acid-splash","wizard:mold-earth","wizard:ray-of-frost","wizard:shape-water","wizard:shocking-grasp","wizard:passwall","wizard:wall-of-force","wizard:chain-lightning","wizard:contingency","wizard:create-homunculus","wizard:disintegrate","wizard:freezing-sphere","wizard:globe-of-invulnerability","wizard:guards-and-wards","wizard:instant-summons","wizard:magic-jar","wizard:tensers-transformation","wizard:wall-of-ice"],
+    "magic/blocked/empty": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "table/concentration": "pass-without-trace 2",
+    "table/effects": ["pass-without-trace power 2 600 rounds","concentration pass-without-trace power 2 600 rounds"],
+    "attacks/dagger/payment": null,
+    "attacks/dart/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["wizard:acid-splash","wizard:mold-earth","wizard:ray-of-frost","wizard:shape-water","wizard:shocking-grasp","owner:merge-with-stone:pass-without-trace (own use)","wizard:passwall","wizard:wall-of-force"],
+    "magic/blocked/no-slot": ["wizard:chain-lightning","wizard:contingency","wizard:create-homunculus","wizard:disintegrate","wizard:freezing-sphere","wizard:globe-of-invulnerability","wizard:guards-and-wards","wizard:instant-summons","wizard:magic-jar","wizard:tensers-transformation","wizard:wall-of-ice"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "attacks/dagger/payment": null,
+    "attacks/dart/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/dagger/payment": "attack-2-of-2",
+    "attacks/dart/payment": "attack-2-of-2",
+    "attacks/other hand": ["scimitar-of-speed 1d6+2"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "bladesinging-song-of-defense#0": ["row 5","slotsUsed.0 +1, turn.reaction; notice 1"],
+    "dagger": ["row +3 20 +9 1d4+5 5ft 1d4+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +3 15 20 +9 24 +2 +4 1 2","1d4+5 piercing","card +3 3 4 +5 8 1d4+5 1d4 1d4 +2 5"],
+    "bladesinging-bladesong#0": ["row +3 1min 1","card 1 1min 18 21 +10ft","card 1 +3 +10ft 1min 4/4 2 78 +1","used.bladesinging-bladesong +1, toggles.bladesong, turn.bonus, features.bladesinging-bladesong.id bladesinging-bladesong, features.bladesinging-bladesong.remaining +60"],
+    "feat:poisoner#1": ["row 2d8 14 1min","2d8 poison note 14 2d8; turn.bonus","card 6 8 12 2d8 14 2d8 2d8 2d8"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-bladesinging-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "fire-genasi",
+   "backgroundId": "far-traveler",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":20,"subclassId":"bladesinging","hpRolls":[]}],
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "polearm-master" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:12": { "kind": "feat", "featId": "resilient" },
+    "wizard:16": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:19": { "kind": "feat", "featId": "ritual-caster" }
+   },
+   "skills": ["medicine","arcana"],
+   "choices": {
+    "far-traveler#0": ["lyre"],
+    "far-traveler#1": ["dwarvish"],
+    "spell-mastery#1": ["burning-hands"],
+    "spell-mastery#2": ["arcane-lock"],
+    "signature-spell": ["catnap","erupting-earth"],
+    "feat:resilient#0": ["cha"]
+   },
+   "spells": {
+    "wizard": ["-burning-hands","-arcane-lock","-catnap","-erupting-earth","control-flames","dancing-lights","fire-bolt","gust","message","invulnerability","illusory-dragon","maze","mighty-fortress","telepathy","sequester","simulacrum","clone","magnificent-mansion","project-image","instant-summons","magic-jar","tensers-transformation","wall-of-ice","passwall","wall-of-force","blade-of-disaster","imprisonment","mass-polymorph","meteor-swarm","power-word-kill","prismatic-wall","psychic-scream","-time-stop","-true-polymorph","-weird","-wish","-abi-dalzims-horrid-wilting","-maddening-darkness","-mind-blank","-power-word-stun","-arcane-sword","-delayed-blast-fireball","-prismatic-spray","-teleport","-whirlwind","-contingency","-create-homunculus","-control-winds","-immolation"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","equipped":true},{"uid":"sun-blade","magicId":"sun-blade","equipped":true,"attuned":true},{"uid":"trident-of-fish-command","magicId":"trident-of-fish-command","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true}],
+   "hp": { "current": 122, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 14",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+5 · 20 = base 15 + fire-genasi 1 + asi-8 2 + asi-16 2",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + feat:resilient 1"
+   },
+   "saves": { "int": "prof · 11 = int 5 + prof 6", "wis": "prof · 7 = wis 1 + prof 6", "cha": "prof · 6 = cha 0 + prof 6" },
+   "skills": {
+    "arcana": "prof · 11 = int 5 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "medicine": "prof · 7 = wis 1 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "performance": "prof · 6 = cha 0 + prof 6"
+   },
+   "passive": "perception 17, insight 17, investigation 15",
+   "ac": "14 = studded-leather-armor 12 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "122 = wizard-20d6 82 + con×20 40",
+   "hp": "122/122",
+   "hitDice": "20d6",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2, spell attack items 1",
+   "gear": "attuned 3, weight 25.5/120",
+   "toggles": ["bladesong"],
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","wizard-ability-score-improvement-3","arcane-tradition-improvement-3","wizard-ability-score-improvement-4","spell-mastery","wizard-ability-score-improvement-5","signature-spell","bladesinging-training-in-war-and-song","bladesinging-bladesong","bladesinging-extra-attack","bladesinging-song-of-defense","bladesinging-song-of-victory"],
+   "traits": ["darkvision","fire-resistance-genasi","reach-to-the-blaze"],
+   "feats": ["polearm-master","resilient","ritual-caster"],
+   "profs": ["crossbows-light","daggers","darts","light-armor","lyre","quarterstaffs","saving-throw-int","saving-throw-wis","skill-arcana","skill-insight","skill-medicine","skill-perception","skill-performance","slings"],
+   "languages": ["common","dwarvish","primordial"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "arcane-recovery": "1/1 long",
+    "reach-to-the-blaze:burning-hands": "1/1 long",
+    "signature-spell:catnap": "1/1 short",
+    "signature-spell:erupting-earth": "1/1 short",
+    "bladesinging-bladesong": "6/6 long"
+   },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "5 = str -1 + prof 6",
+     "damage": "1d6-1 bludgeoning = 1d6 quarterstaff, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-2"
+    },
+    "sling": {
+     "hit": "10 = dex 2 + prof 6 + ammunition-2 2",
+     "damage": "1d4+4 bludgeoning = 1d4 sling, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d4+4",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "sun-blade": {
+     "hit": "4 = dex 2 + weapon-magic 2",
+     "damage": "1d8+4 radiant = 1d8 longsword, +2 dex, +2 weapon-magic",
+     "crit": "20: 2d8+4",
+     "at": "reach 5, dex, magical, unproficient",
+     "extra": ["1d8 radiant vs-undead"]
+    },
+    "trident-of-fish-command": {
+     "hit": "-1 = str -1",
+     "damage": "1d6-1 piercing = 1d6 trident, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, range 20/60, str, magical, unproficient"
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 10; says 6; when short",
+    "spell-mastery#0": "passive; says 1 2 8h",
+    "signature-spell#0": "passive; says 3 3",
+    "bladesinging-training-in-war-and-song#0": "passive",
+    "bladesinging-bladesong#0": "bonus; bladesinging-bladesong 1; for 1min; stats +5, +10ft, +5",
+    "bladesinging-extra-attack#0": "passive; stats 2",
+    "bladesinging-song-of-defense#0": "reaction; slot 1+; stats 5; says 5",
+    "bladesinging-song-of-victory#0": "passive; stats +5",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fire-resistance-genasi#0": "passive",
+    "trait:reach-to-the-blaze#0": "passive; says 3 1",
+    "feat:polearm-master#0": "bonus; +1 attacks; stats 1d4; says 4",
+    "feat:polearm-master#1": "reaction",
+    "feat:resilient#0": "passive; says +1 20",
+    "feat:ritual-caster#0": "passive; says 1 2 50"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "19 = base 8 + prof 6 + int 5",
+      "attack": "12 = prof 6 + int 5 + wand-of-the-war-mage-1 1",
+      "limits": "cantrips 5, prepared 25 = int 5 + class-level 20, up to 9"
+     },
+     "owner:reach-to-the-blaze": {
+      "ability": "con",
+      "dc": "16 = base 8 + prof 6 + con 2",
+      "attack": "9 = prof 6 + con 2 + wand-of-the-war-mage-1 1",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "wizard": {
+      "control-flames": "0",
+      "dancing-lights": "0 concentration",
+      "fire-bolt": "0; attack; 4d10 fire",
+      "gust": "0; save str none",
+      "message": "0",
+      "burning-hands": "1 unprepared; save dex half; 3d6 fire; slot 9: save dex half; 11d6 fire",
+      "arcane-lock": "2 unprepared",
+      "catnap": "3 always",
+      "erupting-earth": "3 always; save dex half; 3d12 bludgeoning; slot 9: save dex half; 9d12 bludgeoning",
+      "control-winds": "5 unprepared concentration; save str other",
+      "immolation": "5 unprepared concentration; save dex half; 8d6 fire + later 4d6 fire",
+      "passwall": "5",
+      "wall-of-force": "5 concentration",
+      "contingency": "6 unprepared",
+      "create-homunculus": "6 unprepared",
+      "instant-summons": "6 ritual",
+      "magic-jar": "6; save cha other",
+      "tensers-transformation": "6 concentration; temp 50 + rider 2d12 force",
+      "wall-of-ice": "6 concentration; save dex half; 10d6 cold; slot 9: save dex half; 16d6 cold",
+      "arcane-sword": "7 unprepared concentration; attack; 3d10 force",
+      "delayed-blast-fireball": "7 unprepared concentration; save dex half; 12d6 fire; slot 9: save dex half; 14d6 fire",
+      "magnificent-mansion": "7",
+      "prismatic-spray": "7 unprepared; save dex other; 10d6",
+      "project-image": "7 concentration",
+      "sequester": "7",
+      "simulacrum": "7",
+      "teleport": "7 unprepared",
+      "whirlwind": "7 unprepared concentration; save dex half; 10d6 bludgeoning",
+      "abi-dalzims-horrid-wilting": "8 unprepared; save con half; 12d8 necrotic",
+      "clone": "8",
+      "illusory-dragon": "8 concentration; save int half; 7d6",
+      "maddening-darkness": "8 unprepared concentration; save wis half; 8d8 psychic",
+      "maze": "8 concentration",
+      "mighty-fortress": "8",
+      "mind-blank": "8 unprepared",
+      "power-word-stun": "8 unprepared; save con other",
+      "telepathy": "8",
+      "blade-of-disaster": "9 concentration; attack; 4d12 force",
+      "imprisonment": "9; save wis none",
+      "invulnerability": "9 concentration",
+      "mass-polymorph": "9 concentration; save wis none",
+      "meteor-swarm": "9; save dex half; 20d6 fire + 20d6 bludgeoning",
+      "power-word-kill": "9",
+      "prismatic-wall": "9; save dex half; 10d6 fire + 10d6 acid + 10d6 lightning + 10d6 poison + 10d6 cold",
+      "psychic-scream": "9; save int half; 14d6 psychic",
+      "time-stop": "9 unprepared",
+      "true-polymorph": "9 unprepared concentration; save wis other",
+      "weird": "9 unprepared concentration; save wis other; later 4d10 psychic",
+      "wish": "9 unprepared"
+     },
+     "owner:reach-to-the-blaze": {
+      "produce-flame": "0 always; attack; later 4d8 fire",
+      "burning-hands (own use)": "1 always; uses reach-to-the-blaze:burning-hands; save dex half; 3d6 fire"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "122/122+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 17,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "20",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","sling base sling","sling ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability dex","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:fire-bolt ability int","owner:reach-to-the-blaze:produce-flame ability con","wizard:catnap feature signature","wizard:erupting-earth feature signature","wizard:blade-of-disaster ability int","wizard:burning-hands absent","wizard:arcane-lock absent","wizard:control-winds absent","wizard:immolation absent","wizard:contingency absent","wizard:create-homunculus absent","wizard:delayed-blast-fireball absent","wizard:arcane-sword absent","wizard:prismatic-spray absent","wizard:whirlwind absent","wizard:teleport absent","wizard:maddening-darkness absent","wizard:power-word-stun absent","wizard:mind-blank absent","wizard:abi-dalzims-horrid-wilting absent","wizard:wish absent","wizard:true-polymorph absent","wizard:time-stop absent","wizard:weird absent"]
+   }
+  },
+  "rests": {
+   "spent": "reach-to-the-blaze:burning-hands +1, signature-spell:catnap +1, signature-spell:erupting-earth +1, bladesinging-bladesong +6, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/122 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 0/3 0/3 2/3 0/2 0/2 0/1 0/1",
+    "left": { "arcane-recovery": "0/1", "reach-to-the-blaze:burning-hands": "0/1", "bladesinging-bladesong": "0/6" },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "122/122",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "toggle bladesong": {
+    "ac": "19 = studded-leather-armor 12 + dex 2 + bladesinging-bladesong 5",
+    "speed": "40 = genasi 30 + bladesinging-bladesong 10",
+    "walk": 40,
+    "effects": ["bladesinging-bladesong 60s"],
+    "attacks/quarterstaff/damage": "1d6+4 bludgeoning = 1d6 quarterstaff, -1 str, +5 bladesinging-song-of-victory",
+    "attacks/quarterstaff/crit": "20: 2d6+4",
+    "attacks/sun-blade/damage": "1d8+9 radiant = 1d8 longsword, +2 dex, +2 weapon-magic, +5 bladesinging-song-of-victory",
+    "attacks/sun-blade/crit": "20: 2d8+9",
+    "attacks/trident-of-fish-command/damage": "1d6+4 piercing = 1d6 trident, -1 str, +5 bladesinging-song-of-victory",
+    "attacks/trident-of-fish-command/crit": "20: 2d6+4",
+    "blocked/active": ["bladesinging-bladesong#0"],
+    "rolls/advantage/bladesinging-bladesong": ["acrobatics"],
+    "table/effects": ["bladesinging-bladesong 10 rounds"],
+    "table/attacks": ["quarterstaff damage 1d6-1","quarterstaff base quarterstaff","quarterstaff ability str","sling base sling","sling ability dex","sun-blade damage 1d8+4","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability dex","trident-of-fish-command damage 1d6-1","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"]
+   },
+   "cast concentration": {
+    "effects": ["wall-of-force slot 5 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","wizard:instant-summons","wizard:magic-jar","wizard:magnificent-mansion","wizard:simulacrum","wizard:clone","wizard:mighty-fortress","wizard:imprisonment"],
+    "magic/blocked/one-spell-per-turn": ["wizard:blade-of-disaster"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "wall-of-force 5",
+    "table/effects": ["concentration wall-of-force power 5 100 rounds"],
+    "attacks/quarterstaff/payment": null,
+    "attacks/sling/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["wizard:control-flames","wizard:dancing-lights","wizard:fire-bolt","wizard:gust","wizard:message","owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)","wizard:catnap","wizard:erupting-earth","wizard:passwall","wizard:wall-of-force","wizard:instant-summons","wizard:magic-jar","wizard:tensers-transformation","wizard:wall-of-ice","wizard:magnificent-mansion","wizard:project-image","wizard:sequester","wizard:simulacrum","wizard:clone","wizard:illusory-dragon","wizard:maze","wizard:mighty-fortress","wizard:telepathy"],
+    "magic/blocked/no-slot": ["wizard:blade-of-disaster","wizard:imprisonment","wizard:invulnerability","wizard:mass-polymorph","wizard:meteor-swarm","wizard:power-word-kill","wizard:prismatic-wall","wizard:psychic-scream"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "attacks/quarterstaff/payment": null,
+    "attacks/sling/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/quarterstaff/payment": "attack-2-of-2",
+    "attacks/sling/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:instant-summons","wizard:magic-jar","wizard:magnificent-mansion","wizard:simulacrum","wizard:clone","wizard:mighty-fortress","wizard:imprisonment"]
+   },
+   "everything spent": {
+    "resources/arcane-recovery": "0/1 long",
+    "resources/reach-to-the-blaze:burning-hands": "0/1 long",
+    "resources/signature-spell:catnap": "0/1 short",
+    "resources/signature-spell:erupting-earth": "0/1 short",
+    "resources/bladesinging-bladesong": "0/6 long",
+    "blocked/empty": ["arcane-recovery#0","bladesinging-bladesong#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/wizard/burning-hands": "1 unprepared; slot 5; save dex half; 7d6 fire; slot 9: save dex half; 11d6 fire",
+    "magic/spells/wizard/arcane-lock": "2 unprepared; slot 5",
+    "magic/spells/wizard/catnap": "3 always; slot 5",
+    "magic/spells/wizard/erupting-earth": "3 always; slot 5; save dex half; 5d12 bludgeoning; slot 9: save dex half; 9d12 bludgeoning",
+    "magic/blocked/empty": ["owner:reach-to-the-blaze:burning-hands (own use)"],
+    "magic/blocked/no-slot": ["wizard:instant-summons","wizard:magic-jar","wizard:tensers-transformation","wizard:wall-of-ice","wizard:magnificent-mansion","wizard:project-image","wizard:sequester","wizard:simulacrum","wizard:clone","wizard:illusory-dragon","wizard:maze","wizard:mighty-fortress","wizard:telepathy","wizard:blade-of-disaster","wizard:imprisonment","wizard:invulnerability","wizard:mass-polymorph","wizard:meteor-swarm","wizard:power-word-kill","wizard:prismatic-wall","wizard:psychic-scream"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "48/122", "table/hp": "48/122+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d6",
+    "slots": "2/2",
+    "spells": ["wizard 3/4 up to 1","owner:reach-to-the-blaze 0/0 up to 0"],
+    "resources/bladesinging-bladesong": null,
+    "acts/bladesinging-training-in-war-and-song#0": null,
+    "acts/bladesinging-bladesong#0": null
+   },
+   "2": {
+    "hitDice": "2d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 1; says 6; when short",
+    "slots": "3/3",
+    "spells": ["wizard 3/5 up to 1","owner:reach-to-the-blaze 0/0 up to 0"],
+    "resources/reach-to-the-blaze:burning-hands": null
+   },
+   "3": {
+    "hitDice": "3d6",
+    "slots": "4/4 2/2",
+    "spells": ["wizard 3/6 up to 2","owner:reach-to-the-blaze 0/0 up to 0"],
+    "acts/feat:polearm-master#0": null,
+    "acts/feat:polearm-master#1": null
+   },
+   "4": {
+    "hitDice": "4d6",
+    "resources/bladesinging-bladesong": "2/2 long",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 2; says 6; when short",
+    "attacks/quarterstaff/hit": "1 = str -1 + prof 2",
+    "slots": "4/4 3/3",
+    "spells": ["wizard 4/7 up to 2","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "5": {
+    "fight": "attacks 1, spell attack items 1",
+    "hitDice": "5d6",
+    "limits/attacks": "1 left",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["wizard 4/8 up to 3","owner:reach-to-the-blaze 0/0 up to 0"],
+    "acts/bladesinging-extra-attack#0": null,
+    "attacks/quarterstaff/payment": null
+   },
+   "6": {
+    "hitDice": "6d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["wizard 4/9 up to 3","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "7": {
+    "hitDice": "7d6",
+    "acts/bladesinging-bladesong#0": "bonus; bladesinging-bladesong 1; for 1min; stats +3, +10ft, +3",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["wizard 4/10 up to 4","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d6",
+    "resources/bladesinging-bladesong": "3/3 long",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 4; says 6; when short",
+    "attacks/quarterstaff/hit": "2 = str -1 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["wizard 4/12 up to 4","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "9": {
+    "hitDice": "9d6",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["wizard 4/13 up to 5","owner:reach-to-the-blaze 0/0 up to 0"],
+    "acts/bladesinging-song-of-defense#0": null
+   },
+   "10": {
+    "hitDice": "10d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 5; says 6; when short",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["wizard 5/14 up to 5","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "11": { "hitDice": "11d6", "spells": ["wizard 5/15 up to 6","owner:reach-to-the-blaze 0/0 up to 0"], "acts/feat:resilient#0": null },
+   "12": {
+    "hitDice": "12d6",
+    "resources/bladesinging-bladesong": "4/4 long",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "attacks/quarterstaff/hit": "3 = str -1 + prof 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["wizard 5/16 up to 6","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "13": { "hitDice": "13d6", "spells": ["wizard 5/17 up to 7","owner:reach-to-the-blaze 0/0 up to 0"], "acts/bladesinging-song-of-victory#0": null },
+   "14": {
+    "hitDice": "14d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 7; says 6; when short",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["wizard 5/18 up to 7","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "15": {
+    "hitDice": "15d6",
+    "acts/bladesinging-bladesong#0": "bonus; bladesinging-bladesong 1; for 1min; stats +4, +10ft, +4",
+    "acts/bladesinging-song-of-victory#0": "passive; stats +4",
+    "spells": ["wizard 5/19 up to 8","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d6",
+    "resources/bladesinging-bladesong": "5/5 long",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 8; says 6; when short",
+    "attacks/quarterstaff/hit": "4 = str -1 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/21 up to 8","owner:reach-to-the-blaze 0/0 up to 0"]
+   },
+   "17": {
+    "hitDice": "17d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/22 up to 9","owner:reach-to-the-blaze 0/0 up to 0"],
+    "acts/spell-mastery#0": null
+   },
+   "18": {
+    "hitDice": "18d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 9; says 6; when short",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/23 up to 9","owner:reach-to-the-blaze 0/0 up to 0"],
+    "acts/feat:ritual-caster#0": null
+   },
+   "19": {
+    "hitDice": "19d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/24 up to 9","owner:reach-to-the-blaze 0/0 up to 0"],
+    "resources/signature-spell:catnap": null,
+    "resources/signature-spell:erupting-earth": null,
+    "acts/signature-spell#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "bladesinging-song-of-defense#0": ["row 5","slotsUsed.0 +1, turn.reaction; notice 1"],
+    "feat:polearm-master#1": ["turn.reaction"],
+    "quarterstaff": ["row 20 +5 1d6-1 5ft 1d6-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 -1 +6 1 2","1d6-1 bludgeoning","card 5 6 -1 4 1d6-1 1d6 1d6"],
+    "bladesinging-bladesong#0": ["row +5 1min 1","card 1 1min 14 19 +10ft","card 1 +5 +10ft 1min 6/6 2 78 +1","used.bladesinging-bladesong +1, toggles.bladesong, turn.bonus, features.bladesinging-bladesong.id bladesinging-bladesong, features.bladesinging-bladesong.remaining +60"],
+    "feat:polearm-master#0": ["row 1d4","turn.bonus, turn.pool.left +1; notice 1"]
+   },
+   "toggle bladesong": {
+    "screen": ["row 19","card 19 12 +2 +5 20 1","no toggles.bladesong, no vitals.features.bladesinging-bladesong","row 40","card 30 +10 40"],
+    "feature:bladesinging-bladesong": ["row 1min","card 1min +1 +10ft"]
+   },
+   "wounded, next turn": { "screen": ["row 48 122 48/122"] },
+   "critical hit": {
+    "quarterstaff": ["row 20 +5 1d6-1 5ft 1d6-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +5 25 -1 +6 1 2","2d6-1 bludgeoning crit","card 6 -1 11 2d6-1 2d6 2d6 2 12"]
+   },
+   "last hit points": {
+    "hits": ["card 122","card 0","hp.current +120","card 122 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 122 2 0 3","hp.current +3","card 122 2 5","hp.temp +3, vitals.tempSeconds +180","card 122 0 3 2","card 2 0","hp.current -3","card 122 119 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"] }
+  }
+ }
+}

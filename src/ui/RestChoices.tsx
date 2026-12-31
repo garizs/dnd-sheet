@@ -1,26 +1,30 @@
-import { SystemSymbol } from "./library/SystemSymbol";
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { Counter, SelectField } from "./library/Fields";
-import { Button } from "./library/Button";
+import { no } from "@garizs/dnd-core/refusals";
+import { stockPrice, resourceArt } from "../rules/resourceView";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { Counter, SelectField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { useState } from "react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { formatMod } from "../rules/dice";
-import { ARCANE, diceCount, diceLimit, recoveries, slotsCost, type RestPlan } from "../rules/rest";
-import { Art } from "./Art";
-import { Balance, RecoveryCell, SlotPrice, resourceArt } from "./Cost";
-import { MechanicRow, EffectsPreview, Die } from "./library/Mechanics";
+import { recoveryRule } from "@garizs/dnd-core/data/restActs";
+import { recoveredSlot } from "@garizs/dnd-core/rest";
+import { diceCount, diceLimit, recoveries, slotsCost, type RestPlan } from "../rules/rest";
+import { Art } from "@garizs/dnd-ui/Art";
+import { Balance, RecoveryCell, SlotPrice } from "@garizs/dnd-ui/Cost";
+import { MechanicRow, EffectsPreview, Die } from "@garizs/dnd-ui/Mechanics";
 
 export const levels = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 interface Props { c: Character; sheet: Sheet; d: RestPlan; set: (d: RestPlan) => void }
 
-export function ChooseSlots({ c, sheet, d, set }: Props) {
+export function ChooseSlots({ c, sheet, d, set, table }: Props & { table?: boolean }) {
   const [checked, select] = useState<number[][]>([]);
   const options = recoveries(c, sheet);
   const source = options.find(r => r.id === d.source);
   if (!source) return null;
   const total = slotsCost(d.slots);
-  const day = source.id === ARCANE;
+  const day = recoveryRule(source.id)?.perDay;
   const left = source.limit - total;
   function toggle(i: number, j: number, selected: number[]) {
     const slots = d.slots.slice();
@@ -38,12 +42,12 @@ export function ChooseSlots({ c, sheet, d, set }: Props) {
     </div>}
     <div className="rest-header">
       <Art art={"feature:" + source.id.replace(/^act:/, "")} size={46} />
-      <div><h3>{source.name}</h3><small>{day ? "Раз в день" : "Раз до продолжительного отдыха"} в конце короткого отдыха</small></div>
+      <div><h3>{source.name}</h3><small>{day ? "Раз в день" : "Раз до долгого отдыха"} в конце короткого отдыха</small></div>
     </div>
-    {source.used ? <p>{day ? "Сегодня уже использовано. Подтвердите смену дня в игровом времени." : "Использовано до продолжительного отдыха."}</p> : <>
+    {source.used ? <p>{day && !table ? no.today : no.longRest}</p> : <>
       <div className="rest-between"><b>Сумма уровней</b><b>{total} из {source.limit}</b></div>
       <div className="rest-meter">{Array.from({ length: source.limit }, (_, i) => <i key={i} data-paid={i < total}/>)}</div>
-      {sheet.slots.slice(0, 5).map((max, i) => {
+      {sheet.slots.slice(0, recoveredSlot).map((max, i) => {
         const available = max - (c.resourceEffects?.createdSlots?.[i] ?? 0);
         if (available <= 0) return null;
         const spent = c.slotsUsed[i] ?? 0;
@@ -72,7 +76,7 @@ export function ChooseSlots({ c, sheet, d, set }: Props) {
 }
 
 export function ShortDice({ c, sheet, d, set }: Props) {
-  const bard = sheet.actVars["cs.bard.song_of_rest_die"] ?? 0;
+  const bard = sheet.songDie ?? 0;
   return <Disclosure className="rest-healing">
     <DisclosureSummary><SystemSymbol id="system:heart" size={17}/>Восстановить хиты{d.firstDie && <> · <Die die={d.firstDie}/></>}</DisclosureSummary>
     <p>{c.vitals?.form ? <>{c.vitals.form.name} · <Balance left={c.vitals.form.current} max={c.vitals.form.max}/></>
@@ -108,7 +112,10 @@ export function LongDice({ sheet, d, set }: Props) {
         <Counter label={"Восстановить к" + h.die} value={n} max={Math.min(h.used, n + left)} onChange={v => set({ ...d, regain: { ...d.regain, [h.die]: v } })} />
       </div>;
     })}
-    <p className="rest-note">Общий предел для всех классов — половина уровня героя с округлением вниз, минимум одна кость.</p>
+    <Disclosure>
+      <DisclosureSummary><SystemSymbol id="system:info-circle" size={17}/>Как считается предел</DisclosureSummary>
+      <p>Половина уровня героя с округлением вниз, минимум одна кость. Общий для всех классов.</p>
+    </Disclosure>
   </div>;
 }
 
@@ -118,14 +125,15 @@ export function RestChanges({ c, sheet, next, after, long, final = false }: {
   const changes = sheet.resources.filter(r => r.used && !r.unlimited);
   const rows = changes.flatMap(r => {
     const to = after.resources.find(row => row.id === r.id);
-    if (!to || (!long && r.id === ARCANE) || (final && to.used >= r.used)) return [];
-    const when = r.id === ARCANE ? "Со сменой игрового дня" : r.id === "ki" ? "Медитация от 30 минут" :
-      r.reset === "long" ? "Продолжительный отдых" : "Короткий отдых";
+    const rule = recoveryRule(r.id);
+    if (!to || (!long && rule?.perDay) || ((final || !long) && to.used >= r.used)) return [];
+    const when = rule?.perDay ? "Со сменой игрового дня" : rule?.meditation ? `Медитация от ${rule.meditation} минут` :
+      r.reset === "long" ? "Долгий отдых" : "Короткий отдых";
     return [{id:r.id, name:r.name, die:r.die?.replace("d","к"), when, left:r.max-r.used, max:r.max, next:to.max-to.used}];
   });
   const slots = sheet.slots.flatMap((max, i) => {
     const real = max - (c.resourceEffects?.createdSlots?.[i] ?? 0);
-    if (!real || !c.slotsUsed[i] || (final && !long && next.slotsUsed[i] === c.slotsUsed[i])) return [];
+    if (!real || !c.slotsUsed[i] || (!long && next.slotsUsed[i] === c.slotsUsed[i])) return [];
     return [{level:i+1, left:real-c.slotsUsed[i], max:real, delta:c.slotsUsed[i]-next.slotsUsed[i]}];
   });
   return <div className="rest-changes">
@@ -137,7 +145,7 @@ export function RestChanges({ c, sheet, next, after, long, final = false }: {
     </div>}
     {rows.map(r => <MechanicRow key={r.id} kind="resource" className="rest-counter"
       art={resourceArt(r.id,c,sheet)} size={32} title={r.name} detail={r.when}
-      price={{kind:"stock", compact:true, id:r.id, c, sheet, left:r.left, max:r.max, delta:r.next-r.left, die:r.die}}/>)}
+      price={stockPrice({compact:true, id:r.id, c, sheet, left:r.left, max:r.max, delta:r.next-r.left, die:r.die})}/>)}
     {slots.length > 0 && (long || final || !recoveries(c, sheet).length) &&
       <div className="rest-counter">
         <div><b>Обычные ячейки</b>

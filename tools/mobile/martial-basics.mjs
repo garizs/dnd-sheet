@@ -55,7 +55,7 @@ await suite({
     await nav("Бой");
     for(const time of [29,30,60]){
       await tap("Отдых");
-      if(time===60) await tap("Продолжительный",dialog);
+      if(time===60) await tap("Долгий",dialog);
       await dialog.getByLabel("Медитация, мин").fill(String(time));
       await shot("preview-"+time);
       await dialog.locator("footer .primary").tap();

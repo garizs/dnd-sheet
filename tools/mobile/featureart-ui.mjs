@@ -2,8 +2,8 @@
 import { expect } from "@playwright/test";
 import { expectNoOverflow, expectNoGarbage } from "../../e2e/helpers.ts";
 import gear from "../../docs/mobile/registry/gear.json" with { type: "json" };
-import hashes from "../../src/data/bg3-lock.json" with { type: "json" };
-import { packedName } from "../../src/data/art-url.ts";
+import hashes from "@garizs/dnd-ui/registry/bg3-lock.json" with { type: "json" };
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { gearLabels } from "../../src/data/gear-labels.ts";
 import { run, browser, index, bindings, pixels } from "./featureart-play.mjs";
 import { leo, mira } from "./profiles.mjs";

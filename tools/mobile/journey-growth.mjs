@@ -306,6 +306,8 @@ const cases = {
     await tap("К итогам");
     await shot("final","Итоги класса и отдельно выбранные тайны.");
     await tap("Назад"); await expect(button("Отменить замену")).toBeVisible(); await tap("К итогам");
+    // The sheet ignores a second tap on the same spot for a moment after a window has closed.
+    await p.waitForTimeout(300);
     await tap("Повысить уровень"); await reload();
     const after=await hero();
     expect(after.spells).toHaveLength(12);

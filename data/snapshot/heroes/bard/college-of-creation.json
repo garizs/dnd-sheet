@@ -1,0 +1,1385 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "bard-college-of-creation-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-drow",
+   "backgroundId": "knight-of-the-order",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["dex","con"],
+   "classes": [{"classId":"bard","level":5,"subclassId":"college-of-creation","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "inspiring-leader" }
+   },
+   "skills": ["acrobatics","deception","insight"],
+   "expertise": ["deception","insight"],
+   "languages": ["primordial"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["deception","insight"],
+    "bard-starting-tools#0": ["lute","lyre","pan-flute"],
+    "knight-of-the-order#0": ["history"],
+    "knight-of-the-order#1": ["shawm"],
+    "knight-of-the-order#2": ["sylvan"]
+   },
+   "spells": {
+    "bard": ["minor-illusion","true-strike","vicious-mockery","bestow-curse","clairvoyance","enemies-abound","fear","feign-death","hypnotic-pattern","major-image","mass-healing-word"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-1","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-3","baseId":"sling-bullet","magicId":"ammunition-3","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-2","equipped":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + half-elf 2"
+   },
+   "saves": { "dex": "prof · 5 = dex 2 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "checks": {
+    "str": "0 = str -1 + jack-of-all-trades 1",
+    "dex": "3 = dex 2 + jack-of-all-trades 1",
+    "con": "3 = con 2 + jack-of-all-trades 1",
+    "int": "1 = int 0 + jack-of-all-trades 1",
+    "wis": "2 = wis 1 + jack-of-all-trades 1",
+    "cha": "4 = cha 3 + jack-of-all-trades 1"
+   },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 2 + prof 3",
+    "animal-handling": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "arcana": "half · 1 = int 0 + jack-of-all-trades 1",
+    "athletics": "half · 0 = str -1 + jack-of-all-trades 1",
+    "deception": "expert · 9 = cha 3 + expertise 6",
+    "history": "prof · 3 = int 0 + prof 3",
+    "insight": "expert · 7 = wis 1 + expertise 6",
+    "intimidation": "half · 4 = cha 3 + jack-of-all-trades 1",
+    "investigation": "half · 1 = int 0 + jack-of-all-trades 1",
+    "medicine": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "nature": "half · 1 = int 0 + jack-of-all-trades 1",
+    "perception": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "performance": "half · 4 = cha 3 + jack-of-all-trades 1",
+    "persuasion": "prof · 6 = cha 3 + prof 3",
+    "religion": "half · 1 = int 0 + jack-of-all-trades 1",
+    "sleight-of-hand": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "stealth": "half · 3 = dex 2 + jack-of-all-trades 1",
+    "survival": "half · 2 = wis 1 + jack-of-all-trades 1"
+   },
+   "passive": "perception 12, insight 17, investigation 11",
+   "ac": "15 = armor-2 11 + dex 2 + armor-magic 2",
+   "initiative": "3 = dex 2 + jack-of-all-trades 1",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "40 = bard-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "fight": "attacks 1, spell attack items 3",
+   "gear": "attuned 2, weight 13.5/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","college-of-creation-mote-of-potential","college-of-creation-performance-of-creation","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["darkvision","fey-ancestry","drow-magic"],
+   "feats": ["inspiring-leader"],
+   "profs": ["hand-crossbows","light-armor","longswords","lute","lyre","pan-flute","rapiers","saving-throw-cha","saving-throw-dex","shawm","shortswords","simple-weapons","skill-acrobatics","skill-deception","skill-history","skill-insight","skill-persuasion"],
+   "expertise": ["deception","insight"],
+   "languages": ["common","elvish","primordial","sylvan"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h", "creation size": 0 },
+   "resources": {
+    "bardic-inspiration": "3/3 d8 short",
+    "drow-magic:faerie-fire": "1/1 long",
+    "drow-magic:darkness": "1/1 long",
+    "college-of-creation-performance-of-creation": "1/1 long"
+   },
+   "attacks": {
+    "mace": {
+     "hit": "3 = str -1 + prof 3 + weapon-magic 1",
+     "damage": "1d6 bludgeoning = 1d6 mace, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical"
+    },
+    "sling": {
+     "hit": "8 = dex 2 + prof 3 + ammunition-3 3",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +3"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +1",
+    "song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "bard-expertise-1#0": "passive",
+    "bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "font-of-inspiration#0": "passive",
+    "college-of-creation-mote-of-potential#0": "none; con 14; stats 14; says 5ft 3 1; when free",
+    "college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 100, 3; says 6 14 14",
+    "college-of-creation-performance-of-creation#1": "action; slot 2+; range 10ft; says 2",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:drow-magic#0": "passive; says 3 5",
+    "feat:inspiring-leader#0": "none; temp 8; range 30ft; stats 8, 6; says 10min; when free"
+   },
+   "magic": {
+    "casting": {
+     "bard": {
+      "ability": "cha",
+      "dc": "14 = base 8 + prof 3 + cha 3",
+      "attack": "9 = prof 3 + cha 3 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2",
+      "limits": "cantrips 3, known 8, up to 3"
+     },
+     "owner:drow-magic": {
+      "ability": "cha",
+      "dc": "14 = base 8 + prof 3 + cha 3",
+      "attack": "9 = prof 3 + cha 3 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "owner:drow-magic": {
+      "dancing-lights": "0 always concentration",
+      "faerie-fire (own use)": "1 always concentration; uses drow-magic:faerie-fire; save dex none",
+      "darkness (own use)": "2 always concentration; uses drow-magic:darkness"
+     },
+     "bard": {
+      "minor-illusion": "0",
+      "true-strike": "0 concentration",
+      "vicious-mockery": "0; save wis none; 2d4 psychic",
+      "bestow-curse": "3 concentration; save wis none; later rider 1d8 necrotic",
+      "clairvoyance": "3 concentration",
+      "enemies-abound": "3 concentration; save int none",
+      "fear": "3 concentration; save wis none",
+      "feign-death": "3 ritual",
+      "hypnotic-pattern": "3 concentration; save wis none",
+      "major-image": "3 concentration",
+      "mass-healing-word": "3; heal 1d4+3 = 1d4, +3 cha"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +3, drow-magic:faerie-fire +1, drow-magic:darkness +1, college-of-creation-performance-of-creation +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/2",
+    "left": { "drow-magic:faerie-fire": "0/1", "drow-magic:darkness": "0/1", "college-of-creation-performance-of-creation": "0/1" },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": {
+    "resources/bardic-inspiration": "2/3 d8 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d8#0"],
+    "magic/blocked/bonus-spent": ["bard:mass-healing-word"]
+   },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/drow-magic:faerie-fire": "0/1 long",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","bard:minor-illusion","bard:true-strike","bard:vicious-mockery","owner:drow-magic:darkness (own use)","bard:bestow-curse","bard:clairvoyance","bard:enemies-abound","bard:fear","bard:feign-death","bard:hypnotic-pattern","bard:major-image"],
+    "magic/blocked/empty": ["owner:drow-magic:faerie-fire (own use)"],
+    "magic/blocked/one-spell-per-turn": ["bard:mass-healing-word"],
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"]
+   },
+   "cast highest": {
+    "blocked/bonus-spent": ["bardic-inspiration-d8#0"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/bonus-spell-cast": ["owner:drow-magic:faerie-fire (own use)","owner:drow-magic:darkness (own use)","bard:bestow-curse","bard:clairvoyance","bard:enemies-abound","bard:fear","bard:feign-death","bard:hypnotic-pattern","bard:major-image"],
+    "magic/blocked/bonus-spent": ["bard:mass-healing-word"],
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:clairvoyance"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "bardic-inspiration-d8#0": ["row 60ft 10min 1","card 10min 8 3/3 1","card 1 1d8 60ft 10min 3/3 20 5 53 6 8 10 12 15","used.bardic-inspiration +1, turn.bonus, resourceEffects.granted.0.target A, resourceEffects.granted.0.die +8, resourceEffects.granted.0.expires +600, resourceEffects.granted.0.mote","card 10min 8 2/3 14 +3","card 1 1d8 60ft 10min 2/3 20 5 53 6 8 10 12 15"],
+    "mace": ["row +1 20 +3 1d6 5ft 1d6","d20+3; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +3 18 -1","1d6 bludgeoning","card +1 5 6 1d6 1d6 1d6"],
+    "college-of-creation-performance-of-creation#0": ["row 100 10ft 1","card 100 3 1 choose-1","card 1 100 3 10ft 1/1 6 14 29 20 2","used.college-of-creation-performance-of-creation +1, profiles.powers.creation.cost +3, profiles.powers.creation.expires +10800, turn.action","card 3","card 100 3 10ft 0/1 6 14 29 20 2"],
+    "college-of-creation-performance-of-creation#1": ["row 10ft","card 100 3 2 choose-1","card 10ft 2 3 29 20 6 14","slotsUsed.1 +1, profiles.powers.creation.cost +3, profiles.powers.creation.expires +10800, turn.action","card 3 2","slotsUsed.2 +1, profiles.powers.creation.cost +3, profiles.powers.creation.expires +10800, turn.action","card 3"],
+    "college-of-creation-mote-of-potential#0": ["row 14","card 14 5ft 3 1 29"],
+    "feat:inspiring-leader#0": ["row 8 30ft","temp 8","card 8 +0","hp.temp +8"],
+    "spell:minor-illusion": ["row 30ft","card 1day 30ft 1min 5ft 237","turn.action, effects.minor-illusion.id minor-illusion, effects.minor-illusion.slot +0, effects.minor-illusion.remaining +60, effects.minor-illusion.concentration false, effects.minor-illusion.target other","concentration minor-illusion, turn.action, concentrationSlot +0"],
+    "spell:true-strike": ["row 30ft","card 1day 30ft 1rnd 239","concentration true-strike, concentrationSlot +0, turn.action, effects.true-strike.id true-strike, effects.true-strike.slot +0, effects.true-strike.remaining +6, effects.true-strike.concentration, effects.true-strike.target other","concentration true-strike, concentrationSlot +0, turn.action"],
+    "spell:vicious-mockery": ["row 2d4 60ft 14","card 1day 2d4 2 8 60ft 14 3 2d4 5 2d4 1d4 1d4 2d4 11 3d4 17 4d4 228 2d4 2d4 2d4","2d4 psychic note 2d4","card 3 4 6 2d4 2d4 2d4 2d4","2d4 psychic note 14; turn.action","card 3 4 6 2d4 14 2d4 2d4","concentration vicious-mockery, turn.action, concentrationSlot +0"],
+    "spell:bestow-curse": ["row 3 1d8","card 1day 1d8 1 8 1min 14 3 1d8 4,5 1d8 1d8 4 10min 5 8h 7 24h 9 268 1d8 1d8 1/2","1d8 necrotic note 1d8","card 6 8 1d8 1d8 1d8 1d8","slotsUsed.2 +1, concentration bestow-curse, concentrationSlot +3, turn.action, effects.bestow-curse.id bestow-curse, effects.bestow-curse.slot +3, effects.bestow-curse.remaining +60, effects.bestow-curse.concentration, effects.bestow-curse.target other","slotsUsed.2 +1, concentration bestow-curse, concentrationSlot +3, turn.action"],
+    "spell:enemies-abound": ["row 3 120ft","card 1day 120ft 1min 14 8 3 151 1/2","slotsUsed.2 +1, concentration enemies-abound, concentrationSlot +3, turn.action, effects.enemies-abound.id enemies-abound, effects.enemies-abound.slot +3, effects.enemies-abound.remaining +60, effects.enemies-abound.concentration, effects.enemies-abound.target other","slotsUsed.2 +1, concentration enemies-abound, concentrationSlot +3, turn.action"],
+    "spell:fear": ["row 3","card 1day 30ft 1min 14 8 3 284 1/2","slotsUsed.2 +1, concentration fear, concentrationSlot +3, turn.action, effects.fear.id fear, effects.fear.slot +3, effects.fear.remaining +60, effects.fear.concentration, effects.fear.target self","slotsUsed.2 +1, concentration fear, concentrationSlot +3, turn.action"],
+    "spell:feign-death": ["row 3","card 1day 1h 10min 0 267 1/2","slotsUsed.2 +1, turn.action, effects.feign-death.id feign-death, effects.feign-death.slot +3, effects.feign-death.remaining +3600, effects.feign-death.concentration false, effects.feign-death.target other","slotsUsed.2 +1, concentration feign-death, turn.action, concentrationSlot +3"],
+    "spell:hypnotic-pattern": ["row 3 120ft","card 1day 30ft 120ft 1min 14 8 3 0 219 1/2","slotsUsed.2 +1, concentration hypnotic-pattern, concentrationSlot +3, turn.action, effects.hypnotic-pattern.id hypnotic-pattern, effects.hypnotic-pattern.slot +3, effects.hypnotic-pattern.remaining +60, effects.hypnotic-pattern.concentration, effects.hypnotic-pattern.target other","slotsUsed.2 +1, concentration hypnotic-pattern, concentrationSlot +3, turn.action"],
+    "spell:major-image": ["row 3 120ft","card 1day 120ft 10min 20ft 6 245 1/2","slotsUsed.2 +1, concentration major-image, concentrationSlot +3, turn.action, effects.major-image.id major-image, effects.major-image.slot +3, effects.major-image.remaining +600, effects.major-image.concentration, effects.major-image.target other","slotsUsed.2 +1, concentration major-image, concentrationSlot +3, turn.action"],
+    "spell:mass-healing-word": ["row 3 1d4+3 60ft","card 1 1d4+3 4 7 60ft 1d4+3 5,5 1d4+3 1d4 1d4 3 240 1d4+3 1d4+3 1/2 1d4+3","heal 1d4+3 note 1d4+3","card 3 4 +3 6 1d4+3 1d4+3 1d4 1d4","heal 1d4+3; slotsUsed.2 +1, turn.bonus","card 3 4 +3 6 1d4+3 1d4 1d4"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "bard-college-of-creation-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-keen-senses",
+   "backgroundId": "mercenary-veteran",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["dex","con"],
+   "classes": [{"classId":"bard","level":11,"subclassId":"college-of-creation","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "metamagic-adept" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["performance","stealth","acrobatics"],
+   "expertise": ["athletics","perception","performance","persuasion"],
+   "languages": ["undercommon"],
+   "choices": {
+    "bard-expertise-1": ["athletics","perception"],
+    "bard-expertise-2": ["performance","persuasion"],
+    "magical-secrets-1": ["acid-arrow","aganazzars-scorcher"],
+    "bard-starting-tools#0": ["viol","bagpipes","drum"],
+    "mercenary-veteran#0": ["playing-card-set"]
+   },
+   "spells": {
+    "bard": ["blade-ward","friends","minor-illusion","prestidigitation","eyebite","find-the-path","guards-and-wards","heroes-feast","irresistible-dance","mass-suggestion","programmed-illusion","true-seeing","awaken","dominate-person","dream","geas","hold-monster"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-2","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3"},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 14 + half-elf-choice 1",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "+4 · 19 = base 10 + headband-of-intellect 9",
+    "wis": "+1 · 12",
+    "cha": "+4 · 19 = base 15 + half-elf 2 + asi-8 2"
+   },
+   "saves": { "dex": "prof · 6 = dex 2 + prof 4", "cha": "prof · 8 = cha 4 + prof 4" },
+   "checks": {
+    "str": "1 = str -1 + jack-of-all-trades 2",
+    "dex": "4 = dex 2 + jack-of-all-trades 2",
+    "con": "4 = con 2 + jack-of-all-trades 2",
+    "int": "6 = int 4 + jack-of-all-trades 2",
+    "wis": "3 = wis 1 + jack-of-all-trades 2",
+    "cha": "6 = cha 4 + jack-of-all-trades 2"
+   },
+   "skills": {
+    "acrobatics": "prof · 6 = dex 2 + prof 4",
+    "animal-handling": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "arcana": "half · 6 = int 4 + jack-of-all-trades 2",
+    "athletics": "expert · 7 = str -1 + expertise 8",
+    "deception": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "history": "half · 6 = int 4 + jack-of-all-trades 2",
+    "insight": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "intimidation": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "investigation": "half · 6 = int 4 + jack-of-all-trades 2",
+    "medicine": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "nature": "half · 6 = int 4 + jack-of-all-trades 2",
+    "perception": "expert · 9 = wis 1 + expertise 8",
+    "performance": "expert · 12 = cha 4 + expertise 8",
+    "persuasion": "expert · 12 = cha 4 + expertise 8",
+    "religion": "half · 6 = int 4 + jack-of-all-trades 2",
+    "sleight-of-hand": "half · 4 = dex 2 + jack-of-all-trades 2",
+    "stealth": "prof · 6 = dex 2 + prof 4",
+    "survival": "half · 3 = wis 1 + jack-of-all-trades 2"
+   },
+   "passive": "perception 19, insight 13, investigation 16",
+   "ac": "15 = glamoured-studded-leather-armor 12 + dex 2 + armor-magic 1",
+   "initiative": "4 = dex 2 + jack-of-all-trades 2",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "80 = bard-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "fight": "attacks 1, spell attack items 3",
+   "gear": "attuned 2, weight 36.5/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","college-of-creation-mote-of-potential","college-of-creation-performance-of-creation","college-of-creation-animating-performance"],
+   "traits": ["darkvision","fey-ancestry","keen-senses"],
+   "feats": ["metamagic-adept"],
+   "profs": ["bagpipes","drum","hand-crossbows","land-vehicles","light-armor","longswords","playing-card-set","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-acrobatics","skill-athletics","skill-perception","skill-performance","skill-persuasion","skill-stealth","viol"],
+   "expertise": ["athletics","perception","performance","persuasion"],
+   "languages": ["common","elvish","undercommon"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h", "creation size": 1 },
+   "resources": {
+    "bardic-inspiration": "4/4 d10 short",
+    "college-of-creation-performance-of-creation": "1/1 long",
+    "college-of-creation-animating-performance": "1/1 long",
+    "metamagic-adept-points": "2/2 long"
+   },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "5 = str -1 + prof 4 + weapon-magic 2",
+     "damage": "1d6+1 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "6 = dex 2 + prof 4",
+     "damage": "1d8+2 piercing = 1d8 crossbow-light, +2 dex",
+     "crit": "20: 2d8+2",
+     "at": "range 80/320, dex, crossbow-bolt 20"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +2",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "magical-secrets-1#0": "passive",
+    "college-of-creation-mote-of-potential#0": "none; con 16; stats 16; says 5ft 4 1; when free",
+    "college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 220, 4; says 6 14 14",
+    "college-of-creation-performance-of-creation#1": "action; slot 2+; range 10ft; says 2",
+    "college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 65, 1d10+4; says 0hp",
+    "college-of-creation-animating-performance#1": "action; slot 3+; range 30ft; says 3",
+    "college-of-creation-animating-performance#2": "bonus; damage 1d10+4 force; range 5ft; stats +8; says 5ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:keen-senses#0": "passive",
+    "feat:metamagic-adept#0": "none; metamagic-adept-points 1; when spell"
+   },
+   "magic": {
+    "casting": {
+     "bard": {
+      "ability": "cha",
+      "dc": "16 = base 8 + prof 4 + cha 4",
+      "attack": "11 = prof 4 + cha 4 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 4, known 13, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "bard": {
+      "blade-ward": "0",
+      "friends": "0 concentration",
+      "minor-illusion": "0",
+      "prestidigitation": "0",
+      "acid-arrow": "2 always; attack; 4d4 acid + later 2d4 acid; slot 6: attack; 8d4 acid + later 6d4 acid",
+      "aganazzars-scorcher": "2 always; save dex half; 3d8 fire; slot 6: save dex half; 7d8 fire",
+      "awaken": "5",
+      "dominate-person": "5 concentration; save wis other",
+      "dream": "5; save wis none; 3d6 psychic",
+      "geas": "5; save wis none; 5d10 psychic",
+      "hold-monster": "5 concentration; save wis none",
+      "eyebite": "6 concentration; save wis none",
+      "find-the-path": "6 concentration",
+      "guards-and-wards": "6",
+      "heroes-feast": "6; hpmax 2d10",
+      "irresistible-dance": "6 concentration; save wis other",
+      "mass-suggestion": "6; save wis none",
+      "programmed-illusion": "6",
+      "true-seeing": "6"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 19,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["bard:acid-arrow ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, college-of-creation-performance-of-creation +1, college-of-creation-animating-performance +1, metamagic-adept-points +2, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "college-of-creation-performance-of-creation": "0/1", "college-of-creation-animating-performance": "0/1", "metamagic-adept-points": "0/2" },
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": {
+    "resources/bardic-inspiration": "3/4 d10 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d10#0","college-of-creation-animating-performance#2"]
+   },
+   "cast concentration": {
+    "effects": ["dominate-person slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "table/concentration": "dominate-person 5",
+    "table/effects": ["concentration dominate-person power 5 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["true-seeing slot 6 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["bard:blade-ward","bard:friends","bard:minor-illusion","bard:prestidigitation","bard:acid-arrow","bard:aganazzars-scorcher","bard:awaken","bard:dominate-person","bard:dream","bard:geas","bard:hold-monster"],
+    "magic/blocked/no-slot": ["bard:eyebite","bard:find-the-path","bard:guards-and-wards","bard:heroes-feast","bard:irresistible-dance","bard:mass-suggestion","bard:programmed-illusion","bard:true-seeing"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": { "speed": "0 = half-elf 30 + grappled -30", "conditions": ["grappled"], "table/travel": "walk 30, grappled", "table/effects": ["grappled"] },
+   "incapacitated": { "conditions": ["incapacitated"], "blocked/incapacitated": "all", "magic/blocked/incapacitated": "all", "table/effects": ["incapacitated"] },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = half-elf 30 + paralyzed -30",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, paralyzed",
+    "table/effects": ["paralyzed"]
+   },
+   "petrified": {
+    "speed": "0 = half-elf 30 + petrified -30",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, petrified",
+    "table/effects": ["petrified"]
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = half-elf 30 + restrained -30",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 30, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = half-elf 30 + stunned -30",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, stunned",
+    "table/effects": ["stunned"]
+   },
+   "unconscious": {
+    "speed": "0 = half-elf 30 + unconscious -30",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, unconscious",
+    "table/effects": ["unconscious"]
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 30, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "15 = half-elf 30 + exhaustion -15",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "15 = half-elf 30 + exhaustion -15",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "15 = half-elf 30 + exhaustion -15",
+    "hpMax": "40 = bard-11d8 58 + con×11 22 + exhaustion-4 -40",
+    "hp": "40/40, before exhaustion 80",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "40/40+0",
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = half-elf 30 + exhaustion -30",
+    "hpMax": "40 = bard-11d8 58 + con×11 22 + exhaustion-4 -40",
+    "hp": "40/40, before exhaustion 80",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "40/40+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "speed": "0 = half-elf 30 + exhaustion -30",
+    "hpMax": "40 = bard-11d8 58 + con×11 22 + exhaustion-4 -40",
+    "hp": "0/40, before exhaustion 80",
+    "exhaustion": 6,
+    "blocked/dead": "all",
+    "magic/blocked/dead": "all",
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/40+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"]
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "17 = glamoured-studded-leather-armor 12 + dex 2 + armor-magic 1 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": {
+    "ac": "20 = glamoured-studded-leather-armor 12 + dex 2 + armor-magic 1 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "haste": {
+    "ac": "17 = glamoured-studded-leather-armor 12 + dex 2 + armor-magic 1 + haste 2",
+    "speed": "60 = half-elf 30 + haste 30",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/quarterstaff/payment": "haste",
+    "attacks/crossbow-light/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/quarterstaff/extra": ["1d6 bludgeoning hunters-mark"],
+    "attacks/crossbow-light/extra": ["1d6 piercing hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "bonus spent": { "blocked/bonus-spent": ["bardic-inspiration-d10#0","college-of-creation-animating-performance#2"] },
+   "reaction spent": { "attacks/quarterstaff/ways": ["none"], "blocked/reaction-spent": ["base:opportunity-attack#0"] },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "not-my-turn",
+    "attacks/crossbow-light/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","bardic-inspiration-d10#0","college-of-creation-animating-performance#2"],
+    "magic/blocked/not-my-turn": "all"
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "40/80", "table/hp": "40/80+0" },
+   "zero hit points": {
+    "speed": "0 = half-elf 30 + zero-hp -30",
+    "hp": "0/80",
+    "conditions": ["prone"],
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/80+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"]
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+7 · 25 = base 8 + belt-of-giant-strength-hill 13 + hammer-of-thunderbolts 4",
+    "checks/str": "9 = str 7 + jack-of-all-trades 2",
+    "skills/athletics": "expert · 15 = str 7 + expertise 8",
+    "gear": "attuned 5, weight 46.5/375",
+    "warnings": ["attunement-over"],
+    "attacks/quarterstaff/hit": "13 = str 7 + prof 4 + weapon-magic 2",
+    "attacks/quarterstaff/damage": "1d6+9 bludgeoning = 1d6 quarterstaff, +7 str, +2 weapon-magic",
+    "attacks/quarterstaff/crit": "20: 2d6+9",
+    "attacks/extra-hammer-of-thunderbolts/hit": "8 = str 7 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+8 bludgeoning = 2d6 maul, +7 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 4d6+8",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical, unproficient",
+    "attacks/unarmed/hit": "11 = str 7 + prof 4",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "table/attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","crossbow-light base crossbow-light","crossbow-light ability dex","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+2 · 14 = base 12 + signet-ring 2",
+    "scores/cha": "+6 · 23 = base 15 + half-elf 2 + asi-8 2 + signet-ring 4",
+    "saves/cha": "prof · 10 = cha 6 + prof 4",
+    "checks/wis": "4 = wis 2 + jack-of-all-trades 2",
+    "checks/cha": "8 = cha 6 + jack-of-all-trades 2",
+    "skills/animal-handling": "half · 4 = wis 2 + jack-of-all-trades 2",
+    "skills/deception": "half · 8 = cha 6 + jack-of-all-trades 2",
+    "skills/insight": "half · 4 = wis 2 + jack-of-all-trades 2",
+    "skills/intimidation": "half · 8 = cha 6 + jack-of-all-trades 2",
+    "skills/medicine": "half · 4 = wis 2 + jack-of-all-trades 2",
+    "skills/perception": "expert · 10 = wis 2 + expertise 8",
+    "skills/performance": "expert · 14 = cha 6 + expertise 8",
+    "skills/persuasion": "expert · 14 = cha 6 + expertise 8",
+    "skills/survival": "half · 4 = wis 2 + jack-of-all-trades 2",
+    "passive": "perception 20, insight 14, investigation 16",
+    "ac": "20 = glamoured-studded-leather-armor 15 + dex 2 + armor-magic 1 + glamoured-studded-leather-armor 1 + signet-ring 1",
+    "gear": "attuned 2, weight 41.5/120",
+    "resources/bardic-inspiration": "6/6 d10 short",
+    "attacks/quarterstaff/hit": "12 = cha 6 + prof 4 + weapon-magic 2",
+    "attacks/quarterstaff/damage": "2d4+9 force = 2d4 weapon-2, +6 cha, +3 weapon-magic",
+    "attacks/quarterstaff/crit": "20: 4d4+9 + 2d4",
+    "attacks/quarterstaff/at": "reach 5, cha, magical, effect 1d12",
+    "attacks/quarterstaff/always": ["1d4 acid"],
+    "attacks/quarterstaff/extra": ["1d4 acid"],
+    "acts/college-of-creation-mote-of-potential#0": "none; con 18; stats 18; says 5ft 6 1; when free",
+    "acts/college-of-creation-animating-performance#2": "bonus; damage 1d10+4 force; range 5ft; stats +10; says 5ft",
+    "magic/casting/bard/dc": "18 = base 8 + prof 4 + cha 6",
+    "magic/casting/bard/attack": "13 = prof 4 + cha 6 + wand-of-the-war-mage-3 3",
+    "table/ac": 20,
+    "table/passivePerception": 20,
+    "table/attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability cha","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"]
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "80/99", "table/hp": "80/99+0" },
+   "all abilities 1": {
+    "scores/str": "-5 · 1",
+    "scores/dex": "-4 · 2 = base 1 + half-elf-choice 1",
+    "scores/con": "-4 · 2 = base 1 + half-elf-choice 1",
+    "scores/int": "+4 · 19 = base 1 + headband-of-intellect 18",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-3 · 5 = base 1 + half-elf 2 + asi-8 2",
+    "saves/dex": "prof · 0 = dex -4 + prof 4",
+    "saves/cha": "prof · 1 = cha -3 + prof 4",
+    "checks/str": "-3 = str -5 + jack-of-all-trades 2",
+    "checks/dex": "-2 = dex -4 + jack-of-all-trades 2",
+    "checks/con": "-2 = con -4 + jack-of-all-trades 2",
+    "checks/wis": "-3 = wis -5 + jack-of-all-trades 2",
+    "checks/cha": "-1 = cha -3 + jack-of-all-trades 2",
+    "skills/acrobatics": "prof · 0 = dex -4 + prof 4",
+    "skills/animal-handling": "half · -3 = wis -5 + jack-of-all-trades 2",
+    "skills/athletics": "expert · 3 = str -5 + expertise 8",
+    "skills/deception": "half · -1 = cha -3 + jack-of-all-trades 2",
+    "skills/insight": "half · -3 = wis -5 + jack-of-all-trades 2",
+    "skills/intimidation": "half · -1 = cha -3 + jack-of-all-trades 2",
+    "skills/medicine": "half · -3 = wis -5 + jack-of-all-trades 2",
+    "skills/perception": "expert · 3 = wis -5 + expertise 8",
+    "skills/performance": "expert · 5 = cha -3 + expertise 8",
+    "skills/persuasion": "expert · 5 = cha -3 + expertise 8",
+    "skills/sleight-of-hand": "half · -2 = dex -4 + jack-of-all-trades 2",
+    "skills/stealth": "prof · 0 = dex -4 + prof 4",
+    "skills/survival": "half · -3 = wis -5 + jack-of-all-trades 2",
+    "passive": "perception 13, insight 7, investigation 16",
+    "ac": "9 = glamoured-studded-leather-armor 12 + dex -4 + armor-magic 1",
+    "initiative": "-2 = dex -4 + jack-of-all-trades 2",
+    "hpMax": "14 = bard-11d8 18 + con×11 -44 + minimum 40",
+    "hp": "80/14",
+    "gear": "attuned 2, weight 36.5/15",
+    "warnings": ["overloaded"],
+    "resources/bardic-inspiration": "1/1 d10 short",
+    "attacks/quarterstaff/hit": "1 = str -5 + prof 4 + weapon-magic 2",
+    "attacks/quarterstaff/damage": "1d6-3 bludgeoning = 1d6 quarterstaff, -5 str, +2 weapon-magic",
+    "attacks/quarterstaff/crit": "20: 2d6-3",
+    "attacks/crossbow-light/hit": "0 = dex -4 + prof 4",
+    "attacks/crossbow-light/damage": "1d8-4 piercing = 1d8 crossbow-light, -4 dex",
+    "attacks/crossbow-light/crit": "20: 2d8-4",
+    "attacks/unarmed/hit": "-1 = str -5 + prof 4",
+    "attacks/unarmed/damage": "-4 bludgeoning = 1 unarmed, -5 str",
+    "attacks/unarmed/crit": "20: -4",
+    "acts/college-of-creation-mote-of-potential#0": "none; con 9; stats 9; says 5ft 3 1; when free",
+    "acts/college-of-creation-animating-performance#2": "bonus; damage 1d10+4 force; range 5ft; stats +1; says 5ft",
+    "magic/casting/bard/dc": "9 = base 8 + prof 4 + cha -3",
+    "magic/casting/bard/attack": "4 = prof 4 + cha -3 + wand-of-the-war-mage-3 3",
+    "table/hp": "14/14+0",
+    "table/ac": 9,
+    "table/initiative": -2,
+    "table/passivePerception": 13
+   },
+   "shield without armor": {
+    "ac": "14 = unarmored 10 + dex 2 + shield 2",
+    "gear": "attuned 2, weight 42.5/120",
+    "warnings": ["unproficient-shield"],
+    "magic/blocked/unproficient-shield": "all",
+    "rolls/disadvantage/shield": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 14,
+    "table/spells": ["bard:friends absent","bard:blade-ward absent","bard:minor-illusion absent","bard:prestidigitation absent","bard:acid-arrow absent","bard:aganazzars-scorcher absent","bard:dream absent","bard:geas absent","bard:dominate-person absent","bard:awaken absent","bard:hold-monster absent","bard:programmed-illusion absent","bard:true-seeing absent","bard:mass-suggestion absent","bard:irresistible-dance absent","bard:heroes-feast absent","bard:find-the-path absent","bard:eyebite absent","bard:guards-and-wards absent"]
+   },
+   "no armor": { "ac": "12 = unarmored 10 + dex 2", "table/ac": 12 },
+   "plate and shield": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "speed": "20 = half-elf 30 + armor-too-heavy -10",
+    "walk": 20,
+    "gear": "attuned 2, weight 107.5/120",
+    "warnings": ["armor-too-heavy","noisy-armor","unproficient-armor","unproficient-shield"],
+    "magic/blocked/unproficient-armor": "all",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 20,
+    "table/speed": 20,
+    "table/spells": ["bard:friends absent","bard:blade-ward absent","bard:minor-illusion absent","bard:prestidigitation absent","bard:acid-arrow absent","bard:aganazzars-scorcher absent","bard:dream absent","bard:geas absent","bard:dominate-person absent","bard:awaken absent","bard:hold-monster absent","bard:programmed-illusion absent","bard:true-seeing absent","bard:mass-suggestion absent","bard:irresistible-dance absent","bard:heroes-feast absent","bard:find-the-path absent","bard:eyebite absent","bard:guards-and-wards absent"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "bardic-inspiration-d10#0": ["row 60ft 10min 1","card 10min 10 4/4 1","card 1 1d10 60ft 10min 4/4 20 10 53 6 8 5 12 15","used.bardic-inspiration +1, turn.bonus, resourceEffects.granted.0.target A, resourceEffects.granted.0.die +10, resourceEffects.granted.0.expires +600, resourceEffects.granted.0.mote","card 10min 10 3/4 16 +4","card 1 1d10 60ft 10min 3/4 20 10 53 6 8 5 12 15"],
+    "college-of-creation-animating-performance#2": ["row 1d10+4 5ft","1d10+4 force; turn.bonus","card 8 10 +4 12 1d10+4 1d10 1d10 4"],
+    "quarterstaff": ["row +2 20 +5 1d6+1 5ft 1d6+1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +5 -1 +4","1d6+1 bludgeoning","card +2 5 6 +1 1d6+1 1d6 1d6 -1 1"],
+    "countercharm#0": ["row 30ft","turn.action; notice 30ft"],
+    "college-of-creation-performance-of-creation#0": ["row 220 10ft 1","card 220 4 1 choose-2","card 1 220 4 10ft 1/1 6 14 3 29 20 2","used.college-of-creation-performance-of-creation +1, profiles.powers.creation.cost +3, profiles.powers.creation.expires +14400, turn.action","card 3 4","card 220 4 10ft 0/1 6 14 3 29 20 2"],
+    "college-of-creation-performance-of-creation#1": ["row 10ft","card 220 4 3 2 1 choose-2","card 10ft 2 3 29 20 6 14"],
+    "college-of-creation-animating-performance#0": ["row 16 30ft 1h 1","used.college-of-creation-animating-performance +1, turn.action; notice 1/1 0/1"],
+    "college-of-creation-animating-performance#1": ["row 30ft","slotsUsed.2 +1, turn.action; notice 3"],
+    "feat:metamagic-adept#0": ["row 1","used.metamagic-adept-points +1"],
+    "college-of-creation-mote-of-potential#0": ["row 16","card 16 5ft 4 1 3 29"],
+    "spell:eyebite": ["row 6","card 1day 1min 16 8 4 60ft 272","slotsUsed.5 +1, concentration eyebite, concentrationSlot +6, turn.action, effects.eyebite.id eyebite, effects.eyebite.slot +6, effects.eyebite.remaining +60, effects.eyebite.concentration, effects.eyebite.target self","slotsUsed.5 +1, concentration eyebite, concentrationSlot +6, turn.action"],
+    "spell:irresistible-dance": ["row 6 30ft","card 1day 30ft 1min 16 8 4 243","slotsUsed.5 +1, concentration irresistible-dance, concentrationSlot +6, turn.action, effects.irresistible-dance.id irresistible-dance, effects.irresistible-dance.slot +6, effects.irresistible-dance.remaining +60, effects.irresistible-dance.concentration, effects.irresistible-dance.target other","slotsUsed.5 +1, concentration irresistible-dance, concentrationSlot +6, turn.action"],
+    "spell:mass-suggestion": ["row 6 60ft","card 1day 60ft 24h 16 8 4 7 10day 30day 9 240","slotsUsed.5 +1, turn.action, effects.mass-suggestion.id mass-suggestion, effects.mass-suggestion.slot +6, effects.mass-suggestion.remaining +86400, effects.mass-suggestion.concentration false, effects.mass-suggestion.target other","slotsUsed.5 +1, concentration mass-suggestion, turn.action, concentrationSlot +6"],
+    "spell:programmed-illusion": ["row 6 120ft","card 1day 120ft 25 30ft 5min 10min 225","slotsUsed.5 +1, concentration programmed-illusion, turn.action, concentrationSlot +6"],
+    "spell:true-seeing": ["row 6","card 1day 1h 25 120ft 231","slotsUsed.5 +1, concentration true-seeing, turn.action, concentrationSlot +6"],
+    "spell:dominate-person": ["row 5 60ft","card 1day 60ft 1min 16 8 4 6 10min 7 1h 8h 259 2/2 1/1","card 1day 60ft 10min 16 8 4 6 7 1h 8h 259 2/2 1/1","slotsUsed.4 +1, concentration dominate-person, concentrationSlot +5, turn.action, effects.dominate-person.id dominate-person, effects.dominate-person.slot +5, effects.dominate-person.remaining +60, effects.dominate-person.concentration, effects.dominate-person.target other","slotsUsed.4 +1, concentration dominate-person, concentrationSlot +5, turn.action","slotsUsed.5 +1, concentration dominate-person, concentrationSlot +6, turn.action, effects.dominate-person.id dominate-person, effects.dominate-person.slot +6, effects.dominate-person.remaining +60, effects.dominate-person.concentration, effects.dominate-person.target other","slotsUsed.5 +1, concentration dominate-person, concentrationSlot +6, turn.action"],
+    "spell:hold-monster": ["row 5 90ft","card 1day 90ft 1min 16 8 4 6 30ft 284 2/2 1/1","slotsUsed.4 +1, concentration hold-monster, concentrationSlot +5, turn.action, effects.hold-monster.id hold-monster, effects.hold-monster.slot +5, effects.hold-monster.remaining +60, effects.hold-monster.concentration, effects.hold-monster.target other","slotsUsed.4 +1, concentration hold-monster, concentrationSlot +5, turn.action","slotsUsed.5 +1, concentration hold-monster, concentrationSlot +6, turn.action, effects.hold-monster.id hold-monster, effects.hold-monster.slot +6, effects.hold-monster.remaining +60, effects.hold-monster.concentration, effects.hold-monster.target other","slotsUsed.5 +1, concentration hold-monster, concentrationSlot +6, turn.action"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "bard-college-of-creation-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-moon-cantrip",
+   "backgroundId": "noble",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["dex","con"],
+   "classes": [{"classId":"bard","level":20,"subclassId":"college-of-creation","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "spell-sniper" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:12": { "kind": "feat", "featId": "war-caster" },
+    "bard:16": {
+     "kind": "asi",
+     "abilities": { "cha": 1, "dex": 1 }
+    },
+    "bard:19": { "kind": "feat", "featId": "actor" }
+   },
+   "skills": ["deception","insight","medicine"],
+   "expertise": ["history","medicine","deception","insight"],
+   "languages": ["abyssal"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "high-elf-cantrip": ["chill-touch"],
+    "bard-expertise-1": ["history","medicine"],
+    "bard-expertise-2": ["deception","insight"],
+    "magical-secrets-1": ["animal-messenger","animate-dead"],
+    "magical-secrets-2": ["antilife-shell","arcane-gate"],
+    "magical-secrets-3": ["abi-dalzims-horrid-wilting","animal-shapes"],
+    "bard-starting-tools#0": ["dulcimer","flute","horn"],
+    "noble#0": ["dice-set"],
+    "noble#1": ["celestial"]
+   },
+   "spells": {
+    "bard": ["thunderclap","true-strike","vicious-mockery","blade-ward","foresight","mass-polymorph","power-word-heal","power-word-kill","prismatic-wall","psychic-scream","true-polymorph","antipathy-sympathy","dominate-monster","feeblemind","glibness","mind-blank","power-word-stun","arcane-sword","dream-of-the-blue-veil","etherealness"]
+   },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"luck-blade","equipped":true,"attuned":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"leather-armor","baseId":"leather-armor","equipped":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true}],
+   "hp": { "current": 157, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+4 · 18 = base 14 + half-elf-choice 1 + asi-16 1 + ioun-stone-of-agility 2",
+    "con": "+3 · 16 = base 13 + half-elf-choice 1 + ioun-stone-of-fortitude 2",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + half-elf 2 + asi-8 2 + asi-16 1"
+   },
+   "saves": {
+    "str": "0 = str -1 + luck-blade 1",
+    "dex": "prof · 11 = dex 4 + prof 6 + luck-blade 1",
+    "con": "4 = con 3 + luck-blade 1",
+    "int": "1 = int 0 + luck-blade 1",
+    "wis": "2 = wis 1 + luck-blade 1",
+    "cha": "prof · 12 = cha 5 + prof 6 + luck-blade 1"
+   },
+   "deathSave": "1 = base 0 + luck-blade 1",
+   "checks": {
+    "str": "2 = str -1 + jack-of-all-trades 3",
+    "dex": "7 = dex 4 + jack-of-all-trades 3",
+    "con": "6 = con 3 + jack-of-all-trades 3",
+    "int": "3 = int 0 + jack-of-all-trades 3",
+    "wis": "4 = wis 1 + jack-of-all-trades 3",
+    "cha": "8 = cha 5 + jack-of-all-trades 3"
+   },
+   "skills": {
+    "acrobatics": "half · 7 = dex 4 + jack-of-all-trades 3",
+    "animal-handling": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "arcana": "half · 3 = int 0 + jack-of-all-trades 3",
+    "athletics": "half · 2 = str -1 + jack-of-all-trades 3",
+    "deception": "expert · 17 = cha 5 + expertise 12",
+    "history": "expert · 12 = int 0 + expertise 12",
+    "insight": "expert · 13 = wis 1 + expertise 12",
+    "intimidation": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "investigation": "half · 3 = int 0 + jack-of-all-trades 3",
+    "medicine": "expert · 13 = wis 1 + expertise 12",
+    "nature": "half · 3 = int 0 + jack-of-all-trades 3",
+    "perception": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "performance": "half · 8 = cha 5 + jack-of-all-trades 3",
+    "persuasion": "prof · 11 = cha 5 + prof 6",
+    "religion": "half · 3 = int 0 + jack-of-all-trades 3",
+    "sleight-of-hand": "half · 7 = dex 4 + jack-of-all-trades 3",
+    "stealth": "half · 7 = dex 4 + jack-of-all-trades 3",
+    "survival": "half · 4 = wis 1 + jack-of-all-trades 3"
+   },
+   "passive": "perception 14, insight 23, investigation 13",
+   "ac": "15 = leather-armor 11 + dex 4",
+   "initiative": "7 = dex 4 + jack-of-all-trades 3",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "157 = bard-20d8 97 + con×20 60",
+   "hp": "157/157",
+   "hitDice": "20d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 12.25/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","bard-ability-score-improvement-3","song-of-rest-d10","magical-secrets-2","bard-college-improvement-2","bardic-inspiration-d12","bard-ability-score-improvement-4","song-of-rest-d12","magical-secrets-3","bard-ability-score-improvement-5","superior-inspiration","college-of-creation-mote-of-potential","college-of-creation-performance-of-creation","college-of-creation-animating-performance","college-of-creation-creative-crescendo","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["darkvision","fey-ancestry","high-elf-cantrip"],
+   "feats": ["spell-sniper","war-caster","actor"],
+   "profs": ["dice-set","dulcimer","flute","hand-crossbows","horn","light-armor","longswords","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-deception","skill-history","skill-insight","skill-medicine","skill-persuasion"],
+   "expertise": ["deception","history","insight","medicine"],
+   "languages": ["abyssal","celestial","common","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h", "creation size": 2 },
+   "resources": {
+    "bardic-inspiration": "5/5 d12 short",
+    "college-of-creation-performance-of-creation": "1/1 long",
+    "college-of-creation-animating-performance": "1/1 long"
+   },
+   "attacks": {
+    "rapier": {
+     "hit": "11 = dex 4 + prof 6 + weapon-magic 1",
+     "damage": "1d8+5 piercing = 1d8 rapier, +4 dex, +1 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, dex, magical"
+    },
+    "dart": { "hit": "10 = dex 4 + prof 6", "damage": "1d4+4 piercing = 1d4 dart, +4 dex", "crit": "20: 2d4+4", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +3",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d12#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d12; says 10min 20",
+    "song-of-rest-d12#0": "passive; heal 1d12; stats 1d12; says 1d12",
+    "magical-secrets-3#0": "passive",
+    "superior-inspiration#0": "passive",
+    "college-of-creation-mote-of-potential#0": "none; con 19; stats 19; says 5ft 5 1; when free",
+    "college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 400, 6; says 6 14 14",
+    "college-of-creation-performance-of-creation#1": "action; slot 2+; range 10ft; says 2",
+    "college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 110, 1d10+6; says 0hp",
+    "college-of-creation-animating-performance#1": "action; slot 3+; range 30ft; says 3",
+    "college-of-creation-animating-performance#2": "bonus; damage 1d10+6 force; range 5ft; stats +11; says 5ft",
+    "college-of-creation-creative-crescendo#0": "passive; stats 5",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:high-elf-cantrip#0": "passive",
+    "feat:spell-sniper#0": "passive",
+    "feat:war-caster#0": "passive",
+    "feat:war-caster#1": "reaction; says 1day",
+    "feat:actor#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 4, known 16, up to 9" },
+     "race": { "ability": "int", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "bard": {
+      "blade-ward": "0",
+      "thunderclap": "0; save con none; 4d6 thunder",
+      "true-strike": "0 concentration",
+      "vicious-mockery": "0; save wis none; 4d4 psychic",
+      "animal-messenger": "2 always ritual",
+      "animate-dead": "3 always",
+      "antilife-shell": "5 always concentration",
+      "arcane-gate": "6 always concentration",
+      "arcane-sword": "7 concentration; attack; 3d10 force; feat:spell-sniper",
+      "dream-of-the-blue-veil": "7",
+      "etherealness": "7",
+      "abi-dalzims-horrid-wilting": "8 always; save con half; 12d8 necrotic",
+      "animal-shapes": "8 always concentration",
+      "antipathy-sympathy": "8; save wis other",
+      "dominate-monster": "8 concentration; save wis none",
+      "feeblemind": "8; save int other; 4d6 psychic",
+      "glibness": "8",
+      "mind-blank": "8",
+      "power-word-stun": "8; save con other",
+      "foresight": "9",
+      "mass-polymorph": "9 concentration; save wis none",
+      "power-word-heal": "9",
+      "power-word-kill": "9",
+      "prismatic-wall": "9; save dex half; 10d6 fire + 10d6 acid + 10d6 lightning + 10d6 poison + 10d6 cold",
+      "psychic-scream": "9; save int half; 14d6 psychic",
+      "true-polymorph": "9 concentration; save wis other"
+     },
+     "race": { "chill-touch": "0 always; attack; 4d8 necrotic; feat:spell-sniper" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "157/157+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 7,
+    "passivePerception": 14,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["rapier marks [\"enhanced\"]","rapier base rapier","rapier ability dex","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["race:chill-touch ability int","bard:arcane-sword ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +5, college-of-creation-performance-of-creation +1, college-of-creation-animating-performance +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/157 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "college-of-creation-performance-of-creation": "0/1", "college-of-creation-animating-performance": "0/1" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "157/157",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": {
+    "resources/bardic-inspiration": "4/5 d12 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d12#0","college-of-creation-animating-performance#2"]
+   },
+   "cast concentration": {
+    "effects": ["antilife-shell slot 5 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "antilife-shell 5",
+    "table/effects": ["antilife-shell power 5 600 rounds","concentration antilife-shell power 5 600 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1",
+    "magic/blocked/action-spent": ["bard:blade-ward","race:chill-touch","bard:thunderclap","bard:true-strike","bard:vicious-mockery","bard:animal-messenger","bard:animate-dead","bard:antilife-shell","bard:arcane-gate","bard:arcane-sword","bard:dream-of-the-blue-veil","bard:etherealness","bard:abi-dalzims-horrid-wilting","bard:animal-shapes","bard:antipathy-sympathy","bard:dominate-monster","bard:feeblemind","bard:glibness","bard:mind-blank","bard:power-word-stun"],
+    "magic/blocked/no-slot": ["bard:foresight","bard:mass-polymorph","bard:power-word-heal","bard:power-word-kill","bard:prismatic-wall","bard:psychic-scream","bard:true-polymorph"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/bardic-inspiration": "0/5 d12 short",
+    "resources/college-of-creation-performance-of-creation": "0/1 long",
+    "resources/college-of-creation-animating-performance": "0/1 long",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 400, 6; says 6 14 14; price slot 2+",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 110, 1d10+6; says 0hp; price slot 5",
+    "blocked/empty": ["bardic-inspiration-d12#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/bard/animal-messenger": "2 always ritual; slot 5",
+    "magic/spells/bard/animate-dead": "3 always; slot 5",
+    "magic/blocked/no-slot": ["bard:arcane-gate","bard:arcane-sword","bard:dream-of-the-blue-veil","bard:etherealness","bard:abi-dalzims-horrid-wilting","bard:animal-shapes","bard:antipathy-sympathy","bard:dominate-monster","bard:feeblemind","bard:glibness","bard:mind-blank","bard:power-word-stun","bard:foresight","bard:mass-polymorph","bard:power-word-heal","bard:power-word-kill","bard:prismatic-wall","bard:psychic-scream","bard:true-polymorph"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "62/157", "table/hp": "62/157+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["bard 2/4 up to 1","race 0/0 up to 0"],
+    "acts/jack-of-all-trades#0": null,
+    "acts/song-of-rest-d6#0": null,
+    "acts/bard-magical-inspiration#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "slots": "3/3",
+    "spells": ["bard 2/5 up to 1","race 0/0 up to 0"],
+    "limits/creation size": null,
+    "resources/college-of-creation-performance-of-creation": null,
+    "acts/bard-expertise-1#0": null,
+    "acts/college-of-creation-mote-of-potential#0": null,
+    "acts/college-of-creation-performance-of-creation#0": null,
+    "acts/college-of-creation-performance-of-creation#1": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 60, 2; says 6 14 14",
+    "slots": "4/4 2/2",
+    "spells": ["bard 2/6 up to 2","race 0/0 up to 0"],
+    "acts/bard-bardic-versatility#0": null,
+    "acts/feat:spell-sniper#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "resources/bardic-inspiration": "3/3 d6 long",
+    "acts/bardic-inspiration-d6#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d6; says 10min 20",
+    "acts/college-of-creation-mote-of-potential#0": "none; con 13; stats 13; says 5ft 3 1; when free",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 80, 2; says 6 14 14",
+    "attacks/rapier/hit": "6 = dex 3 + prof 2 + weapon-magic 1",
+    "slots": "4/4 3/3",
+    "spells": ["bard 3/7 up to 2","race 0/0 up to 0"],
+    "acts/bardic-inspiration-d8#0": null,
+    "acts/font-of-inspiration#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "limits/creation size": 0,
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 100, 3; says 6 14 14",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["bard 3/8 up to 3","race 0/0 up to 0"],
+    "resources/college-of-creation-animating-performance": null,
+    "acts/countercharm#0": null,
+    "acts/college-of-creation-animating-performance#0": null,
+    "acts/college-of-creation-animating-performance#1": null,
+    "acts/college-of-creation-animating-performance#2": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 120, 3; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 40, 1d10+3; says 0hp",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["bard 3/9 up to 3","race 0/0 up to 0"]
+   },
+   "7": {
+    "hitDice": "7d8",
+    "resources/bardic-inspiration": "3/3 d8 short",
+    "acts/college-of-creation-mote-of-potential#0": "none; con 14; stats 14; says 5ft 3 1; when free",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 140, 3; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 45, 1d10+3; says 0hp",
+    "acts/college-of-creation-animating-performance#2": "bonus; damage 1d10+3 force; range 5ft; stats +6; says 5ft",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["bard 3/10 up to 4","race 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/jack-of-all-trades#0": "passive; stats +1",
+    "acts/song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "acts/college-of-creation-mote-of-potential#0": "none; con 15; stats 15; says 5ft 4 1; when free",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 160, 3; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 50, 1d10+3; says 0hp",
+    "acts/college-of-creation-animating-performance#2": "bonus; damage 1d10+3 force; range 5ft; stats +7; says 5ft",
+    "attacks/rapier/hit": "7 = dex 3 + prof 3 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["bard 3/11 up to 4","race 0/0 up to 0"],
+    "acts/song-of-rest-d8#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "resources/bardic-inspiration": "4/4 d8 short",
+    "acts/bard-expertise-1#0": "passive",
+    "acts/bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 180, 4; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 55, 1d10+4; says 0hp",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["bard 3/12 up to 5","race 0/0 up to 0"],
+    "acts/bard-expertise-2#0": null,
+    "acts/bardic-inspiration-d10#0": null,
+    "acts/magical-secrets-1#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 200, 4; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 60, 1d10+4; says 0hp",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["bard 4/12 up to 5","race 0/0 up to 0"]
+   },
+   "11": {
+    "hitDice": "11d8",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 220, 4; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 65, 1d10+4; says 0hp",
+    "acts/feat:war-caster#0": null,
+    "acts/feat:war-caster#1": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "acts/college-of-creation-mote-of-potential#0": "none; con 16; stats 16; says 5ft 4 1; when free",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 240, 4; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 70, 1d10+4; says 0hp",
+    "acts/college-of-creation-animating-performance#2": "bonus; damage 1d10+4 force; range 5ft; stats +8; says 5ft",
+    "attacks/rapier/hit": "8 = dex 3 + prof 4 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["bard 4/13 up to 6","race 0/0 up to 0"],
+    "acts/song-of-rest-d10#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "limits/creation size": 1,
+    "acts/magical-secrets-1#0": "passive",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 260, 5; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 75, 1d10+5; says 0hp",
+    "acts/magical-secrets-2#0": null,
+    "acts/college-of-creation-creative-crescendo#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/bardic-inspiration": "4/4 d10 short",
+    "acts/bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 280, 5; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 80, 1d10+5; says 0hp",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["bard 4/14 up to 7","race 0/0 up to 0"],
+    "acts/bardic-inspiration-d12#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/bardic-inspiration": "4/4 d12 short",
+    "acts/college-of-creation-mote-of-potential#0": "none; con 17; stats 17; says 5ft 4 1; when free",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 300, 5; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 85, 1d10+5; says 0hp",
+    "acts/college-of-creation-animating-performance#2": "bonus; damage 1d10+5 force; range 5ft; stats +9; says 5ft",
+    "acts/college-of-creation-creative-crescendo#0": "passive; stats 4",
+    "attacks/rapier/hit": "9 = dex 3 + prof 5 + weapon-magic 1",
+    "attacks/rapier/damage": "1d8+4 piercing = 1d8 rapier, +3 dex, +1 weapon-magic",
+    "attacks/rapier/crit": "20: 2d8+4"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/jack-of-all-trades#0": "passive; stats +2",
+    "acts/song-of-rest-d10#0": "passive; heal 1d10; stats 1d10; says 1d10",
+    "acts/college-of-creation-mote-of-potential#0": "none; con 18; stats 18; says 5ft 5 1; when free",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 320, 5; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 90, 1d10+5; says 0hp",
+    "acts/college-of-creation-animating-performance#2": "bonus; damage 1d10+5 force; range 5ft; stats +10; says 5ft",
+    "attacks/rapier/hit": "10 = dex 4 + prof 5 + weapon-magic 1",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["bard 4/15 up to 8","race 0/0 up to 0"],
+    "acts/song-of-rest-d12#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "acts/magical-secrets-2#0": "passive",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 340, 6; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 95, 1d10+6; says 0hp",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "acts/magical-secrets-3#0": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 360, 6; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 100, 1d10+6; says 0hp",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "acts/feat:actor#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 380, 6; says 6 14 14",
+    "acts/college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 105, 1d10+6; says 0hp",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "acts/superior-inspiration#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "bardic-inspiration-d12#0": ["row 60ft 10min 1","card 10min 12 5/5 1","card 1 1d12 60ft 10min 5/5 20 15 53 6 8 5 10 12","used.bardic-inspiration +1, turn.bonus, resourceEffects.granted.0.target A, resourceEffects.granted.0.die +12, resourceEffects.granted.0.expires +600, resourceEffects.granted.0.mote","card 10min 12 4/5 19 +5","card 1 1d12 60ft 10min 4/5 20 15 53 6 8 5 10 12"],
+    "college-of-creation-animating-performance#2": ["row 1d10+6 5ft","1d10+6 force; turn.bonus","card 8 10 +6 14 1d10+6 1d10 1d10 6"],
+    "feat:war-caster#1": ["turn.reaction"],
+    "rapier": ["row 20 +11 1d8+5 5ft 1d8+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +4 +6 +1","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +4 +1 5"],
+    "countercharm#0": ["row 30ft","turn.action; notice 30ft"],
+    "college-of-creation-performance-of-creation#0": ["row 400 10ft 1","card 6 1 choose-3","card 1 400 6 10ft 1/1 14 3 29 20 2","used.college-of-creation-performance-of-creation +1, profiles.powers.creation.cost +3, profiles.powers.creation.expires +21600, turn.action","card 3 6","card 400 6 10ft 0/1 14 3 29 20 2"],
+    "college-of-creation-performance-of-creation#1": ["row 10ft","card 6 3 2 1 choose-3","card 10ft 2 3 29 20 6 14"],
+    "college-of-creation-animating-performance#0": ["row 16 30ft 1h 1","used.college-of-creation-animating-performance +1, turn.action; notice 1/1 0/1"],
+    "college-of-creation-animating-performance#1": ["row 30ft","slotsUsed.2 +1, turn.action; notice 3"],
+    "college-of-creation-mote-of-potential#0": ["row 19","card 19 5ft 5 1 3 29"],
+    "spell:mass-polymorph": ["row 9 120ft","card 1day 120ft 1h 19 8 6 5 155 0/1","slotsUsed.8 +1, concentration mass-polymorph, concentrationSlot +9, turn.action, effects.mass-polymorph.id mass-polymorph, effects.mass-polymorph.slot +9, effects.mass-polymorph.remaining +3600, effects.mass-polymorph.concentration, effects.mass-polymorph.target other","slotsUsed.8 +1, concentration mass-polymorph, concentrationSlot +9, turn.action"],
+    "spell:power-word-heal": ["row 9","card 1day 277 0/1","slotsUsed.8 +1, turn.action","slotsUsed.8 +1, concentration power-word-heal, turn.action, concentrationSlot +9"],
+    "spell:power-word-kill": ["row 9 60ft","card 1day 60ft 100hp 277 0/1","slotsUsed.8 +1, turn.action","slotsUsed.8 +1, concentration power-word-kill, turn.action, concentrationSlot +9"],
+    "spell:prismatic-wall": ["row 9 10d6 10d6 10d6 10d6 10d6 60ft 19","card 1day 10d6 10d6 10d6 10d6 10d6 60ft 10min 19 8 6 5 10d6 35 10d6 10d6 10d6 10d6 10d6 10d6 10d6 10d6 10d6 90ft 30ft 1 100ft 20ft 1min 10d6 25 2 10d6 3 10d6 60 4 10d6 10d6 7 269 10d6 10d6 10d6 10d6 10d6 10d6 10d6 10d6 10d6 10d6 0/1","10d6 fire note 10d6","card 5 6 50 10d6 10d6 10d6 10d6","10d6 acid note 10d6","10d6 lightning note 10d6","10d6 poison note 10d6","10d6 cold note 10d6","slotsUsed.8 +1, turn.action, effects.prismatic-wall.id prismatic-wall, effects.prismatic-wall.slot +9, effects.prismatic-wall.remaining +600, effects.prismatic-wall.concentration false, effects.prismatic-wall.target other","slotsUsed.8 +1, concentration prismatic-wall, turn.action, concentrationSlot +9"],
+    "spell:psychic-scream": ["row 9 14d6 90ft 19","card 1day 14d6 14 84 90ft 19 8 6 5 14d6 49 14d6 2 14d6 162 14d6 14d6 0/1 14d6","14d6 psychic note 14d6","card 5 6 2 70 14d6 14d6 14d6 14d6","14d6 psychic says 35 note 19; slotsUsed.8 +1, turn.action","card 5 6 2 70 35 14d6 19 14d6 14d6","slotsUsed.8 +1, concentration psychic-scream, turn.action, concentrationSlot +9"],
+    "spell:true-polymorph": ["row 9 30ft","card 1day 30ft 1h 19 8 6 5 0hp 0 9 232 0/1","slotsUsed.8 +1, concentration true-polymorph, concentrationSlot +9, turn.action, effects.true-polymorph.id true-polymorph, effects.true-polymorph.slot +9, effects.true-polymorph.remaining +3600, effects.true-polymorph.concentration, effects.true-polymorph.target other","slotsUsed.8 +1, concentration true-polymorph, concentrationSlot +9, turn.action"],
+    "spell:dominate-monster": ["row 8 60ft","card 1day 60ft 1h 19 8 6 5 9 8h 259 0/1 1/1","card 1day 60ft 8h 19 8 6 5 9 259 0/1 1/1","slotsUsed.7 +1, concentration dominate-monster, concentrationSlot +8, turn.action, effects.dominate-monster.id dominate-monster, effects.dominate-monster.slot +8, effects.dominate-monster.remaining +3600, effects.dominate-monster.concentration, effects.dominate-monster.target other","slotsUsed.7 +1, concentration dominate-monster, concentrationSlot +8, turn.action","slotsUsed.8 +1, concentration dominate-monster, concentrationSlot +9, turn.action, effects.dominate-monster.id dominate-monster, effects.dominate-monster.slot +9, effects.dominate-monster.remaining +3600, effects.dominate-monster.concentration, effects.dominate-monster.target other","slotsUsed.8 +1, concentration dominate-monster, concentrationSlot +9, turn.action"],
+    "spell:feeblemind": ["row 8 4d6 150ft 19","card 1day 4d6 4 24 150ft 19 8 6 5 4d6 14 4d6 4d6 1 30day 276 4d6 4d6 0/1 1/1 4d6","4d6 psychic note 4d6","card 5 6 20 4d6 4d6 4d6 4d6","4d6 psychic note 19; slotsUsed.7 +1, turn.action","card 5 6 20 4d6 19 4d6 4d6","card 1day 4d6 4 24 150ft 19 8 6 5 4d6 14 4d6 4d6 1 30day 276 4d6 4d6 0/1 1/1","slotsUsed.7 +1, concentration feeblemind, turn.action, concentrationSlot +8","4d6 psychic note 19; slotsUsed.8 +1, turn.action","slotsUsed.8 +1, concentration feeblemind, turn.action, concentrationSlot +9"],
+    "spell:glibness": ["row 8","card 1day 1h 15 242 0/1 1/1","slotsUsed.7 +1, turn.action, effects.glibness.id glibness, effects.glibness.slot +8, effects.glibness.remaining +3600, effects.glibness.concentration false, effects.glibness.target self","slotsUsed.7 +1, concentration glibness, turn.action, concentrationSlot +8","slotsUsed.8 +1, turn.action, effects.glibness.id glibness, effects.glibness.slot +9, effects.glibness.remaining +3600, effects.glibness.concentration false, effects.glibness.target self","slotsUsed.8 +1, concentration glibness, turn.action, concentrationSlot +9"],
+    "spell:mind-blank": ["row 8","card 1day 24h 278 0/1 1/1","slotsUsed.7 +1, turn.action, effects.mind-blank.id mind-blank, effects.mind-blank.slot +8, effects.mind-blank.remaining +86400, effects.mind-blank.concentration false, effects.mind-blank.target other","slotsUsed.7 +1, concentration mind-blank, turn.action, concentrationSlot +8","slotsUsed.8 +1, turn.action, effects.mind-blank.id mind-blank, effects.mind-blank.slot +9, effects.mind-blank.remaining +86400, effects.mind-blank.concentration false, effects.mind-blank.target other","slotsUsed.8 +1, concentration mind-blank, turn.action, concentrationSlot +9"],
+    "spell:power-word-stun": ["row 8 60ft","card 1day 60ft 19 8 6 5 150hp 277 0/1 1/1","slotsUsed.7 +1, turn.action","slotsUsed.7 +1, concentration power-word-stun, turn.action, concentrationSlot +8","slotsUsed.8 +1, turn.action","slotsUsed.8 +1, concentration power-word-stun, turn.action, concentrationSlot +9"],
+    "spell:arcane-sword": ["row 7 3d10 60ft 20 +11","card 1day 3d10 60ft 20 +11 1min 250 +6 +5 3d10 16,5 3d10 5ft 3d10 20ft 239 3d10 3d10 1/2 2/2 1/1","d20+11","card 15 20 +11 26 +6 +5","3d10 force note 3d10","card 8 10 24 3d10 3d10 3d10 3d10","card 1day 3d10 60ft 20 +11 1min 250 +6 +5 3d10 16,5 3d10 5ft 3d10 20ft 239 3d10 3d10 0/1 2/2 1/1","card 1day 3d10 60ft 20 +11 1min 250 +6 +5 3d10 16,5 3d10 95% 15,7 5ft 3d10 20ft 239 3d10 3d10 0/1 2/2 1/1","slotsUsed.6 +1, concentration arcane-sword, concentrationSlot +7, turn.action","slotsUsed.7 +1, concentration arcane-sword, concentrationSlot +8, turn.action","slotsUsed.8 +1, concentration arcane-sword, concentrationSlot +9, turn.action"],
+    "spell:etherealness": ["row 7","card 1day 8h 60ft 8 7 10ft 289 1/2 2/2 1/1","card 1day 8h 60ft 8 7 10ft 289 0/1 2/2 1/1","slotsUsed.6 +1, turn.action, effects.etherealness.id etherealness, effects.etherealness.slot +7, effects.etherealness.remaining +28800, effects.etherealness.concentration false, effects.etherealness.target self","slotsUsed.6 +1, concentration etherealness, turn.action, concentrationSlot +7","slotsUsed.7 +1, turn.action, effects.etherealness.id etherealness, effects.etherealness.slot +8, effects.etherealness.remaining +28800, effects.etherealness.concentration false, effects.etherealness.target self","slotsUsed.8 +1, turn.action, effects.etherealness.id etherealness, effects.etherealness.slot +9, effects.etherealness.remaining +28800, effects.etherealness.concentration false, effects.etherealness.target self","slotsUsed.7 +1, concentration etherealness, turn.action, concentrationSlot +8","slotsUsed.8 +1, concentration etherealness, turn.action, concentrationSlot +9"]
+   },
+   "inspiration given": { "screen": ["no turn.bonus"] },
+   "everything spent": {
+    "college-of-creation-performance-of-creation#0": ["row 400 10ft","card 6 1 choose-3","card 400 6 10ft 0/1 14 3 29 20 2","slotsUsed.4 +1, profiles.powers.creation.cost +3, profiles.powers.creation.expires +21600, turn.action","card 3 6 5"],
+    "college-of-creation-animating-performance#0": ["row 16 30ft 1h","card 0hp 0","slotsUsed.4 +1, turn.action"]
+   },
+   "wounded, next turn": { "screen": ["row 62 157 62/157"] },
+   "critical hit": {
+    "rapier": ["row 20 +11 1d8+5 5ft 1d8+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +11 31 +4 +6 +1","2d8+5 piercing crit","card 8 +5 21 2d8+5 2d8 2d8 2 16 +4 +1 5"]
+   },
+   "last hit points": {
+    "hits": ["card 157","card 0","hp.current +155","card 157 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 157 2 0 3","hp.current +3","card 157 2 5","hp.temp +3, vitals.tempSeconds +180","card 157 0 3 2","card 2 0","hp.current -3","card 157 154 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +7","d20+7; used.bardic-inspiration -1, fight","card 15 20 +7 22 +4 +3"] }
+  }
+ }
+}

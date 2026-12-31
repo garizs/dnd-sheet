@@ -1,0 +1,601 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-thief-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "rock-gnome",
+   "backgroundId": "mercenary-veteran",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":5,"subclassId":"thief","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "magic-initiate" }
+   },
+   "skills": ["sleight-of-hand","performance","stealth","deception"],
+   "expertise": ["stealth","athletics"],
+   "choices": { "optional:rogue": ["steady-aim"], "rogue-expertise-1": ["stealth","athletics"], "mercenary-veteran#0": ["playing-card-set"] },
+   "inventory": [{"uid":"spear","baseId":"spear","magicId":"weapon-2","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-2","equipped":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 17 = base 15 + ioun-stone-of-agility 2",
+    "con": "+2 · 14 = base 13 + rock-gnome 1",
+    "int": "+4 · 19 = base 14 + gnome 2 + headband-of-intellect 3",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 6 = dex 3 + prof 3", "int": "prof · 7 = int 4 + prof 3" },
+   "skills": {
+    "athletics": "expert · 5 = str -1 + expertise 6",
+    "deception": "prof · 4 = cha 1 + prof 3",
+    "performance": "prof · 4 = cha 1 + prof 3",
+    "persuasion": "prof · 4 = cha 1 + prof 3",
+    "sleight-of-hand": "prof · 6 = dex 3 + prof 3",
+    "stealth": "expert · 9 = dex 3 + expertise 6"
+   },
+   "passive": "perception 10, insight 10, investigation 14",
+   "ac": "16 = armor-2 11 + dex 3 + armor-magic 2",
+   "initiative": "3 = dex 3",
+   "speed": "25 = gnome 25",
+   "walk": 25,
+   "hpMax": "40 = rogue-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "fight": "attacks 1, sneak 3d6",
+   "gear": "attuned 2, weight 17.5/120",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","fast-hands","second-story-work","steady-aim"],
+   "traits": ["darkvision","gnome-cunning","artificers-lore","tinker"],
+   "feats": ["magic-initiate"],
+   "profs": ["hand-crossbows","land-vehicles","light-armor","longswords","playing-card-set","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-athletics","skill-deception","skill-performance","skill-persuasion","skill-sleight-of-hand","skill-stealth","thieves-tools","tinkers-tools"],
+   "expertise": ["athletics","stealth"],
+   "languages": ["common","gnomish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "attacks": {
+    "spear": {
+     "hit": "4 = str -1 + prof 3 + weapon-magic 2",
+     "damage": "1d6+1 piercing = 1d6 spear, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "8 = dex 3 + prof 3 + ammunition-2 2",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +2",
+     "riders": { "sneak-attack#0": "+ 3d6 piercing" }
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "fast-hands#0": "bonus",
+    "second-story-work#0": "passive; stats +3ft",
+    "steady-aim#0": "bonus; says 0",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:artificers-lore#0": "passive; stats +10",
+    "trait:tinker#0": "passive; stats 3; says 1h 10 5 1hp 24h 1h",
+    "feat:magic-initiate#0": "passive; says 1"
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 16,
+    "speed": 25,
+    "initiative": 3,
+    "passivePerception": 10,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["spear marks [\"enhanced\"]","spear base spear","spear ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "40/40", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = gnome 25 + steady-aim -25",
+    "effects": ["steady-aim 0s"],
+    "attacks/spear/advantage": "steady-aim",
+    "attacks/crossbow-light/advantage": "steady-aim",
+    "blocked/bonus-spent": ["every bonus"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "attacks/crossbow-light/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 3d6","card 3d6 5ft 1 96 1d6"],
+    "spear": ["row +2 20 +4 1d6+1 5ft 1d6+1","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +4 19 -1 +3","1d6+1 piercing","card +2 5 6 +1 1d6+1 1d6 1d6 -1 1"],
+    "crossbow-light": ["row 20 +8 1d8+5 80/320ft +2 1d8+5","d20+8; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 3d6","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +3 +2 5","1d8+5 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 6 8 5 +5 26 11 15 1d8+5 3d6 +3 1d8+5 3d6","1d8+5 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "fast-hands#0": ["card +3 20 +6","card 20 +6","d20+6; turn.bonus, features.fast-hands.id fast-hands, features.fast-hands.remaining +0","card 15 20 +6 21 +3","turn.bonus, features.fast-hands.id fast-hands, features.fast-hands.remaining +0"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-thief-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "goblin",
+   "backgroundId": "noble",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":11,"subclassId":"thief","hpRolls":[]}],
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "martial-adept" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "mobile" }
+   },
+   "skills": ["sleight-of-hand","athletics","insight","intimidation"],
+   "expertise": ["intimidation","history","athletics","insight"],
+   "choices": { "rogue-expertise-1": ["intimidation","history"], "rogue-expertise-2": ["athletics","insight"], "noble#0": ["dice-set"], "noble#1": ["elvish"] },
+   "inventory": [{"uid":"club","baseId":"club","magicId":"weapon-3","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3","equipped":true},{"uid":"dagger","baseId":"dagger","equipped":true,"offHand":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true}],
+   "hp": { "current": 91, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+4 · 19 = base 15 + goblin 2 + asi-8 2",
+    "con": "+3 · 16 = base 13 + goblin 1 + ioun-stone-of-fortitude 2",
+    "int": "+3 · 16 = base 14 + ioun-stone-of-intellect 2",
+    "wis": "+1 · 12 = base 10 + ioun-stone-of-insight 2",
+    "cha": "+1 · 12"
+   },
+   "saves": { "dex": "prof · 8 = dex 4 + prof 4", "int": "prof · 7 = int 3 + prof 4" },
+   "skills": {
+    "athletics": "expert · 7 = str -1 + expertise 8",
+    "history": "expert · 11 = int 3 + expertise 8",
+    "insight": "expert · 9 = wis 1 + expertise 8",
+    "intimidation": "expert · 9 = cha 1 + expertise 8",
+    "persuasion": "prof · 5 = cha 1 + prof 4",
+    "sleight-of-hand": "prof · 8 = dex 4 + prof 4"
+   },
+   "passive": "perception 11, insight 19, investigation 13",
+   "ac": "19 = armor-3 12 + dex 4 + armor-magic 3",
+   "initiative": "4 = dex 4",
+   "speed": "40 = goblin 30 + feat:mobile 10",
+   "walk": 40,
+   "hpMax": "91 = rogue-11d8 58 + con×11 33",
+   "hp": "91/91",
+   "hitDice": "11d8",
+   "fight": "attacks 1, sneak 6d6",
+   "gear": "attuned 3, weight 16.25/120",
+   "dcs": { "feat:martial-adept": 16 },
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","fast-hands","second-story-work","supreme-sneak"],
+   "traits": ["darkvision","fury-of-the-small","nimble-escape"],
+   "feats": ["martial-adept","mobile"],
+   "profs": ["dice-set","hand-crossbows","light-armor","longswords","rapiers","saving-throw-dex","saving-throw-int","shortswords","simple-weapons","skill-athletics","skill-history","skill-insight","skill-intimidation","skill-persuasion","skill-sleight-of-hand","thieves-tools"],
+   "expertise": ["athletics","history","insight","intimidation"],
+   "languages": ["common","elvish","goblin"],
+   "warnings": ["choose:feat:martial-adept:2"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "fury-of-the-small": "1/1 short", "act:feat:martial-adept": "1/1 short" },
+   "attacks": {
+    "club": {
+     "hit": "6 = str -1 + prof 4 + weapon-magic 3",
+     "damage": "1d4+2 bludgeoning = 1d4 club, -1 str, +3 weapon-magic",
+     "crit": "20: 2d4+2",
+     "at": "reach 5, str, magical",
+     "riders": { "trait:fury-of-the-small#0": "+ 11" }
+    },
+    "dart": {
+     "hit": "8 = dex 4 + prof 4",
+     "damage": "1d4+4 piercing = 1d4 dart, +4 dex",
+     "crit": "20: 2d4+4",
+     "at": "range 20/60, dex",
+     "riders": { "sneak-attack#0": "+ 6d6 piercing", "trait:fury-of-the-small#0": "+ 11" }
+    },
+    "dagger": { "hit": "8 = dex 4 + prof 4", "damage": "1d4 piercing", "crit": "20: 2d4", "at": "reach 5, range 20/60, dex, off-hand" },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "fast-hands#0": "bonus",
+    "second-story-work#0": "passive; stats +4ft",
+    "supreme-sneak#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 11; stats 11; when hit",
+    "trait:nimble-escape#0": "bonus",
+    "feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 4; says 6; when free",
+    "feat:mobile#0": "passive; stats +10ft"
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "91/91+0",
+    "ac": 19,
+    "speed": 40,
+    "initiative": 4,
+    "passivePerception": 11,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"athletics\",\"history\",\"insight\",\"intimidation\",\"persuasion\",\"sleight-of-hand\"]",
+    "other intelligence": "16",
+    "attacks": ["club marks [\"enhanced\"]","club base club","club ability str","dart base dart","dart ability dex","dagger base dagger","dagger ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "fury-of-the-small +1, act:feat:martial-adept +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/91 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "91/91", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "attacks/other hand": ["dagger 1d4"],
+    "blocked/action-spent": ["every action"],
+    "attacks/club/riders": null,
+    "attacks/dart/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 6d6","card 6d6 5ft 1 96 1d6"],
+    "club": ["row +3 20 +6 1d4+2 5ft 1d4+2","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:club +1","card +3 15 20 +6 21 -1 +4 11 1","1d4+2 bludgeoning","card +3 3 4 +2 5 1d4+2 1d4 1d4 -1 2","1d4+2 bludgeoning + 11 note +11; used.fury-of-the-small +1","card +3 3 4 +13 16 5 11 1d4+2 +11 1d4+2"],
+    "dart": ["row 20 +8 1d4+4 20/60ft 1d4+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +4 6d6 11 1","1d4+4 piercing","card 3 4 +4 7 1d4+4 1d4 1d4","1d4+4 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1","card 3 4 5 6 +4 37 7 30 1d4+4 6d6 +6 1d4+4 6d6","1d4+4 piercing + 6d6 piercing note +6 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1","1d4+4 piercing + 11 note +11; used.fury-of-the-small +1","card 3 4 +15 18 7 11 1d4+4 +11 1d4+4"],
+    "fast-hands#0": ["card +4 20 +8","card 20 +8","d20+8; turn.bonus, features.fast-hands.id fast-hands, features.fast-hands.remaining +0","card 15 20 +8 23 +4","turn.bonus, features.fast-hands.id fast-hands, features.fast-hands.remaining +0"],
+    "trait:nimble-escape#0": ["turn.bonus"],
+    "feat:martial-adept#0": ["row 1d6 1","used.act:feat:martial-adept +1; notice -1"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "rogue-thief-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "goliath",
+   "backgroundId": "outlander",
+   "base": { "str": 8, "dex": 15, "con": 13, "int": 14, "wis": 10, "cha": 12 },
+   "classes": [{"classId":"rogue","level":20,"subclassId":"thief","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "rogue:4": { "kind": "feat", "featId": "moderately-armored" },
+    "rogue:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:10": { "kind": "feat", "featId": "medium-armor-master" },
+    "rogue:12": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "rogue:16": { "kind": "feat", "featId": "mounted-combatant" },
+    "rogue:19": {
+     "kind": "asi",
+     "abilities": { "dex": 1, "int": 1 }
+    }
+   },
+   "skills": ["sleight-of-hand","persuasion","investigation","perception"],
+   "expertise": ["survival","investigation","perception","athletics"],
+   "choices": {
+    "optional:rogue": ["steady-aim"],
+    "rogue-expertise-1": ["survival","investigation"],
+    "rogue-expertise-2": ["perception","athletics"],
+    "outlander#0": ["shawm"],
+    "outlander#1": ["giant"],
+    "feat:moderately-armored#0": ["str"]
+   },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"breastplate","baseId":"breastplate","equipped":true},{"uid":"robe-of-the-archmagi","magicId":"robe-of-the-archmagi","equipped":true,"attuned":true},{"uid":"staff-of-power","magicId":"staff-of-power","equipped":true,"attuned":true},{"uid":"dwarven-thrower","magicId":"dwarven-thrower","equipped":true,"attuned":true}],
+   "hp": { "current": 137, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+0 · 11 = base 8 + goliath 2 + feat:moderately-armored 1",
+    "dex": "+5 · 20 = base 15 + asi-8 2 + asi-12 2 + asi-19 1",
+    "con": "+2 · 14 = base 13 + goliath 1",
+    "int": "+2 · 15 = base 14 + asi-19 1",
+    "wis": "+0 · 10",
+    "cha": "+1 · 12"
+   },
+   "saves": {
+    "str": "2 = str 0 + staff-of-power 2",
+    "dex": "prof · 13 = dex 5 + prof 6 + staff-of-power 2",
+    "con": "4 = con 2 + staff-of-power 2",
+    "int": "prof · 10 = int 2 + prof 6 + staff-of-power 2",
+    "wis": "prof · 8 = wis 0 + prof 6 + staff-of-power 2",
+    "cha": "3 = cha 1 + staff-of-power 2"
+   },
+   "deathSave": "2 = base 0 + staff-of-power 2",
+   "skills": {
+    "athletics": "expert · 12 = str 0 + expertise 12",
+    "investigation": "expert · 14 = int 2 + expertise 12",
+    "perception": "expert · 12 = wis 0 + expertise 12",
+    "persuasion": "prof · 7 = cha 1 + prof 6",
+    "sleight-of-hand": "prof · 11 = dex 5 + prof 6",
+    "survival": "expert · 12 = wis 0 + expertise 12"
+   },
+   "passive": "perception 22, insight 10, investigation 24",
+   "ac": "19 = breastplate 14 + dex 3 + staff-of-power 2",
+   "initiative": "5 = dex 5",
+   "speed": "30 = goliath 30",
+   "walk": 30,
+   "hpMax": "137 = rogue-20d8 97 + con×20 40",
+   "hp": "137/137",
+   "hitDice": "20d8",
+   "guard": { "resist": ["cold"] },
+   "fight": "attacks 1, sneak 10d6, spell attack items 4, spell dc items 2",
+   "gear": "attuned 3, weight 39/165",
+   "features": ["rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","rogue-expertise-2","rogue-evasion","rogue-ability-score-improvement-2","roguish-archetype-improvement-1","rogue-ability-score-improvement-3","reliable-talent","rogue-ability-score-improvement-4","roguish-archetype-improvement-2","blindsense","slippery-mind","rogue-ability-score-improvement-5","roguish-archetype-improvement-3","elusive","rogue-ability-score-improvement-6","stroke-of-luck","fast-hands","second-story-work","supreme-sneak","use-magic-device","thiefs-reflexes","steady-aim"],
+   "traits": ["natural-athlete","stones-endurance","powerful-build","mountain-born"],
+   "feats": ["moderately-armored","medium-armor-master","mounted-combatant"],
+   "profs": ["hand-crossbows","light-armor","longswords","medium-armor","rapiers","saving-throw-dex","saving-throw-int","shawm","shields","shortswords","simple-weapons","skill-athletics","skill-investigation","skill-perception","skill-persuasion","skill-sleight-of-hand","skill-survival","thieves-tools"],
+   "expertise": ["athletics","investigation","perception","survival"],
+   "languages": ["common","giant"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "stones-endurance": "1/1 d12 short", "act:stroke-of-luck": "1/1 short" },
+   "attacks": {
+    "greatclub": { "hit": "6 = str 0 + prof 6", "damage": "1d8 bludgeoning", "crit": "20: 2d8", "at": "reach 5, str" },
+    "shortbow": {
+     "hit": "14 = dex 5 + prof 6 + ammunition-3 3",
+     "damage": "1d6+8 piercing = 1d6 shortbow, +5 dex, +3 ammunition-3",
+     "crit": "20: 2d6+8",
+     "at": "range 80/320, dex, magical, arrow 20 +3",
+     "riders": { "sneak-attack#0": "+ 10d6 piercing" }
+    },
+    "staff-of-power": {
+     "hit": "8 = str 0 + prof 6 + weapon-magic 2",
+     "damage": "1d6+2 bludgeoning = 1d6 quarterstaff, +2 weapon-magic",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, str, magical"
+    },
+    "dwarven-thrower": {
+     "hit": "3 = str 0 + weapon-magic 3",
+     "damage": "1d8+3 bludgeoning = 1d8 warhammer, +3 weapon-magic",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, str, magical, unproficient"
+    },
+    "unarmed": { "hit": "6 = str 0 + prof 6", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 10d6; stats 10d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "rogue-expertise-2#0": "passive",
+    "rogue-evasion#0": "passive",
+    "reliable-talent#0": "passive; stats 10; says 20 10 10",
+    "blindsense#0": "passive; stats 10ft; says 10ft",
+    "slippery-mind#0": "passive",
+    "elusive#0": "passive",
+    "stroke-of-luck#0": "none; act:stroke-of-luck 1; says 20 20; when miss",
+    "fast-hands#0": "bonus",
+    "second-story-work#0": "passive; stats +5ft",
+    "supreme-sneak#0": "passive",
+    "use-magic-device#0": "passive",
+    "thiefs-reflexes#0": "passive; says 10",
+    "steady-aim#0": "bonus; says 0",
+    "trait:natural-athlete#0": "passive",
+    "trait:stones-endurance#0": "reaction; stones-endurance 1; reduce 1d12+2; stats 1d12+2; shows other 1d12+2",
+    "trait:powerful-build#0": "passive",
+    "trait:mountain-born#0": "passive; says 20 000ft",
+    "feat:moderately-armored#0": "passive; says +1 20",
+    "feat:medium-armor-master#0": "passive; stats +3; says 16 +3 +2",
+    "feat:mounted-combatant#0": "passive"
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "137/137+0",
+    "ac": 19,
+    "speed": 30,
+    "initiative": 5,
+    "passivePerception": 22,
+    "resistances": ["cold"],
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other trained": "[\"athletics\",\"investigation\",\"perception\",\"persuasion\",\"sleight-of-hand\",\"survival\"]",
+    "other intelligence": "15",
+    "attacks": ["greatclub base greatclub","greatclub ability str","shortbow base shortbow","shortbow ability dex","staff-of-power marks [\"enhanced\"]","staff-of-power base quarterstaff","staff-of-power ability str","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "stones-endurance +1, act:stroke-of-luck +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/137 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "137/137", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "steady aim": {
+    "speed": "0 = goliath 30 + steady-aim -30",
+    "effects": ["steady-aim 0s"],
+    "attacks/greatclub/advantage": "steady-aim",
+    "attacks/shortbow/advantage": "steady-aim",
+    "blocked/bonus-spent": ["every bonus"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "attacks/shortbow/riders": null
+   },
+   "everything spent": {
+    "resources/stones-endurance": "0/1 d12 short",
+    "resources/act:stroke-of-luck": "0/1 short",
+    "blocked/empty": ["stroke-of-luck#0","trait:stones-endurance#0"]
+   },
+   "wounded, next turn": { "hp": "54/137", "table/hp": "54/137+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "acts/cunning-action#0": null },
+   "2": {
+    "fight": "attacks 1, sneak 1d6, spell attack items 4, spell dc items 2",
+    "hitDice": "2d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 1d6; stats 1d6; says 5ft; when hit",
+    "acts/fast-hands#0": null,
+    "acts/second-story-work#0": null,
+    "acts/steady-aim#0": null
+   },
+   "3": { "hitDice": "3d8", "acts/feat:moderately-armored#0": null },
+   "4": {
+    "fight": "attacks 1, sneak 2d6, spell attack items 4, spell dc items 2",
+    "hitDice": "4d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 2d6; stats 2d6; says 5ft; when hit",
+    "attacks/greatclub/hit": "2 = str 0 + prof 2",
+    "acts/uncanny-dodge#0": null
+   },
+   "5": { "hitDice": "5d8", "acts/rogue-expertise-2#0": null },
+   "6": {
+    "fight": "attacks 1, sneak 3d6, spell attack items 4, spell dc items 2",
+    "hitDice": "6d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "acts/rogue-evasion#0": null
+   },
+   "7": { "hitDice": "7d8", "acts/second-story-work#0": "passive; stats +2ft" },
+   "8": {
+    "fight": "attacks 1, sneak 4d6, spell attack items 4, spell dc items 2",
+    "hitDice": "8d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 4d6; stats 4d6; says 5ft; when hit",
+    "attacks/greatclub/hit": "3 = str 0 + prof 3",
+    "acts/supreme-sneak#0": null
+   },
+   "9": { "hitDice": "9d8", "acts/feat:medium-armor-master#0": null },
+   "10": {
+    "fight": "attacks 1, sneak 5d6, spell attack items 4, spell dc items 2",
+    "hitDice": "10d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 5d6; stats 5d6; says 5ft; when hit",
+    "acts/reliable-talent#0": null
+   },
+   "11": { "hitDice": "11d8", "acts/second-story-work#0": "passive; stats +3ft" },
+   "12": {
+    "fight": "attacks 1, sneak 6d6, spell attack items 4, spell dc items 2",
+    "hitDice": "12d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 6d6; stats 6d6; says 5ft; when hit",
+    "attacks/greatclub/hit": "4 = str 0 + prof 4",
+    "acts/use-magic-device#0": null
+   },
+   "13": { "hitDice": "13d8", "acts/blindsense#0": null },
+   "14": {
+    "fight": "attacks 1, sneak 7d6, spell attack items 4, spell dc items 2",
+    "hitDice": "14d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 7d6; stats 7d6; says 5ft; when hit",
+    "acts/slippery-mind#0": null
+   },
+   "15": { "hitDice": "15d8", "acts/feat:mounted-combatant#0": null },
+   "16": {
+    "fight": "attacks 1, sneak 8d6, spell attack items 4, spell dc items 2",
+    "hitDice": "16d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 8d6; stats 8d6; says 5ft; when hit",
+    "attacks/greatclub/hit": "5 = str 0 + prof 5",
+    "acts/thiefs-reflexes#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/elusive#0": null },
+   "18": {
+    "fight": "attacks 1, sneak 9d6, spell attack items 4, spell dc items 2",
+    "hitDice": "18d8",
+    "acts/sneak-attack#0": "none; 1/turn; hit-weapon; damage 9d6; stats 9d6; says 5ft; when hit",
+    "acts/second-story-work#0": "passive; stats +4ft"
+   },
+   "19": { "hitDice": "19d8", "resources/act:stroke-of-luck": null, "acts/stroke-of-luck#0": null }
+  },
+  "ui": {
+   "rested": {
+    "feature:sneak-attack/melee": ["row 10d6","card 10d6 5ft 1 96 1d6"],
+    "greatclub": ["row 20 +6 1d8 5ft 1d8","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +0 1","1d8 bludgeoning","card 6 8 1d8 1d8 1d8","used.act:stroke-of-luck +1","card 15 20 +6 21 +0"],
+    "shortbow": ["row 20 +14 1d6+8 80/320ft +3 1d6+8","d20+14; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +14 29 +5 +6 +3 1 10d6","1d6+8 piercing","card 5 6 +8 13 1d6+8 1d6 1d6 +5 +3 8","used.act:stroke-of-luck +1","card 15 20 +14 29 +5 +6 +3 10d6","1d6+8 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1","card 5 6 +8 63 13 50 1d6+8 10d6 +10 1d6+8 10d6","1d6+8 piercing + 10d6 piercing note +10 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "fast-hands#0": ["card +5 20 +11","card 20 +11","d20+11; turn.bonus, features.fast-hands.id fast-hands, features.fast-hands.remaining +0","card 15 20 +11 26 +5 +6 1","turn.bonus, features.fast-hands.id fast-hands, features.fast-hands.remaining +0","adds 5; used.act:stroke-of-luck +1","card 20 +11 31 +5 +6 15"],
+    "trait:stones-endurance#0": ["row 1d12+2 1","other 1d12+2; used.stones-endurance +1, turn.reaction; notice 1/1 0/1","card 9 12 +2 11 1d12+2 1d12 1d12 2"]
+   },
+   "steady aim": { "screen": ["no turn.bonus","row 0","card 30 -30 0"], "feature:steady-aim": ["row 0ft","card 0ft 0"] },
+   "wounded, next turn": { "screen": ["row 54 137 54/137"] },
+   "critical hit": {
+    "greatclub": ["row 20 +6 1d8 5ft 1d8","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +6 26 +0","2d8 bludgeoning crit","card 8 16 2d8 2d8 2d8 2"]
+   },
+   "last hit points": {
+    "hits": ["card 137","card 0","hp.current +135","card 137 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 137 2 0 3","hp.current +3","card 137 2 5","hp.temp +3, vitals.tempSeconds +180","card 137 0 3 2","card 2 0","hp.current -3","card 137 134 3 2"]
+   },
+   "initiative with nothing left": {
+    "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5 10","profiles.rogue.stage first, profiles.rogue.initiative +20, profiles.rogue.surprised false","profiles.rogue.stage first, profiles.rogue.initiative +20, profiles.rogue.surprised","card 15 20 +5"]
+   }
+  }
+ }
+}

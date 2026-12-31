@@ -1,0 +1,1227 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fiend-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aarakocra",
+   "backgroundId": "faction-agent",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":1,"subclassId":"fiend","hpRolls":[]}],
+   "skills": ["history","nature"],
+   "choices": { "faction-agent#0": ["survival"], "faction-agent#1": ["goblin","halfling"] },
+   "spells": { "warlock": ["eldritch-blast","thunderclap","armor-of-agathys","arms-of-hadar"] },
+   "inventory": [{"uid":"spear","baseId":"spear","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"padded-armor","baseId":"padded-armor","equipped":true}],
+   "hp": { "current": 10, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + aarakocra 2",
+    "con": "+2 · 14",
+    "int": "+0 · 10",
+    "wis": "+1 · 13 = base 12 + aarakocra 1",
+    "cha": "+2 · 15"
+   },
+   "saves": { "wis": "prof · 3 = wis 1 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "history": "prof · 2 = int 0 + prof 2",
+    "insight": "prof · 3 = wis 1 + prof 2",
+    "nature": "prof · 2 = int 0 + prof 2",
+    "survival": "prof · 3 = wis 1 + prof 2"
+   },
+   "passive": "perception 11, insight 13, investigation 10",
+   "ac": "13 = padded-armor 11 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = aarakocra 25",
+   "walk": 25,
+   "otherSpeeds": "fly 50",
+   "hpMax": "10 = warlock-1d8 8 + con×1 2",
+   "hp": "10/10",
+   "hitDice": "1d8",
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 17.5/120",
+   "features": ["otherworldly-patron","pact-magic","dark-ones-blessing"],
+   "traits": ["aarakocra-flight","aarakocra-talons","aarakocra-languages"],
+   "profs": ["light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-history","skill-insight","skill-nature","skill-survival"],
+   "languages": ["common","goblin","halfling"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "attacks": {
+    "spear": { "hit": "1 = str -1 + prof 2", "damage": "1d6-1 piercing = 1d6 spear, -1 str", "crit": "20: 2d6-1", "at": "reach 5, range 20/60, str" },
+    "crossbow-light": {
+     "hit": "7 = dex 2 + prof 2 + ammunition-3 3",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "dark-ones-blessing#0": "none; temp 3; stats 3; when free",
+    "trait:aarakocra-flight#0": "passive; stats 50ft",
+    "trait:aarakocra-talons#0": "passive; stats 1d4; says 1d4",
+    "trait:aarakocra-languages#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 2, known 2, up to 1, pact" }
+    },
+    "pact": "level 1 1/1",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 1d10 force",
+      "thunderclap": "0; save con none; 1d6 thunder",
+      "armor-of-agathys": "1; temp 5 + 5 cold",
+      "arms-of-hadar": "1; save str half; 2d6 necrotic"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "10/10+0",
+    "ac": 13,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 11,
+    "travel": "walk 25, fly 50",
+    "size": "medium",
+    "pact": "level 1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["spear base spear","spear ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "pact +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/10 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "pact": "1/1",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "10/10", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d8", "pact": "1/1", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 1 0/1",
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:thunderclap"],
+    "magic/blocked/no-slot": ["warlock:armor-of-agathys","warlock:arms-of-hadar"],
+    "table/pact": "level 1 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "spear": ["row 20 +1 1d6-1 5ft 1d6-1","d20+1; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +1 16 -1 +2","1d6-1 piercing","card 5 6 -1 4 1d6-1 1d6 1d6 3 0","card 5 6 -1 4 1d6-1 1d6 1d6 3 0 0hp","hp.temp +3","card 5 6 -1 4 1d6-1 1d6 1d6 3"],
+    "dark-ones-blessing#0": ["row 3","temp 3","card 3 +0","hp.temp +3"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fiend-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar-mpmm",
+   "backgroundId": "far-traveler",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "raceBonusChoice": ["cha","con"],
+   "classes": [{"classId":"warlock","level":5,"subclassId":"fiend","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "fey-touched" }
+   },
+   "skills": ["history","intimidation"],
+   "languages": ["infernal"],
+   "choices": {
+    "aasimar-mpmm": ["medium"],
+    "mpmm-celestial-revelation": ["mpmm-radiant-consumption"],
+    "pact-boon": ["pact-of-the-chain"],
+    "eldritch-invocations": ["eldritch-invocation-voice-of-the-chain-master","gift-of-the-ever-living-ones","tomb-of-levistus"],
+    "far-traveler#0": ["viol"],
+    "far-traveler#1": ["orc"],
+    "feat:fey-touched#0": ["cha"]
+   },
+   "spells": { "warlock": ["eldritch-blast","true-strike","blade-ward","scorching-ray","counterspell","enemies-abound","fear","fireball","fly"] },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","magicId":"weapon-1","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3","equipped":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true},{"uid":"sun-blade","magicId":"sun-blade","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + aasimar-mpmm 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+4 · 18 = base 15 + aasimar-mpmm 2 + feat:fey-touched 1"
+   },
+   "saves": {
+    "str": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "dex": "2 = dex 1 + stone-of-good-luck-luckstone 1",
+    "con": "3 = con 2 + stone-of-good-luck-luckstone 1",
+    "int": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "wis": "prof · 5 = wis 1 + prof 3 + stone-of-good-luck-luckstone 1",
+    "cha": "prof · 8 = cha 4 + prof 3 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "1 = base 0 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "dex": "2 = dex 1 + stone-of-good-luck-luckstone 1",
+    "con": "3 = con 2 + stone-of-good-luck-luckstone 1",
+    "int": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "wis": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "cha": "5 = cha 4 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "2 = dex 1 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "arcana": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "athletics": "0 = str -1 + stone-of-good-luck-luckstone 1",
+    "deception": "5 = cha 4 + stone-of-good-luck-luckstone 1",
+    "history": "prof · 4 = int 0 + prof 3 + stone-of-good-luck-luckstone 1",
+    "insight": "prof · 5 = wis 1 + prof 3 + stone-of-good-luck-luckstone 1",
+    "intimidation": "prof · 8 = cha 4 + prof 3 + stone-of-good-luck-luckstone 1",
+    "investigation": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "medicine": "2 = wis 1 + stone-of-good-luck-luckstone 1",
+    "nature": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "perception": "prof · 5 = wis 1 + prof 3 + stone-of-good-luck-luckstone 1",
+    "performance": "5 = cha 4 + stone-of-good-luck-luckstone 1",
+    "persuasion": "5 = cha 4 + stone-of-good-luck-luckstone 1",
+    "religion": "1 = int 0 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "2 = dex 1 + stone-of-good-luck-luckstone 1",
+    "stealth": "2 = dex 1 + stone-of-good-luck-luckstone 1",
+    "survival": "2 = wis 1 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 15, insight 15, investigation 11",
+   "ac": "16 = armor-3 12 + dex 1 + armor-magic 3",
+   "initiative": "2 = dex 1 + stone-of-good-luck-luckstone 1",
+   "speed": "30 = aasimar-mpmm 30",
+   "walk": 30,
+   "hpMax": "40 = warlock-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 29/120",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-voice-of-the-chain-master","gift-of-the-ever-living-ones","tomb-of-levistus","pact-boon","pact-of-the-chain","warlock-ability-score-improvement-1","dark-ones-blessing"],
+   "traits": ["darkvision","celestial-resistance","mpmm-healing-hands","light-bearer","mpmm-celestial-revelation","mpmm-radiant-consumption"],
+   "feats": ["fey-touched"],
+   "profs": ["light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-history","skill-insight","skill-intimidation","skill-perception","viol"],
+   "languages": ["common","infernal","orc"],
+   "warnings": ["choose:feat:fey-touched:1"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "feat:fey-touched:misty-step": "1/1 long",
+    "tomb-of-levistus": "1/1 short",
+    "mpmm-healing-hands": "1/1 long",
+    "mpmm-celestial-revelation": "1/1 long"
+   },
+   "attacks": {
+    "greatclub": {
+     "hit": "3 = str -1 + prof 3 + weapon-magic 1",
+     "damage": "1d8 bludgeoning = 1d8 greatclub, -1 str, +1 weapon-magic",
+     "crit": "20: 2d8",
+     "at": "reach 5, str, magical",
+     "riders": { "trait:mpmm-radiant-consumption#1": "+ 3 radiant" }
+    },
+    "shortbow": {
+     "hit": "4 = dex 1 + prof 3",
+     "damage": "1d6+1 piercing = 1d6 shortbow, +1 dex",
+     "crit": "20: 2d6+1",
+     "at": "range 80/320, dex, arrow 20",
+     "riders": { "trait:mpmm-radiant-consumption#1": "+ 3 radiant" }
+    },
+    "sun-blade": {
+     "hit": "3 = dex 1 + weapon-magic 2",
+     "damage": "1d8+3 radiant = 1d8 longsword, +1 dex, +2 weapon-magic",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, dex, magical, unproficient",
+     "extra": ["1d8 radiant vs-undead"]
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 3",
+    "eldritch-invocation-voice-of-the-chain-master#0": "passive",
+    "gift-of-the-ever-living-ones#0": "passive; says 100ft",
+    "tomb-of-levistus#0": "reaction; tomb-of-levistus 1; temp 50; for special; stats 50; says 0",
+    "pact-of-the-chain#0": "passive",
+    "dark-ones-blessing#0": "none; temp 9; stats 9; when free",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 3d4; range special; stats 3d4; says 4",
+    "trait:light-bearer#0": "passive",
+    "trait:mpmm-radiant-consumption#0": "bonus; mpmm-celestial-revelation 1; area 10ft; for 1min; stats 3, 3; says 10ft 10ft 10ft 3",
+    "trait:mpmm-radiant-consumption#1": "none; 1/turn; hit; damage 3 radiant; stats 3; when hit",
+    "trait:mpmm-radiant-consumption#2": "bonus",
+    "feat:fey-touched#0": "passive; says +1 20 1"
+   },
+   "blocked": { "no-revelation": ["trait:mpmm-radiant-consumption#1","trait:mpmm-radiant-consumption#2"] },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "15 = base 8 + prof 3 + cha 4", "attack": "7 = prof 3 + cha 4", "limits": "cantrips 3, known 6, up to 3, pact" },
+     "owner:light-bearer": { "ability": "cha", "dc": "15 = base 8 + prof 3 + cha 4", "attack": "7 = prof 3 + cha 4", "limits": "cantrips 0, up to 0" },
+     "owner:feat:fey-touched": { "ability": "cha", "dc": "15 = base 8 + prof 3 + cha 4", "attack": "7 = prof 3 + cha 4", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 3 2/2",
+    "spells": {
+     "warlock": {
+      "blade-ward": "0",
+      "eldritch-blast": "0; attack; 2× 1d10 force",
+      "true-strike": "0 concentration",
+      "find-familiar": "1 always ritual; slot 3",
+      "scorching-ray": "2; slot 3; attack; 4× 2d6 fire",
+      "counterspell": "3",
+      "enemies-abound": "3 concentration; save int none",
+      "fear": "3 concentration; save wis none",
+      "fireball": "3; save dex half; 8d6 fire",
+      "fly": "3 concentration"
+     },
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "owner:feat:fey-touched": { "misty-step (own use)": "2 always; uses feat:fey-touched:misty-step", "misty-step": "2 always; slot 3" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 15,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","shortbow base shortbow","shortbow ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha","warlock:scorching-ray ability cha","warlock:counterspell check 5"]
+   }
+  },
+  "rests": {
+   "spent": "feat:fey-touched:misty-step +1, tomb-of-levistus +1, mpmm-healing-hands +1, mpmm-celestial-revelation +1, pact +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "2/2",
+    "left": { "feat:fey-touched:misty-step": "0/1", "mpmm-healing-hands": "0/1", "mpmm-celestial-revelation": "0/1" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "pact": "2/2",
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "revelation": { "blocked/active": ["trait:mpmm-radiant-consumption#0"], "table/labels": ["1"], "blocked/no-revelation": null },
+   "cast concentration": {
+    "effects": ["enemies-abound slot 3 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 3 1/2",
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar"],
+    "magic/blocked/one-spell-per-turn": ["owner:feat:fey-touched:misty-step (own use)","owner:feat:fey-touched:misty-step"],
+    "table/pact": "level 3 1/2",
+    "table/concentration": "enemies-abound 3",
+    "table/effects": ["concentration enemies-abound power 3 10 rounds"],
+    "attacks/greatclub/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 3 1/2",
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar"],
+    "magic/blocked/one-spell-per-turn": ["owner:feat:fey-touched:misty-step (own use)","owner:feat:fey-touched:misty-step"],
+    "table/pact": "level 3 1/2",
+    "attacks/greatclub/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar"],
+    "attacks/greatclub/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "trait:mpmm-radiant-consumption#0": ["row 3 10ft 1min 1","used.mpmm-celestial-revelation +1, turn.revelation.form mpmm-radiant-consumption, turn.revelation.rounds +10, turn.bonus; notice 10ft"],
+    "trait:mpmm-radiant-consumption#2": ["card 7 10ft"],
+    "greatclub": ["row +1 20 +3 1d8 5ft 1d8","d20+3; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +3 18 -1 3","card 3 7 10ft","1d8 bludgeoning","card +1 6 8 1d8 1d8 1d8 9 0","card +1 6 8 1d8 1d8 1d8 9 0 0hp","hp.temp +9","card +1 6 8 1d8 1d8 1d8 9"],
+    "trait:mpmm-healing-hands#0": ["row 3d4 1","heal 3d4; used.mpmm-healing-hands +1, turn.action; notice 1/1 0/1","card 3 4 +0 9 3d4 3d4 +9hp"],
+    "dark-ones-blessing#0": ["row 9","temp 9","card 9 +0","hp.temp +9"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 2 1d10 120ft 20 +7","card 1day 2 1d10 120ft 20 +7 1 +3 +4 1d10 11 1d10 1d10 5 17 239 1d10 1d10","d20+7","card 15 20 +7 22 +3 +4","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10 9 0","d20+7; turn.action","card 1/2 1 15 20 +7 22 +3 +4 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 8 10 1d10 1d10 1d10 1d10 9 0 0hp","card 2/2 2 1 15 20 +7 22 +3 +4 1d6","1d10 force","card 1/2 1 8 10 1d10 1d10 1d10 9 0","card 2/2 2 1 8 10 1d10 1d10 1d10 9 0","card 1/2 1 8 10 1d10 1d10 1d10 9 0 0hp","card 2/2 2 1 8 15 20 +7 22 +3 +4 1d6","card 2/2 2 1 8 10 1d10 1d10 1d10 9 0 0hp","hp.temp +9","card 8 10 1d10 1d10 1d10 1d10 9","1d10 force + 1d6 necrotic","card 1/2 1 8 10 5 6 13 1d10 1d6 1d10 1d6 9 0","card 1/2 1 8 10 5 6 13 1d10 1d6 1d10 1d6 9 0 0hp","card 2/2 2 1 13 15 20 +7 22 +3 +4 1d6","card 2/2 2 1 13 8 10 1d10 1d10 1d10 9 0","card 2/2 2 1 13 8 10 1d10 1d10 1d10 9 0 0hp"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fiend-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "backgroundId": "folk-hero",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":11,"subclassId":"fiend","hpRolls":[]}],
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "great-weapon-master" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["investigation","nature"],
+   "choices": {
+    "optional:warlock": ["warlock-eldritch-versatility"],
+    "pact-boon": ["pact-of-the-talisman"],
+    "eldritch-invocations": ["eldritch-invocation-protection-of-the-talisman","tricksters-escape","cloak-of-flies","eldritch-invocation-agonizing-blast","eldritch-invocation-armor-of-shadows"],
+    "mystic-arcanum-6th-level": ["soul-cage"],
+    "folk-hero#0": ["potters-tools"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","booming-blade","chill-touch","create-bonfire","fire-shield","wall-of-fire","gaseous-form","hunger-of-hadar","hypnotic-pattern","intellect-fortress","major-image","stinking-cloud","summon-lesser-demons","summon-shadowspawn","summon-undead"]
+   },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"giant-slayer","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"leather-armor","baseId":"leather-armor","equipped":true},{"uid":"trident-of-fish-command","magicId":"trident-of-fish-command","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": { "str": "-1 · 8", "dex": "+1 · 13", "con": "+2 · 14", "int": "+0 · 10", "wis": "+1 · 12", "cha": "+4 · 19 = base 15 + aasimar 2 + asi-8 2" },
+   "saves": { "wis": "prof · 5 = wis 1 + prof 4", "cha": "prof · 8 = cha 4 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 5 = wis 1 + prof 4",
+    "investigation": "prof · 4 = int 0 + prof 4",
+    "nature": "prof · 4 = int 0 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 11, insight 11, investigation 14",
+   "ac": "12 = leather-armor 11 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = aasimar 30",
+   "walk": 30,
+   "hpMax": "80 = warlock-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1, spell attack items 3",
+   "gear": "attuned 3, weight 22.5/120",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-protection-of-the-talisman","tricksters-escape","cloak-of-flies","eldritch-invocation-agonizing-blast","eldritch-invocation-armor-of-shadows","pact-boon","pact-of-the-talisman","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","dark-ones-blessing","dark-ones-own-luck","fiendish-resilience","warlock-eldritch-versatility"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer"],
+   "feats": ["great-weapon-master"],
+   "profs": ["land-vehicles","light-armor","potters-tools","saving-throw-cha","saving-throw-wis","simple-weapons","skill-animal-handling","skill-investigation","skill-nature","skill-survival"],
+   "languages": ["celestial","common"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "protection-of-the-talisman": "4/4 d4 long",
+    "cloak-of-flies": "1/1 short",
+    "pact-of-the-talisman": "4/4 d4 long",
+    "healing-hands": "1/1 long",
+    "act:tricksters-escape": "1/1 long",
+    "act:dark-ones-own-luck": "1/1 short"
+   },
+   "attacks": {
+    "handaxe": {
+     "hit": "4 = str -1 + prof 4 + weapon-magic 1",
+     "damage": "1d6 slashing = 1d6 handaxe, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, range 20/60, str, magical",
+     "extra": ["2d6 slashing vs-giant"],
+     "riders": { "feat:great-weapon-master#0": "card" }
+    },
+    "crossbow-light": {
+     "hit": "6 = dex 1 + prof 4 + ammunition-1 1",
+     "damage": "1d8+2 piercing = 1d8 crossbow-light, +1 dex, +1 ammunition-1",
+     "crit": "20: 2d8+2",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1"
+    },
+    "trident-of-fish-command": {
+     "hit": "-1 = str -1",
+     "damage": "1d6-1 piercing = 1d6 trident, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, range 20/60, str, magical, unproficient"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 5",
+    "eldritch-invocation-protection-of-the-talisman#0": "none; protection-of-the-talisman 1; check 1d4; stats 1d4; says 4; when save; shows other 1d4",
+    "tricksters-escape#0": "action; act:tricksters-escape 1",
+    "cloak-of-flies#0": "bonus; cloak-of-flies 1; area 5ft; stats 4; says 5ft",
+    "eldritch-invocation-agonizing-blast#0": "passive; stats +4",
+    "eldritch-invocation-armor-of-shadows#0": "action",
+    "pact-of-the-talisman#0": "none; pact-of-the-talisman 1; check 1d4; stats 1d4; says 4; when check; shows other 1d4",
+    "pact-of-the-talisman#1": "none; when free",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "dark-ones-blessing#0": "none; temp 15; stats 15; when free",
+    "dark-ones-own-luck#0": "none; act:dark-ones-own-luck 1; check 1d10; stats 1d10; says 10; when check; shows other 1d10",
+    "fiendish-resilience#0": "passive",
+    "warlock-eldritch-versatility#0": "passive; says 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 11; range special; stats 11",
+    "trait:light-bearer#0": "passive",
+    "feat:great-weapon-master#0": "bonus; hit-held-melee; +1 attacks",
+    "feat:great-weapon-master#1": "none; stats -5, +10; says -5 10; when attack"
+   },
+   "magic": {
+    "casting": {
+     "warlock": {
+      "ability": "cha",
+      "dc": "16 = base 8 + prof 4 + cha 4",
+      "attack": "11 = prof 4 + cha 4 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2",
+      "limits": "cantrips 4, known 11, up to 5, pact"
+     },
+     "owner:light-bearer": {
+      "ability": "cha",
+      "dc": "16 = base 8 + prof 4 + cha 4",
+      "attack": "11 = prof 4 + cha 4 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "pact": "level 5 3/3",
+    "spells": {
+     "warlock": {
+      "booming-blade": "0; attack; 2d8 thunder + 3d8 thunder",
+      "chill-touch": "0; attack; 3d8 necrotic",
+      "create-bonfire": "0 concentration; save dex none; 3d8 fire",
+      "eldritch-blast": "0; attack; 3× 1d10+4 force = 1d10, +4 agonizing-blast; eldritch-invocation-agonizing-blast",
+      "gaseous-form": "3 concentration; slot 5",
+      "hunger-of-hadar": "3 concentration; slot 5; save dex none; 2d6 cold + later 2d6 acid",
+      "hypnotic-pattern": "3 concentration; slot 5; save wis none",
+      "intellect-fortress": "3 concentration; slot 5",
+      "major-image": "3 concentration; slot 5",
+      "stinking-cloud": "3 concentration; slot 5; save con none",
+      "summon-lesser-demons": "3 concentration; slot 5",
+      "summon-shadowspawn": "3 concentration; slot 5",
+      "summon-undead": "3 concentration; slot 5",
+      "fire-shield": "4; slot 5; 2d8 fire + later 2d8 cold",
+      "wall-of-fire": "4 concentration; slot 5; save dex half; 6d8 fire",
+      "soul-cage (own use)": "6 always; uses act:mystic-arcanum-6th-level; heal 2d8"
+     },
+     "owner:light-bearer": { "light": "0 always; save dex none" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:booming-blade ability cha","warlock:chill-touch ability cha","warlock:eldritch-blast ability cha","warlock:summon-undead attack 11","warlock:summon-undead dc 16","warlock:summon-shadowspawn attack 11","warlock:summon-shadowspawn dc 16"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, protection-of-the-talisman +4, cloak-of-flies +1, pact-of-the-talisman +4, healing-hands +1, act:tricksters-escape +1, act:dark-ones-own-luck +1, pact +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "3/3",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "protection-of-the-talisman": "0/4",
+     "pact-of-the-talisman": "0/4",
+     "healing-hands": "0/1",
+     "act:tricksters-escape": "0/1"
+    },
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "pact": "3/3",
+    "ended": ["create-bonfire","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["gaseous-form slot 5 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "table/pact": "level 5 2/3",
+    "table/concentration": "gaseous-form 5",
+    "table/effects": ["concentration gaseous-form power 5 600 rounds"],
+    "attacks/handaxe/riders": null
+   },
+   "cast highest": {
+    "effects": ["soul-cage slot 6 other 28800s"],
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "attacks/handaxe/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/blocked/empty": ["warlock:soul-cage (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/handaxe/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:great-weapon-master#0": ["card 0hp 167 -5 10"],
+    "handaxe": ["row 20 +4 1d6 5ft 1d6","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +4 19 -1 +1 2d6","1d6 slashing","card 5 6 1d6 1d6 1d6 15 0","card 5 6 1d6 1d6 1d6 15 0 0hp","1d6 slashing; turn.bonus, turn.pool.left +1","1d6 slashing + 2d6 slashing","card 5 6 15 10 1d6 2d6 1d6 2d6 0","card 5 6 15 10 1d6 2d6 1d6 2d6 0 0hp","hp.temp +15","card 5 6 1d6 1d6 1d6 15","card 5 6 15 10 1d6 2d6 1d6 2d6"],
+    "trait:healing-hands#0": ["row 11 1","heal 11; used.healing-hands +1, turn.action; notice 1/1 0/1","card 11 +0 +11hp"],
+    "dark-ones-own-luck#0": ["row 1d10 1","other 1d10; used.act:dark-ones-own-luck +1; notice -1","card 8 10 1d10 1d10 1d10"],
+    "feat:great-weapon-master#1": ["row -5 +10","card -5 +10 10 167 0hp"],
+    "dark-ones-blessing#0": ["row 15","temp 15","card 15 +0","hp.temp +15"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 3 1d10+4 120ft 20 +11","card 1day 3 1d10+4 120ft 20 +11 1 2 +4 +1 +2 1d10+4 28,5 1d10+4 1d10 5 11 17 239 1d10+4 1d10+4","d20+11","card 15 20 +11 26 +4 +1 +2","1d10+4 force note 1d10+4","card 8 10 +4 12 1d10+4 1d10+4 1d10 1d10 4 15 0","d20+11; turn.action","card 1/3 1 15 20 +11 26 +4 +1 +2 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 8 10 +4 12 1d10+4 1d10+4 1d10 1d10 4 15 0 0hp","card 2/3 2 1 15 20 +11 26 +4 +1 +2 1d6","1d10+4 force","card 1/3 1 8 10 +4 12 1d10+4 1d10 1d10 4 15 0","card 3/3 3 1 2 15 20 +11 26 +4 +1 +2 1d6","card 2/3 2 1 8 10 +4 12 1d10+4 1d10 1d10 4 15 0","card 1/3 1 8 10 +4 12 1d10+4 1d10 1d10 4 15 0 0hp","card 2/3 2 1 12 15 20 +11 26 +4 +1 +2 1d6","card 3/3 3 1 2 8 10 +4 12 1d10+4 1d10 1d10 4 15 0","card 2/3 2 1 8 10 +4 12 1d10+4 1d10 1d10 4 15 0 0hp","card 3/3 3 1 2 12 15 20 +11 26 +4 +1 +2 1d6","card 3/3 3 1 12 2 15 20 +11 26 +4 +1 +2 1d6","card 2/3 2 1 12 8 10 +4 1d10+4 1d10 1d10 4 15 0","card 3/3 3 1 2 8 10 +4 12 1d10+4 1d10 1d10 4 15 0 0hp","card 3/3 3 1 2 12 8 10 +4 1d10+4 1d10 1d10 4 15 0","card 3/3 3 1 12 2 8 10 +4 1d10+4 1d10 1d10 4 15 0","card 2/3 2 1 12 8 10 +4 1d10+4 1d10 1d10 4 15 0 0hp","card 3/3 3 1 2 12 8 10 +4 1d10+4 1d10 1d10 4 15 0 0hp","card 3/3 3 1 12 2 8 10 +4 1d10+4 1d10 1d10 4 15 0 0hp"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fiend-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "subraceId": "fallen-aasimar",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":20,"subclassId":"fiend","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "gunner" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "warlock:12": { "kind": "feat", "featId": "healer" },
+    "warlock:16": {
+     "kind": "asi",
+     "abilities": { "cha": 1, "con": 1 }
+    },
+    "warlock:19": { "kind": "feat", "featId": "inspiring-leader" }
+   },
+   "skills": ["arcana","deception"],
+   "choices": {
+    "pact-boon": ["pact-of-the-tome"],
+    "eldritch-invocations": ["shroud-of-shadow","aspect-of-the-moon","eldritch-invocation-ascendant-step","eldritch-invocation-beast-speech","eldritch-invocation-beguiling-influence","eldritch-invocation-bewitching-whispers","eldritch-invocation-book-of-ancient-secrets","eldritch-invocation-devils-sight"],
+    "mystic-arcanum-6th-level": ["summon-fiend"],
+    "mystic-arcanum-7th-level": ["dream-of-the-blue-veil"],
+    "mystic-arcanum-8th-level": ["glibness"],
+    "mystic-arcanum-9th-level": ["weird"],
+    "guild-artisan#0": ["smiths-tools"],
+    "guild-artisan#1": ["primordial"],
+    "eldritch-invocation-book-of-ancient-secrets": ["find-familiar","floating-disk"],
+    "pact-of-the-tome": ["shillelagh","thorn-whip","vicious-mockery"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","friends","frostbite","green-flame-blade","thunder-step","vampiric-touch","cloud-of-daggers","crown-of-madness","darkness","earthbind","enthrall","invisibility","mind-spike","mirror-image","misty-step","ray-of-enfeeblement","scorching-ray","shadow-blade","shatter"]
+   },
+   "inventory": [{"uid":"javelin","baseId":"javelin","magicId":"weapon-2","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-1","equipped":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true}],
+   "hp": { "current": 177, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+8 · 27 = base 8 + fallen-aasimar 1 + belt-of-giant-strength-cloud 18",
+    "dex": "+2 · 14 = base 13 + feat:gunner 1",
+    "con": "+4 · 19 = base 14 + asi-16 1 + amulet-of-health 4",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + aasimar 2 + asi-8 2 + asi-16 1"
+   },
+   "saves": { "wis": "prof · 7 = wis 1 + prof 6", "cha": "prof · 11 = cha 5 + prof 6" },
+   "skills": {
+    "arcana": "prof · 6 = int 0 + prof 6",
+    "deception": "prof · 11 = cha 5 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "persuasion": "prof · 11 = cha 5 + prof 6"
+   },
+   "passive": "perception 11, insight 17, investigation 10",
+   "ac": "14 = armor-1 11 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = aasimar 30",
+   "walk": 30,
+   "hpMax": "177 = warlock-20d8 97 + con×20 80",
+   "hp": "177/177",
+   "hitDice": "20d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1, spell attack items 3",
+   "gear": "attuned 3, weight 13/405",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","shroud-of-shadow","aspect-of-the-moon","eldritch-invocation-ascendant-step","eldritch-invocation-beast-speech","eldritch-invocation-beguiling-influence","eldritch-invocation-bewitching-whispers","eldritch-invocation-book-of-ancient-secrets","eldritch-invocation-devils-sight","pact-boon","pact-of-the-tome","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","warlock-ability-score-improvement-3","mystic-arcanum-7th-level","otherworldly-patron-improvement-3","mystic-arcanum-8th-level","warlock-ability-score-improvement-4","mystic-arcanum-9th-level","warlock-ability-score-improvement-5","eldritch-master","dark-ones-blessing","dark-ones-own-luck","fiendish-resilience","hurl-through-hell"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer","necrotic-shroud"],
+   "feats": ["gunner","healer","inspiring-leader"],
+   "profs": ["light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-arcana","skill-deception","skill-insight","skill-persuasion","smiths-tools"],
+   "languages": ["celestial","common","primordial"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "act:mystic-arcanum-7th-level": "1/1 long",
+    "act:mystic-arcanum-8th-level": "1/1 long",
+    "act:mystic-arcanum-9th-level": "1/1 long",
+    "healing-hands": "1/1 long",
+    "necrotic-shroud": "1/1 long",
+    "act:eldritch-invocation-bewitching-whispers": "1/1 long",
+    "act:eldritch-master": "1/1 long",
+    "act:dark-ones-own-luck": "1/1 short",
+    "act:hurl-through-hell": "1/1 long"
+   },
+   "attacks": {
+    "javelin": {
+     "hit": "16 = str 8 + prof 6 + weapon-magic 2",
+     "damage": "1d6+10 piercing = 1d6 javelin, +8 str, +2 weapon-magic",
+     "crit": "20: 2d6+10",
+     "at": "reach 5, range 30/120, str, magical",
+     "riders": { "hurl-through-hell#0": "+ 10d10 psychic", "trait:necrotic-shroud#1": "+ 20 necrotic" }
+    },
+    "shortbow": {
+     "hit": "10 = dex 2 + prof 6 + ammunition-2 2",
+     "damage": "1d6+4 piercing = 1d6 shortbow, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d6+4",
+     "at": "range 80/320, dex, magical, arrow 20 +2",
+     "riders": { "hurl-through-hell#0": "+ 10d10 psychic", "trait:necrotic-shroud#1": "+ 20 necrotic" }
+    },
+    "unarmed": { "hit": "14 = str 8 + prof 6", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 8",
+    "shroud-of-shadow#0": "action",
+    "aspect-of-the-moon#0": "passive; says 8h",
+    "eldritch-invocation-ascendant-step#0": "action",
+    "eldritch-invocation-beast-speech#0": "action",
+    "eldritch-invocation-beguiling-influence#0": "passive",
+    "eldritch-invocation-bewitching-whispers#0": "action; act:eldritch-invocation-bewitching-whispers 1; price act:eldritch-invocation-bewitching-whispers 1 + slot 5 pact",
+    "eldritch-invocation-book-of-ancient-secrets#0": "passive; says 1 2h 50",
+    "eldritch-invocation-devils-sight#0": "passive; stats 120ft",
+    "pact-of-the-tome#0": "passive",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "mystic-arcanum-7th-level#0": "passive; act:mystic-arcanum-7th-level 1; says 7",
+    "mystic-arcanum-8th-level#0": "passive; act:mystic-arcanum-8th-level 1; says 8",
+    "mystic-arcanum-9th-level#0": "passive; act:mystic-arcanum-9th-level 1; says 9",
+    "eldritch-master#0": "passive; act:eldritch-master 1; when action",
+    "dark-ones-blessing#0": "none; temp 25; stats 25; when free",
+    "dark-ones-own-luck#0": "none; act:dark-ones-own-luck 1; check 1d10; stats 1d10; says 10; when check; shows other 1d10",
+    "fiendish-resilience#0": "passive",
+    "hurl-through-hell#0": "none; act:hurl-through-hell 1; hit; damage 10d10 psychic; stats 10d10; when hit",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 20; range special; stats 20",
+    "trait:light-bearer#0": "passive",
+    "trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 19; area 10ft; for 1min; stats 19, 20; says 10ft",
+    "trait:necrotic-shroud#1": "none; 1/turn; hit; damage 20 necrotic; stats 20; when hit",
+    "feat:gunner#0": "passive; says +1 20 5ft",
+    "feat:healer#0": "passive; says 1hp",
+    "feat:healer#1": "action; heal 1d6+4; stats 1d6+4; says 1d6+4",
+    "feat:inspiring-leader#0": "none; temp 25; range 30ft; stats 25, 6; says 10min; when free"
+   },
+   "blocked": { "full": ["eldritch-master#0"] },
+   "magic": {
+    "casting": {
+     "warlock": {
+      "ability": "cha",
+      "dc": "19 = base 8 + prof 6 + cha 5",
+      "attack": "14 = prof 6 + cha 5 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 4, known 15, up to 5, pact"
+     },
+     "owner:light-bearer": {
+      "ability": "cha",
+      "dc": "19 = base 8 + prof 6 + cha 5",
+      "attack": "14 = prof 6 + cha 5 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "pact": "level 5 4/4",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 4× 1d10 force",
+      "friends": "0 concentration",
+      "frostbite": "0; save con none; 4d6 cold",
+      "green-flame-blade": "0; attack; 3d8 fire + 3d8+5 fire = 3d8, +5 cha",
+      "shillelagh": "0 always; rider 1d8+5 = 1d8, +5 cha",
+      "thorn-whip": "0 always; attack; 4d6 piercing",
+      "vicious-mockery": "0 always; save wis none; 4d4 psychic",
+      "find-familiar": "1 always ritual only",
+      "floating-disk": "1 always ritual only",
+      "cloud-of-daggers": "2 concentration; slot 5; 10d4 slashing",
+      "crown-of-madness": "2 concentration; slot 5; save wis none",
+      "darkness": "2 concentration; slot 5",
+      "earthbind": "2 concentration; slot 5; save str none",
+      "enthrall": "2; slot 5; save wis none",
+      "invisibility": "2 concentration; slot 5",
+      "mind-spike": "2 concentration; slot 5; save wis half; 3d8+3d6 psychic",
+      "mirror-image": "2; slot 5",
+      "misty-step": "2; slot 5",
+      "ray-of-enfeeblement": "2 concentration; slot 5; attack; save con none",
+      "scorching-ray": "2; slot 5; attack; 6× 2d6 fire",
+      "shadow-blade": "2 concentration; slot 5; later 4d8 psychic",
+      "shatter": "2; slot 5; save con half; 6d8 thunder",
+      "thunder-step": "3; slot 5; save con half; 5d10 thunder",
+      "vampiric-touch": "3 concentration; slot 5; attack; 5d6 necrotic",
+      "summon-fiend (own use)": "6 always concentration; uses act:mystic-arcanum-6th-level",
+      "dream-of-the-blue-veil (own use)": "7 always; uses act:mystic-arcanum-7th-level",
+      "glibness (own use)": "8 always; uses act:mystic-arcanum-8th-level",
+      "weird (own use)": "9 always concentration; uses act:mystic-arcanum-9th-level; save wis other; later 4d10 psychic"
+     },
+     "owner:light-bearer": { "light": "0 always; save dex none" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "177/177+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 4/4",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:green-flame-blade ability cha","warlock:eldritch-blast ability cha","warlock:thorn-whip ability cha","warlock:ray-of-enfeeblement ability cha","warlock:scorching-ray ability cha","warlock:vampiric-touch ability cha","warlock:summon-fiend attack 14"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, act:mystic-arcanum-7th-level +1, act:mystic-arcanum-8th-level +1, act:mystic-arcanum-9th-level +1, healing-hands +1, necrotic-shroud +1, act:eldritch-invocation-bewitching-whispers +1, act:eldritch-master +1, act:dark-ones-own-luck +1, act:hurl-through-hell +1, pact +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/177 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 12",
+    "pact": "4/4",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "act:mystic-arcanum-7th-level": "0/1",
+     "act:mystic-arcanum-8th-level": "0/1",
+     "act:mystic-arcanum-9th-level": "0/1",
+     "healing-hands": "0/1",
+     "necrotic-shroud": "0/1",
+     "act:eldritch-invocation-bewitching-whispers": "0/1",
+     "act:eldritch-master": "0/1",
+     "act:hurl-through-hell": "0/1"
+    },
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "177/177",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "pact": "4/4",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "book of shadows lost": { "magic/blocked/no-book": ["warlock:shillelagh","warlock:thorn-whip","warlock:vicious-mockery","warlock:find-familiar","warlock:floating-disk"] },
+   "copied ritual": {
+    "magic/spells/warlock/detect-magic": "1 always concentration ritual only",
+    "magic/spells/warlock/identify": "1 always ritual only",
+    "magic/spells/warlock/phantom-steed": "3 always ritual only"
+   },
+   "cast concentration": {
+    "effects": ["cloud-of-daggers slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 3/4",
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar","warlock:dream-of-the-blue-veil (own use)"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/pact": "level 5 3/4",
+    "table/concentration": "cloud-of-daggers 5",
+    "table/effects": ["concentration cloud-of-daggers power 5 10 rounds"],
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/riders": null,
+    "blocked/full": null
+   },
+   "cast highest": {
+    "effects": ["glibness slot 8 self 3600s"],
+    "limits/attacks": "0 left",
+    "resources/act:mystic-arcanum-8th-level": "0/1 long",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:friends","warlock:frostbite","warlock:green-flame-blade","owner:light-bearer:light","warlock:thorn-whip","warlock:vicious-mockery","warlock:find-familiar","warlock:floating-disk","warlock:cloud-of-daggers","warlock:crown-of-madness","warlock:darkness","warlock:earthbind","warlock:enthrall","warlock:invisibility","warlock:mind-spike","warlock:mirror-image","warlock:ray-of-enfeeblement","warlock:scorching-ray","warlock:shatter","warlock:thunder-step","warlock:vampiric-touch","warlock:summon-fiend (own use)","warlock:dream-of-the-blue-veil (own use)","warlock:weird (own use)"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "magic/blocked/empty": ["warlock:glibness (own use)"],
+    "table/effects": ["glibness power 8 600 rounds"],
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","warlock:find-familiar","warlock:dream-of-the-blue-veil (own use)"],
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "everything spent": {
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "resources/act:mystic-arcanum-8th-level": "0/1 long",
+    "resources/act:mystic-arcanum-9th-level": "0/1 long",
+    "resources/healing-hands": "0/1 long",
+    "resources/necrotic-shroud": "0/1 long",
+    "resources/act:eldritch-invocation-bewitching-whispers": "0/1 long",
+    "resources/act:eldritch-master": "0/1 long",
+    "resources/act:dark-ones-own-luck": "0/1 short",
+    "resources/act:hurl-through-hell": "0/1 long",
+    "blocked/empty": ["eldritch-invocation-bewitching-whispers#0","dark-ones-own-luck#0","hurl-through-hell#0","trait:healing-hands#0","trait:necrotic-shroud#0"],
+    "magic/pact": "level 5 0/4",
+    "magic/blocked/no-slot": ["warlock:cloud-of-daggers","warlock:crown-of-madness","warlock:darkness","warlock:earthbind","warlock:enthrall","warlock:invisibility","warlock:mind-spike","warlock:mirror-image","warlock:misty-step","warlock:ray-of-enfeeblement","warlock:scorching-ray","warlock:shadow-blade","warlock:shatter","warlock:thunder-step","warlock:vampiric-touch"],
+    "magic/blocked/empty": ["warlock:summon-fiend (own use)","warlock:dream-of-the-blue-veil (own use)","warlock:glibness (own use)","warlock:weird (own use)"],
+    "table/pact": "level 5 0/4",
+    "blocked/full": null
+   },
+   "wounded, next turn": { "hp": "70/177", "table/hp": "70/177+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "acts/dark-ones-blessing#0": "none; temp 4; stats 4; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 1; range special; stats 1",
+    "pact": "level 1 × 1",
+    "spells": ["warlock 2/2 up to 1","owner:light-bearer 0/0 up to 0"],
+    "acts/eldritch-invocations#0": null,
+    "acts/aspect-of-the-moon#0": null,
+    "acts/eldritch-invocation-beast-speech#0": null,
+    "acts/eldritch-invocation-beguiling-influence#0": null,
+    "acts/eldritch-invocation-book-of-ancient-secrets#0": null,
+    "acts/eldritch-invocation-devils-sight#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/dark-ones-blessing#0": "none; temp 5; stats 5; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 2; range special; stats 2",
+    "pact": "level 1 × 2",
+    "spells": ["warlock 2/3 up to 1","owner:light-bearer 0/0 up to 0"],
+    "acts/pact-of-the-tome#0": null,
+    "acts/trait:necrotic-shroud#0": null,
+    "acts/trait:necrotic-shroud#1": null,
+    "attacks/javelin/riders": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/dark-ones-blessing#0": "none; temp 6; stats 6; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 3; range special; stats 3",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 13; area 10ft; for 1min; stats 13, 3; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 3 necrotic; stats 3; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 3 necrotic",
+    "spells": ["warlock 2/4 up to 2","owner:light-bearer 0/0 up to 0"],
+    "acts/feat:gunner#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/eldritch-invocations#0": "passive; stats 2",
+    "acts/dark-ones-blessing#0": "none; temp 7; stats 7; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 4; range special; stats 4",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 13; area 10ft; for 1min; stats 13, 4; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 4 necrotic; stats 4; when hit",
+    "attacks/javelin/hit": "12 = str 8 + prof 2 + weapon-magic 2",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 4 necrotic",
+    "pact": "level 2 × 2",
+    "spells": ["warlock 3/5 up to 2","owner:light-bearer 0/0 up to 0"]
+   },
+   "5": {
+    "hitDice": "5d8",
+    "acts/dark-ones-blessing#0": "none; temp 8; stats 8; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 5; range special; stats 5",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 14; area 10ft; for 1min; stats 14, 5; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 5 necrotic; stats 5; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 5 necrotic",
+    "spells": ["warlock 3/6 up to 3","owner:light-bearer 0/0 up to 0"],
+    "resources/act:dark-ones-own-luck": null,
+    "acts/dark-ones-own-luck#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/eldritch-invocations#0": "passive; stats 3",
+    "acts/dark-ones-blessing#0": "none; temp 9; stats 9; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 6; range special; stats 6",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 14; area 10ft; for 1min; stats 14, 6; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 6 necrotic; stats 6; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 6 necrotic",
+    "pact": "level 3 × 2",
+    "spells": ["warlock 3/7 up to 3","owner:light-bearer 0/0 up to 0"],
+    "resources/act:eldritch-invocation-bewitching-whispers": null,
+    "acts/eldritch-invocation-bewitching-whispers#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "acts/dark-ones-blessing#0": "none; temp 10; stats 10; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 7; range special; stats 7",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 14; area 10ft; for 1min; stats 14, 7; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 7 necrotic; stats 7; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 7 necrotic",
+    "spells": ["warlock 3/8 up to 4","owner:light-bearer 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/eldritch-invocations#0": "passive; stats 4",
+    "acts/eldritch-invocation-bewitching-whispers#0": "action; act:eldritch-invocation-bewitching-whispers 1; price act:eldritch-invocation-bewitching-whispers 1 + slot 4 pact",
+    "acts/dark-ones-blessing#0": "none; temp 12; stats 12; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 8; range special; stats 8",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 15; area 10ft; for 1min; stats 15, 8; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 8 necrotic; stats 8; when hit",
+    "attacks/javelin/hit": "13 = str 8 + prof 3 + weapon-magic 2",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 8 necrotic",
+    "pact": "level 4 × 2",
+    "spells": ["warlock 3/9 up to 4","owner:light-bearer 0/0 up to 0"],
+    "acts/eldritch-invocation-ascendant-step#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/dark-ones-blessing#0": "none; temp 13; stats 13; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 9; range special; stats 9",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 16; area 10ft; for 1min; stats 16, 9; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 9 necrotic; stats 9; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 9 necrotic",
+    "spells": ["warlock 3/10 up to 5","owner:light-bearer 0/0 up to 0"],
+    "acts/fiendish-resilience#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/dark-ones-blessing#0": "none; temp 14; stats 14; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 10; range special; stats 10",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 16; area 10ft; for 1min; stats 16, 10; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 10 necrotic; stats 10; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 10 necrotic",
+    "pact": "level 5 × 2",
+    "spells": ["warlock 4/10 up to 5","owner:light-bearer 0/0 up to 0"],
+    "resources/act:mystic-arcanum-6th-level": null,
+    "acts/mystic-arcanum-6th-level#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "acts/eldritch-invocations#0": "passive; stats 5",
+    "acts/dark-ones-blessing#0": "none; temp 15; stats 15; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 11; range special; stats 11",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 16; area 10ft; for 1min; stats 16, 11; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 11 necrotic; stats 11; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 11 necrotic",
+    "acts/feat:healer#0": null,
+    "acts/feat:healer#1": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/dark-ones-blessing#0": "none; temp 16; stats 16; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 12; range special; stats 12",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 16; area 10ft; for 1min; stats 16, 12; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 12 necrotic; stats 12; when hit",
+    "attacks/javelin/hit": "14 = str 8 + prof 4 + weapon-magic 2",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 12 necrotic",
+    "spells": ["warlock 4/11 up to 5","owner:light-bearer 0/0 up to 0"],
+    "resources/act:mystic-arcanum-7th-level": null,
+    "acts/mystic-arcanum-7th-level#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/dark-ones-blessing#0": "none; temp 17; stats 17; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 13; range special; stats 13",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 17; area 10ft; for 1min; stats 17, 13; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 13 necrotic; stats 13; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 13 necrotic",
+    "resources/act:hurl-through-hell": null,
+    "acts/hurl-through-hell#0": null,
+    "attacks/javelin/riders/hurl-through-hell#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/eldritch-invocations#0": "passive; stats 6",
+    "acts/dark-ones-blessing#0": "none; temp 18; stats 18; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 14; range special; stats 14",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 17; area 10ft; for 1min; stats 17, 14; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 14 necrotic; stats 14; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 14 necrotic",
+    "spells": ["warlock 4/12 up to 5","owner:light-bearer 0/0 up to 0"],
+    "resources/act:mystic-arcanum-8th-level": null,
+    "acts/shroud-of-shadow#0": null,
+    "acts/mystic-arcanum-8th-level#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "acts/dark-ones-blessing#0": "none; temp 19; stats 19; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 15; range special; stats 15",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 17; area 10ft; for 1min; stats 17, 15; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 15 necrotic; stats 15; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 15 necrotic"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/dark-ones-blessing#0": "none; temp 21; stats 21; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 16; range special; stats 16",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 18; area 10ft; for 1min; stats 18, 16; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 16 necrotic; stats 16; when hit",
+    "attacks/javelin/hit": "15 = str 8 + prof 5 + weapon-magic 2",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 16 necrotic",
+    "pact": "level 5 × 3",
+    "spells": ["warlock 4/13 up to 5","owner:light-bearer 0/0 up to 0"],
+    "resources/act:mystic-arcanum-9th-level": null,
+    "acts/mystic-arcanum-9th-level#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "acts/eldritch-invocations#0": "passive; stats 7",
+    "acts/dark-ones-blessing#0": "none; temp 22; stats 22; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 17; range special; stats 17",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 19; area 10ft; for 1min; stats 19, 17; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 17 necrotic; stats 17; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 17 necrotic"
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/dark-ones-blessing#0": "none; temp 23; stats 23; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 18; range special; stats 18",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 19; area 10ft; for 1min; stats 19, 18; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 18 necrotic; stats 18; when hit",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 18 necrotic",
+    "spells": ["warlock 4/14 up to 5","owner:light-bearer 0/0 up to 0"],
+    "acts/feat:inspiring-leader#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/dark-ones-blessing#0": "none; temp 24; stats 24; when free",
+    "acts/trait:healing-hands#0": "action; healing-hands 1; heal 19; range special; stats 19",
+    "acts/trait:necrotic-shroud#0": "action; necrotic-shroud 1; cha 19; area 10ft; for 1min; stats 19, 19; says 10ft",
+    "acts/trait:necrotic-shroud#1": "none; 1/turn; hit; damage 19 necrotic; stats 19; when hit",
+    "acts/feat:inspiring-leader#0": "none; temp 24; range 30ft; stats 24, 6; says 10min; when free",
+    "attacks/javelin/riders/trait:necrotic-shroud#1": "+ 19 necrotic",
+    "resources/act:eldritch-master": null,
+    "acts/eldritch-master#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "javelin": ["row +2 20 +16 1d6+10 5ft 1d6+10","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +16 31 +8 +6 10d10 1","1d6+10 piercing","card +2 5 6 +10 15 1d6+10 1d6 1d6 +8 10 25 0","card +2 5 6 +10 15 1d6+10 1d6 1d6 +8 10 25 0 0hp","1d6+10 piercing + 10d10 psychic note +10 10; used.act:hurl-through-hell +1; notice -1","card +2 5 6 8 10 +10 95 15 80 1d6+10 10d10 1d6+10 10d10 25 0","card +2 5 6 8 10 +10 95 15 80 1d6+10 10d10 1d6+10 10d10 25 0 0hp","1d6+10 piercing + 20 necrotic note +20; turn.once.trait:necrotic-shroud +1","card +2 5 6 +30 35 15 20 1d6+10 +20 1d6+10 25 0","card +2 5 6 +30 35 15 20 1d6+10 +20 1d6+10 25 0 0hp","hp.temp +25","card +2 5 6 +10 15 1d6+10 1d6 1d6 +8 10 25","card +2 5 6 8 10 +10 95 15 80 1d6+10 10d10 1d6+10 10d10 25","card +2 5 6 +30 35 15 20 1d6+10 +20 1d6+10 25"],
+    "trait:healing-hands#0": ["row 20 1","heal 20; used.healing-hands +1, turn.action; notice 1/1 0/1","card 20 +0 +20hp"],
+    "trait:necrotic-shroud#0": ["row 19 10ft 1min 1","used.necrotic-shroud +1, turn.action; notice 1/1 0/1 10ft 19"],
+    "feat:healer#1": ["row 1d6+4","card 1d6+4 1d6+4 1d6+4 167 1hp 1d6+4","turn.action"],
+    "dark-ones-own-luck#0": ["row 1d10 1","other 1d10; used.act:dark-ones-own-luck +1; notice -1","card 8 10 1d10 1d10 1d10"],
+    "dark-ones-blessing#0": ["row 25","temp 25","card 25 +0","hp.temp +25"],
+    "feat:inspiring-leader#0": ["row 25 30ft","temp 25","card 25 +0","hp.temp +25"]
+   },
+   "wounded, next turn": { "screen": ["row 70 177 70/177"] },
+   "hexed target": {
+    "javelin": ["row +2 20 +16 1d6+10 5ft 1d6+10","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +16 31 +8 +6 10d10 1 1d6","1d6+10 piercing","card +2 5 6 +10 15 1d6+10 1d6 1d6 +8 10 25 0","card +2 5 6 +10 15 1d6+10 1d6 1d6 +8 10 25 0 0hp","1d6+10 piercing + 10d10 psychic note +10 10; used.act:hurl-through-hell +1; notice -1","card +2 5 6 8 10 +10 95 15 80 1d6+10 10d10 1d6+10 10d10 25 0","card +2 5 6 8 10 +10 95 15 80 1d6+10 10d10 1d6+10 10d10 25 0 0hp","1d6+10 piercing + 20 necrotic note +20; turn.once.trait:necrotic-shroud +1","card +2 5 6 +30 35 15 20 1d6+10 +20 1d6+10 25 0","card +2 5 6 +30 35 15 20 1d6+10 +20 1d6+10 25 0 0hp","1d6+10 piercing + 1d6 necrotic","card +2 5 6 +10 20 15 1d6+10 1d6 1d6+10 1d6 25 0","card +2 5 6 +10 20 15 1d6+10 1d6 1d6+10 1d6 25 0 0hp","hp.temp +25","card +2 5 6 +10 15 1d6+10 1d6 1d6 +8 10 25","card +2 5 6 8 10 +10 95 15 80 1d6+10 10d10 1d6+10 10d10 25"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +14","card 1day 4 1d10 120ft 20 +14 1 2 3 +6 +5 +3 1d10 22 1d10 1d10 5 11 17 239 1d10 1d10","d20+14","card 15 20 +14 29 +6 +5 +3","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10 25 0","d20+14; turn.action","card 1/4 1 15 20 +14 29 +6 +5 +3 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 8 10 1d10 1d10 1d10 1d10 25 0 0hp","card 2/4 2 1 15 20 +14 29 +6 +5 +3 1d6","1d10 force","card 1/4 1 8 10 1d10 1d10 1d10 25 0","card 3/4 3 1 2 15 20 +14 29 +6 +5 +3 1d6","card 2/4 2 1 8 10 1d10 1d10 1d10 25 0","card 1/4 1 8 10 1d10 1d10 1d10 25 0 0hp","card 2/4 2 1 8 15 20 +14 29 +6 +5 +3 1d6","card 4/4 4 1 2 3 15 20 +14 29 +6 +5 +3 1d6","card 3/4 3 1 2 8 10 1d10 1d10 1d10 25 0","card 2/4 2 1 8 10 1d10 1d10 1d10 25 0 0hp","card 3/4 3 1 2 8 15 20 +14 29 +6 +5 +3 1d6","card 3/4 3 1 8 2 15 20 +14 29 +6 +5 +3 1d6","card 4/4 4 1 2 3 8 10 1d10 1d10 1d10 25 0","card 3/4 3 1 2 8 10 1d10 1d10 1d10 25 0 0hp","card 4/4 4 1 2 3 8 15 20 +14 29 +6 +5 +3 1d6","card 4/4 4 1 2 8 3 15 20 +14 29 +6 +5 +3 1d6","card 4/4 4 1 8 2 3 15 20 +14 29 +6 +5 +3 1d6","card 3/4 3 1 8 2 10 1d10 1d10 1d10 25 0","card 4/4 4 1 2 3 8 10 1d10 1d10 1d10 25 0 0hp"]
+   },
+   "critical blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +14","card 1day 4 1d10 120ft 20 +14 1 2 3 +6 +5 +3 1d10 22 1d10 1d10 5 11 17 239 1d10 1d10","d20+14","card 20 +14 34 +6 +5 +3","1d10 force note 1d10","card 10 1d10 1d10 1d10 1d10 25 0","d20+14; turn.action","card 1/4 1 20 +14 34 +6 +5 +3 2d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","2d10 force crit note 1d10","card 10 20 2d10 1d10 2d10 2d10 2 25 0","card 10 1d10 1d10 1d10 1d10 25 0 0hp","card 2/4 2 1 20 +14 34 +6 +5 +3 2d6","2d10 force crit","card 1/4 1 10 20 2d10 2d10 2d10 2 25 0","card 10 20 2d10 1d10 2d10 2d10 2 25 0 0hp","card 3/4 3 1 2 20 +14 34 +6 +5 +3 2d6","card 2/4 2 1 10 20 2d10 2d10 2d10 25 0","card 1/4 1 10 20 2d10 2d10 2d10 2 25 0 0hp","card 4/4 4 1 2 3 20 +14 34 +6 +5 +3 2d6","card 3/4 3 1 2 10 20 2d10 2d10 2d10 25 0","card 2/4 2 1 10 20 2d10 2d10 2d10 25 0 0hp","card 3/4 3 1 20 2 +14 34 +6 +5 +3 2d6","card 2/4 2 1 20 10 2d10 2d10 2d10 25 0","card 4/4 4 1 2 3 10 20 2d10 2d10 2d10 25 0","card 3/4 3 1 2 10 20 2d10 2d10 2d10 25 0 0hp","card 4/4 4 1 2 20 3 +14 34 +6 +5 +3 2d6","card 3/4 3 1 2 20 10 2d10 2d10 2d10 25 0","card 4/4 4 1 20 2 3 +14 34 +6 +5 +3 2d6","card 3/4 3 1 20 2 10 2d10 2d10 2d10 25 0","card 2/4 2 1 20 10 2d10 2d10 2d10 25 0 0hp"]
+   },
+   "critical hit": {
+    "javelin": ["row +2 20 +16 1d6+10 5ft 1d6+10","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 20 +16 36 +8 +6 20d10 1","2d6+10 piercing crit","card +2 6 +10 22 2d6+10 2d6 2d6 2 12 +8 10 25 0","card +2 6 +10 22 2d6+10 2d6 2d6 2 12 +8 10 25 0 0hp","2d6+10 piercing + 20d10 psychic crit note +20 10 2; used.act:hurl-through-hell +1; notice -1","card +2 6 10 +10 222 22 200 2d6+10 20d10 +20 2 2d6+10 20d10 25 0"]
+   },
+   "last hit points": {
+    "hits": ["card 177","card 0","hp.current +175","card 177 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 177 2 0 3","hp.current +3","card 177 2 5","hp.temp +3, vitals.tempSeconds +180","card 177 0 3 2","card 2 0","hp.current -3","card 177 174 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"] }
+  }
+ }
+}

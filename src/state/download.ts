@@ -16,31 +16,20 @@ export async function exportFile(text: string, name: string): Promise<void> {
   downloadFile(text, filename);
 }
 
-const downloadError = "Не удалось скачать файл. Проверьте, разрешены ли загрузки в браузере.";
-
-export function downloadFile(text: string, name: string, commit = (send: () => void) => send()) {
-  let url: string;
-  let link: HTMLAnchorElement;
+function downloadFile(text: string, name: string) {
+  let url: string | undefined;
+  const link = document.createElement("a");
   try {
-    link = document.createElement("a");
-    link.download = name.replace(/[\\/:*?"<>|]/g, "_");
-    url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    link.download = name;
+    link.href = url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    document.body.append(link);
+    link.click();
   } catch {
-    throw new Error(downloadError);
-  }
-  link.href = url;
-  try {
-    commit(() => {
-      try {
-        document.body.append(link);
-        link.click();
-      } catch {
-        throw new Error(downloadError);
-      }
-    });
+    throw new Error("Не удалось скачать файл. Проверьте, разрешены ли загрузки в браузере.");
   } finally {
     link.remove();
     // Some mobile browsers start reading the object URL after the click handler returns.
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    const old = url;
+    if (old) window.setTimeout(() => URL.revokeObjectURL(old), 60_000);
   }
 }

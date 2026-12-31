@@ -128,6 +128,15 @@ describe("character import validation", () => {
   });
 });
 
+it("reads a save without spell sets as before and refuses only damaged ones", () => {
+  const { spellSets, ...old } = blankCharacter();
+  expect(spellSets).toBeUndefined();
+  expect(Object.hasOwn(normalizeCharacter(old), "spellSets")).toBe(false);
+  const sets = [{ id: "a", classId: "cleric", name: "Лечение", spells: ["cure-wounds"] }];
+  expect(normalizeCharacter({ ...old, spellSets: sets })).toMatchObject({ v: 1, spellSets: sets });
+  expect(() => normalizeCharacter({ ...old, spellSets: [{ ...sets[0], spells: "cure-wounds" }] })).toThrow("spellSets");
+});
+
 describe("saved state recovery", () => {
   it("isolates one broken hero and keeps the healthy hero and exact source", () => {
     const healthy = { ...blankCharacter(), id: "good", name: "Живой" };

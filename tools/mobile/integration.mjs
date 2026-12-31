@@ -172,11 +172,11 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
   assert.ok(!e2e.stats.flaky&&!e2e.stats.skipped&&!e2e.stats.unexpected);
   audit.tests={unit:tests.total,files:tests.files.length,phone:e2e.tests.length,sha:tests.sha};
   requireFiles(["equipment/money-personal.json","equipment/geometry.json","casters/slots-targets.json",
-    "src/ui/library/model.ts","src/ui/library/Mechanics.tsx","src/ui/library/EffectsPreview.tsx",
-    "src/ui/library/Outcomes.tsx","src/ui/Cost.tsx","src/ui/Sheet.tsx",
-    "src/data/art-index.json","src/data/bg3-lock.json","src/library/DamageComparison.tsx",
-    "src/library/Equipment.tsx","src/ui/library/ItemControls.tsx","src/ui/library/ItemControls.css","src/rules/itemEquipment.ts",
-    "src/ui/library/DamagePreview.tsx","src/ui/library/DamagePreview.css",
+    "node_modules/@garizs/dnd-ui/src/model.ts","node_modules/@garizs/dnd-ui/src/Mechanics.tsx","node_modules/@garizs/dnd-ui/src/EffectsPreview.tsx",
+    "node_modules/@garizs/dnd-ui/src/Outcomes.tsx","node_modules/@garizs/dnd-ui/src/Cost.tsx","node_modules/@garizs/dnd-ui/src/Sheet.tsx",
+    "node_modules/@garizs/dnd-ui/dist/registry/art-index.json","node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json","src/library/DamageComparison.tsx",
+    "src/library/Equipment.tsx","node_modules/@garizs/dnd-ui/src/ItemControls.tsx","node_modules/@garizs/dnd-ui/src/styles/item-controls.css","src/rules/itemEquipment.ts",
+    "node_modules/@garizs/dnd-ui/src/DamagePreview.tsx","node_modules/@garizs/dnd-ui/src/styles/damage-preview.css",
     "src/library/main.tsx","src/library/Scenes.tsx","src/library/cases.ts","src/library/Cards.tsx",
     "gameplay/type/checks.json","spellart/rules.json","spellart/catalog.json","spellart/growth-12.tsv","pwa/events.json",
     "docs/implementation/comparison.md","docs/mobile/README.md","docs/mobile/cloud.md","docs/mobile/contract.md",
@@ -231,7 +231,7 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     assert.notEqual(baseline.sha,tests.sha);
     assert.ok(baseline.contrast.issues.length && baseline.gestures.runs.some(r=>!r.passed));
     requireFiles(["review/hand-before.png","review/reader-before.png","review/harvest-before.png",...["psy","error","empty","recovery"].map(s=>"review/contrast-"+s+"-before.png"),
-      "gameplay/offhand/roll-info.png","src/ui/press.ts","src/ui/Cost.css","src/ui/RestChoices.tsx","src/ui/tabs/ItemInfo.tsx",
+      "gameplay/offhand/roll-info.png","node_modules/@garizs/dnd-ui/src/press.ts","node_modules/@garizs/dnd-ui/src/styles/cost.css","src/ui/RestChoices.tsx","src/ui/tabs/ItemInfo.tsx",
       "tools/mobile/contrast.mjs","tools/mobile/gesture-order.mjs"]);
     const contrast=check("contrast/summary.json");
     assert.ok(contrast.passed&&!contrast.issues.length&&!contrast.errors.length);

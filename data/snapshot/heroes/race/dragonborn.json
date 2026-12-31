@@ -1,0 +1,1027 @@
+{
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "race-dragonborn-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dragonborn",
+   "backgroundId": "faction-agent",
+   "base": { "str": 10, "dex": 13, "con": 14, "int": 15, "wis": 12, "cha": 8 },
+   "classes": [{"classId":"artificer","level":11,"subclassId":"alchemist","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "artificer:4": { "kind": "feat", "featId": "dragon-fear" },
+    "artificer:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["sleight-of-hand","perception"],
+   "choices": {
+    "draconic-ancestry": ["draconic-ancestry-green"],
+    "artificer-infuse-item": ["infusion-radiant-weapon","infusion-replicate-boots-of-striding-and-springing","infusion-repulsion-shield","infusion-replicate-boots-of-the-winterlands","infusion-resistant-armor","infusion-replicate-bracers-of-archery","infusion-spell-refueling-ring","infusion-replicate-brooch-of-shielding"],
+    "artificer-starting-tools#0": ["brewers-supplies"],
+    "faction-agent#0": ["performance"],
+    "faction-agent#1": ["undercommon","abyssal"],
+    "feat:dragon-fear#0": ["con"]
+   },
+   "spells": {
+    "artificer": ["thorn-whip","magic-stone","booming-blade","tiny-servant","heat-metal","spider-climb","web","snare","tashas-caustic-brew","catnap","create-food-and-water"]
+   },
+   "inventory": [{"uid":"spear","baseId":"spear","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"hide-armor","baseId":"hide-armor","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"thieves-tools","baseId":"thieves-tools"},{"uid":"tinkers-tools","baseId":"tinkers-tools"},{"uid":"smiths-tools","baseId":"smiths-tools"},{"uid":"alchemists-supplies","baseId":"alchemists-supplies"},{"uid":"woodcarvers-tools","baseId":"woodcarvers-tools"},{"uid":"wand","baseId":"wand","equipped":true},{"uid":"staff","baseId":"staff","equipped":true},{"uid":"crystal","baseId":"crystal","equipped":true},{"uid":"signet-ring","baseId":"signet-ring"},{"uid":"robes","baseId":"robes"},{"uid":"backpack","baseId":"backpack"},{"uid":"pouch","baseId":"pouch"},{"uid":"clothes-common","baseId":"clothes-common"},{"uid":"vial","baseId":"vial","qty":4}],
+   "hp": { "current": 75, "temp": 0, "maxOverride": null },
+   "profiles": {
+    "artificer": {
+     "infusions": [{"uid":"wand","id":"infusion-replicate-boots-of-the-winterlands","linked":true},{"uid":"staff","id":"infusion-replicate-bracers-of-archery","linked":true},{"uid":"crystal","id":"infusion-replicate-brooch-of-shielding","linked":true},{"uid":"shield","id":"infusion-repulsion-shield","linked":true,"charges":4}],
+     "stored": { "uid": "spear", "spell": "cure-wounds", "max": 6, "left": 6 },
+     "elixirs": [{"kind":2,"uid":"vial"},{"kind":3,"uid":"vial"}]
+    }
+   },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+1 · 12 = base 10 + dragonborn 2",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + feat:dragon-fear 1",
+    "int": "+3 · 17 = base 15 + asi-8 2",
+    "wis": "+1 · 12",
+    "cha": "-1 · 9 = base 8 + dragonborn 1"
+   },
+   "saves": { "con": "prof · 6 = con 2 + prof 4", "int": "prof · 7 = int 3 + prof 4" },
+   "skills": {
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "performance": "prof · 3 = cha -1 + prof 4",
+    "sleight-of-hand": "prof · 5 = dex 1 + prof 4"
+   },
+   "passive": "perception 15, insight 15, investigation 13",
+   "ac": "16 = hide-armor 12 + dex 1 + shield 2 + infusion-repulsion-shield 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = dragonborn 30",
+   "walk": 30,
+   "hpMax": "75 = artificer-11d8 53 + con×11 22",
+   "hp": "75/75",
+   "hitDice": "11d8",
+   "guard": { "resist": ["poison"] },
+   "breath": "con 14 = base 8 + con 2 + prof 4; 4d6 poison; cone 15",
+   "fight": "attacks 1",
+   "gear": "attuned 4, weight 75/180",
+   "dcs": { "feat:dragon-fear": 11 },
+   "features": ["artificer-starting-tools","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-radiant-weapon","infusion-replicate-boots-of-striding-and-springing","infusion-repulsion-shield","infusion-replicate-boots-of-the-winterlands","infusion-resistant-armor","infusion-replicate-bracers-of-archery","infusion-spell-refueling-ring","infusion-replicate-brooch-of-shielding","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","artificer-tool-expertise","artificer-flash-of-genius","ability-score-improvement-artificer-8","artificer-magic-item-adept","artificer-spell-storing-item","alchemist-tool-proficiency","alchemist-spells","alchemist-experimental-elixir","alchemist-alchemical-savant","alchemist-restorative-reagents"],
+   "traits": ["draconic-ancestry","draconic-ancestry-green","breath-weapon","damage-resistance"],
+   "feats": ["dragon-fear"],
+   "profs": ["alchemists-supplies","brewers-supplies","light-armor","medium-armor","saving-throw-con","saving-throw-int","shields","simple-weapons","skill-insight","skill-perception","skill-performance","skill-sleight-of-hand","thieves-tools","tinkers-tools"],
+   "languages": ["abyssal","common","draconic","undercommon"],
+   "limits": {
+    "attacks": "1 left",
+    "attune": 4,
+    "sleep": "6h",
+    "infusions": ["infusion-replicate-boots-of-the-winterlands 0/0","infusion-replicate-bracers-of-archery 0/0","infusion-replicate-brooch-of-shielding 0/0","infusion-repulsion-shield 4/4"]
+   },
+   "resources": {
+    "breath-weapon": "1/1 short",
+    "flash-of-genius": "3/3 long",
+    "spell-storing-item": "6/6 long",
+    "experimental-elixir": "2/2 long",
+    "restorative-reagents": "3/3 long"
+   },
+   "attacks": {
+    "spear": { "hit": "5 = str 1 + prof 4", "damage": "1d6+1 piercing = 1d6 spear, +1 str", "crit": "20: 2d6+1", "at": "reach 5, range 20/60, str" },
+    "shortbow": {
+     "hit": "6 = dex 1 + prof 4 + ammunition-1 1",
+     "damage": "1d6+2 piercing = 1d6 shortbow, +1 dex, +1 ammunition-1",
+     "crit": "20: 2d6+2",
+     "at": "range 80/320, dex, magical, arrow 20 +1"
+    },
+    "unarmed": { "hit": "5 = str 1 + prof 4", "damage": "2 bludgeoning = 1 unarmed, +1 str", "crit": "20: 2", "at": "reach 5, str" }
+   },
+   "acts": {
+    "artificer-starting-tools#0": "passive",
+    "artificer-magical-tinkering#0": "action; range special; stats 3; says 5ft 5ft 6 10ft 10ft 25 3",
+    "artificer-spellcasting#0": "passive; stats 15, +7, 8; says 2",
+    "artificer-infuse-item#0": "passive; stats 8, 4",
+    "infusion-radiant-weapon#0": "reaction; con 15; stats +1, 4, 15; says 1d4",
+    "infusion-replicate-boots-of-striding-and-springing#0": "passive",
+    "infusion-repulsion-shield#0": "reaction; stats +1, 4; says +1 15ft 1d4",
+    "infusion-replicate-boots-of-the-winterlands#0": "passive",
+    "infusion-resistant-armor#0": "passive",
+    "infusion-replicate-bracers-of-archery#0": "passive",
+    "infusion-spell-refueling-ring#0": "action; says 3",
+    "infusion-replicate-brooch-of-shielding#0": "passive",
+    "artificer-the-right-tool-for-the-job#0": "passive; says 5ft",
+    "artificer-tool-expertise#0": "passive; stats +8",
+    "artificer-flash-of-genius#0": "reaction; flash-of-genius 1; range 30ft; stats +3; price reaction + flash-of-genius 1",
+    "artificer-magic-item-adept#0": "passive; stats 4",
+    "artificer-spell-storing-item#0": "action; spell-storing-item 1; stats 6, 15; says 1 2 1day 6; price spell-storing-item",
+    "alchemist-tool-proficiency#0": "passive",
+    "alchemist-spells#0": "passive; says 3 5 9 13 17",
+    "alchemist-experimental-elixir#0": "action; experimental-elixir 1; heal 2d4+3; stats 2, 2d4+3; says 6 4; price quantity",
+    "alchemist-experimental-elixir#1": "action; slot 1+; price quantity",
+    "alchemist-alchemical-savant#0": "passive; stats +3",
+    "alchemist-restorative-reagents#0": "none; temp 2d6+3; stats 2d6+3; says 1; when free",
+    "alchemist-restorative-reagents#1": "action; restorative-reagents 1",
+    "trait:draconic-ancestry#0": "passive",
+    "trait:draconic-ancestry-green#0": "passive; stats 15ft, text, text; says 15ft",
+    "trait:breath-weapon#0": "action; breath-weapon 1; damage 4d6 poison; con 14; area 15ft",
+    "trait:damage-resistance#0": "passive",
+    "feat:dragon-fear#0": "action; breath-weapon 1; wis 11; area 30ft; for 1min; stats 11; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "artificer": {
+      "ability": "int",
+      "dc": "15 = base 8 + prof 4 + int 3",
+      "attack": "7 = prof 4 + int 3",
+      "limits": "cantrips 3, prepared 8 = int 3 + half-class-level 5, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 3/3",
+    "spells": {
+     "artificer": {
+      "booming-blade": "0; attack; 2d8 thunder + 3d8 thunder",
+      "magic-stone": "0; attack; later 1d6+3 bludgeoning = 1d6, +3 int",
+      "thorn-whip": "0; attack; 3d6 piercing",
+      "healing-word": "1 always; heal 1d4+3 = 1d4, +3 int; slot 3: heal 3d4+3 = 3d4, +3 int; with focus heal 1d4+6 = 1d4, +3 int, +3 alchemist-alchemical-savant",
+      "ray-of-sickness": "1 always; attack; save con other; 2d8 poison; slot 3: attack; save con other; 4d8 poison; with focus attack; save con other; 2d8+3 poison = 2d8, +3 alchemist-alchemical-savant",
+      "snare": "1; save dex none",
+      "tashas-caustic-brew": "1 concentration; save dex none; later 2d4 acid; slot 3: save dex none; later 6d4 acid; with focus save dex none; later 2d4+3 acid = 2d4, +3 alchemist-alchemical-savant",
+      "acid-arrow": "2 always; attack; 4d4 acid + later 2d4 acid; slot 3: attack; 5d4 acid + later 3d4 acid; with focus attack; 4d4+3 acid = 4d4, +3 alchemist-alchemical-savant + later 2d4 acid",
+      "flaming-sphere": "2 always concentration; save dex half; 2d6 fire; slot 3: save dex half; 3d6 fire; with focus save dex half; 2d6+3 fire = 2d6, +3 alchemist-alchemical-savant",
+      "heat-metal": "2 concentration; save con other; later 2d8 fire; slot 3: save con other; later 3d8 fire; with focus save con other; later 2d8+3 fire = 2d8, +3 alchemist-alchemical-savant",
+      "spider-climb": "2 concentration",
+      "web": "2 concentration; save dex other",
+      "catnap": "3",
+      "create-food-and-water": "3",
+      "gaseous-form": "3 always concentration",
+      "mass-healing-word": "3 always; heal 1d4+3 = 1d4, +3 int; with focus heal 1d4+6 = 1d4, +3 int, +3 alchemist-alchemical-savant",
+      "tiny-servant": "3"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "75/75+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 15,
+    "resistances": ["poison"],
+    "size": "medium",
+    "slots": "4/4 3/3 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "17",
+    "attacks": ["spear base spear","spear ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": ["infusion-repulsion-shield new {\"id\":\"infusion-repulsion-shield\",\"max\":4,\"used\":0,\"reset\":\"long\",\"unlimited\":false,\"copy\":\"shield\"}","spell-storing-item absent","experimental-elixir absent"],
+    "abilities": ["infusion-repulsion-shield#0 cost {\"res\":\"infusion-repulsion-shield\",\"n\":1}","infusion-radiant-weapon#0 absent","artificer-spell-storing-item#0 absent","alchemist-experimental-elixir#0 absent","alchemist-experimental-elixir#1 absent"],
+    "spells": ["artificer:magic-stone ability int","artificer:booming-blade ability int","artificer:thorn-whip ability int","artificer:ray-of-sickness ability int","artificer:acid-arrow ability int"]
+   }
+  },
+  "rests": {
+   "spent": "breath-weapon +1, flash-of-genius +3, spell-storing-item +6, experimental-elixir +2, restorative-reagents +3, slot-1 +4, slot-2 +3, slot-3 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/75 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3",
+    "left": { "flash-of-genius": "0/3", "restorative-reagents": "0/3" },
+    "ended": ["tashas-caustic-brew","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "75/75",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3",
+    "left": { "experimental-elixir": "0/2" },
+    "ended": ["tashas-caustic-brew","probe","temp"]
+   }
+  },
+  "states": {
+   "infused item given away": {
+    "ac": "13 = hide-armor 12 + dex 1",
+    "gear": "attuned 3, weight 69/180",
+    "table/ac": 13,
+    "table/resources": ["spell-storing-item absent","experimental-elixir absent"],
+    "table/abilities": ["infusion-radiant-weapon#0 absent","infusion-repulsion-shield#0 absent","artificer-spell-storing-item#0 absent","alchemist-experimental-elixir#0 absent","alchemist-experimental-elixir#1 absent"]
+   },
+   "elixir 2": {
+    "speed": "40 = dragonborn 30 + elixir-2 10",
+    "walk": 40,
+    "effects": ["elixir-2 3600s"],
+    "limits/attacks": "0 left",
+    "resources/experimental-elixir": "0/2 long",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["alchemist-restorative-reagents#1","trait:breath-weapon#0","feat:dragon-fear#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/action-spent": ["every action","artificer:snare","artificer:tiny-servant"],
+    "table/effects": ["elixir-2 600 rounds"]
+   },
+   "elixir 3": {
+    "ac": "17 = hide-armor 12 + dex 1 + shield 2 + infusion-repulsion-shield 1 + elixir-3 1",
+    "effects": ["elixir-3 600s"],
+    "limits/attacks": "0 left",
+    "resources/experimental-elixir": "0/2 long",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["alchemist-restorative-reagents#1","trait:breath-weapon#0","feat:dragon-fear#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/action-spent": ["every action","artificer:snare","artificer:tiny-servant"],
+    "table/effects": ["elixir-3 100 rounds"]
+   },
+   "breath spent": { "resources/breath-weapon": "0/1 short", "blocked/empty": ["trait:breath-weapon#0","feat:dragon-fear#0"] },
+   "cast concentration": {
+    "effects": ["tashas-caustic-brew slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["alchemist-restorative-reagents#1","trait:breath-weapon#0","feat:dragon-fear#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/slots": "3/4 3/3 3/3",
+    "magic/blocked/action-spent": ["every action","artificer:snare","artificer:tiny-servant"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3",
+    "table/concentration": "tashas-caustic-brew 1",
+    "table/effects": ["concentration tashas-caustic-brew power 1 10 rounds"]
+   },
+   "cast highest": {
+    "magic/slots": "4/4 3/3 2/3",
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["artificer:ray-of-sickness","artificer:snare","artificer:tashas-caustic-brew","artificer:acid-arrow","artificer:flaming-sphere","artificer:heat-metal","artificer:spider-climb","artificer:web","artificer:catnap","artificer:create-food-and-water","artificer:gaseous-form","artificer:tiny-servant"],
+    "table/slots": "4/4 3/3 2/3"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["alchemist-restorative-reagents#1","trait:breath-weapon#0","feat:dragon-fear#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/action-spent": ["every action","artificer:snare","artificer:tiny-servant"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "spear": ["row 20 +5 1d6+1 5ft 1d6+1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +1 +4","1d6+1 piercing","card 5 6 +1 1d6+1 1d6 1d6 1"],
+    "trait:breath-weapon#0": ["row 4d6 14 15ft 1","4d6 poison note 15ft 14; used.breath-weapon +1, turn.action; notice 1/1 0/1","card 5 6 20 4d6 15ft 14 4d6 4d6"]
+   },
+   "elixirs": {
+    "feature:alchemist-experimental-elixir": ["row 2d4+3 2d4+3 6 1","card 2d4+3 2d6+3 1","heal 2d4+3; profiles.artificer.reagents.bonus +3, turn.action","card 3 4 +3 9 2d4+3 2d4 2d4 6","heal 2d4+3; profiles.artificer.reagents.target A, profiles.artificer.reagents.bonus +3, turn.action","row 1d4 1d4 1min 6 4","card 1d4 1min 2d6+3 1","profiles.artificer.reagents.bonus +3, turn.action, features.elixir-4.id elixir-4, features.elixir-4.remaining +60","profiles.artificer.reagents.target A, profiles.artificer.reagents.bonus +3, turn.action","row 10ft 10min 6 5","card 10ft 10min 2d6+3 1","profiles.artificer.reagents.bonus +3, turn.action, features.elixir-5.id elixir-5, features.elixir-5.remaining +600","row 10min 6","card 10min 2d6+3 1","profiles.artificer.elixirs.vial.kind -1, profiles.artificer.reagents.bonus +3, turn.action, features.elixir-6.id elixir-6, features.elixir-6.remaining +600","profiles.artificer.elixirs.vial.kind -1, profiles.artificer.reagents.target A, profiles.artificer.reagents.bonus +3, turn.action"],
+    "alchemist-experimental-elixir#1": ["row 6","card 6 2d4+3 2d4+3 1 +10ft 1h 2 +1 10min 3 1d4 1d4 1min 4 10ft 5 2d4 1d4 choose-6","card +10ft 1h 2d6+3 1","card +1 10min 2d6+3 1","profiles.artificer.reagents.bonus +3, turn.action, features.elixir-2.id elixir-2, features.elixir-2.remaining +3600","card 5 2d6+3 1 2d4+3 2d4+3 6 +1 10min 3 1d4 1d4 1min 4 10ft 2d4 +10ft 1d4 choose-6","profiles.artificer.reagents.target A, profiles.artificer.reagents.bonus +3, turn.action","profiles.artificer.reagents.bonus +3, turn.action, features.elixir-3.id elixir-3, features.elixir-3.remaining +600","card 5 2d6+3 1 2d4+3 2d4+3 6 +10ft 1h 2 1d4 1d4 1min 4 10ft 10min 2d4 +1 1d4 3 choose-6","temp 2d6+3 says 13; hp.temp +13, no profiles.artificer.reagents.bonus","card 5 6 +3 13 2d6+3 2d6 2d6 10 3","card 2d4+3 2d6+3 1","card 1d4 1min 2d6+3 1","card 10ft 10min 2d6+3 1","card 10min 2d6+3 1","card 5 2d6+3 1 2d4+3 2d4+3 6 +1 10min 3 1d4 1d4 1min 4 10ft 2d4 +10ft 1d4 2 choose-6"]
+   },
+   "restorative reagents": {
+    "feature:alchemist-restorative-reagents": ["row 2d6+3 1","temp 2d6+3 says 13; hp.temp +13, no profiles.artificer.reagents.bonus","card 5 6 +3 13 2d6+3 2d6 2d6 10 3"]
+   }
+  }
+ },
+ "11 #2": {
+  "hero": {
+   "v": 1,
+   "id": "race-dragonborn-11-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dragonborn",
+   "backgroundId": "far-traveler",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"ancestral-guardian","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "dragon-hide" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["animal-handling","survival"],
+   "choices": { "draconic-ancestry": ["draconic-ancestry-red"], "far-traveler#0": ["pan-flute"], "far-traveler#1": ["celestial"], "feat:dragon-hide#0": ["cha"] },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"scale-mail","baseId":"scale-mail"},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain"},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true}],
+   "hp": { "current": 115, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 19 = base 15 + dragonborn 2 + asi-8 2",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + ioun-stone-of-fortitude 2",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+1 · 12 = base 10 + dragonborn 1 + feat:dragon-hide 1"
+   },
+   "saves": { "str": "prof · 8 = str 4 + prof 4", "con": "prof · 7 = con 3 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 5 = wis 1 + prof 4",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 15, insight 15, investigation 9",
+   "ac": "14 = glamoured-studded-leather-armor 12 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "40 = dragonborn 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "115 = barbarian-11d12 82 + con×11 33",
+   "hp": "115/115",
+   "hitDice": "11d12",
+   "guard": { "resist": ["fire"] },
+   "breath": "dex 15 = base 8 + con 3 + prof 4; 4d6 fire; cone 15",
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 1, weight 115.5/285",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","ancestral-guardian-ancestral-protectors","ancestral-guardian-spirit-shield","ancestral-guardian-consult-the-spirits"],
+   "traits": ["draconic-ancestry","draconic-ancestry-red","breath-weapon","damage-resistance"],
+   "feats": ["dragon-hide"],
+   "profs": ["light-armor","martial-weapons","medium-armor","pan-flute","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-insight","skill-perception","skill-survival"],
+   "languages": ["celestial","common","draconic"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "4/4 long", "breath-weapon": "1/1 short", "ancestral-guardian-consult-the-spirits": "1/1 short" },
+   "attacks": {
+    "pike": {
+     "hit": "10 = str 4 + prof 4 + weapon-magic 2",
+     "damage": "1d10+6 piercing = 1d10 pike, +4 str, +2 weapon-magic",
+     "crit": "20: 3d10+6",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-heavy": {
+     "hit": "7 = dex 1 + prof 4 + ammunition-2 2",
+     "damage": "1d10+3 piercing = 1d10 crossbow-heavy, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d10+3",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "ancestral-guardian-ancestral-protectors#0": "passive; for special",
+    "ancestral-guardian-spirit-shield#0": "reaction; reduce 3d6; stats 3d6; shows other 3d6",
+    "ancestral-guardian-consult-the-spirits#0": "none; ancestral-guardian-consult-the-spirits 1; when free",
+    "trait:draconic-ancestry#0": "passive",
+    "trait:draconic-ancestry-red#0": "passive; stats 15ft, text, text; says 15ft",
+    "trait:breath-weapon#0": "action; breath-weapon 1; damage 4d6 fire; dex 15; area 15ft",
+    "trait:damage-resistance#0": "passive",
+    "feat:dragon-hide#0": "passive; stats 14, 1d4+4; says +1 20 13"
+   },
+   "blocked": { "needs-rage": ["ancestral-guardian-spirit-shield#0"] },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "115/115+0",
+    "ac": 14,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 15,
+    "resistances": ["fire"],
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4, breath-weapon +1, ancestral-guardian-consult-the-spirits +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/115 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 15",
+    "left": { "rage": "0/4" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "115/115", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","fire","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "attacks/pike/damage": "1d10+9 piercing = 1d10 pike, +4 str, +2 weapon-magic, +3 rage",
+    "attacks/pike/crit": "20: 3d10+9",
+    "attacks/pike/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/crossbow-heavy/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +4 str, +3 rage",
+    "attacks/unarmed/crit": "20: 8",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["pike damage 1d10+6","pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed damage 5","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "guard/resist": ["fire"],
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/pike/damage": "1d10+6 piercing = 1d10 pike, +4 str, +2 weapon-magic",
+    "attacks/pike/crit": "20: 3d10+6",
+    "attacks/pike/blocked": "not-my-turn",
+    "attacks/crossbow-heavy/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +4 str",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "blocked/needs-rage": ["ancestral-guardian-spirit-shield#0"],
+    "table/attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "attacks/pike/payment": null,
+    "attacks/pike/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/already-raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = dragonborn 30",
+    "walk": 30,
+    "guard/resist": ["fire"],
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 1, weight 180.5/285",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+    "attacks/pike/damage": "1d10+6 piercing = 1d10 pike, +4 str, +2 weapon-magic",
+    "attacks/pike/crit": "20: 3d10+6",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +4 str",
+    "attacks/unarmed/crit": "20: 5",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/pike/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = dragonborn 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/115",
+    "guard/resist": ["fire"],
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/pike/damage": "1d10+6 piercing = 1d10 pike, +4 str, +2 weapon-magic",
+    "attacks/pike/crit": "20: 3d10+6",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +4 str",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["ancestral-guardian-spirit-shield#0"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/115+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "attacks/pike/riders": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/already-raging": null,
+    "rolls/advantage/rage": null
+   },
+   "breath spent": { "resources/breath-weapon": "0/1 short", "blocked/empty": ["trait:breath-weapon#0"] },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/pike/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "trait:breath-weapon#0": ["row 4d6 15 15ft 1","4d6 fire note 15ft 15; used.breath-weapon +1, turn.action; notice 1/1 0/1","card 5 6 20 4d6 15ft 15 4d6 4d6"]
+   }
+  }
+ },
+ "11 #3": {
+  "hero": {
+   "v": 1,
+   "id": "race-dragonborn-11-3",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dragonborn",
+   "backgroundId": "folk-hero",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":11,"subclassId":"college-of-creation","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "dragon-fear" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["performance","sleight-of-hand","stealth"],
+   "expertise": ["animal-handling","stealth","performance","survival"],
+   "choices": {
+    "draconic-ancestry": ["draconic-ancestry-silver"],
+    "bard-expertise-1": ["animal-handling","stealth"],
+    "bard-expertise-2": ["performance","survival"],
+    "magical-secrets-1": ["compulsion","dissonant-whispers"],
+    "bard-starting-tools#0": ["shawm","viol","bagpipes"],
+    "folk-hero#0": ["alchemists-supplies"],
+    "feat:dragon-fear#0": ["con"]
+   },
+   "spells": {
+    "bard": ["vicious-mockery","dancing-lights","friends","mage-hand","enthrall","find-the-path","guards-and-wards","heroes-feast","irresistible-dance","programmed-illusion","awaken","dream","legend-lore","mass-cure-wounds","mislead","modify-memory","planar-binding"]
+   },
+   "inventory": [{"uid":"rapier","baseId":"rapier","magicId":"defender","equipped":true,"attuned":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-1","equipped":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true}],
+   "hp": { "current": 75, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+0 · 10 = base 8 + dragonborn 2",
+    "dex": "+2 · 14",
+    "con": "+2 · 14 = base 13 + feat:dragon-fear 1",
+    "int": "+1 · 12 = base 10 + ioun-stone-of-intellect 2",
+    "wis": "+2 · 14 = base 12 + ioun-stone-of-insight 2",
+    "cha": "+4 · 18 = base 15 + dragonborn 1 + asi-8 2"
+   },
+   "saves": { "dex": "prof · 6 = dex 2 + prof 4", "cha": "prof · 8 = cha 4 + prof 4" },
+   "checks": {
+    "str": "2 = str 0 + jack-of-all-trades 2",
+    "dex": "4 = dex 2 + jack-of-all-trades 2",
+    "con": "4 = con 2 + jack-of-all-trades 2",
+    "int": "3 = int 1 + jack-of-all-trades 2",
+    "wis": "4 = wis 2 + jack-of-all-trades 2",
+    "cha": "6 = cha 4 + jack-of-all-trades 2"
+   },
+   "skills": {
+    "acrobatics": "half · 4 = dex 2 + jack-of-all-trades 2",
+    "animal-handling": "expert · 10 = wis 2 + expertise 8",
+    "arcana": "half · 3 = int 1 + jack-of-all-trades 2",
+    "athletics": "half · 2 = str 0 + jack-of-all-trades 2",
+    "deception": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "history": "half · 3 = int 1 + jack-of-all-trades 2",
+    "insight": "half · 4 = wis 2 + jack-of-all-trades 2",
+    "intimidation": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "investigation": "half · 3 = int 1 + jack-of-all-trades 2",
+    "medicine": "half · 4 = wis 2 + jack-of-all-trades 2",
+    "nature": "half · 3 = int 1 + jack-of-all-trades 2",
+    "perception": "half · 4 = wis 2 + jack-of-all-trades 2",
+    "performance": "expert · 12 = cha 4 + expertise 8",
+    "persuasion": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "religion": "half · 3 = int 1 + jack-of-all-trades 2",
+    "sleight-of-hand": "prof · 6 = dex 2 + prof 4",
+    "stealth": "expert · 10 = dex 2 + expertise 8",
+    "survival": "expert · 10 = wis 2 + expertise 8"
+   },
+   "passive": "perception 14, insight 14, investigation 13",
+   "ac": "14 = armor-1 11 + dex 2 + armor-magic 1",
+   "initiative": "4 = dex 2 + jack-of-all-trades 2",
+   "speed": "30 = dragonborn 30",
+   "walk": 30,
+   "hpMax": "75 = bard-11d8 53 + con×11 22",
+   "hp": "75/75",
+   "hitDice": "11d8",
+   "guard": { "resist": ["cold"] },
+   "breath": "con 14 = base 8 + con 2 + prof 4; 4d6 cold; cone 15",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 18.5/150",
+   "dcs": { "feat:dragon-fear": 16 },
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","college-of-creation-mote-of-potential","college-of-creation-performance-of-creation","college-of-creation-animating-performance"],
+   "traits": ["draconic-ancestry","draconic-ancestry-silver","breath-weapon","damage-resistance"],
+   "feats": ["dragon-fear"],
+   "profs": ["alchemists-supplies","bagpipes","hand-crossbows","land-vehicles","light-armor","longswords","rapiers","saving-throw-cha","saving-throw-dex","shawm","shortswords","simple-weapons","skill-animal-handling","skill-performance","skill-sleight-of-hand","skill-stealth","skill-survival","viol"],
+   "expertise": ["animal-handling","performance","stealth","survival"],
+   "languages": ["common","draconic"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h", "creation size": 1 },
+   "resources": {
+    "bardic-inspiration": "4/4 d10 short",
+    "breath-weapon": "1/1 short",
+    "college-of-creation-performance-of-creation": "1/1 long",
+    "college-of-creation-animating-performance": "1/1 long"
+   },
+   "attacks": {
+    "rapier": {
+     "hit": "9 = dex 2 + prof 4 + weapon-magic 3",
+     "damage": "1d8+5 piercing = 1d8 rapier, +2 dex, +3 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, dex, magical"
+    },
+    "crossbow-light": {
+     "hit": "9 = dex 2 + prof 4 + ammunition-3 3",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "4 = str 0 + prof 4", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +2",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "magical-secrets-1#0": "passive",
+    "college-of-creation-mote-of-potential#0": "none; con 16; stats 16; says 5ft 4 1; when free",
+    "college-of-creation-performance-of-creation#0": "action; college-of-creation-performance-of-creation 1; range 10ft; stats 220, 4; says 6 14 14",
+    "college-of-creation-performance-of-creation#1": "action; slot 2+; range 10ft; says 2",
+    "college-of-creation-animating-performance#0": "action; college-of-creation-animating-performance 1; range 30ft; for 1h; stats 16, 65, 1d10+4; says 0hp",
+    "college-of-creation-animating-performance#1": "action; slot 3+; range 30ft; says 3",
+    "college-of-creation-animating-performance#2": "bonus; damage 1d10+4 force; range 5ft; stats +8; says 5ft",
+    "trait:draconic-ancestry#0": "passive",
+    "trait:draconic-ancestry-silver#0": "passive; stats 15ft, text, text; says 15ft",
+    "trait:breath-weapon#0": "action; breath-weapon 1; damage 4d6 cold; con 14; area 15ft",
+    "trait:damage-resistance#0": "passive",
+    "feat:dragon-fear#0": "action; breath-weapon 1; wis 16; area 30ft; for 1min; stats 16; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 4, known 13, up to 6" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "bard": {
+      "dancing-lights": "0 concentration",
+      "friends": "0 concentration",
+      "mage-hand": "0",
+      "vicious-mockery": "0; save wis none; 3d4 psychic",
+      "dissonant-whispers": "1 always; save wis half; 3d6 psychic; slot 6: save wis half; 8d6 psychic",
+      "enthrall": "2; save wis none",
+      "compulsion": "4 always concentration; save wis none",
+      "awaken": "5",
+      "dream": "5; save wis none; 3d6 psychic",
+      "legend-lore": "5",
+      "mass-cure-wounds": "5; heal 3d8+4 = 3d8, +4 cha; slot 6: heal 4d8+4 = 4d8, +4 cha",
+      "mislead": "5 concentration",
+      "modify-memory": "5 concentration; save wis none",
+      "planar-binding": "5; save cha none",
+      "find-the-path": "6 concentration",
+      "guards-and-wards": "6",
+      "heroes-feast": "6; hpmax 2d10",
+      "irresistible-dance": "6 concentration; save wis other",
+      "programmed-illusion": "6"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "75/75+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 14,
+    "resistances": ["cold"],
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "12",
+    "attacks": ["rapier marks [\"enhanced\"]","rapier base rapier","rapier ability dex","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, breath-weapon +1, college-of-creation-performance-of-creation +1, college-of-creation-animating-performance +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/75 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "college-of-creation-performance-of-creation": "0/1", "college-of-creation-animating-performance": "0/1" },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "75/75",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": {
+    "resources/bardic-inspiration": "3/4 d10 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d10#0","college-of-creation-animating-performance#2"]
+   },
+   "breath spent": { "resources/breath-weapon": "0/1 short", "blocked/empty": ["trait:breath-weapon#0","feat:dragon-fear#0"] },
+   "cast concentration": {
+    "effects": ["compulsion slot 4 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "table/concentration": "compulsion 4",
+    "table/effects": ["concentration compulsion power 4 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["bard:dancing-lights","bard:friends","bard:mage-hand","bard:vicious-mockery","bard:dissonant-whispers","bard:enthrall","bard:compulsion","bard:awaken","bard:dream","bard:legend-lore","bard:mass-cure-wounds","bard:mislead","bard:modify-memory","bard:planar-binding"],
+    "magic/blocked/no-slot": ["bard:find-the-path","bard:guards-and-wards","bard:heroes-feast","bard:irresistible-dance","bard:programmed-illusion"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/rapier/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "trait:breath-weapon#0": ["row 4d6 14 15ft 1","4d6 cold note 15ft 14; used.breath-weapon +1, turn.action; notice 1/1 0/1","card 5 6 20 4d6 15ft 14 4d6 4d6"]
+   }
+  }
+ },
+ "11 #4": {
+  "hero": {
+   "v": 1,
+   "id": "race-dragonborn-11-4",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dragonborn",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":11,"subclassId":"arcana","hpRolls":[]}],
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "dragon-hide" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["medicine","history"],
+   "choices": {
+    "optional:cleric": ["blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+    "draconic-ancestry": ["draconic-ancestry-white"],
+    "arcana-arcane-initiate": ["chill-touch","control-flames"],
+    "guild-artisan#0": ["calligraphers-supplies"],
+    "guild-artisan#1": ["common"],
+    "feat:dragon-hide#0": ["cha"]
+   },
+   "spells": {
+    "cleric": ["guidance","light","mending","resistance","sacred-flame","spiritual-weapon","blade-barrier","forbiddance","harm","planar-ally","word-of-recall","commune","flame-strike","hallow","guardian-of-faith","beacon-of-hope","spirit-guardians","create-undead","heal"]
+   },
+   "inventory": [{"uid":"club","baseId":"club","magicId":"weapon-3","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"breastplate","baseId":"breastplate","magicId":"armor-2","equipped":true},{"uid":"handaxe","baseId":"handaxe","equipped":true,"offHand":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true}],
+   "hp": { "current": 69, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "5 = level 4 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+4 · 18 = base 14 + dragonborn 2 + ioun-stone-of-strength 2",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+3 · 17 = base 15 + asi-8 2",
+    "cha": "+2 · 14 = base 12 + dragonborn 1 + feat:dragon-hide 1"
+   },
+   "saves": { "wis": "prof · 8 = wis 3 + prof 5", "cha": "prof · 7 = cha 2 + prof 5" },
+   "skills": {
+    "arcana": "prof · 4 = int -1 + prof 5",
+    "history": "prof · 4 = int -1 + prof 5",
+    "insight": "prof · 8 = wis 3 + prof 5",
+    "medicine": "prof · 8 = wis 3 + prof 5",
+    "persuasion": "prof · 7 = cha 2 + prof 5"
+   },
+   "passive": "perception 13, insight 18, investigation 9",
+   "ac": "17 = armor-2 14 + armor-magic 2 + ioun-stone-of-protection 1",
+   "initiative": "0 = dex 0",
+   "speed": "30 = dragonborn 30",
+   "walk": 30,
+   "hpMax": "69 = cleric-11d8 58 + con×11 11",
+   "hp": "69/69",
+   "hitDice": "11d8",
+   "guard": { "resist": ["cold"] },
+   "breath": "con 14 = base 8 + con 1 + prof 5; 4d6 cold; cone 15",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 27/270",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","arcana-arcane-initiate","arcana-channel-divinity-arcane-abjuration","arcana-spell-breaker","blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["draconic-ancestry","draconic-ancestry-white","breath-weapon","damage-resistance"],
+   "feats": ["dragon-hide"],
+   "profs": ["calligraphers-supplies","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-arcana","skill-history","skill-insight","skill-medicine","skill-persuasion"],
+   "languages": ["common","draconic"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity": "2/2 short", "breath-weapon": "1/1 short", "cleric-harness-divine-power": "2/2 long", "act:divine-intervention": "1/1 long" },
+   "attacks": {
+    "club": {
+     "hit": "12 = str 4 + prof 5 + weapon-magic 3",
+     "damage": "1d4+7 bludgeoning = 1d4 club, +4 str, +3 weapon-magic",
+     "crit": "20: 2d4+7",
+     "at": "reach 5, str, magical",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "shortbow": {
+     "hit": "5 = dex 0 + prof 5",
+     "damage": "1d6 piercing",
+     "crit": "20: 2d6",
+     "at": "range 80/320, dex, arrow 20",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "handaxe": { "hit": "9 = str 4 + prof 5", "damage": "1d6 slashing", "crit": "20: 2d6", "at": "reach 5, range 20/60, str, off-hand" },
+    "unarmed": { "hit": "9 = str 4 + prof 5", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "arcana-arcane-initiate#0": "passive",
+    "arcana-channel-divinity-arcane-abjuration#0": "action; channel-divinity 1; wis 16; range 30ft; for 1min; stats 16; says 30ft 5/8/11/14/17 1/2 1 2 3 4",
+    "arcana-spell-breaker#0": "none; when free",
+    "blessed-strikes#0": "none; 1/turn; hit; damage 1d8 radiant; stats 1d8; when hit",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 3; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:draconic-ancestry#0": "passive",
+    "trait:draconic-ancestry-white#0": "passive; stats 15ft, text, text; says 15ft",
+    "trait:breath-weapon#0": "action; breath-weapon 1; damage 4d6 cold; con 14; area 15ft",
+    "trait:damage-resistance#0": "passive",
+    "feat:dragon-hide#0": "passive; stats 13, 1d4+4; says +1 20 13"
+   },
+   "blocked": { "after-healing": ["arcana-spell-breaker#0"] },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "16 = base 8 + prof 5 + wis 3",
+      "attack": "8 = prof 5 + wis 3",
+      "limits": "cantrips 5, prepared 14 = wis 3 + class-level 11, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "cleric": {
+      "chill-touch": "0 always; attack; 3d8 necrotic",
+      "control-flames": "0 always",
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "mending": "0",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 3d8 radiant",
+      "detect-magic": "1 always concentration ritual",
+      "magic-missile": "1 always; 3× 1d4+1 force; slot 6: 8× 1d4+1 force",
+      "arcanists-magic-aura": "2 always",
+      "magic-weapon": "2 always concentration; rider 1; slot 6: rider 3",
+      "spiritual-weapon": "2; attack; 1d8+3 force = 1d8, +3 wis; slot 6: attack; 3d8+3 force = 3d8, +3 wis",
+      "beacon-of-hope": "3 concentration",
+      "dispel-magic": "3 always",
+      "magic-circle": "3 always; save cha other",
+      "spirit-guardians": "3 concentration; save wis half; 3d8; slot 6: save wis half; 6d8",
+      "arcane-eye": "4 always concentration",
+      "guardian-of-faith": "4; save dex half; 20 radiant",
+      "secret-chest": "4 always",
+      "commune": "5 ritual",
+      "flame-strike": "5; save dex half; 4d6 fire + 4d6 radiant; slot 6: save dex half; 4d6 fire + 4d6 radiant + 1d6",
+      "hallow": "5; save cha none",
+      "planar-binding": "5 always; save cha none",
+      "teleportation-circle": "5 always",
+      "blade-barrier": "6 concentration; save dex half; 6d10 slashing",
+      "create-undead": "6",
+      "forbiddance": "6 ritual; 5d10",
+      "harm": "6; save con half; 14d6 necrotic",
+      "heal": "6; heal 70",
+      "planar-ally": "6",
+      "word-of-recall": "6"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "69/69+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 13,
+    "resistances": ["cold"],
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["club marks [\"enhanced\"]","club base club","club ability str","shortbow base shortbow","shortbow ability dex","handaxe base handaxe","handaxe ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:chill-touch ability wis","cleric:spiritual-weapon ability wis","cleric:dispel-magic check 3"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +2, breath-weapon +1, cleric-harness-divine-power +2, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/69 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "cleric-harness-divine-power": "0/2", "act:divine-intervention": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "69/69",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/club/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","arcana-channel-divinity-arcane-abjuration#0","trait:breath-weapon#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:magic-circle","cleric:commune","cleric:hallow","cleric:planar-binding","cleric:teleportation-circle","cleric:create-undead","cleric:forbiddance","cleric:planar-ally"],
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "breath spent": { "resources/breath-weapon": "0/1 short", "blocked/empty": ["trait:breath-weapon#0"] },
+   "cast concentration": {
+    "effects": ["detect-magic slot 1 self 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:magic-circle","cleric:commune","cleric:hallow","cleric:planar-binding","cleric:teleportation-circle","cleric:create-undead","cleric:forbiddance","cleric:planar-ally"],
+    "magic/blocked/one-spell-per-turn": ["cleric:magic-weapon","cleric:spiritual-weapon"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "detect-magic 1",
+    "table/effects": ["detect-magic power 1 100 rounds","concentration detect-magic power 1 100 rounds"],
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["cleric:chill-touch","cleric:control-flames","cleric:guidance","cleric:light","cleric:mending","cleric:resistance","cleric:sacred-flame","cleric:detect-magic","cleric:magic-missile","cleric:arcanists-magic-aura","cleric:beacon-of-hope","cleric:dispel-magic","cleric:magic-circle","cleric:spirit-guardians","cleric:arcane-eye","cleric:guardian-of-faith","cleric:secret-chest","cleric:commune","cleric:flame-strike","cleric:hallow","cleric:planar-binding","cleric:teleportation-circle"],
+    "magic/blocked/one-spell-per-turn": ["cleric:magic-weapon","cleric:spiritual-weapon"],
+    "magic/blocked/no-slot": ["cleric:blade-barrier","cleric:create-undead","cleric:forbiddance","cleric:harm","cleric:heal","cleric:planar-ally","cleric:word-of-recall"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/other hand": ["handaxe 1d6"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:magic-circle","cleric:commune","cleric:hallow","cleric:planar-binding","cleric:teleportation-circle","cleric:create-undead","cleric:forbiddance","cleric:planar-ally"],
+    "attacks/club/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "trait:breath-weapon#0": ["row 4d6 14 15ft 1","4d6 cold note 15ft 14; used.breath-weapon +1, turn.action; notice 1/1 0/1","card 5 6 20 4d6 15ft 14 4d6 4d6"]
+   }
+  }
+ }
+}

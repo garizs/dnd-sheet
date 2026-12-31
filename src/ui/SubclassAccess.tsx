@@ -1,11 +1,10 @@
-import { CheckboxField } from "./library/Fields";
+import { CheckboxField } from "@garizs/dnd-ui/Fields";
 import { useState } from "react";
-import { catalog } from "../data/catalog";
-
-const playtest = (id: string | null) => !!id && catalog.subclasses[id]?.source === "ua";
+import { catalog as shared } from "../data/catalog";
 
 /** Existing UA characters keep their chosen subclass. New picks need explicit consent. */
-export function useSubclassAccess() {
+export function useSubclassAccess(catalog = shared) {
+  const playtest = (id: string | null) => !!id && catalog.subclasses[id]?.source === "ua";
   const [approved, setApproved] = useState(false);
   const visible = (ids: string[], selected: string | null) =>
     ids.filter(id => !playtest(id) || approved || id === selected);

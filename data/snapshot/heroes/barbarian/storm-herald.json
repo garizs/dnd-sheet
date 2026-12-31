@@ -1,0 +1,1082 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-storm-herald-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "subraceId": "githyanki",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":5,"subclassId":"storm-herald","hpRolls":[1,6,11,4,9]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "sharpshooter" }
+   },
+   "skills": ["survival","animal-handling"],
+   "choices": { "decadent-mastery#0": ["undercommon"], "cloistered-scholar#0": ["religion"], "cloistered-scholar#1": ["abyssal","celestial"] },
+   "inventory": [{"uid":"flail","baseId":"flail","magicId":"weapon-3","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"scale-mail","baseId":"scale-mail","equipped":true},{"uid":"sun-blade","magicId":"sun-blade","equipped":true,"attuned":true},{"uid":"trident-of-fish-command","magicId":"trident-of-fish-command","equipped":true,"attuned":true}],
+   "hp": { "current": 52, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+3 · 17 = base 15 + githyanki 2",
+    "dex": "+1 · 13",
+    "con": "+2 · 14",
+    "int": "-1 · 9 = base 8 + gith 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 6 = str 3 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "animal-handling": "prof · 4 = wis 1 + prof 3",
+    "history": "prof · 2 = int -1 + prof 3",
+    "religion": "prof · 2 = int -1 + prof 3",
+    "survival": "prof · 4 = wis 1 + prof 3"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "15 = scale-mail 14 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "40 = gith 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "52 = barbarian-5d12 42 + con×5 10",
+   "hp": "52/52",
+   "hitDice": "5d12",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 57/255",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","storm-herald-storm-aura"],
+   "traits": ["gith-language","decadent-mastery","martial-prodigy","githyanki-psionics"],
+   "feats": ["sharpshooter"],
+   "profs": ["greatswords","light-armor","longswords","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","shortswords","simple-weapons","skill-animal-handling","skill-history","skill-religion","skill-survival"],
+   "languages": ["abyssal","celestial","common","undercommon"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"flail\",\"sun-blade\",\"trident-of-fish-command\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "3/3 long", "githyanki-psionics:jump": "1/1 long", "githyanki-psionics:misty-step": "1/1 long" },
+   "attacks": {
+    "flail": {
+     "hit": "9 = str 3 + prof 3 + weapon-magic 3",
+     "damage": "1d8+6 bludgeoning = 1d8 flail, +3 str, +3 weapon-magic",
+     "crit": "20: 2d8+6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "longbow": {
+     "hit": "6 = dex 1 + prof 3 + ammunition-2 2",
+     "damage": "1d8+3 piercing = 1d8 longbow, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "sun-blade": {
+     "hit": "8 = str 3 + prof 3 + weapon-magic 2",
+     "damage": "1d8+5 radiant = 1d8 longsword, +3 str, +2 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, str, magical",
+     "extra": ["1d8 radiant vs-undead"]
+    },
+    "trident-of-fish-command": { "hit": "6 = str 3 + prof 3", "damage": "1d6+3 piercing = 1d6 trident, +3 str", "crit": "20: 2d6+3", "at": "reach 5, range 20/60, str, magical" },
+    "unarmed": { "hit": "6 = str 3 + prof 3", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 13; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "storm-herald-storm-aura#0": "bonus; damage 3 fire; area 10ft; stats 3; says 10ft",
+    "storm-herald-storm-aura#1": "bonus; damage 1d6 lightning; dex 13; area 10ft; stats 13, 1d6; says 10ft",
+    "storm-herald-storm-aura#2": "bonus; temp 3; area 10ft; stats 3; says 10ft",
+    "trait:gith-language#0": "passive",
+    "trait:decadent-mastery#0": "passive",
+    "trait:martial-prodigy#0": "passive",
+    "trait:githyanki-psionics#0": "passive; says 3 5",
+    "feat:sharpshooter#0": "passive",
+    "feat:sharpshooter#1": "none; stats -5, +10; says -5 10; when attack"
+   },
+   "blocked": { "needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2"] },
+   "magic": {
+    "casting": {
+     "owner:githyanki-psionics": { "ability": "int", "dc": "10 = base 8 + prof 3 + int -1", "attack": "2 = prof 3 + int -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:githyanki-psionics": {
+      "mage-hand": "0 always",
+      "jump (own use)": "1 always; uses githyanki-psionics:jump",
+      "misty-step (own use)": "2 always; uses githyanki-psionics:misty-step"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "52/52+0",
+    "ac": 15,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 11,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"flail\",\"sun-blade\",\"trident-of-fish-command\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","longbow marks [\"sharp\"]","longbow base longbow","longbow ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability str","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#1 absent","storm-herald-storm-aura#2 absent"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +3, githyanki-psionics:jump +1, githyanki-psionics:misty-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/52 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/3", "githyanki-psionics:jump": "0/1", "githyanki-psionics:misty-step": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "52/52", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, rage +2",
+    "dcs/storm-herald-storm-aura": 13,
+    "attacks/flail/damage": "1d8+8 bludgeoning = 1d8 flail, +3 str, +3 weapon-magic, +2 rage",
+    "attacks/flail/crit": "20: 2d8+8",
+    "attacks/sun-blade/damage": "1d8+7 radiant = 1d8 longsword, +3 str, +2 weapon-magic, +2 rage",
+    "attacks/sun-blade/crit": "20: 2d8+7",
+    "attacks/trident-of-fish-command/damage": "1d6+5 piercing = 1d6 trident, +3 str, +2 rage",
+    "attacks/trident-of-fish-command/crit": "20: 2d6+5",
+    "attacks/trident-of-fish-command/thrown": "1d6+3 piercing",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +3 str, +2 rage",
+    "attacks/unarmed/crit": "20: 6",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:githyanki-psionics:mage-hand","owner:githyanki-psionics:jump (own use)","owner:githyanki-psionics:misty-step (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["flail damage 1d8+6","flail marks [\"enhanced\"]","flail base flail","flail ability str","longbow marks [\"sharp\"]","longbow base longbow","longbow ability dex","sun-blade damage 1d8+5","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability str","trident-of-fish-command damage 1d6+3","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed damage 4","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2",
+    "limits/attacks": "0 left",
+    "attacks/flail/damage": "1d8+6 bludgeoning = 1d8 flail, +3 str, +3 weapon-magic",
+    "attacks/flail/crit": "20: 2d8+6",
+    "attacks/flail/blocked": "not-my-turn",
+    "attacks/longbow/blocked": "not-my-turn",
+    "attacks/sun-blade/damage": "1d8+5 radiant = 1d8 longsword, +3 str, +2 weapon-magic",
+    "attacks/sun-blade/crit": "20: 2d8+5",
+    "attacks/trident-of-fish-command/damage": "1d6+3 piercing = 1d6 trident, +3 str",
+    "attacks/trident-of-fish-command/crit": "20: 2d6+3",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "blocked/needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2"],
+    "magic/blocked/not-my-turn": ["owner:githyanki-psionics:mage-hand","owner:githyanki-psionics:jump (own use)","owner:githyanki-psionics:misty-step (own use)"],
+    "table/attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","longbow marks [\"sharp\"]","longbow base longbow","longbow ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability str","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "guard": null,
+    "dcs": null,
+    "attacks/flail/payment": null,
+    "attacks/longbow/payment": null,
+    "attacks/trident-of-fish-command/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = gith 30",
+    "walk": 30,
+    "fight": "attacks 2",
+    "gear": "attuned 2, weight 122/255",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"flail\",\"sun-blade\",\"trident-of-fish-command\",\"unarmed\"],\"bear\":false}",
+    "attacks/flail/damage": "1d8+6 bludgeoning = 1d8 flail, +3 str, +3 weapon-magic",
+    "attacks/flail/crit": "20: 2d8+6",
+    "attacks/sun-blade/damage": "1d8+5 radiant = 1d8 longsword, +3 str, +2 weapon-magic",
+    "attacks/sun-blade/crit": "20: 2d8+5",
+    "attacks/trident-of-fish-command/damage": "1d6+3 piercing = 1d6 trident, +3 str",
+    "attacks/trident-of-fish-command/crit": "20: 2d6+3",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"flail\",\"sun-blade\",\"trident-of-fish-command\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","longbow marks [\"sharp\"]","longbow base longbow","longbow ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability str","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "table/spells": ["owner:githyanki-psionics:mage-hand absent","owner:githyanki-psionics:jump absent","owner:githyanki-psionics:misty-step absent"],
+    "guard": null,
+    "attacks/trident-of-fish-command/thrown": null,
+    "rolls/advantage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/flail/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = gith 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/52",
+    "fight": "attacks 2",
+    "conditions": ["prone"],
+    "attacks/flail/damage": "1d8+6 bludgeoning = 1d8 flail, +3 str, +3 weapon-magic",
+    "attacks/flail/crit": "20: 2d8+6",
+    "attacks/sun-blade/damage": "1d8+5 radiant = 1d8 longsword, +3 str, +2 weapon-magic",
+    "attacks/sun-blade/crit": "20: 2d8+5",
+    "attacks/trident-of-fish-command/damage": "1d6+3 piercing = 1d6 trident, +3 str",
+    "attacks/trident-of-fish-command/crit": "20: 2d6+3",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","feat:sharpshooter#1","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2"],
+    "magic/blocked/zero-hp": ["owner:githyanki-psionics:mage-hand","owner:githyanki-psionics:jump (own use)","owner:githyanki-psionics:misty-step (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/52+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","longbow marks [\"sharp\"]","longbow base longbow","longbow ability dex","sun-blade marks [\"enhanced\"]","sun-blade base longsword","sun-blade ability str","trident-of-fish-command base trident","trident-of-fish-command ability str","unarmed ability str"],
+    "guard": null,
+    "dcs": null,
+    "attacks/trident-of-fish-command/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage": null
+   },
+   "rage desert": {
+    "acts/storm-herald-storm-aura#0": "bonus; damage 3 fire; area 10ft; stats 3; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#1","storm-herald-storm-aura#2"],
+    "table/abilities": ["storm-herald-storm-aura#1 absent","storm-herald-storm-aura#2 absent"]
+   },
+   "rage sea": {
+    "acts/storm-herald-storm-aura#1": "bonus; damage 1d6 lightning; dex 13; area 10ft; stats 13, 1d6; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#0","storm-herald-storm-aura#2"],
+    "table/abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#2 absent"]
+   },
+   "rage tundra": {
+    "acts/storm-herald-storm-aura#2": "bonus; temp 3; area 10ft; stats 3; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1"],
+    "table/abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#1 absent"]
+   },
+   "cast highest": {
+    "resources/githyanki-psionics:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["rage#0"],
+    "magic/blocked/bonus-spell-cast": ["owner:githyanki-psionics:jump (own use)"],
+    "magic/blocked/empty": ["owner:githyanki-psionics:misty-step (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/flail/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:githyanki-psionics:mage-hand","owner:githyanki-psionics:jump (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "flail": ["row +3 20 +9 1d8+6 5ft 1d8+6","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +3 15 20 +9 24 1 2","1d8+6 bludgeoning","card +3 6 8 +6 12 1d8+6 1d8 1d8"],
+    "feat:sharpshooter#1": ["row -5 +10","card -5 +10 10 169"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "flail": ["row +3 20 +9 1d8+8 5ft 1d8+8","d20+9; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +9 24 1 2","1d8+8 bludgeoning","card +3 6 8 +8 14 1d8+8 1d8 1d8 +2"],
+    "sun-blade": ["row 20 +8 1d8+7 5ft 1d8+7","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 1 2 1d8","1d8+7 radiant","card 6 8 +7 13 1d8+7 1d8 1d8 +3 +2 7","1d8+7 radiant + 1d8 radiant","card 6 8 +7 19 13 1d8+7 1d8 1d8+7 1d8"],
+    "trident-of-fish-command": ["row 20 +6 1d6+5 5ft 1d6+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 1 2","1d6+5 piercing","card 5 6 +5 10 1d6+5 1d6 1d6 +3 +2"],
+    "unarmed": ["row 20 +6 6 5ft","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +6 21 +3 1 2","6 bludgeoning","card 6 +3 +2"],
+    "feature:storm-herald-storm-aura": ["row 13","card 13"]
+   },
+   "rage sea": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "feature:storm-herald-storm-aura#1": ["card 1d6 13 10ft","1d6 lightning says 5 2 note 13; no profiles.warrior.tempest","card 5 6 2 1d6 13 1d6 1d6"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.tempest"],
+    "flail": ["row +3 20 +9 1d8+8 5ft 1d8+8","d20+9; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +9 24 1 2","1d8+8 bludgeoning","card +3 6 8 +8 14 1d8+8 1d8 1d8 +2"],
+    "sun-blade": ["row 20 +8 1d8+7 5ft 1d8+7","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +3 +2 1 2 1d8","1d8+7 radiant","card 6 8 +7 13 1d8+7 1d8 1d8 +3 +2 7","1d8+7 radiant + 1d8 radiant","card 6 8 +7 19 13 1d8+7 1d8 1d8+7 1d8"],
+    "trident-of-fish-command": ["row 20 +6 1d6+5 5ft 1d6+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 1 2","1d6+5 piercing","card 5 6 +5 10 1d6+5 1d6 1d6 +3 +2"],
+    "unarmed": ["row 20 +6 6 5ft","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +6 21 +3 1 2","6 bludgeoning","card 6 +3 +2"],
+    "feature:storm-herald-storm-aura": ["row 13","card 13"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-storm-herald-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "subraceId": "githzerai",
+   "backgroundId": "courtier",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"storm-herald","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "ritual-caster" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "primal-knowledge#0": ["nature"],
+    "primal-knowledge-improvement#0": ["perception"],
+    "courtier#0": ["common","deep-speech"]
+   },
+   "inventory": [{"uid":"glaive","baseId":"glaive","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-1","equipped":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true}],
+   "hp": { "current": 126, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+8 · 27 = base 15 + asi-8 2 + belt-of-giant-strength-cloud 10",
+    "dex": "+1 · 13",
+    "con": "+4 · 19 = base 14 + amulet-of-health 5",
+    "int": "-1 · 9 = base 8 + gith 1",
+    "wis": "+2 · 14 = base 12 + githzerai 2",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 12 = str 8 + prof 4", "con": "prof · 8 = con 4 + prof 4" },
+   "skills": {
+    "athletics": "prof · 12 = str 8 + prof 4",
+    "insight": "prof · 6 = wis 2 + prof 4",
+    "intimidation": "prof · 4 = cha 0 + prof 4",
+    "nature": "prof · 3 = int -1 + prof 4",
+    "perception": "prof · 6 = wis 2 + prof 4",
+    "persuasion": "prof · 4 = cha 0 + prof 4"
+   },
+   "passive": "perception 16, insight 16, investigation 9",
+   "ac": "14 = armor-1 12 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "40 = gith 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "126 = barbarian-11d12 82 + con×11 44",
+   "hp": "126/126",
+   "hitDice": "11d12",
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 3, weight 22/405",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","storm-herald-storm-aura","storm-herald-storm-soul","storm-herald-shielding-storm","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["gith-language","mental-discipline","githzerai-psionics"],
+   "feats": ["ritual-caster"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-insight","skill-intimidation","skill-nature","skill-perception","skill-persuasion"],
+   "languages": ["common","deep-speech"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "4/4 long", "githzerai-psionics:shield": "1/1 long", "githzerai-psionics:detect-thoughts": "1/1 long" },
+   "attacks": {
+    "glaive": {
+     "hit": "12 = str 8 + prof 4",
+     "damage": "1d10+8 slashing = 1d10 glaive, +8 str",
+     "crit": "20: 3d10+8",
+     "at": "reach 10, str",
+     "payment": "attack-1-of-2"
+    },
+    "shortbow": {
+     "hit": "8 = dex 1 + prof 4 + ammunition-3 3",
+     "damage": "1d6+4 piercing = 1d6 shortbow, +1 dex, +3 ammunition-3",
+     "crit": "20: 2d6+4",
+     "at": "range 80/320, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "12 = str 8 + prof 4", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "storm-herald-storm-aura#0": "bonus; damage 4 fire; area 10ft; stats 4; says 10ft",
+    "storm-herald-storm-aura#1": "bonus; damage 2d6 lightning; dex 16; area 10ft; stats 16, 2d6; says 10ft",
+    "storm-herald-storm-aura#2": "bonus; temp 4; area 10ft; stats 4; says 10ft",
+    "storm-herald-storm-soul#0": "passive; says 30ft 5ft",
+    "storm-herald-shielding-storm#0": "passive",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:gith-language#0": "passive",
+    "trait:mental-discipline#0": "passive",
+    "trait:githzerai-psionics#0": "passive; says 3 5",
+    "feat:ritual-caster#0": "passive; says 1 2 50"
+   },
+   "blocked": { "needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2"] },
+   "magic": {
+    "casting": {
+     "owner:githzerai-psionics": { "ability": "wis", "dc": "14 = base 8 + prof 4 + wis 2", "attack": "6 = prof 4 + wis 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:githzerai-psionics": {
+      "mage-hand": "0 always",
+      "shield (own use)": "1 always; uses githzerai-psionics:shield",
+      "detect-thoughts (own use)": "2 always concentration; uses githzerai-psionics:detect-thoughts; save wis other"
+     }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "126/126+0",
+    "ac": 14,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 16,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["glaive base glaive","glaive ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#1 absent","storm-herald-storm-aura#2 absent"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4, githzerai-psionics:shield +1, githzerai-psionics:detect-thoughts +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/126 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 16",
+    "left": { "rage": "0/4", "githzerai-psionics:shield": "0/1", "githzerai-psionics:detect-thoughts": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "126/126", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "dcs/storm-herald-storm-aura": 16,
+    "attacks/glaive/damage": "1d10+11 slashing = 1d10 glaive, +8 str, +3 rage",
+    "attacks/glaive/crit": "20: 3d10+11",
+    "attacks/unarmed/damage": "12 bludgeoning = 1 unarmed, +8 str, +3 rage",
+    "attacks/unarmed/crit": "20: 12",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:githzerai-psionics:mage-hand","owner:githzerai-psionics:shield (own use)","owner:githzerai-psionics:detect-thoughts (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["glaive damage 1d10+8","glaive base glaive","glaive ability str","shortbow base shortbow","shortbow ability dex","unarmed damage 9","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/glaive/damage": "1d10+8 slashing = 1d10 glaive, +8 str",
+    "attacks/glaive/crit": "20: 3d10+8",
+    "attacks/glaive/blocked": "not-my-turn",
+    "attacks/shortbow/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "9 bludgeoning = 1 unarmed, +8 str",
+    "attacks/unarmed/crit": "20: 9",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "blocked/needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2"],
+    "magic/blocked/not-my-turn": ["owner:githzerai-psionics:mage-hand","owner:githzerai-psionics:detect-thoughts (own use)"],
+    "table/attacks": ["glaive base glaive","glaive ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "guard": null,
+    "dcs": null,
+    "attacks/glaive/payment": null,
+    "attacks/shortbow/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = gith 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 3, weight 87/405",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":false}",
+    "attacks/glaive/damage": "1d10+8 slashing = 1d10 glaive, +8 str",
+    "attacks/glaive/crit": "20: 3d10+8",
+    "attacks/unarmed/damage": "9 bludgeoning = 1 unarmed, +8 str",
+    "attacks/unarmed/crit": "20: 9",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["glaive base glaive","glaive ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "table/spells": ["owner:githzerai-psionics:mage-hand absent","owner:githzerai-psionics:shield absent","owner:githzerai-psionics:detect-thoughts absent"],
+    "guard": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/glaive/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = gith 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/126",
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/glaive/damage": "1d10+8 slashing = 1d10 glaive, +8 str",
+    "attacks/glaive/crit": "20: 3d10+8",
+    "attacks/unarmed/damage": "9 bludgeoning = 1 unarmed, +8 str",
+    "attacks/unarmed/crit": "20: 9",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","instinctive-pounce#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2"],
+    "magic/blocked/zero-hp": ["owner:githzerai-psionics:mage-hand","owner:githzerai-psionics:shield (own use)","owner:githzerai-psionics:detect-thoughts (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/126+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["glaive base glaive","glaive ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "guard": null,
+    "dcs": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage desert": {
+    "guard/resist": ["bludgeoning","fire","piercing","slashing"],
+    "acts/storm-herald-storm-aura#0": "bonus; damage 4 fire; area 10ft; stats 4; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#1","storm-herald-storm-aura#2"],
+    "table/resistances": ["fire"],
+    "table/abilities": ["storm-herald-storm-aura#1 absent","storm-herald-storm-aura#2 absent"]
+   },
+   "rage sea": {
+    "otherSpeeds": "swim 30",
+    "guard/resist": ["bludgeoning","lightning","piercing","slashing"],
+    "acts/storm-herald-storm-aura#1": "bonus; damage 2d6 lightning; dex 16; area 10ft; stats 16, 2d6; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#0","storm-herald-storm-aura#2"],
+    "table/travel": "walk 40, swim 30",
+    "table/resistances": ["lightning"],
+    "table/abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#2 absent"]
+   },
+   "rage tundra": {
+    "guard/resist": ["bludgeoning","cold","piercing","slashing"],
+    "acts/storm-herald-storm-aura#2": "bonus; temp 4; area 10ft; stats 4; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1"],
+    "table/resistances": ["cold"],
+    "table/abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#1 absent"]
+   },
+   "cast concentration": {
+    "effects": ["detect-thoughts slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/githzerai-psionics:detect-thoughts": "0/1 long",
+    "attacks/glaive/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand"],
+    "magic/blocked/empty": ["owner:githzerai-psionics:detect-thoughts (own use)"],
+    "table/concentration": "detect-thoughts 2",
+    "table/effects": ["detect-thoughts power 2 10 rounds","concentration detect-thoughts power 2 10 rounds"],
+    "attacks/glaive/payment": null,
+    "attacks/shortbow/payment": null
+   },
+   "cast highest": {
+    "ac": "19 = armor-1 12 + dex 1 + armor-magic 1 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "resources/githzerai-psionics:shield": "0/1 long",
+    "attacks/glaive/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/blocked/empty": ["owner:githzerai-psionics:shield (own use)"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/glaive/payment": "attack-2-of-2",
+    "attacks/shortbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:githzerai-psionics:mage-hand","owner:githzerai-psionics:detect-thoughts (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "glaive": ["row 20 +12 1d10+8 10ft 1d10+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +12 27 +8 +4 1 2","1d10+8 slashing","card 8 10 +8 16 1d10+8 1d10 1d10"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "glaive": ["row 20 +12 1d10+11 10ft 1d10+11","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +8 +4 1 2","1d10+11 slashing","card 8 10 +11 19 1d10+11 1d10 1d10 +8 +3 11"],
+    "unarmed": ["row 20 +12 12 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +8 +4 1 2","12 bludgeoning","card 12 +8 +3"],
+    "feature:storm-herald-storm-aura": ["row 16","card 16"]
+   },
+   "rage sea": {
+    "feature:storm-herald-storm-soul": ["row 30ft 10ft","card 30ft 5ft 6 15 1min"],
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "feature:storm-herald-storm-aura#1": ["card 2d6 16 10ft","2d6 lightning says 10 5 note 16; no profiles.warrior.tempest","card 5 6 10 2d6 16 2d6 2d6"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.tempest"],
+    "glaive": ["row 20 +12 1d10+11 10ft 1d10+11","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +8 +4 1 2","1d10+11 slashing","card 8 10 +11 19 1d10+11 1d10 1d10 +8 +3 11"],
+    "unarmed": ["row 20 +12 12 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +8 +4 1 2","12 bludgeoning","card 12 +8 +3"],
+    "feature:storm-herald-storm-aura": ["row 16","card 16"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-storm-herald-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "backgroundId": "criminal",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"storm-herald","hpRolls":[1,6,11,4,9,2,7,12,5,10,3,8,1,6,11,4,9,2,7,12]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "fade-away" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "shield-master" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "skill-expert" }
+   },
+   "skills": ["survival","animal-handling"],
+   "choices": {
+    "criminal#0": ["dice-set"],
+    "feat:fade-away#0": ["int"],
+    "feat:skill-expert#0": ["wis"],
+    "feat:skill-expert#1": ["acrobatics"],
+    "feat:skill-expert#2": ["acrobatics"]
+   },
+   "inventory": [{"uid":"greataxe","baseId":"greataxe","magicId":"giant-slayer","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"sling-bullet","baseId":"sling-bullet","qty":20},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true}],
+   "hp": { "current": 241, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+6 · 23 = base 15 + asi-8 1 + primal-champion 4 + belt-of-giant-strength-frost 3",
+    "dex": "+2 · 14 = base 13 + asi-16 1",
+    "con": "+5 · 20 = base 14 + asi-8 1 + asi-16 1 + primal-champion 4",
+    "int": "+0 · 11 = base 8 + gnome 2 + feat:fade-away 1",
+    "wis": "+1 · 13 = base 12 + feat:skill-expert 1",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 12 = str 6 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "acrobatics": "expert · 14 = dex 2 + expertise 12",
+    "animal-handling": "prof · 7 = wis 1 + prof 6",
+    "deception": "prof · 6 = cha 0 + prof 6",
+    "stealth": "prof · 8 = dex 2 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 10",
+   "ac": "17 = barbarian-unarmored-defense 10 + dex 2 + con 5",
+   "initiative": "2 = dex 2",
+   "speed": "35 = gnome 25 + fast-movement 10",
+   "walk": 35,
+   "hpMax": "241 = barbarian-20d12 141 + con×20 100",
+   "hp": "241/241",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 3, weight 8.5/345",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","storm-herald-storm-aura","storm-herald-storm-soul","storm-herald-shielding-storm","storm-herald-raging-storm"],
+   "traits": ["darkvision","gnome-cunning"],
+   "feats": ["fade-away","shield-master","skill-expert"],
+   "profs": ["dice-set","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-deception","skill-stealth","skill-survival","thieves-tools"],
+   "expertise": ["acrobatics"],
+   "languages": ["common","gnomish"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "unlimited long", "fade-away": "1/1 short" },
+   "attacks": {
+    "greataxe": {
+     "hit": "13 = str 6 + prof 6 + weapon-magic 1",
+     "damage": "1d12+7 slashing = 1d12 greataxe, +6 str, +1 weapon-magic",
+     "crit": "20: 5d12+7",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 slashing vs-giant"],
+     "payment": "attack-1-of-2"
+    },
+    "sling": {
+     "hit": "8 = dex 2 + prof 6",
+     "damage": "1d4+2 bludgeoning = 1d4 sling, +2 dex",
+     "crit": "20: 2d4+2",
+     "at": "range 30/120, dex, sling-bullet 20",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "12 = str 6 + prof 6", "damage": "7 bludgeoning = 1 unarmed, +6 str", "crit": "20: 7", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 17; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 23",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "storm-herald-storm-aura#0": "bonus; damage 6 fire; area 10ft; stats 6; says 10ft",
+    "storm-herald-storm-aura#1": "bonus; damage 4d6 lightning; dex 19; area 10ft; stats 19, 4d6; says 10ft",
+    "storm-herald-storm-aura#2": "bonus; temp 6; area 10ft; stats 6; says 10ft",
+    "storm-herald-storm-soul#0": "passive; says 30ft 5ft",
+    "storm-herald-shielding-storm#0": "passive",
+    "storm-herald-raging-storm#0": "reaction; damage 10 fire; dex 19; stats 19, 10",
+    "storm-herald-raging-storm#1": "reaction; str 19; stats 19",
+    "storm-herald-raging-storm#2": "none; str 19; stats 19; says 0; when free",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "feat:fade-away#0": "reaction; fade-away 1; for special; says +1 20",
+    "feat:shield-master#0": "bonus; range 5ft; says 5ft",
+    "feat:shield-master#1": "passive",
+    "feat:shield-master#2": "reaction",
+    "feat:skill-expert#0": "passive; says +1 20"
+   },
+   "blocked": {
+    "needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2","storm-herald-raging-storm#0","storm-herald-raging-storm#1","storm-herald-raging-storm#2"]
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "241/241+0",
+    "ac": 17,
+    "speed": 35,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "11",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#1 absent","storm-herald-storm-aura#2 absent"]
+   }
+  },
+  "rests": {
+   "spent": "fade-away +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/241 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "241/241", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "dcs/storm-herald-storm-aura": 19,
+    "attacks/greataxe/damage": "1d12+11 slashing = 1d12 greataxe, +6 str, +1 weapon-magic, +4 rage",
+    "attacks/greataxe/crit": "20: 5d12+11",
+    "attacks/unarmed/damage": "11 bludgeoning = 1 unarmed, +6 str, +4 rage",
+    "attacks/unarmed/crit": "20: 11",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["greataxe damage 1d12+7","greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","sling base sling","sling ability dex","unarmed damage 7","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/greataxe/blocked": "not-my-turn",
+    "attacks/sling/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","every bonus"],
+    "attacks/greataxe/payment": null,
+    "attacks/sling/payment": null,
+    "blocked/already-raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "25 = gnome 25",
+    "walk": 25,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 3, weight 73.5/345",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false}",
+    "attacks/greataxe/damage": "1d12+7 slashing = 1d12 greataxe, +6 str, +1 weapon-magic",
+    "attacks/greataxe/crit": "20: 5d12+7",
+    "attacks/unarmed/damage": "7 bludgeoning = 1 unarmed, +6 str",
+    "attacks/unarmed/crit": "20: 7",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 25,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "guard": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/greataxe/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = gnome 25 + fast-movement 10 + zero-hp -35",
+    "hp": "0/241",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/greataxe/damage": "1d12+7 slashing = 1d12 greataxe, +6 str, +1 weapon-magic",
+    "attacks/greataxe/crit": "20: 5d12+7",
+    "attacks/unarmed/damage": "7 bludgeoning = 1 unarmed, +6 str",
+    "attacks/unarmed/crit": "20: 7",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","feat:fade-away#0","feat:shield-master#0","feat:shield-master#2","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1","storm-herald-storm-aura#2","storm-herald-raging-storm#0","storm-herald-raging-storm#1","storm-herald-raging-storm#2"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/241+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "guard": null,
+    "dcs": null,
+    "blocked/already-raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage desert": {
+    "guard/resist": ["bludgeoning","fire","piercing","slashing"],
+    "acts/storm-herald-storm-aura#0": "bonus; damage 6 fire; area 10ft; stats 6; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#1","storm-herald-storm-aura#2"],
+    "table/resistances": ["fire"],
+    "table/abilities": ["storm-herald-storm-aura#1 absent","storm-herald-storm-aura#2 absent"]
+   },
+   "rage sea": {
+    "otherSpeeds": "swim 30",
+    "guard/resist": ["bludgeoning","lightning","piercing","slashing"],
+    "attacks/greataxe/riders/storm-herald-raging-storm": "reaction",
+    "attacks/sling/riders/storm-herald-raging-storm": "reaction",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 4d6 lightning; dex 19; area 10ft; stats 19, 4d6; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#0","storm-herald-storm-aura#2"],
+    "table/travel": "walk 35, swim 30",
+    "table/resistances": ["lightning"],
+    "table/abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#2 absent"]
+   },
+   "rage tundra": {
+    "guard/resist": ["bludgeoning","cold","piercing","slashing"],
+    "acts/storm-herald-storm-aura#2": "bonus; temp 6; area 10ft; stats 6; says 10ft; when free",
+    "blocked/other-terrain": ["storm-herald-storm-aura#0","storm-herald-storm-aura#1"],
+    "table/resistances": ["cold"],
+    "table/abilities": ["storm-herald-storm-aura#0 absent","storm-herald-storm-aura#1 absent"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/greataxe/payment": "attack-2-of-2",
+    "attacks/sling/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": { "resources/fade-away": "0/1 short", "blocked/empty": ["feat:fade-away#0"] },
+   "wounded, next turn": { "hp": "96/241", "table/hp": "96/241+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d12", "acts/reckless-attack#0": null, "acts/danger-sense#0": null },
+   "2": {
+    "hitDice": "2d12",
+    "resources/rage": "2/2 long",
+    "acts/storm-herald-storm-aura#0": null,
+    "acts/storm-herald-storm-aura#1": null,
+    "acts/storm-herald-storm-aura#2": null
+   },
+   "3": { "hitDice": "3d12", "resources/fade-away": null, "acts/feat:fade-away#0": null },
+   "4": {
+    "fight": "attacks 1",
+    "walk": 25,
+    "hitDice": "4d12",
+    "limits/attacks": "1 left",
+    "acts/storm-herald-storm-aura#0": "bonus; damage 2 fire; area 10ft; stats 2; says 10ft",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 1d6 lightning; dex 12; area 10ft; stats 12, 1d6; says 10ft",
+    "acts/storm-herald-storm-aura#2": "bonus; temp 2; area 10ft; stats 2; says 10ft",
+    "attacks/greataxe/hit": "9 = str 6 + prof 2 + weapon-magic 1",
+    "acts/barbarian-extra-attack#0": null,
+    "acts/fast-movement#0": null,
+    "attacks/greataxe/payment": null
+   },
+   "5": { "hitDice": "5d12", "resources/rage": "3/3 long", "acts/storm-herald-storm-soul#0": null },
+   "6": { "hitDice": "6d12", "acts/feral-instinct#0": null },
+   "7": { "hitDice": "7d12" },
+   "8": {
+    "fight": "attacks 2",
+    "hitDice": "8d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +2",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 1d6 lightning; dex 13; area 10ft; stats 13, 1d6; says 10ft",
+    "attacks/greataxe/hit": "10 = str 6 + prof 3 + weapon-magic 1",
+    "attacks/greataxe/crit": "20: 2d12+7",
+    "acts/brutal-critical-1-die#0": null
+   },
+   "9": {
+    "hitDice": "9d12",
+    "acts/storm-herald-storm-aura#0": "bonus; damage 3 fire; area 10ft; stats 3; says 10ft",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 1d6 lightning; dex 14; area 10ft; stats 14, 1d6; says 10ft",
+    "acts/storm-herald-storm-aura#2": "bonus; temp 3; area 10ft; stats 3; says 10ft",
+    "acts/storm-herald-shielding-storm#0": null
+   },
+   "10": { "hitDice": "10d12", "acts/relentless-rage#0": null },
+   "11": {
+    "hitDice": "11d12",
+    "resources/rage": "4/4 long",
+    "acts/feat:shield-master#0": null,
+    "acts/feat:shield-master#1": null,
+    "acts/feat:shield-master#2": null
+   },
+   "12": {
+    "fight": "attacks 2, brutal 1",
+    "hitDice": "12d12",
+    "acts/brutal-critical-1-die#0": "passive; stats +1",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 2d6 lightning; dex 14; area 10ft; stats 14, 2d6; says 10ft",
+    "attacks/greataxe/hit": "11 = str 6 + prof 4 + weapon-magic 1",
+    "attacks/greataxe/crit": "20: 3d12+7",
+    "acts/brutal-critical-2-dice#0": null
+   },
+   "13": {
+    "hitDice": "13d12",
+    "acts/storm-herald-raging-storm#0": null,
+    "acts/storm-herald-raging-storm#1": null,
+    "acts/storm-herald-raging-storm#2": null
+   },
+   "14": {
+    "hitDice": "14d12",
+    "acts/storm-herald-storm-aura#0": "bonus; damage 4 fire; area 10ft; stats 4; says 10ft",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 2d6 lightning; dex 15; area 10ft; stats 15, 2d6; says 10ft",
+    "acts/storm-herald-storm-aura#2": "bonus; temp 4; area 10ft; stats 4; says 10ft",
+    "acts/persistent-rage#0": null
+   },
+   "15": {
+    "hitDice": "15d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +3",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 13; says 10",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 3d6 lightning; dex 15; area 10ft; stats 15, 3d6; says 10ft",
+    "acts/storm-herald-raging-storm#0": "reaction; damage 7 fire; dex 15; stats 15, 7",
+    "acts/storm-herald-raging-storm#1": "reaction; str 15; stats 15",
+    "acts/storm-herald-raging-storm#2": "none; str 15; stats 15; says 0; when free"
+   },
+   "16": {
+    "fight": "attacks 2, brutal 2",
+    "hitDice": "16d12",
+    "resources/rage": "5/5 long",
+    "acts/brutal-critical-2-dice#0": "passive; stats +2",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 3d6 lightning; dex 16; area 10ft; stats 16, 3d6; says 10ft",
+    "acts/storm-herald-raging-storm#0": "reaction; damage 8 fire; dex 16; stats 16, 8",
+    "acts/storm-herald-raging-storm#1": "reaction; str 16; stats 16",
+    "acts/storm-herald-raging-storm#2": "none; str 16; stats 16; says 0; when free",
+    "attacks/greataxe/hit": "12 = str 6 + prof 5 + weapon-magic 1",
+    "attacks/greataxe/crit": "20: 4d12+7",
+    "acts/brutal-critical-3-dice#0": null
+   },
+   "17": { "hitDice": "17d12", "acts/storm-herald-raging-storm#0": "reaction; damage 8 fire; dex 17; stats 17, 8", "acts/indomitable-might#0": null },
+   "18": { "hitDice": "18d12", "acts/feat:skill-expert#0": null },
+   "19": {
+    "hitDice": "19d12",
+    "resources/rage": "6/6 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/storm-herald-storm-aura#0": "bonus; damage 5 fire; area 10ft; stats 5; says 10ft",
+    "acts/storm-herald-storm-aura#1": "bonus; damage 3d6 lightning; dex 17; area 10ft; stats 17, 3d6; says 10ft",
+    "acts/storm-herald-storm-aura#2": "bonus; temp 5; area 10ft; stats 5; says 10ft",
+    "acts/storm-herald-raging-storm#0": "reaction; damage 9 fire; dex 17; stats 17, 9",
+    "acts/storm-herald-raging-storm#1": "reaction; str 17; stats 17",
+    "acts/storm-herald-raging-storm#2": "none; str 17; stats 17; says 0; when free",
+    "acts/primal-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:shield-master#0": ["row 5ft","turn.bonus"],
+    "greataxe": ["row 20 +13 1d12+7 5ft 1d12+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +13 28 +6 +1 1 2 2d6","1d12+7 slashing","card 9 12 +7 16 1d12+7 1d12 1d12 +6 +1 7","1d12+7 slashing + 2d6 slashing","card 9 12 5 6 +7 26 16 10 1d12+7 2d6 1d12+7 2d6"],
+    "feat:fade-away#0": ["row 1","used.fade-away +1, turn.reaction; notice 1/1 0/1"],
+    "feat:shield-master#2": ["turn.reaction"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "greataxe": ["row 20 +13 1d12+11 5ft 1d12+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +13 28 +6 +1 1 2 2d6","1d12+11 slashing","card 9 12 +11 20 1d12+11 1d12 1d12 +6 +1 +4 11","1d12+11 slashing + 2d6 slashing","card 9 12 5 6 +11 30 20 10 1d12+11 2d6 1d12+11 2d6"],
+    "unarmed": ["row 20 +12 11 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +6 1 2","11 bludgeoning","card 11 +6 +4"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "rage, next turn": {
+    "feature:rage": ["row 9rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "rage without an attack": {
+    "screen": ["vitals.rageSeconds -6, no turn.outsideTurn","turn.once.other-turn:A +1"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "rage in plate": {
+    "screen": ["row 18","card 18 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 25","card 25"],
+    "feature:rage": ["row 10rnd","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "rage reckless": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "reckless-attack": ["profiles.warrior.reckless false"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "rage at zero hit points": {
+    "screen": ["row 0 241 0/241","row 1","deathSaves.ok +1, deathSaves.stable false","row 2","deathSaves.ok +2, deathSaves.stable false","row 3","deathSaves.stable","deathSaves.fail +1, deathSaves.stable false","deathSaves.fail +2, deathSaves.stable false","deathSaves.fail +3, deathSaves.stable false","row 0","card 25 +10 -35 0"],
+    "die:D20": ["row 20","d20+0; deathSaves.ok +1, vitals.deathRolled","card 15 20 +0 10 1 1hp"],
+    "condition:prone": ["row 0ft","card 0ft 0/241 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","no conditions:prone, no vitals.manual:prone","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-storm-herald-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-storm-herald-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-storm-herald-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-storm-herald-20, vitals.active.received:feign-death:1.since.n +1","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-storm-herald-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-storm-herald-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-storm-herald-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-storm-herald-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-storm-herald-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-storm-herald-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-storm-herald-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-storm-herald-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-storm-herald-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-storm-herald-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-storm-herald-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-storm-herald-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-storm-herald-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-storm-herald-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-storm-herald-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-storm-herald-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-storm-herald-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-storm-herald-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-storm-herald-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-storm-herald-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-storm-herald-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-storm-herald-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-storm-herald-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-storm-herald-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-storm-herald-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-storm-herald-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-storm-herald-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-storm-herald-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-storm-herald-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-storm-herald-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-storm-herald-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-storm-herald-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-storm-herald-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-storm-herald-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-storm-herald-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-storm-herald-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-storm-herald-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-storm-herald-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-storm-herald-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-storm-herald-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-storm-herald-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-storm-herald-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-storm-herald-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-storm-herald-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A"],
+    "feature:rage": ["no profiles.warrior.ended"]
+   },
+   "rage desert": {
+    "feature:storm-herald-storm-soul": ["row 10ft","card 30ft 5ft 6 15 1min"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:storm-herald-storm-aura#0": ["card 6 10ft","no profiles.warrior.tempest"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.tempest"],
+    "storm-herald-raging-storm#0": ["row 10 19","card 10 19","turn.reaction"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "rage sea": {
+    "feature:storm-herald-storm-soul": ["row 30ft 10ft","card 30ft 5ft 6 15 1min"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:storm-herald-storm-aura#1": ["card 4d6 19 10ft","4d6 lightning says 20 10 note 19; no profiles.warrior.tempest","card 5 6 20 10 4d6 19 4d6 4d6"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.tempest"],
+    "greataxe": ["row 20 +13 1d12+11 5ft 1d12+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +13 28 +6 +1 1 2 10ft 19 2d6","1d12+11 slashing","card 9 12 +11 20 1d12+11 1d12 1d12 +6 +1 +4 11","1d12+11 slashing note 19; turn.reaction","card 9 12 +11 20 1d12+11 19 1d12 1d12 +6 +1 +4 11","1d12+11 slashing + 2d6 slashing","card 9 12 5 6 +11 30 20 10 1d12+11 2d6 1d12+11 2d6"],
+    "unarmed": ["row 20 +12 11 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +6 1 2 10ft 19","11 bludgeoning","card 11 +6 +4","11 bludgeoning note 19; turn.reaction","card 11 19 +6 +4"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "rage tundra": {
+    "feature:storm-herald-storm-soul": ["row 10ft","card 30ft 5ft 6 15 1min"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:storm-herald-storm-aura#2": ["card 6 10ft 19 0","no profiles.warrior.tempest"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.tempest"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "wounded, next turn": { "screen": ["row 96 241 96/241"] },
+   "critical hit": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "greataxe": ["row 20 +13 1d12+11 5ft 1d12+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +13 33 +6 +1 1 2 4d6","5d12+11 slashing crit note +3 12","card 12 +11 71 5d12+11 +3 5d12 5d12 60 +6 +1 +4 11","5d12+11 slashing + 4d6 slashing crit note +3 12","card 12 6 +11 95 71 24 5d12+11 4d6 +3 5d12+11 4d6"],
+    "unarmed": ["row 20 +12 11 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 20 +12 32 +6 1 2","11 bludgeoning crit","card 11 +6 +4"],
+    "feature:storm-herald-storm-aura": ["row 19","card 19"]
+   },
+   "last hit points": {
+    "hits": ["card 241","card 0","hp.current +239","card 241 2","hp.current -2, conditions:prone, toggles.rage false, profiles.warrior.damaged, vitals.manual:prone","card 241 2 0 3","hp.current +3","card 241 2 5","hp.temp +3, vitals.tempSeconds +180","card 241 0 3 2","card 2 0","hp.current -3, profiles.warrior.damaged","card 241 238 3 2"]
+   },
+   "raging, last hit points": {
+    "hits": ["card 241","card 0","hp.current +239","card 241 2","card 2 0 3 10","hp.current +3","card 241 2 5","hp.temp +3, vitals.tempSeconds +180","card 241 0 3 2","card 2 0","d20+11 says 1hp; hp.current -1, vitals.relentlessDC +15, profiles.warrior.damaged","card 10 15 20 +11 26 1hp +5 +6","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone, profiles.warrior.damaged, profiles.warrior.ended, no vitals.rageSeconds","card 241 2 0 3","card 241 2 1 3","hp.current +241","deathSaves.fail +2","card 241 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17 2"] }
+  }
+ }
+}

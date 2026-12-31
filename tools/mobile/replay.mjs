@@ -24,9 +24,6 @@ const groups = {
   "symbols": [
     "system-symbols",
   ],
-  "registry": [
-    "check-asset-catalog",
-  ],
   "progress": [
     "progressionAudit",
     "progressionBadges",
@@ -83,7 +80,6 @@ const groups = {
     "review-sheet",
     "gearart-build",
     "asset-audit",
-    "asset-groups",
   ],
   "gameplay": [
     "system-symbols-phone",

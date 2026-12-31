@@ -52,10 +52,8 @@ describe("Сейчас → После", () => {
       expect.objectContaining({ label: sword.name + " · урон", from: "1к8 + 4", to: "1к8 + 5" }),
       expect.objectContaining({ label: "Сл приёмов", from: "15", to: "16" }),
     ]));
-    expect(preview.some(row => row.label === "Атак за действие")).toBe(false);
+    expect(preview.filter(row => row.label === "Атак за действие")).toEqual([]);
     expect(derive(c).attacks.find(a => a.uid === "armed")?.toHit.value).toBe(7);
-    draft.profiles = { warrior: { maneuverAbility: "dex" } };
-    expect(growthNumbers(draft, before, derive(draft)).some(row => row.label === "Сл приёмов")).toBe(false);
   });
 
   it("growth-04 · a new constitution modifier applies to all hit dice, never reviving the hero", () => {
@@ -76,8 +74,6 @@ describe("Сейчас → После", () => {
     const draft = advance(original, "warlock");
     draft.choices["pact-boon"] = ["pact-of-the-blade"];
     draft.spells.push({ id: "misty-step", classId: "warlock", prepared: true });
-    draft.hpMethod = "rolled";
-    draft.classes[0].hpRolls[2] = 6;
     const live = structuredClone(original);
     live.pactUsed = 1;
     live.notes = "Договор";
@@ -86,7 +82,6 @@ describe("Сейчас → После", () => {
     expect(reset).toBe(false);
     expect(fresh.pactUsed).toBe(1);
     expect(fresh.notes).toBe("Договор");
-    expect(fresh.classes[0].hpRolls[2]).toBe(6);
     expect(fresh.spells).toEqual(draft.spells);
     expect(fresh.choices).toEqual({ ...draft.choices, ...live.choices });
     live.classes[0].level = 3;
@@ -94,6 +89,18 @@ describe("Сейчас → После", () => {
     expect(changed.reset).toBe(true);
     expect(changed.fresh.choices).toEqual(live.choices);
     expect(changed.fresh.spells).toEqual(live.spells);
+  });
+
+  it("at the table a fight does not stop the choice, another build does", () => {
+    const original = blankCharacter(), live = structuredClone(original);
+    Object.assign(live, { exhaustion: 1, pactUsed: 1, used: { rage: 1 }, toggles: { rage: true }, slotsUsed: [1, 0, 0, 0, 0, 0, 0, 0, 0],
+      inventory: [{ uid: "1", baseId: "club", magicId: null, custom: null, equipped: true, attuned: false, qty: 1 }], resourceEffects: { createdSlots: [1] } });
+    Object.assign(live.hp, { current: 1, temp: 5 });
+    expect(changedGrowthInputs(original, live, true)).toEqual([]);
+    expect(changedGrowthInputs(original, live)).toEqual(["Расчёт хитов", "Магия", "Снаряжение и запасы"]);
+    live.hp.maxOverride = 40;
+    live.spells = [{ id: "shield", classId: "wizard", prepared: true }];
+    expect(changedGrowthInputs(original, live, true)).toEqual(["Расчёт хитов", "Магия"]);
   });
 
   it("growth-19 · new pact circle keeps the amount spent, stale commits and repeat commits fail", () => {

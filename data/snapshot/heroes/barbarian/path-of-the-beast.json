@@ -1,0 +1,1071 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-path-of-the-beast-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "backgroundId": "uthgardt-tribe-member",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":5,"subclassId":"path-of-the-beast","hpRolls":[1,6,11,4,9]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "moderately-armored" }
+   },
+   "skills": ["perception","nature"],
+   "choices": { "uthgardt-tribe-member#0": ["pan-flute"], "uthgardt-tribe-member#1": ["gnomish"], "feat:moderately-armored#0": ["str"] },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","magicId":"weapon-2","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-1","baseId":"sling-bullet","magicId":"ammunition-1","qty":20},{"uid":"half-plate-armor","baseId":"half-plate-armor","magicId":"armor-3","equipped":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true}],
+   "hp": { "current": 62, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+3 · 16 = base 15 + feat:moderately-armored 1",
+    "dex": "+2 · 15 = base 13 + ioun-stone-of-agility 2",
+    "con": "+4 · 18 = base 14 + genasi 2 + ioun-stone-of-fortitude 2",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 6 = str 3 + prof 3", "con": "prof · 7 = con 4 + prof 3" },
+   "skills": {
+    "athletics": "prof · 6 = str 3 + prof 3",
+    "nature": "prof · 2 = int -1 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "survival": "prof · 4 = wis 1 + prof 3"
+   },
+   "passive": "perception 14, insight 11, investigation 9",
+   "ac": "20 = armor-3 15 + dex 2 + armor-magic 3",
+   "initiative": "2 = dex 2",
+   "speed": "40 = genasi 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "62 = barbarian-5d12 42 + con×5 20",
+   "hp": "62/62",
+   "hitDice": "5d12",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 43.5/240",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","path-of-the-beast-form-of-the-beast"],
+   "feats": ["moderately-armored"],
+   "profs": ["light-armor","martial-weapons","medium-armor","pan-flute","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-nature","skill-perception","skill-survival"],
+   "languages": ["common","gnomish","primordial"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"war-pick\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "3/3 long" },
+   "attacks": {
+    "war-pick": {
+     "hit": "8 = str 3 + prof 3 + weapon-magic 2",
+     "damage": "1d8+5 piercing = 1d8 war-pick, +3 str, +2 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "sling": {
+     "hit": "6 = dex 2 + prof 3 + ammunition-1 1",
+     "damage": "1d4+3 bludgeoning = 1d4 sling, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d4+3",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "6 = str 3 + prof 3", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 16; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+3, 1d6+3, 1d8+3; says 3hp",
+    "path-of-the-beast-form-of-the-beast#1": "reaction; check 1d8; stats 1d8; says 8; shows other 1d8",
+    "feat:moderately-armored#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-rage": ["path-of-the-beast-form-of-the-beast#0","path-of-the-beast-form-of-the-beast#1"] },
+   "rolls": {
+    "disadvantage": { "half-plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "62/62+0",
+    "ac": 20,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 14,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"war-pick\",\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","sling base sling","sling ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/62 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d12",
+    "hitDie": "d12 = 12 heals 16",
+    "left": { "rage": "0/3" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "62/62", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, rage +2",
+    "attacks/war-pick/damage": "1d8+7 piercing = 1d8 war-pick, +3 str, +2 weapon-magic, +2 rage",
+    "attacks/war-pick/crit": "20: 2d8+7",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +3 str, +2 rage",
+    "attacks/unarmed/crit": "20: 6",
+    "blocked/already-raging": ["rage#0"],
+    "blocked/entering-rage": ["path-of-the-beast-form-of-the-beast#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["war-pick damage 1d8+5","war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","sling base sling","sling ability dex","unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2",
+    "limits/attacks": "0 left",
+    "attacks/war-pick/damage": "1d8+5 piercing = 1d8 war-pick, +3 str, +2 weapon-magic",
+    "attacks/war-pick/crit": "20: 2d8+5",
+    "attacks/war-pick/blocked": "not-my-turn",
+    "attacks/sling/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "blocked/needs-rage": ["path-of-the-beast-form-of-the-beast#0","path-of-the-beast-form-of-the-beast#1"],
+    "table/attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","sling base sling","sling ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"],
+    "guard": null,
+    "attacks/war-pick/payment": null,
+    "attacks/sling/payment": null,
+    "blocked/already-raging": null,
+    "blocked/entering-rage": null,
+    "rolls/advantage": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "fight": "attacks 2",
+    "gear": "attuned 2, weight 108.5/240",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"war-pick\",\"unarmed\"],\"bear\":false}",
+    "attacks/war-pick/damage": "1d8+5 piercing = 1d8 war-pick, +3 str, +2 weapon-magic",
+    "attacks/war-pick/crit": "20: 2d8+5",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"war-pick\",\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "table/attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","sling base sling","sling ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"],
+    "guard": null,
+    "rolls/advantage": null,
+    "rolls/disadvantage/half-plate-armor": null
+   },
+   "rage reckless": { "attacks/war-pick/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = genasi 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/62",
+    "fight": "attacks 2",
+    "conditions": ["prone"],
+    "attacks/war-pick/damage": "1d8+5 piercing = 1d8 war-pick, +3 str, +2 weapon-magic",
+    "attacks/war-pick/crit": "20: 2d8+5",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/62+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","sling base sling","sling ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "blocked/entering-rage": null,
+    "rolls/advantage": null
+   },
+   "rage bite": {
+    "attacks/rage:bite/hit": "6 = str 3 + prof 3",
+    "attacks/rage:bite/damage": "1d8+5 piercing = 1d8, +3 str, +2 rage",
+    "attacks/rage:bite/crit": "20: 2d8+5",
+    "attacks/rage:bite/at": "reach 5, str",
+    "attacks/rage:bite/payment": "attack-1-of-2",
+    "table/attacks": ["war-pick damage 1d8+5","war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","sling base sling","sling ability dex","unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","rage:bite absent"],
+    "attacks/war-pick/payment": null
+   },
+   "rage tail": {
+    "attacks/rage:tail/hit": "6 = str 3 + prof 3",
+    "attacks/rage:tail/damage": "1d8+5 piercing = 1d8, +3 str, +2 rage",
+    "attacks/rage:tail/crit": "20: 2d8+5",
+    "attacks/rage:tail/at": "reach 10, str",
+    "attacks/rage:tail/payment": "attack-1-of-2",
+    "table/attacks": ["war-pick damage 1d8+5","war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","sling base sling","sling ability dex","unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","rage:tail absent"],
+    "attacks/war-pick/payment": null
+   },
+   "rage claws": {
+    "other rage": "{\"bonus\":2,\"attacks\":[\"unarmed\"],\"bear\":false}",
+    "attacks/rage:claws/hit": "6 = str 3 + prof 3",
+    "attacks/rage:claws/damage": "1d6+5 slashing = 1d6, +3 str, +2 rage",
+    "attacks/rage:claws/crit": "20: 2d6+5",
+    "attacks/rage:claws/at": "reach 5, str",
+    "attacks/rage:claws/payment": "attack-1-of-2",
+    "table/other rage": "{\"bonus\":2,\"attacks\":[\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "table/attacks": ["unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-claws new {\"id\":\"path-of-the-beast-claws\",\"toHit\":6,\"damage\":\"1d6+3\",\"during\":\"path-of-the-beast-claws\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"slashing\",\"ability\":\"str\",\"magical\":false}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":6,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}","rage:claws absent"],
+    "attacks/war-pick": null,
+    "attacks/sling": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/war-pick/payment": "attack-2-of-2",
+    "attacks/sling/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "war-pick": ["row +2 20 +8 1d8+5 5ft 1d8+5","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +2 15 20 +8 23 +3 1 2","1d8+5 piercing","card +2 6 8 +5 11 1d8+5 1d8 1d8 +3 5"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "war-pick": ["row +2 20 +8 1d8+7 5ft 1d8+7","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +8 23 +3 1 2","1d8+7 piercing","card +2 6 8 +7 13 1d8+7 1d8 1d8 +3 7"],
+    "unarmed": ["row 20 +6 6 5ft","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +6 21 +3 1 2","6 bludgeoning","card 6 +3 +2"]
+   },
+   "rage bite": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "rage:bite": ["row 20 +6 1d8+5 5ft 1d8+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 1 2","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +3 +2 5"],
+    "war-pick": ["row +2 20 +8 1d8+7 5ft 1d8+7","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +8 23 +3 1 2","1d8+7 piercing","card +2 6 8 +7 13 1d8+7 1d8 1d8 +3 7"],
+    "unarmed": ["row 20 +6 6 5ft","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +6 21 +3 1 2","6 bludgeoning","card 6 +3 +2"]
+   },
+   "rage claws": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "rage:claws": ["row 20 +6 1d6+5 5ft 1d6+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:claws +1","card 15 20 +6 21 +3 1 2","1d6+5 slashing","card 5 6 +5 10 1d6+5 1d6 1d6 +3 +2"],
+    "unarmed": ["row 20 +6 6 5ft","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +6 21 +3 1 2","6 bludgeoning","card 6 +3 +2"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-path-of-the-beast-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "air-genasi",
+   "backgroundId": "waterdhavian-noble",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"path-of-the-beast","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "mounted-combatant" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["perception","athletics"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "primal-knowledge#0": ["survival"],
+    "primal-knowledge-improvement#0": ["animal-handling"],
+    "waterdhavian-noble#0": ["shawm"],
+    "waterdhavian-noble#1": ["goblin"]
+   },
+   "inventory": [{"uid":"warhammer","baseId":"warhammer","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-2","baseId":"blowgun-needle","magicId":"ammunition-2","qty":20},{"uid":"hide-armor","baseId":"hide-armor","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"ioun-stone-of-insight","magicId":"ioun-stone-of-insight","equipped":true,"attuned":true},{"uid":"ioun-stone-of-intellect","magicId":"ioun-stone-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true}],
+   "hp": { "current": 115, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-8 2",
+    "dex": "+2 · 14 = base 13 + air-genasi 1",
+    "con": "+3 · 16 = base 14 + genasi 2",
+    "int": "+0 · 10 = base 8 + ioun-stone-of-intellect 2",
+    "wis": "+2 · 14 = base 12 + ioun-stone-of-insight 2",
+    "cha": "+1 · 12 = base 10 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "str": "prof · 7 = str 3 + prof 4", "con": "prof · 7 = con 3 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 6 = wis 2 + prof 4",
+    "athletics": "prof · 7 = str 3 + prof 4",
+    "history": "prof · 4 = int 0 + prof 4",
+    "perception": "prof · 6 = wis 2 + prof 4",
+    "persuasion": "prof · 5 = cha 1 + prof 4",
+    "survival": "prof · 6 = wis 2 + prof 4"
+   },
+   "passive": "perception 16, insight 12, investigation 10",
+   "ac": "16 = hide-armor 12 + dex 2 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "40 = genasi 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "115 = barbarian-11d12 82 + con×11 33",
+   "hp": "115/115",
+   "hitDice": "11d12",
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 3, weight 21.4/255",
+   "dcs": { "path-of-the-beast-infectious-fury": 15 },
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","path-of-the-beast-form-of-the-beast","path-of-the-beast-bestial-soul","path-of-the-beast-infectious-fury","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["unending-breath","mingle-with-the-wind"],
+   "feats": ["mounted-combatant"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shawm","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-history","skill-perception","skill-persuasion","skill-survival"],
+   "languages": ["common","goblin","primordial"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"warhammer\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "4/4 long", "mingle-with-the-wind:levitate": "1/1 long", "path-of-the-beast-infectious-fury": "4/4 long" },
+   "attacks": {
+    "warhammer": {
+     "hit": "10 = str 3 + prof 4 + weapon-magic 3",
+     "damage": "1d8+6 bludgeoning = 1d8 warhammer, +3 str, +3 weapon-magic",
+     "crit": "20: 3d8+6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "blowgun": {
+     "hit": "8 = dex 2 + prof 4 + ammunition-2 2",
+     "damage": "5 piercing = 1 blowgun, +2 dex, +2 ammunition-2",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+3, 1d6+3, 1d8+3; says 4hp",
+    "path-of-the-beast-form-of-the-beast#1": "reaction; check 1d8; stats 1d8; says 8; shows other 1d8",
+    "path-of-the-beast-bestial-soul#0": "passive",
+    "path-of-the-beast-infectious-fury#0": "none; path-of-the-beast-infectious-fury 1; damage 2d12 psychic; wis 15; stats 15, 2d12; when hit",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:unending-breath#0": "passive",
+    "trait:mingle-with-the-wind#0": "passive",
+    "feat:mounted-combatant#0": "passive"
+   },
+   "blocked": { "needs-rage": ["path-of-the-beast-form-of-the-beast#0","path-of-the-beast-form-of-the-beast#1"] },
+   "magic": {
+    "casting": {
+     "owner:mingle-with-the-wind": { "ability": "con", "dc": "15 = base 8 + prof 4 + con 3", "attack": "7 = prof 4 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:mingle-with-the-wind": { "levitate (own use)": "2 always concentration; uses mingle-with-the-wind:levitate; save con none" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "115/115+0",
+    "ac": 16,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 16,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"warhammer\",\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4, mingle-with-the-wind:levitate +1, path-of-the-beast-infectious-fury +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/115 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 15",
+    "left": { "rage": "0/4", "mingle-with-the-wind:levitate": "0/1", "path-of-the-beast-infectious-fury": "0/4" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "115/115", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "attacks/warhammer/damage": "1d8+9 bludgeoning = 1d8 warhammer, +3 str, +3 weapon-magic, +3 rage",
+    "attacks/warhammer/crit": "20: 3d8+9",
+    "attacks/unarmed/damage": "7 bludgeoning = 1 unarmed, +3 str, +3 rage",
+    "attacks/unarmed/crit": "20: 7",
+    "blocked/already-raging": ["rage#0"],
+    "blocked/entering-rage": ["path-of-the-beast-form-of-the-beast#0"],
+    "magic/blocked/raging": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["warhammer damage 1d8+6","warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/warhammer/damage": "1d8+6 bludgeoning = 1d8 warhammer, +3 str, +3 weapon-magic",
+    "attacks/warhammer/crit": "20: 3d8+6",
+    "attacks/warhammer/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "blocked/needs-rage": ["path-of-the-beast-form-of-the-beast#0","path-of-the-beast-form-of-the-beast#1"],
+    "magic/blocked/not-my-turn": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "table/attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "guard": null,
+    "attacks/warhammer/payment": null,
+    "attacks/blowgun/payment": null,
+    "blocked/already-raging": null,
+    "blocked/entering-rage": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 3, weight 86.4/255",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"warhammer\",\"unarmed\"],\"bear\":false}",
+    "attacks/warhammer/damage": "1d8+6 bludgeoning = 1d8 warhammer, +3 str, +3 weapon-magic",
+    "attacks/warhammer/crit": "20: 3d8+6",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 20,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"warhammer\",\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "table/attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "table/spells": ["owner:mingle-with-the-wind:levitate absent"],
+    "guard": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/warhammer/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = genasi 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/115",
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/warhammer/damage": "1d8+6 bludgeoning = 1d8 warhammer, +3 str, +3 weapon-magic",
+    "attacks/warhammer/crit": "20: 3d8+6",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/115+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "blocked/entering-rage": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage bite": {
+    "attacks/rage:bite/hit": "7 = str 3 + prof 4",
+    "attacks/rage:bite/damage": "1d8+6 piercing = 1d8, +3 str, +3 rage",
+    "attacks/rage:bite/crit": "20: 3d8+6",
+    "attacks/rage:bite/at": "reach 5, str, magical",
+    "attacks/rage:bite/payment": "attack-1-of-2",
+    "attacks/rage:bite/riders/path-of-the-beast-infectious-fury": "path-of-the-beast-infectious-fury +1",
+    "table/attacks": ["warhammer damage 1d8+6","warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","rage:bite absent"],
+    "attacks/warhammer/payment": null
+   },
+   "rage tail": {
+    "attacks/rage:tail/hit": "7 = str 3 + prof 4",
+    "attacks/rage:tail/damage": "1d8+6 piercing = 1d8, +3 str, +3 rage",
+    "attacks/rage:tail/crit": "20: 3d8+6",
+    "attacks/rage:tail/at": "reach 10, str, magical",
+    "attacks/rage:tail/payment": "attack-1-of-2",
+    "attacks/rage:tail/riders/path-of-the-beast-infectious-fury": "path-of-the-beast-infectious-fury +1",
+    "table/attacks": ["warhammer damage 1d8+6","warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","rage:tail absent"],
+    "attacks/warhammer/payment": null
+   },
+   "rage claws": {
+    "ac": "14 = hide-armor 12 + dex 2",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"unarmed\"],\"bear\":false}",
+    "attacks/rage:claws/hit": "7 = str 3 + prof 4",
+    "attacks/rage:claws/damage": "1d6+6 slashing = 1d6, +3 str, +3 rage",
+    "attacks/rage:claws/crit": "20: 3d6+6",
+    "attacks/rage:claws/at": "reach 5, str, magical",
+    "attacks/rage:claws/payment": "attack-1-of-2",
+    "attacks/rage:claws/riders/path-of-the-beast-infectious-fury": "path-of-the-beast-infectious-fury +1",
+    "table/ac": 14,
+    "table/other rage": "{\"bonus\":3,\"attacks\":[\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "table/attacks": ["unarmed damage 4","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-claws new {\"id\":\"path-of-the-beast-claws\",\"toHit\":7,\"damage\":\"1d6+3\",\"during\":\"path-of-the-beast-claws\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"slashing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":7,\"damage\":\"1d8+3\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","rage:claws absent"],
+    "attacks/warhammer": null,
+    "attacks/blowgun": null
+   },
+   "beast swim": { "otherSpeeds": "swim 40", "table/travel": "walk 40, swim 40" },
+   "beast climb": { "otherSpeeds": "climb 40", "table/travel": "walk 40, climb 40" },
+   "cast concentration": {
+    "effects": ["levitate slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/mingle-with-the-wind:levitate": "0/1 long",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "table/concentration": "levitate 2",
+    "table/effects": ["concentration levitate power 2 100 rounds"],
+    "attacks/warhammer/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/warhammer/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:mingle-with-the-wind:levitate (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "warhammer": ["row +3 20 +10 1d8+6 5ft 1d8+6","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +3 15 20 +10 25 +4 1 2","1d8+6 bludgeoning","card +3 6 8 +6 12 1d8+6 1d8 1d8"],
+    "feature:path-of-the-beast-infectious-fury": ["row 15","card 15"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "warhammer": ["row +3 20 +10 1d8+9 5ft 1d8+9","d20+10; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +4 1 2","1d8+9 bludgeoning","card +3 6 8 +9 15 1d8+9 1d8 1d8 9"],
+    "unarmed": ["row 20 +7 7 5ft","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +7 22 +3 +4 1 2","7 bludgeoning","card 7 +3"]
+   },
+   "rage bite": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "rage:bite": ["row 20 +7 1d8+6 5ft 1d8+6","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +3 +4 1 2","1d8+6 piercing","card 6 8 +6 12 1d8+6 1d8 1d8 +3","1d8+6 piercing note 15 2d12; used.path-of-the-beast-infectious-fury +1, profiles.warrior.infected","card 6 8 +6 12 1d8+6 15 2d12 1d8 1d8 +3"],
+    "warhammer": ["row +3 20 +10 1d8+9 5ft 1d8+9","d20+10; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +4 1 2","1d8+9 bludgeoning","card +3 6 8 +9 15 1d8+9 1d8 1d8 9"],
+    "unarmed": ["row 20 +7 7 5ft","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +7 22 +3 +4 1 2","7 bludgeoning","card 7 +3"]
+   },
+   "rage claws": {
+    "screen": ["row 14","card 14 12 +2 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "rage:claws": ["row 20 +7 1d6+6 5ft 1d6+6","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:claws +1","card 15 20 +7 22 +3 +4 1 2","1d6+6 slashing","card 5 6 +6 11 1d6+6 1d6 1d6 +3","1d6+6 slashing note 15 2d12; used.path-of-the-beast-infectious-fury +1, profiles.warrior.infected","card 5 6 +6 11 1d6+6 15 2d12 1d6 1d6 +3"],
+    "unarmed": ["row 20 +7 7 5ft","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +7 22 +3 +4 1 2","7 bludgeoning","card 7 +3"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-path-of-the-beast-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "earth-genasi",
+   "backgroundId": "acolyte",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"path-of-the-beast","hpRolls":[1,6,11,4,9,2,7,12,5,10,3,8,1,6,11,4,9,2,7,12]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "observant" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "piercer" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "poisoner" }
+   },
+   "skills": ["perception","athletics"],
+   "languages": ["halfling","infernal"],
+   "choices": { "feat:observant#0": ["int"], "feat:piercer#0": ["dex"] },
+   "inventory": [{"uid":"whip","baseId":"whip","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"shield","baseId":"shield","magicId":"armor-1","equipped":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true}],
+   "hp": { "current": 241, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "7 = level 6 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+5 · 20 = base 15 + earth-genasi 1 + primal-champion 4",
+    "dex": "+4 · 18 = base 13 + asi-8 2 + asi-16 2 + feat:piercer 1",
+    "con": "+5 · 20 = base 14 + genasi 2 + primal-champion 4",
+    "int": "-1 · 9 = base 8 + feat:observant 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 12 = str 5 + prof 7", "con": "prof · 12 = con 5 + prof 7" },
+   "skills": {
+    "athletics": "prof · 12 = str 5 + prof 7",
+    "insight": "prof · 8 = wis 1 + prof 7",
+    "perception": "prof · 8 = wis 1 + prof 7",
+    "religion": "prof · 6 = int -1 + prof 7"
+   },
+   "passive": "perception 18, insight 18, investigation 9",
+   "ac": "23 = barbarian-unarmored-defense 10 + dex 4 + con 5 + armor-1 2 + shield-magic 1 + ioun-stone-of-protection 1",
+   "initiative": "4 = dex 4",
+   "speed": "40 = genasi 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "241 = barbarian-20d12 141 + con×20 100",
+   "hp": "241/241",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 3, weight 13.5/300",
+   "dcs": { "path-of-the-beast-infectious-fury": 20 },
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","path-of-the-beast-form-of-the-beast","path-of-the-beast-bestial-soul","path-of-the-beast-infectious-fury","path-of-the-beast-call-the-hunt"],
+   "traits": ["earth-walk","merge-with-stone"],
+   "feats": ["observant","piercer","poisoner"],
+   "profs": ["light-armor","martial-weapons","medium-armor","poisoners-kit","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-insight","skill-perception","skill-religion"],
+   "languages": ["common","halfling","infernal","primordial"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"whip\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "rage": "unlimited long",
+    "merge-with-stone:pass-without-trace": "1/1 long",
+    "path-of-the-beast-infectious-fury": "7/7 long",
+    "path-of-the-beast-call-the-hunt": "7/7 long"
+   },
+   "attacks": {
+    "whip": {
+     "hit": "12 = str 5 + prof 7",
+     "damage": "1d4+5 slashing = 1d4 whip, +5 str",
+     "crit": "20: 5d4+5",
+     "at": "reach 10, str",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "crossbow-hand": {
+     "hit": "14 = dex 4 + prof 7 + ammunition-3 3",
+     "damage": "1d6+7 piercing = 1d6 crossbow-hand, +4 dex, +3 ammunition-3",
+     "crit": "20: 2d6+7",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +3",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "unarmed": { "hit": "12 = str 5 + prof 7", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 19; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 20",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+5, 1d6+5, 1d8+5; says 7hp",
+    "path-of-the-beast-form-of-the-beast#1": "reaction; check 1d8; stats 1d8; says 8; shows other 1d8",
+    "path-of-the-beast-bestial-soul#0": "passive",
+    "path-of-the-beast-infectious-fury#0": "none; path-of-the-beast-infectious-fury 1; damage 2d12 psychic; wis 20; stats 20, 2d12; when hit",
+    "path-of-the-beast-call-the-hunt#0": "none; path-of-the-beast-call-the-hunt 1; range 30ft; stats 5, 5, 1d6; says 5 6; when free",
+    "trait:earth-walk#0": "passive",
+    "trait:merge-with-stone#0": "passive",
+    "feat:observant#0": "passive; stats +5; says +1 20 +5",
+    "feat:piercer#0": "none; 1/turn; hit; when hit",
+    "feat:piercer#1": "none; hit; when hit",
+    "feat:poisoner#0": "passive; stats 7; says 50",
+    "feat:poisoner#1": "bonus; damage 2d8 poison; con 14; for 1min; stats 14, 2d8"
+   },
+   "blocked": { "needs-rage": ["path-of-the-beast-form-of-the-beast#0","path-of-the-beast-form-of-the-beast#1"] },
+   "magic": {
+    "casting": {
+     "owner:merge-with-stone": { "ability": "con", "dc": "20 = base 8 + prof 7 + con 5", "attack": "12 = prof 7 + con 5", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:merge-with-stone": { "pass-without-trace (own use)": "2 always concentration; uses merge-with-stone:pass-without-trace" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "241/241+0",
+    "ac": 23,
+    "speed": 40,
+    "initiative": 4,
+    "passivePerception": 18,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"whip\",\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "attacks": ["whip base whip","whip ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "merge-with-stone:pass-without-trace +1, path-of-the-beast-infectious-fury +7, path-of-the-beast-call-the-hunt +7",
+   "short": {
+    "time": "60min",
+    "hp": "1/241 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "left": { "merge-with-stone:pass-without-trace": "0/1", "path-of-the-beast-infectious-fury": "0/7", "path-of-the-beast-call-the-hunt": "0/7" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "241/241", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/whip/damage": "1d4+9 slashing = 1d4 whip, +5 str, +4 rage",
+    "attacks/whip/crit": "20: 5d4+9",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/already-raging": ["rage#0"],
+    "blocked/entering-rage": ["path-of-the-beast-form-of-the-beast#0"],
+    "magic/blocked/raging": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["whip damage 1d4+5","whip base whip","whip ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed damage 6","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/whip/blocked": "not-my-turn",
+    "attacks/crossbow-hand/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0","feat:poisoner#1"],
+    "magic/blocked/not-my-turn": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null
+   },
+   "rage in plate": {
+    "ac": "22 = plate-armor 18 + armor-1 2 + shield-magic 1 + ioun-stone-of-protection 1",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 3, weight 78.5/300",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"whip\",\"unarmed\"],\"bear\":false}",
+    "attacks/whip/damage": "1d4+5 slashing = 1d4 whip, +5 str",
+    "attacks/whip/crit": "20: 5d4+5",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 22,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"whip\",\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "table/attacks": ["whip base whip","whip ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "table/spells": ["owner:merge-with-stone:pass-without-trace absent"],
+    "guard": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/whip/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = genasi 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/241",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/whip/damage": "1d4+5 slashing = 1d4 whip, +5 str",
+    "attacks/whip/crit": "20: 5d4+5",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/241+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["whip base whip","whip ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "blocked/entering-rage": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage bite": {
+    "attacks/rage:bite/hit": "12 = str 5 + prof 7",
+    "attacks/rage:bite/damage": "1d8+9 piercing = 1d8, +5 str, +4 rage",
+    "attacks/rage:bite/crit": "20: 5d8+9",
+    "attacks/rage:bite/at": "reach 5, str, magical",
+    "attacks/rage:bite/payment": "attack-1-of-2",
+    "attacks/rage:bite/riders/feat:piercer#0": "card",
+    "attacks/rage:bite/riders/feat:piercer#1": "card",
+    "attacks/rage:bite/riders/path-of-the-beast-infectious-fury": "path-of-the-beast-infectious-fury +1",
+    "table/attacks": ["whip damage 1d4+5","whip base whip","whip ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed damage 6","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","rage:bite absent"],
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null
+   },
+   "rage tail": {
+    "attacks/rage:tail/hit": "12 = str 5 + prof 7",
+    "attacks/rage:tail/damage": "1d8+9 piercing = 1d8, +5 str, +4 rage",
+    "attacks/rage:tail/crit": "20: 5d8+9",
+    "attacks/rage:tail/at": "reach 10, str, magical",
+    "attacks/rage:tail/payment": "attack-1-of-2",
+    "attacks/rage:tail/riders/feat:piercer#0": "card",
+    "attacks/rage:tail/riders/feat:piercer#1": "card",
+    "attacks/rage:tail/riders/path-of-the-beast-infectious-fury": "path-of-the-beast-infectious-fury +1",
+    "table/attacks": ["whip damage 1d4+5","whip base whip","whip ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed damage 6","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","rage:tail absent"],
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null
+   },
+   "rage claws": {
+    "ac": "20 = barbarian-unarmored-defense 10 + dex 4 + con 5 + ioun-stone-of-protection 1",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"unarmed\"],\"bear\":false}",
+    "attacks/rage:claws/hit": "12 = str 5 + prof 7",
+    "attacks/rage:claws/damage": "1d6+9 slashing = 1d6, +5 str, +4 rage",
+    "attacks/rage:claws/crit": "20: 5d6+9",
+    "attacks/rage:claws/at": "reach 5, str, magical",
+    "attacks/rage:claws/payment": "attack-1-of-2",
+    "attacks/rage:claws/riders/feat:piercer#0": "card",
+    "attacks/rage:claws/riders/feat:piercer#1": "card",
+    "attacks/rage:claws/riders/path-of-the-beast-infectious-fury": "path-of-the-beast-infectious-fury +1",
+    "table/ac": 20,
+    "table/other rage": "{\"bonus\":4,\"attacks\":[\"unarmed\",\"path-of-the-beast-bite\",\"path-of-the-beast-claws\",\"path-of-the-beast-tail\"],\"bear\":false}",
+    "table/attacks": ["unarmed damage 6","unarmed ability str","path-of-the-beast-bite new {\"id\":\"path-of-the-beast-bite\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-bite\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-claws new {\"id\":\"path-of-the-beast-claws\",\"toHit\":12,\"damage\":\"1d6+5\",\"during\":\"path-of-the-beast-claws\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"slashing\",\"ability\":\"str\",\"magical\":true}","path-of-the-beast-tail new {\"id\":\"path-of-the-beast-tail\",\"toHit\":12,\"damage\":\"1d8+5\",\"during\":\"path-of-the-beast-tail\",\"critFrom\":20,\"offHand\":false,\"reach\":10,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":true}","rage:claws absent"],
+    "attacks/whip": null,
+    "attacks/crossbow-hand": null
+   },
+   "beast swim": { "otherSpeeds": "swim 40", "table/travel": "walk 40, swim 40" },
+   "beast climb": { "otherSpeeds": "climb 40", "table/travel": "walk 40, climb 40" },
+   "cast concentration": {
+    "effects": ["pass-without-trace slot 2 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/merge-with-stone:pass-without-trace": "0/1 long",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "table/concentration": "pass-without-trace 2",
+    "table/effects": ["pass-without-trace power 2 600 rounds","concentration pass-without-trace power 2 600 rounds"],
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/whip/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:merge-with-stone:pass-without-trace (own use)"]
+   },
+   "everything spent": {
+    "resources/merge-with-stone:pass-without-trace": "0/1 long",
+    "resources/path-of-the-beast-infectious-fury": "0/7 long",
+    "resources/path-of-the-beast-call-the-hunt": "0/7 long",
+    "blocked/empty": ["path-of-the-beast-infectious-fury#0","path-of-the-beast-call-the-hunt#0"],
+    "magic/blocked/empty": ["owner:merge-with-stone:pass-without-trace (own use)"]
+   },
+   "wounded, next turn": { "hp": "96/241", "table/hp": "96/241+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d12", "acts/reckless-attack#0": null, "acts/danger-sense#0": null },
+   "2": {
+    "hitDice": "2d12",
+    "resources/rage": "2/2 long",
+    "acts/path-of-the-beast-form-of-the-beast#0": null,
+    "acts/path-of-the-beast-form-of-the-beast#1": null
+   },
+   "3": { "hitDice": "3d12", "acts/feat:observant#0": null },
+   "4": {
+    "fight": "attacks 1",
+    "walk": 30,
+    "hitDice": "4d12",
+    "limits/attacks": "1 left",
+    "acts/path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+4, 1d6+4, 1d8+4; says 3hp",
+    "attacks/whip/hit": "7 = str 4 + prof 3",
+    "acts/barbarian-extra-attack#0": null,
+    "acts/fast-movement#0": null,
+    "attacks/whip/payment": null
+   },
+   "5": { "hitDice": "5d12", "resources/rage": "3/3 long", "acts/path-of-the-beast-bestial-soul#0": null },
+   "6": { "hitDice": "6d12", "acts/feral-instinct#0": null },
+   "7": { "hitDice": "7d12", "acts/barbarian-unarmored-defense#0": "passive; stats 14; says 10" },
+   "8": {
+    "fight": "attacks 2",
+    "hitDice": "8d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +2",
+    "acts/path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+4, 1d6+4, 1d8+4; says 4hp",
+    "attacks/whip/hit": "8 = str 4 + prof 4",
+    "attacks/whip/crit": "20: 2d4+4",
+    "acts/brutal-critical-1-die#0": null
+   },
+   "9": { "hitDice": "9d12", "dcs": null, "resources/path-of-the-beast-infectious-fury": null, "acts/path-of-the-beast-infectious-fury#0": null },
+   "10": { "hitDice": "10d12", "acts/relentless-rage#0": null },
+   "11": {
+    "hitDice": "11d12",
+    "resources/rage": "4/4 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/feat:piercer#0": null,
+    "acts/feat:piercer#1": null,
+    "attacks/whip/riders": null
+   },
+   "12": {
+    "fight": "attacks 2, brutal 1",
+    "dcs/path-of-the-beast-infectious-fury": 16,
+    "hitDice": "12d12",
+    "resources/path-of-the-beast-infectious-fury": "5/5 long",
+    "acts/brutal-critical-1-die#0": "passive; stats +1",
+    "acts/path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+4, 1d6+4, 1d8+4; says 5hp",
+    "acts/path-of-the-beast-infectious-fury#0": "none; path-of-the-beast-infectious-fury 1; damage 2d12 psychic; wis 16; stats 16, 2d12; when hit",
+    "attacks/whip/hit": "9 = str 4 + prof 5",
+    "attacks/whip/crit": "20: 3d4+4",
+    "acts/brutal-critical-2-dice#0": null
+   },
+   "13": { "hitDice": "13d12", "resources/path-of-the-beast-call-the-hunt": null, "acts/path-of-the-beast-call-the-hunt#0": null },
+   "14": { "hitDice": "14d12", "acts/persistent-rage#0": null },
+   "15": { "hitDice": "15d12", "acts/rage#0": "bonus; rage 1; for 1min; stats +3", "acts/barbarian-unarmored-defense#0": "passive; stats 16; says 10" },
+   "16": {
+    "fight": "attacks 2, brutal 2",
+    "dcs/path-of-the-beast-infectious-fury": 17,
+    "hitDice": "16d12",
+    "resources/rage": "5/5 long",
+    "resources/path-of-the-beast-infectious-fury": "6/6 long",
+    "resources/path-of-the-beast-call-the-hunt": "6/6 long",
+    "acts/brutal-critical-2-dice#0": "passive; stats +2",
+    "acts/path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+4, 1d6+4, 1d8+4; says 6hp",
+    "acts/path-of-the-beast-infectious-fury#0": "none; path-of-the-beast-infectious-fury 1; damage 2d12 psychic; wis 17; stats 17, 2d12; when hit",
+    "attacks/whip/hit": "10 = str 4 + prof 6",
+    "attacks/whip/crit": "20: 4d4+4",
+    "acts/brutal-critical-3-dice#0": null
+   },
+   "17": { "hitDice": "17d12", "acts/indomitable-might#0": null },
+   "18": { "hitDice": "18d12", "acts/feat:poisoner#0": null, "acts/feat:poisoner#1": null },
+   "19": {
+    "dcs/path-of-the-beast-infectious-fury": 18,
+    "hitDice": "19d12",
+    "resources/rage": "6/6 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 17; says 10",
+    "acts/indomitable-might#0": "passive; stats 18",
+    "acts/path-of-the-beast-form-of-the-beast#0": "free; stats 1d8+4, 1d6+4, 1d8+4; says 7hp",
+    "acts/path-of-the-beast-infectious-fury#0": "none; path-of-the-beast-infectious-fury 1; damage 2d12 psychic; wis 18; stats 18, 2d12; when hit",
+    "acts/path-of-the-beast-call-the-hunt#0": "none; path-of-the-beast-call-the-hunt 1; range 30ft; stats 3, 5, 1d6; says 5 6; when free",
+    "attacks/whip/hit": "11 = str 4 + prof 7",
+    "attacks/whip/damage": "1d4+4 slashing = 1d4 whip, +4 str",
+    "attacks/whip/crit": "20: 5d4+4",
+    "acts/primal-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:poisoner#1": ["row 2d8 14 1min","2d8 poison note 14 2d8; turn.bonus","card 6 8 12 2d8 14 2d8 2d8 2d8"],
+    "whip": ["row 20 +12 1d4+5 10ft 1d4+5","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +12 27 +5 +7 1 2","1d4+5 slashing","card 3 4 +5 8 1d4+5 1d4 1d4 5","1d4+5 slashing; turn.once.feat:piercer +1"],
+    "feature:path-of-the-beast-infectious-fury": ["row 20","card 20"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "whip": ["row 20 +12 1d4+9 10ft 1d4+9","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +7 1 2","1d4+9 slashing","card 3 4 +9 12 1d4+9 1d4 1d4 +5 +4 9","1d4+9 slashing; turn.once.feat:piercer +1"],
+    "unarmed": ["row 20 +12 10 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +5 +7 1 2","10 bludgeoning","card 10 +5 +4","10 bludgeoning; turn.once.feat:piercer +1"]
+   },
+   "rage, next turn": {
+    "feature:rage": ["row 9rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"]
+   },
+   "rage without an attack": {
+    "screen": ["vitals.rageSeconds -6, no turn.outsideTurn","turn.once.other-turn:A +1"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage in plate": {
+    "screen": ["row 22","card 22 18 +1 +2 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 30","card 30"],
+    "feature:rage": ["row 10rnd","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage reckless": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "reckless-attack": ["profiles.warrior.reckless false"]
+   },
+   "rage at zero hit points": {
+    "screen": ["row 0 241 0/241","deathSaves.stable","row 0","card 30 +10 -40 0"],
+    "die:D20": ["row 20","d20+0; deathSaves.ok +1, vitals.deathRolled","card 15 20 +0 10 1 1hp"],
+    "condition:prone": ["row 0ft","card 0ft 0/241 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","no conditions:prone, no vitals.manual:prone","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-path-of-the-beast-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-path-of-the-beast-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:feign-death:1.since.n +1","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-path-of-the-beast-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-path-of-the-beast-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-path-of-the-beast-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-path-of-the-beast-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-path-of-the-beast-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-path-of-the-beast-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-path-of-the-beast-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-path-of-the-beast-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-path-of-the-beast-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-path-of-the-beast-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-path-of-the-beast-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-path-of-the-beast-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-path-of-the-beast-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-path-of-the-beast-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-path-of-the-beast-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-path-of-the-beast-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-path-of-the-beast-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-path-of-the-beast-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-path-of-the-beast-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-path-of-the-beast-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-path-of-the-beast-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-path-of-the-beast-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-path-of-the-beast-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A"],
+    "feature:rage": ["no profiles.warrior.ended"]
+   },
+   "rage bite": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "rage:bite": ["row 20 +12 1d8+9 5ft 1d8+9","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +7 1 2","1d8+9 piercing","card 6 8 +9 15 1d8+9 1d8 1d8 +5 +4 9","1d8+9 piercing; turn.once.feat:piercer +1","1d8+9 piercing note 20 2d12; used.path-of-the-beast-infectious-fury +1, profiles.warrior.infected","card 6 8 +9 15 1d8+9 20 2d12 1d8 1d8 +5 +4 9"],
+    "whip": ["row 20 +12 1d4+9 10ft 1d4+9","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +7 1 2","1d4+9 slashing","card 3 4 +9 12 1d4+9 1d4 1d4 +5 +4 9","1d4+9 slashing; turn.once.feat:piercer +1"],
+    "unarmed": ["row 20 +12 10 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +5 +7 1 2","10 bludgeoning","card 10 +5 +4","10 bludgeoning; turn.once.feat:piercer +1"]
+   },
+   "rage tail": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "feature:path-of-the-beast-form-of-the-beast#1": ["row 1d8","card 1d8 10ft 1d8","other 1d8 says 23 29; turn.reaction","card 6 8 23 29 1d8 1d8 1d8"]
+   },
+   "rage claws": {
+    "screen": ["row 20","card 20 10 +4 +5 +1 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "rage:claws": ["row 20 +12 1d6+9 5ft 1d6+9","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:claws +1","card 15 20 +12 27 +5 +7 1 2","1d6+9 slashing","card 5 6 +9 14 1d6+9 1d6 1d6 +5 +4 9","1d6+9 slashing; turn.once.feat:piercer +1","1d6+9 slashing note 20 2d12; used.path-of-the-beast-infectious-fury +1, profiles.warrior.infected","card 5 6 +9 14 1d6+9 20 2d12 1d6 1d6 +5 +4 9"],
+    "unarmed": ["row 20 +12 10 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +5 +7 1 2","10 bludgeoning","card 10 +5 +4","10 bludgeoning; turn.once.feat:piercer +1"]
+   },
+   "beast swim": { "feature:path-of-the-beast-bestial-soul": ["row 40ft"] },
+   "beast climb": { "feature:path-of-the-beast-bestial-soul": ["row 40ft"] },
+   "wounded, next turn": { "screen": ["row 96 241 96/241"] },
+   "critical hit": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "whip": ["row 20 +12 1d4+9 10ft 1d4+9","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +12 32 +5 +7 1 2","5d4+9 slashing crit note +3 4","card 4 +9 29 5d4+9 +3 5d4 5d4 20 +5 +4 9","5d4+9 slashing crit note +3 4; turn.once.feat:piercer +1"],
+    "unarmed": ["row 20 +12 10 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 20 +12 32 +5 +7 1 2","10 bludgeoning crit","card 10 +5 +4","10 bludgeoning crit; turn.once.feat:piercer +1"]
+   },
+   "infectious fury": {
+    "screen": ["no profiles.warrior.infected","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast"],
+    "die:D12_Psychic": ["row 2d12 2d12","2d12 psychic; no profiles.warrior.infected","card 9 12 18 2d12 2d12 2d12"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "whip": ["row 20 +12 1d4+9 10ft 1d4+9","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +7 1 2","1d4+9 slashing","card 3 4 +9 12 1d4+9 1d4 1d4 +5 +4 9","1d4+9 slashing; turn.once.feat:piercer +1"],
+    "unarmed": ["row 20 +12 10 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +5 +7 1 2","10 bludgeoning","card 10 +5 +4","10 bludgeoning; turn.once.feat:piercer +1"]
+   },
+   "call of the hunt": {
+    "feature:path-of-the-beast-call-the-hunt": ["row 1d6","card 1 5 1d6 30ft 7/7 6 14 26"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds, no profiles.warrior.beast, no profiles.warrior.hunt:A, no profiles.warrior.hunt:B"],
+    "feature:path-of-the-beast-form-of-the-beast#1": ["row 1d8","card 1d8 10ft 1d8","other 1d8 says 23 29; turn.reaction","card 6 8 23 29 1d8 1d8 1d8"]
+   },
+   "last hit points": {
+    "hits": ["card 241","card 0","hp.current +239","card 241 2","hp.current -2, conditions:prone, toggles.rage false, profiles.warrior.damaged, vitals.manual:prone","card 241 2 0 3","hp.current +3","card 241 2 5","hp.temp +3, vitals.tempSeconds +180","card 241 0 3 2","card 2 0","hp.current -3, profiles.warrior.damaged","card 241 238 3 2"]
+   },
+   "raging, last hit points": {
+    "hits": ["card 241","card 0","hp.current +239","card 241 2","card 2 0 3 10","hp.current +3","card 241 2 5","hp.temp +3, vitals.tempSeconds +180","card 241 0 3 2","card 2 0","d20+12 says 1hp; hp.current -1, vitals.relentlessDC +15, profiles.warrior.damaged","card 10 15 20 +12 27 1hp +5 +7","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone, profiles.warrior.damaged, profiles.warrior.ended, no vitals.rageSeconds","card 241 2 0 3","card 241 2 1 3","hp.current +241","deathSaves.fail +2","card 241 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +4","d20+4; fight","card 15 20 +4 19 4"] }
+  }
+ }
+}

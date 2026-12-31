@@ -13,7 +13,7 @@ import {mira,thea} from "./profiles.mjs";
 const baseURL=process.env.MOBILE_URL??"http://localhost:5174",sha=process.env.MOBILE_SHA;
 const fileBase="slots-active-430",dir=resolve(process.env.CASTER_TEST_RESULTS??"test-results/mobile/casters");
 await mkdir(dir,{recursive:true});
-const browser=await chromium.launch(), ctx=await browser.newContext({baseURL,isMobile:true,hasTouch:true,locale:"ru-RU",viewport:referencePhone,deviceScaleFactor:1,reducedMotion:"reduce"});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined}), ctx=await browser.newContext({baseURL,isMobile:true,hasTouch:true,locale:"ru-RU",viewport:referencePhone,deviceScaleFactor:1,reducedMotion:"reduce"});
 const page=await ctx.newPage();
 const cdp=await ctx.newCDPSession(page);
 const profile={...mira,id:"careful",name:"Нара",base:thea.base,classes:[{classId:"sorcerer",subclassId:"draconic",level:5,hpRolls:[]}],

@@ -257,7 +257,7 @@ export function assessArtwork({check,requireFiles,assets,json,build,audit,pictur
       assert.equal(art.cardSize,profile.viewport.width>360?72:64);
     }
   }
-  requireFiles(["src/data/mobile-art.json","src/ui/library/assets.ts","src/ui/library/symbolRegistry.ts",
+  requireFiles(["src/data/mobile-art.json","node_modules/@garizs/dnd-ui/src/drawings.ts","tools/mobile/symbolRegistry.ts",
     ...["art-proof","asset-audit","asset-catalog","check-asset-catalog","featureart-grid","filled-items","divine-forms"].map(k=>"tools/mobile/"+k+".mjs")]);
   requireFiles(["docs/implementation/illustration-research.md"]);
   const runtime=offlineConsumers({check,requireFiles,assets,build},index);

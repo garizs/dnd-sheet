@@ -1,0 +1,10 @@
+.base-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 12px 2px; }
+.base-action { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.base-action > span { padding-inline: 1px; font-size: .75rem; line-height: 1.25; text-align: center; color: var(--mobile-ink); cursor: pointer; }
+.base-action .compact-break::after { content: "\00ad"; }
+.base-action[data-off] > span { color: var(--mobile-secondary); }
+/* The sign of the price stays inside the button: here it has neighbours on every side. */
+.base-action .ui-act-cost { right: 0; bottom: 0; }
+/* The page scrolls under the finger: nothing here is pulled onto a map. */
+.base-action .ui-act { touch-action: pan-y; }
+* + .base-actions { margin-block-start: 10px; }

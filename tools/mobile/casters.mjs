@@ -6,6 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { seedCharacter, watchErrors, expectNoGarbage, expectNoOverflow } from "../../e2e/helpers.ts";
 import { mira, bard, warlock, thea } from "./profiles.mjs";
+import { diceMode, enterDice } from "./own-dice.mjs";
 
 const root = resolve(process.env.CASTER_TEST_RESULTS || "test-results/mobile/casters");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -93,7 +94,7 @@ async function check(name, ids, hero, fn, { width = referencePhone.width, record
   };
   const rest = async (kind="short")=>{
     await tap("Отдых");
-    if(kind==="long")await tap("Продолжительный");
+    if(kind==="long")await tap("Долгий");
     await snap(kind+"-preview");
     await tap(loc(".rest-modal .sheet-footer button.primary"));
   };
@@ -1323,9 +1324,9 @@ try {
     await reload();const r=await snap("reopen");expect(r.slotsUsed).toEqual(slots());expect(r.history).toHaveLength(1);
   });
   await check("manual-empower",["sorcerer-02"],nara,async({page,tap,btn,loc,row,snap,reload})=>{
-    await tap("к20 обычно");await page.getByLabel("Физические кости").check();await tap("Готово");
+    await tap("к20 обычно");await diceMode(page);await tap("Готово");
     await tap(row("fireball"));await tap(loc('button:has([data-art="feature:metamagic-quickened-spell"])').first());
-    await tap(primary(page));await dialog(page).getByRole("textbox").fill("27");await tap(primary(page));
+    await tap(primary(page));await enterDice(page,27);
     const initial=await snap("rolled");expect(initial.history[0].total).toBe(27);expect(initial.used[sorcery]).toBe(2);
     const empower=loc('.roll button:has([data-art="feature:metamagic-empowered-spell"])');
     await tap(empower);await tap("Добавить к6");await page.getByLabel("Исходная грань 1").fill("1");await page.getByLabel("Новая грань 1").fill("7");

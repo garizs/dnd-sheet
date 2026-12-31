@@ -101,7 +101,7 @@ export function equipmentAction(context: EquipmentContext): EquipmentAction {
     return {kind:"none",command:null,checkbox:null,condition};
   }
   if (kind === "orbit" && bond && !equipped)
-    return {kind, command:null, checkbox:null, condition:"Сначала настройтесь на камень."};
+    return {kind, command:null, checkbox:null, condition:"Нужна настройка"};
   const text = words[kind];
   return {
     kind,

@@ -1,0 +1,1248 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-eldritch-knight-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral-hellfire",
+   "backgroundId": "urchin",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"eldritch-knight","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "war-caster" }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": { "optional:fighter": ["fighter-martial-versatility"], "fighter-fighting-style": ["fighter-fighting-style-defense"] },
+   "spells": { "fighter": ["mind-sliver","ray-of-frost","find-familiar","floating-disk","mage-armor","magic-missile"] },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-3","equipped":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true}],
+   "hp": { "current": 34, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+2 · 15 = base 13 + tiefling-feral-hellfire 2",
+    "con": "+2 · 14",
+    "int": "+1 · 13 = base 12 + tiefling-feral-hellfire 1",
+    "wis": "+0 · 10",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "intimidation": "prof · 2 = cha -1 + prof 3",
+    "sleight-of-hand": "prof · 5 = dex 2 + prof 3",
+    "stealth": "prof · 5 = dex 2 + prof 3"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "21 = armor-3 17 + armor-magic 3 + style-defense 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "34 = fighter-5d10 24 + con×5 10",
+   "hp": "34/34",
+   "hitDice": "5d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2, spell attack items 3",
+   "gear": "attuned 2, weight 63.4/225",
+   "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","hellfire"],
+   "feats": ["war-caster"],
+   "profs": ["all-armor","disguise-kit","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-intimidation","skill-sleight-of-hand","skill-stealth","thieves-tools"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "second-wind": "1/1 short", "action-surge": "1/1 short", "hellfire:burning-hands": "1/1 long", "hellfire:darkness": "1/1 long" },
+   "attacks": {
+    "war-pick": {
+     "hit": "5 = str 2 + prof 3",
+     "damage": "1d8+2 piercing = 1d8 war-pick, +2 str",
+     "crit": "20: 2d8+2",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-2"
+    },
+    "blowgun": {
+     "hit": "8 = dex 2 + prof 3 + ammunition-3 3",
+     "damage": "6 piercing = 1 blowgun, +2 dex, +3 ammunition-3",
+     "crit": "20: 6",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-defense#0": "passive; stats +1; says +1",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "eldritch-knight-spellcasting#0": "passive; stats 12, +4",
+    "eldritch-knight-weapon-bond#0": "bonus",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:hellfire#0": "passive; says 3 2",
+    "feat:war-caster#0": "passive",
+    "feat:war-caster#1": "reaction; says 1day"
+   },
+   "magic": {
+    "casting": {
+     "fighter": {
+      "ability": "int",
+      "dc": "12 = base 8 + prof 3 + int 1",
+      "attack": "7 = prof 3 + int 1 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2",
+      "limits": "list wizard, cantrips 2, known 4, up to 1"
+     },
+     "owner:hellfire": {
+      "ability": "cha",
+      "dc": "10 = base 8 + prof 3 + cha -1",
+      "attack": "5 = prof 3 + cha -1 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "slots": "3/3",
+    "spells": {
+     "fighter": {
+      "mind-sliver": "0; save int none; 2d6 psychic",
+      "ray-of-frost": "0; attack; 2d8 cold",
+      "find-familiar": "1 ritual",
+      "floating-disk": "1 ritual",
+      "mage-armor": "1",
+      "magic-missile": "1; 3× 1d4+1 force"
+     },
+     "owner:hellfire": {
+      "thaumaturgy": "0 always",
+      "burning-hands (own use)": "1 always; uses hellfire:burning-hands; save dex half; 3d6 fire",
+      "darkness (own use)": "2 always concentration; uses hellfire:darkness"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "splint-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "34/34+0",
+    "ac": 21,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "13",
+    "attacks": ["war-pick base war-pick","war-pick ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": ["fighter:ray-of-frost ability int"]
+   }
+  },
+  "rests": {
+   "spent": "hellfire:darkness +1, second-wind +1, action-surge +1, hellfire:burning-hands +1, slot-1 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/34 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/3",
+    "left": { "hellfire:burning-hands": "0/1", "hellfire:darkness": "0/1" },
+    "ended": ["darkness","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "34/34",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d10",
+    "slots": "3/3",
+    "ended": ["darkness","probe","temp"]
+   }
+  },
+  "states": {
+   "action surge": { "attacks/war-pick/payment": "surge-attack-1-of-2", "attacks/blowgun/payment": "surge-attack-1-of-2" },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/hellfire:darkness": "0/1 long",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["fighter:mind-sliver","fighter:ray-of-frost","owner:hellfire:thaumaturgy","owner:hellfire:burning-hands (own use)","fighter:find-familiar","fighter:floating-disk","fighter:mage-armor","fighter:magic-missile"],
+    "magic/blocked/empty": ["owner:hellfire:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/war-pick/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "2/3",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "2/3",
+    "attacks/war-pick/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/war-pick/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "war-pick": ["row 20 +5 1d8+2 5ft 1d8+2","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +2 +3 1 2","1d8+2 piercing","card 6 8 +2 1d8+2 1d8 1d8 2"],
+    "blowgun": ["row 20 +8 6 25/100ft +3","d20+8; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +2 +3 1 2","6 piercing","card 6 +2 +3"],
+    "eldritch-knight-weapon-bond#0": ["turn.bonus"],
+    "feat:war-caster#1": ["turn.reaction"],
+    "spell:mind-sliver": ["row 2d6 60ft 12","card 1day 2d6 2 12 60ft 1rnd 8 3 1 2d6 7 2d6 1d6 1d4 1d6 5 11 17 2d6 3d6 4d6 115 2d6 2d6 2d6","2d6 psychic note 2d6","card 5 6 10 2d6 2d6 2d6 2d6","2d6 psychic note 12; turn.action, effects.mind-sliver.id mind-sliver, effects.mind-sliver.slot +0, effects.mind-sliver.remaining +6, effects.mind-sliver.concentration false, effects.mind-sliver.target other","card 5 6 10 2d6 12 2d6 2d6","concentration mind-sliver, turn.action, concentrationSlot +0"],
+    "spell:floating-disk": ["row 1 30ft","card 1day 30ft 1h 3ft 1 500 20ft 10ft 100ft 283 2/3","slotsUsed.0 +1, turn.action, effects.floating-disk.id floating-disk, effects.floating-disk.slot +1, effects.floating-disk.remaining +3600, effects.floating-disk.concentration false, effects.floating-disk.target other","slotsUsed.0 +1, concentration floating-disk, turn.action, concentrationSlot +1"],
+    "spell:mage-armor": ["row 1 13","card 1day 13 8h 222 2/3","slotsUsed.0 +1, turn.action, effects.mage-armor.id mage-armor, effects.mage-armor.slot +1, effects.mage-armor.remaining +28800, effects.mage-armor.concentration false, effects.mage-armor.target other","slotsUsed.0 +1, concentration mage-armor, turn.action, concentrationSlot +1","slotsUsed.0 +1, turn.action, effects.mage-armor.id mage-armor, effects.mage-armor.slot +1, effects.mage-armor.remaining +28800, effects.mage-armor.concentration false, effects.mage-armor.target self"],
+    "spell:magic-missile": ["row 1 3 1d4+1 120ft","card 1day 3 1d4+1 120ft 1 2 1d4+1 10,5 1d4+1 1d4+1 216 1d4+1 1d4+1 2/3 1d4+1","1d4+1 force note 1d4+1","card 3 4 +1 1d4+1 1d4+1 1d4 1d4 1","1d4+1 force says 4 3 4 12; slotsUsed.0 +1, turn.action","card 3 4 +1 12 1d4+1 1d4 1d4 1","slotsUsed.0 +1, concentration magic-missile, turn.action, concentrationSlot +1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-eldritch-knight-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-feral-winged",
+   "backgroundId": "uthgardt-tribe-member",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"eldritch-knight","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "eldritch-adept" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "elemental-adept" }
+   },
+   "skills": ["acrobatics","intimidation"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-dueling"],
+    "uthgardt-tribe-member#0": ["jewelers-tools"],
+    "uthgardt-tribe-member#1": ["common"]
+   },
+   "spells": {
+    "fighter": ["shocking-grasp","sword-burst","acid-splash","darkness","dragons-breath","maximilians-earthen-grasp","mind-spike","misty-step","ray-of-enfeeblement","scorching-ray","shadow-blade"]
+   },
+   "inventory": [{"uid":"warhammer","baseId":"warhammer","magicId":"weapon-1","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"chain-mail","baseId":"chain-mail","equipped":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true},{"uid":"ioun-stone-of-leadership","magicId":"ioun-stone-of-leadership","equipped":true,"attuned":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true}],
+   "hp": { "current": 92, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "5 = level 4 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-6 2",
+    "dex": "+2 · 15 = base 13 + tiefling-feral-winged 2",
+    "con": "+2 · 14",
+    "int": "+1 · 13 = base 12 + tiefling-feral-winged 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + ioun-stone-of-leadership 2"
+   },
+   "saves": { "str": "prof · 8 = str 3 + prof 5", "con": "prof · 7 = con 2 + prof 5" },
+   "skills": {
+    "acrobatics": "prof · 7 = dex 2 + prof 5",
+    "athletics": "prof · 8 = str 3 + prof 5",
+    "intimidation": "prof · 5 = cha 0 + prof 5",
+    "survival": "prof · 5 = wis 0 + prof 5"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "16 = chain-mail 16",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "92 = fighter-11d10 70 + con×11 22",
+   "hp": "92/92",
+   "hitDice": "11d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 3, spell attack items 3",
+   "gear": "attuned 3, weight 61.5/255",
+   "features": ["fighter-fighting-style","fighter-fighting-style-dueling","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","eldritch-knight-eldritch-strike"],
+   "traits": ["darkvision","hellish-resistance","tiefling-winged"],
+   "feats": ["eldritch-adept","elemental-adept"],
+   "profs": ["all-armor","jewelers-tools","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-intimidation","skill-survival"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "6h" },
+   "resources": { "second-wind": "1/1 short", "action-surge": "1/1 short", "indomitable": "1/1 long" },
+   "attacks": {
+    "warhammer": {
+     "hit": "9 = str 3 + prof 5 + weapon-magic 1",
+     "damage": "1d8+6 bludgeoning = 1d8 warhammer, +3 str, +1 weapon-magic, +2 style-dueling",
+     "crit": "20: 2d8+6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-3",
+     "riders": { "eldritch-knight-eldritch-strike": "no damage" }
+    },
+    "crossbow-hand": {
+     "hit": "7 = dex 2 + prof 5",
+     "damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+     "crit": "20: 2d6+2",
+     "at": "range 30/120, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-3",
+     "riders": { "eldritch-knight-eldritch-strike": "no damage" }
+    },
+    "unarmed": { "hit": "8 = str 3 + prof 5", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "eldritch-knight-spellcasting#0": "passive; stats 14, +6",
+    "eldritch-knight-weapon-bond#0": "bonus",
+    "eldritch-knight-war-magic#0": "bonus; +1 attacks",
+    "eldritch-knight-eldritch-strike#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:tiefling-winged#0": "passive; stats 30ft",
+    "feat:eldritch-adept#0": "passive",
+    "feat:elemental-adept#0": "passive"
+   },
+   "blocked": { "needs-cantrip": ["eldritch-knight-war-magic#0"] },
+   "magic": {
+    "casting": {
+     "fighter": {
+      "ability": "int",
+      "dc": "14 = base 8 + prof 5 + int 1",
+      "attack": "9 = prof 5 + int 1 + wand-of-the-war-mage-3 3",
+      "limits": "list wizard, cantrips 3, known 8, up to 2"
+     }
+    },
+    "slots": "4/4 3/3",
+    "spells": {
+     "fighter": {
+      "acid-splash": "0; save dex none; 3d6 acid",
+      "shocking-grasp": "0; attack; 3d8 lightning",
+      "sword-burst": "0; save dex none; 3d6 force",
+      "darkness": "2 concentration",
+      "dragons-breath": "2 concentration; save dex half; later 3d6",
+      "maximilians-earthen-grasp": "2 concentration; save str other; 2d6 bludgeoning",
+      "mind-spike": "2 concentration; save wis half; 3d8 psychic",
+      "misty-step": "2",
+      "ray-of-enfeeblement": "2 concentration; attack; save con none",
+      "scorching-ray": "2; attack; 3× 2d6 fire",
+      "shadow-blade": "2 concentration; later 2d8 psychic"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "chain-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "92/92+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "13",
+    "attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": ["fighter:shocking-grasp ability int","fighter:ray-of-enfeeblement ability int","fighter:scorching-ray ability int"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1, slot-1 +4, slot-2 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/92 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3",
+    "left": { "indomitable": "0/1" },
+    "ended": ["darkness","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "92/92",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d10",
+    "slots": "4/4 3/3",
+    "ended": ["darkness","probe","temp"]
+   }
+  },
+  "states": {
+   "action surge": { "attacks/warhammer/payment": "surge-attack-1-of-3", "attacks/crossbow-hand/payment": "surge-attack-1-of-3" },
+   "war magic": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/ways": ["opportunity","ready","bonus"],
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/warhammer/payment": null,
+    "attacks/warhammer/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null,
+    "blocked/needs-cantrip": null
+   },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 2/3",
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/warhammer/payment": null,
+    "attacks/warhammer/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 2/3",
+    "attacks/warhammer/payment": null,
+    "attacks/warhammer/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/warhammer/payment": "attack-2-of-3",
+    "attacks/crossbow-hand/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "warhammer": ["row +1 20 +9 1d8+6 5ft 1d8+6","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +9 24 +3 +5 1 3","1d8+6 bludgeoning","card +1 6 8 +6 12 1d8+6 1d8 1d8 +3 +2","1d8+6 bludgeoning; profiles.warrior.curse A, profiles.warrior.curseRenew"],
+    "crossbow-hand": ["row 20 +7 1d6+2 30/120ft 1d6+2","d20+7; inventory.crossbow-bolt.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +2 +5 1 3","1d6+2 piercing","card 5 6 +2 7 1d6+2 1d6 1d6 2","1d6+2 piercing; profiles.warrior.curse A, profiles.warrior.curseRenew"],
+    "eldritch-knight-weapon-bond#0": ["turn.bonus"],
+    "eldritch-knight-war-magic#0": ["card 7 75"],
+    "spell:darkness": ["row 2 60ft","card 1day 15ft 60ft 10min 2 284","slotsUsed.1 +1, concentration darkness, concentrationSlot +2, turn.action, effects.darkness.id darkness, effects.darkness.slot +2, effects.darkness.remaining +600, effects.darkness.concentration, effects.darkness.target other","slotsUsed.1 +1, concentration darkness, concentrationSlot +2, turn.action"],
+    "spell:dragons-breath": ["row 2 3d6 14","card 1 3d6 15ft 1min 14 8 5 3d6 10,5 3d6 3d6 2 1d6 149 3d6 3d6","3d6 note 3d6","card 5 6 15 3d6 3d6 3d6 3d6","slotsUsed.1 +1, concentration dragons-breath, concentrationSlot +2, turn.bonus, effects.dragons-breath.id dragons-breath, effects.dragons-breath.slot +2, effects.dragons-breath.remaining +60, effects.dragons-breath.concentration, effects.dragons-breath.target other"],
+    "spell:maximilians-earthen-grasp": ["row 2 2d6 30ft 14","card 1day 2d6 2 12 30ft 1min 14 5 5ft 8 1 2d6 7 2d6 2d6 2d6 150 2d6 2d6","2d6 bludgeoning note 2d6","card 5 6 10 2d6 2d6 2d6 2d6","slotsUsed.1 +1, concentration maximilians-earthen-grasp, concentrationSlot +2, turn.action, effects.maximilians-earthen-grasp.id maximilians-earthen-grasp, effects.maximilians-earthen-grasp.slot +2, effects.maximilians-earthen-grasp.remaining +60, effects.maximilians-earthen-grasp.concentration, effects.maximilians-earthen-grasp.target other","slotsUsed.1 +1, concentration maximilians-earthen-grasp, concentrationSlot +2, turn.action"],
+    "spell:mind-spike": ["row 2 3d8 60ft 14","card 1day 3d8 3 24 60ft 1h 14 8 5 1 3d8 13,5 3d8 3d8 2 1d6 162 3d8 3d8 3d8","3d8 psychic note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","3d8 psychic says 9 note 14; slotsUsed.1 +1, concentration mind-spike, concentrationSlot +2, turn.action, effects.mind-spike.id mind-spike, effects.mind-spike.slot +2, effects.mind-spike.remaining +3600, effects.mind-spike.concentration, effects.mind-spike.target other","card 6 8 18 9 3d8 14 3d8 3d8","slotsUsed.1 +1, concentration mind-spike, concentrationSlot +2, turn.action"],
+    "spell:misty-step": ["row 2","card 1 30ft 284","slotsUsed.1 +1, turn.bonus"],
+    "spell:ray-of-enfeeblement": ["row 2 60ft 20 +9","card 1day 60ft 20 +9 1min 14 +5 +1 +3 8 5 1 236","d20+9","card 15 20 +9 24 +5 +1 +3","d20+9; slotsUsed.1 +1, concentration ray-of-enfeeblement, concentrationSlot +2, turn.action, effects.ray-of-enfeeblement.id ray-of-enfeeblement, effects.ray-of-enfeeblement.slot +2, effects.ray-of-enfeeblement.remaining +60, effects.ray-of-enfeeblement.concentration, effects.ray-of-enfeeblement.target other","slotsUsed.1 +1, concentration ray-of-enfeeblement, concentrationSlot +2, turn.action"],
+    "spell:scorching-ray": ["row 2 3 2d6 120ft 20 +9","card 1day 3 2d6 120ft 20 +9 1 2 +5 +1 +3 2d6 21 2d6 2d6 255 2d6 2d6","d20+9","card 15 20 +9 24 +5 +1 +3","2d6 fire note 2d6","card 5 6 10 2d6 2d6 2d6 2d6","d20+9; slotsUsed.1 +1, turn.action","card 1/3 1 15 20 +9 24 +5 +1 +3","slotsUsed.1 +1, concentration scorching-ray, turn.action, concentrationSlot +2","card 2/3 2 1 15 20 +9 24 +5 +1 +3","2d6 fire","card 1/3 1 5 6 10 2d6 2d6 2d6","card 3/3 3 1 2 15 20 +9 24 +5 +1 +3","card 2/3 2 1 5 6 10 2d6 2d6 2d6","card 2/3 2 1 10 15 20 +9 24 +5 +1 +3","card 3/3 3 1 2 5 6 10 2d6 2d6 2d6","card 3/3 3 1 2 10 15 20 +9 24 +5 +1 +3","card 3/3 3 1 10 2 15 20 +9 24 +5 +1 +3","card 2/3 2 1 10 5 6 2d6 2d6 2d6","card 3/3 3 1 2 10 5 6 2d6 2d6 2d6","card 3/3 3 1 10 2 5 6 2d6 2d6 2d6"],
+    "spell:shadow-blade": ["row 2 2d8","card 1 2d8 2 16 1min 2d8 9 2d8 2d8 20/60ft 3 4 3d8 5 6 4d8 7 5d8 167 2d8 2d8","2d8 psychic note 2d8","card 6 8 12 2d8 2d8 2d8 2d8","slotsUsed.1 +1, concentration shadow-blade, concentrationSlot +2, turn.bonus, effects.shadow-blade.id shadow-blade, effects.shadow-blade.slot +2, effects.shadow-blade.remaining +60, effects.shadow-blade.concentration, effects.shadow-blade.target self"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-eldritch-knight-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-hellfire",
+   "backgroundId": "waterdhavian-noble",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"eldritch-knight","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "lightly-armored" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "linguist" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "lucky" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "mage-slayer" }
+   },
+   "skills": ["athletics","acrobatics"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-great-weapon-fighting"],
+    "waterdhavian-noble#0": ["horn"],
+    "waterdhavian-noble#1": ["deep-speech"],
+    "feat:lightly-armored#0": ["dex"],
+    "feat:linguist#1": ["draconic","dwarvish","elvish"]
+   },
+   "spells": {
+    "fighter": ["booming-blade","chill-touch","fire-bolt","sickening-radiance","storm-sphere","summon-aberration","summon-greater-demon","vitriolic-sphere","counterspell","fireball","gaseous-form","lightning-bolt","melfs-minute-meteors","phantom-steed","summon-lesser-demons","summon-shadowspawn"]
+   },
+   "inventory": [{"uid":"whip","baseId":"whip","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true}],
+   "hp": { "current": 119, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+2 · 14 = base 13 + feat:lightly-armored 1",
+    "con": "+2 · 15 = base 14 + asi-16 1",
+    "int": "+2 · 14 = base 12 + tiefling 1 + feat:linguist 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + tiefling 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 8 = con 2 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 8 = dex 2 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "history": "prof · 8 = int 2 + prof 6",
+    "persuasion": "prof · 6 = cha 0 + prof 6"
+   },
+   "passive": "perception 10, insight 10, investigation 12",
+   "ac": "22 = armor-1 18 + armor-magic 1 + shield 2 + ioun-stone-of-protection 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "119 = fighter-20d10 79 + con×20 40",
+   "hp": "119/119",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4",
+   "gear": "attuned 2, weight 95.5/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-great-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","eldritch-knight-eldritch-strike","eldritch-knight-arcane-charge","eldritch-knight-improved-war-magic","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","hellfire"],
+   "feats": ["lightly-armored","linguist","lucky","mage-slayer"],
+   "profs": ["all-armor","horn","light-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-history","skill-persuasion"],
+   "languages": ["common","deep-speech","draconic","dwarvish","elvish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "hellfire:burning-hands": "1/1 long",
+    "hellfire:darkness": "1/1 long",
+    "luck-points": "3/3 long"
+   },
+   "attacks": {
+    "whip": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d4+7 slashing = 1d4 whip, +5 str, +2 weapon-magic",
+     "crit": "20: 2d4+7",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-4",
+     "riders": { "eldritch-knight-eldritch-strike": "no damage" }
+    },
+    "crossbow-heavy": {
+     "hit": "9 = dex 2 + prof 6 + ammunition-1 1",
+     "damage": "1d10+3 piercing = 1d10 crossbow-heavy, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d10+3",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-4",
+     "riders": { "eldritch-knight-eldritch-strike": "no damage" }
+    },
+    "javelin-of-lightning": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d6+5 piercing = 1d6 javelin, +5 str",
+     "crit": "20: 2d6+5",
+     "at": "reach 5, range 30/120, str, magical"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-great-weapon-fighting#0": "passive; says 1 2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "eldritch-knight-spellcasting#0": "passive; stats 16, +8",
+    "eldritch-knight-weapon-bond#0": "bonus",
+    "eldritch-knight-eldritch-strike#0": "passive",
+    "eldritch-knight-arcane-charge#0": "none; range 30ft; when free",
+    "eldritch-knight-improved-war-magic#0": "bonus; +1 attacks",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:hellfire#0": "passive; says 3 2",
+    "feat:lightly-armored#0": "passive; says +1 20",
+    "feat:linguist#0": "passive; stats 20; says +1 20",
+    "feat:lucky#0": "none; luck-points 1; says 20 20; when check",
+    "feat:mage-slayer#0": "reaction",
+    "feat:mage-slayer#1": "passive; says 5ft"
+   },
+   "blocked": { "needs-cantrip": ["eldritch-knight-improved-war-magic#0"] },
+   "magic": {
+    "casting": {
+     "fighter": {
+      "ability": "int",
+      "dc": "16 = base 8 + prof 6 + int 2",
+      "attack": "8 = prof 6 + int 2",
+      "limits": "list wizard, cantrips 3, known 13, up to 4"
+     },
+     "owner:hellfire": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": {
+     "fighter": {
+      "booming-blade": "0; attack; 3d8 thunder + 4d8 thunder",
+      "chill-touch": "0; attack; 4d8 necrotic",
+      "fire-bolt": "0; attack; 4d10 fire",
+      "counterspell": "3",
+      "fireball": "3; save dex half; 8d6 fire; slot 4: save dex half; 9d6 fire",
+      "gaseous-form": "3 concentration",
+      "lightning-bolt": "3; save dex half; 8d6 lightning; slot 4: save dex half; 9d6 lightning",
+      "melfs-minute-meteors": "3 concentration; save dex half; later 2d6 fire",
+      "phantom-steed": "3 ritual",
+      "summon-lesser-demons": "3 concentration",
+      "summon-shadowspawn": "3 concentration",
+      "sickening-radiance": "4 concentration; save con none; 4d10 radiant",
+      "storm-sphere": "4 concentration; attack; save str none; 2d6 bludgeoning + 4d6 lightning",
+      "summon-aberration": "4 concentration",
+      "summon-greater-demon": "4 concentration; save cha other",
+      "vitriolic-sphere": "4; save dex half; 10d4 acid + later 5d4 acid"
+     },
+     "owner:hellfire": {
+      "thaumaturgy": "0 always",
+      "burning-hands (own use)": "1 always; uses hellfire:burning-hands; save dex half; 3d6 fire",
+      "darkness (own use)": "2 always concentration; uses hellfire:darkness"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "119/119+0",
+    "ac": 22,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "14",
+    "attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","javelin-of-lightning base javelin","javelin-of-lightning ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["fighter:booming-blade ability int","fighter:chill-touch ability int","fighter:fire-bolt ability int","fighter:counterspell check 2","fighter:summon-shadowspawn attack 8","fighter:summon-shadowspawn dc 16","fighter:summon-aberration attack 8","fighter:summon-aberration dc 16","fighter:storm-sphere ability int"]
+   }
+  },
+  "rests": {
+   "spent": "hellfire:darkness +1, second-wind +1, action-surge +2, indomitable +3, hellfire:burning-hands +1, luck-points +3, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/119 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3 0/3 0/1",
+    "left": { "indomitable": "0/3", "hellfire:burning-hands": "0/1", "hellfire:darkness": "0/1", "luck-points": "0/3" },
+    "ended": ["darkness","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "119/119",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 1/1",
+    "ended": ["darkness","probe","temp"]
+   }
+  },
+  "states": {
+   "action surge": { "attacks/whip/payment": "surge-attack-1-of-4", "attacks/crossbow-heavy/payment": "surge-attack-1-of-4" },
+   "war magic": {
+    "limits/attacks": "0 left",
+    "attacks/whip/ways": ["opportunity","ready","bonus"],
+    "attacks/whip/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","fighter:phantom-steed"],
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/needs-cantrip": null
+   },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/hellfire:darkness": "0/1 long",
+    "attacks/whip/ways": ["opportunity","ready","bonus"],
+    "attacks/whip/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["fighter:booming-blade","fighter:chill-touch","fighter:fire-bolt","owner:hellfire:thaumaturgy","owner:hellfire:burning-hands (own use)","fighter:fireball","fighter:gaseous-form","fighter:lightning-bolt","fighter:melfs-minute-meteors","fighter:phantom-steed","fighter:summon-lesser-demons","fighter:summon-shadowspawn","fighter:sickening-radiance","fighter:storm-sphere","fighter:summon-aberration","fighter:summon-greater-demon","fighter:vitriolic-sphere"],
+    "magic/blocked/empty": ["owner:hellfire:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/needs-cantrip": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/whip/ways": ["opportunity","ready","bonus"],
+    "attacks/whip/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 0/1",
+    "magic/blocked/action-spent": ["fighter:booming-blade","fighter:chill-touch","fighter:fire-bolt","owner:hellfire:thaumaturgy","owner:hellfire:burning-hands (own use)","owner:hellfire:darkness (own use)","fighter:fireball","fighter:gaseous-form","fighter:lightning-bolt","fighter:melfs-minute-meteors","fighter:phantom-steed","fighter:summon-lesser-demons","fighter:summon-shadowspawn"],
+    "magic/blocked/no-slot": ["fighter:sickening-radiance","fighter:storm-sphere","fighter:summon-aberration","fighter:summon-greater-demon","fighter:vitriolic-sphere"],
+    "table/slots": "4/4 3/3 3/3 0/1",
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/needs-cantrip": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/whip/payment": "attack-2-of-4",
+    "attacks/crossbow-heavy/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","fighter:phantom-steed"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/hellfire:burning-hands": "0/1 long",
+    "resources/hellfire:darkness": "0/1 long",
+    "resources/luck-points": "0/3 long",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","feat:lucky#0"],
+    "magic/slots": "0/4 0/3 0/3 0/1",
+    "magic/blocked/empty": ["owner:hellfire:burning-hands (own use)","owner:hellfire:darkness (own use)"],
+    "magic/blocked/no-slot": ["fighter:counterspell","fighter:fireball","fighter:gaseous-form","fighter:lightning-bolt","fighter:melfs-minute-meteors","fighter:phantom-steed","fighter:summon-lesser-demons","fighter:summon-shadowspawn","fighter:sickening-radiance","fighter:storm-sphere","fighter:summon-aberration","fighter:summon-greater-demon","fighter:vitriolic-sphere"],
+    "table/slots": "0/4 0/3 0/3 0/1"
+   },
+   "wounded, next turn": { "hp": "47/119", "table/hp": "47/119+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+1; stats 1d10+1; price second-wind",
+    "resources/action-surge": null,
+    "acts/action-surge-1-use#0": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+2; stats 1d10+2; price second-wind",
+    "slots": "0/0",
+    "spells": ["owner:hellfire 0/0 up to 0"],
+    "resources/hellfire:burning-hands": null,
+    "acts/eldritch-knight-spellcasting#0": null,
+    "acts/eldritch-knight-weapon-bond#0": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "slots": "2/2",
+    "spells": ["fighter 2/3 up to 1","owner:hellfire 0/0 up to 0"],
+    "acts/fighter-martial-versatility#0": null,
+    "acts/feat:lightly-armored#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+4; stats 1d10+4; price second-wind",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 11, +3",
+    "attacks/whip/hit": "7 = str 3 + prof 2 + weapon-magic 2",
+    "resources/hellfire:darkness": null,
+    "acts/extra-attack-1#0": null,
+    "attacks/whip/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "attacks/whip/hit": "8 = str 3 + prof 3 + weapon-magic 2",
+    "attacks/whip/damage": "1d4+5 slashing = 1d4 whip, +3 str, +2 weapon-magic",
+    "attacks/whip/crit": "20: 2d4+5"
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+6; stats 1d10+6; price second-wind",
+    "slots": "3/3",
+    "spells": ["fighter 2/4 up to 1","owner:hellfire 0/0 up to 0"],
+    "acts/eldritch-knight-war-magic#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 12, +4",
+    "spells": ["fighter 2/5 up to 2","owner:hellfire 0/0 up to 0"],
+    "acts/feat:linguist#0": null
+   },
+   "8": {
+    "hitDice": "8d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+8; stats 1d10+8; price second-wind",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 13, +5",
+    "acts/feat:linguist#0": "passive; stats 17; says +1 20",
+    "attacks/whip/hit": "9 = str 4 + prof 3 + weapon-magic 2",
+    "resources/indomitable": null,
+    "acts/indomitable-1-use#0": null
+   },
+   "9": {
+    "hitDice": "9d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+9; stats 1d10+9; price second-wind",
+    "slots": "4/4 2/2",
+    "spells": ["fighter 2/6 up to 2","owner:hellfire 0/0 up to 0"],
+    "acts/eldritch-knight-eldritch-strike#0": null,
+    "attacks/whip/riders": null
+   },
+   "10": {
+    "fight": "attacks 2",
+    "hitDice": "10d10",
+    "limits/attacks": "2 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+10; stats 1d10+10; price second-wind",
+    "acts/extra-attack-1#0": "passive; stats 2",
+    "attacks/whip/payment": "attack-1-of-2",
+    "spells": ["fighter 3/7 up to 2","owner:hellfire 0/0 up to 0"],
+    "acts/extra-attack-2#0": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "attacks/whip/hit": "10 = str 4 + prof 4 + weapon-magic 2",
+    "attacks/whip/damage": "1d4+6 slashing = 1d4 whip, +4 str, +2 weapon-magic",
+    "attacks/whip/crit": "20: 2d4+6"
+   },
+   "12": {
+    "hitDice": "12d10",
+    "resources/indomitable": "1/1 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+12; stats 1d10+12; price second-wind",
+    "acts/indomitable-1-use#0": "none; indomitable 1; when save",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 14, +6",
+    "acts/feat:linguist#0": "passive; stats 18; says +1 20",
+    "attacks/whip/hit": "11 = str 5 + prof 4 + weapon-magic 2",
+    "slots": "4/4 3/3",
+    "spells": ["fighter 3/8 up to 2","owner:hellfire 0/0 up to 0"],
+    "acts/indomitable-2-uses#0": null
+   },
+   "13": {
+    "hitDice": "13d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+13; stats 1d10+13; price second-wind",
+    "spells": ["fighter 3/9 up to 3","owner:hellfire 0/0 up to 0"],
+    "resources/luck-points": null,
+    "acts/feat:lucky#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+14; stats 1d10+14; price second-wind",
+    "acts/eldritch-knight-arcane-charge#0": null
+   },
+   "15": {
+    "hitDice": "15d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+15; stats 1d10+15; price second-wind",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["fighter 3/10 up to 3","owner:hellfire 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d10",
+    "resources/action-surge": "1/1 short",
+    "resources/indomitable": "2/2 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+16; stats 1d10+16; price second-wind",
+    "acts/action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "acts/indomitable-2-uses#0": "none; indomitable 1; when save",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 15, +7",
+    "acts/feat:linguist#0": "passive; stats 19; says +1 20",
+    "attacks/whip/hit": "12 = str 5 + prof 5 + weapon-magic 2",
+    "acts/action-surge-2-uses#0": null,
+    "acts/indomitable-3-uses#0": null
+   },
+   "17": {
+    "hitDice": "17d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+17; stats 1d10+17; price second-wind",
+    "acts/eldritch-knight-war-magic#0": "bonus; +1 attacks",
+    "acts/eldritch-knight-improved-war-magic#0": null
+   },
+   "18": {
+    "hitDice": "18d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+18; stats 1d10+18; price second-wind",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["fighter 3/11 up to 3","owner:hellfire 0/0 up to 0"],
+    "acts/feat:mage-slayer#0": null,
+    "acts/feat:mage-slayer#1": null
+   },
+   "19": {
+    "fight": "attacks 3",
+    "hitDice": "19d10",
+    "limits/attacks": "3 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+19; stats 1d10+19; price second-wind",
+    "acts/extra-attack-2#0": "passive; stats 3",
+    "attacks/whip/payment": "attack-1-of-3",
+    "spells": ["fighter 3/12 up to 4","owner:hellfire 0/0 up to 0"],
+    "acts/extra-attack-3#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "whip": ["row +2 20 +13 1d4+7 10ft 1d4+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +13 28 +5 +6 1 4","1d4+7 slashing","card +2 3 4 +7 10 1d4+7 1d4 1d4 +5 7","1d4+7 slashing; profiles.warrior.curse A, profiles.warrior.curseRenew"],
+    "crossbow-heavy": ["row 20 +9 1d10+3 100/400ft +1 1d10+3","d20+9; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +2 +6 +1 1 4","1d10+3 piercing","card 8 10 +3 11 1d10+3 1d10 1d10 +2 +1 3","1d10+3 piercing; profiles.warrior.curse A, profiles.warrior.curseRenew"],
+    "eldritch-knight-weapon-bond#0": ["turn.bonus"],
+    "eldritch-knight-improved-war-magic#0": ["card 18 75"],
+    "feat:mage-slayer#0": ["turn.reaction"],
+    "feat:lucky#0": ["row 1","used.luck-points +1"],
+    "eldritch-knight-arcane-charge#0": ["row 30ft","card 30ft 15 75"],
+    "spell:chill-touch": ["row 4d8 120ft 20 +8","card 1day 4d8 120ft 20 +8 1rnd +6 +2 4d8 18 4d8 1d8 1d8 5 2d8 11 3d8 17 4d8 234 4d8 4d8","d20+8","card 15 20 +8 23 +6 +2","4d8 necrotic note 4d8","card 6 8 24 4d8 4d8 4d8 4d8","d20+8; turn.action, effects.chill-touch.id chill-touch, effects.chill-touch.slot +0, effects.chill-touch.remaining +6, effects.chill-touch.concentration false, effects.chill-touch.target other","concentration chill-touch, turn.action, concentrationSlot +0","4d8 necrotic","card 6 8 24 4d8 4d8 4d8"],
+    "spell:sickening-radiance": ["row 4 4d10 120ft 16","card 1day 4d10 4 40 30ft 120ft 10min 16 8 6 2 4d10 22 4d10 4d10 5ft 147 4d10 4d10 0/1","4d10 radiant note 4d10","card 8 10 32 4d10 4d10 4d10 4d10","slotsUsed.3 +1, concentration sickening-radiance, concentrationSlot +4, turn.action, effects.sickening-radiance.id sickening-radiance, effects.sickening-radiance.slot +4, effects.sickening-radiance.remaining +600, effects.sickening-radiance.concentration, effects.sickening-radiance.target other","slotsUsed.3 +1, concentration sickening-radiance, concentrationSlot +4, turn.action"],
+    "spell:storm-sphere": ["row 4 2d6 150ft 20 +8 16 4d6","card 1day 2d6 4d6 20ft 150ft 20 +8 1min 16 +6 +2 8 6 2 2d6 7 2d6 4d6 14 4d6 2d6 60ft 4d6 30ft 1d6 4 166 2d6 2d6 4d6 4d6 0/1","d20+8","card 15 20 +8 23 +6 +2","2d6 bludgeoning note 2d6","card 5 6 10 2d6 2d6 2d6 2d6","4d6 lightning note 4d6","card 5 6 20 4d6 4d6 4d6 4d6","slotsUsed.3 +1, concentration storm-sphere, concentrationSlot +4, turn.action, effects.storm-sphere.id storm-sphere, effects.storm-sphere.slot +4, effects.storm-sphere.remaining +60, effects.storm-sphere.concentration, effects.storm-sphere.target other","slotsUsed.3 +1, concentration storm-sphere, concentrationSlot +4, turn.action"],
+    "spell:summon-aberration": ["row 4 90ft","card 1day 90ft 1h 400 0 11 40 10 4 30ft 30 16 15 6 60ft 5hp 1hp 5ft 2d6 1d10+3 150ft 1d8+3 1d8+3 5 108 0/1","slotsUsed.3 +1, concentration summon-aberration, concentrationSlot +4, turn.action"],
+    "spell:summon-greater-demon": ["row 4 60ft","card 1day 60ft 1h 16 5 24h 8 6 2 0 1d6 1 4 161 0/1","slotsUsed.3 +1, concentration summon-greater-demon, concentrationSlot +4, turn.action, effects.summon-greater-demon.id summon-greater-demon, effects.summon-greater-demon.slot +4, effects.summon-greater-demon.remaining +3600, effects.summon-greater-demon.concentration, effects.summon-greater-demon.target other","slotsUsed.3 +1, concentration summon-greater-demon, concentrationSlot +4, turn.action"],
+    "spell:vitriolic-sphere": ["row 4 10d4 150ft 16 5d4","card 1day 10d4 10 40 5d4 5 20 20ft 150ft 16 8 6 2 10d4 25 10d4 5d4 12,5 5d4 10d4 5d4 2d4 4 149 10d4 10d4 5d4 5d4 0/1","10d4 acid note 10d4","card 3 4 30 10d4 10d4 10d4 10d4","5d4 acid note 5d4","card 3 4 15 5d4 5d4 5d4 5d4","slotsUsed.3 +1, turn.action","slotsUsed.3 +1, concentration vitriolic-sphere, turn.action, concentrationSlot +4"],
+    "spell:counterspell": ["row 3 60ft","card 1 60ft 3 4 10 233 2/3 3/3 1/1 choose-10","card 1 60ft 3 4 10 233 0/1 3/3 1/1 choose-10","slotsUsed.2 +1, turn.reaction","slotsUsed.3 +1, turn.reaction"],
+    "spell:fireball": ["row 3 8d6 150ft 16","card 1day 8d6 8 48 20ft 150ft 16 6 2 8d6 28 8d6 8d6 4 1d6 3 248 8d6 8d6 2/3 3/3 1/1 8d6","8d6 fire note 8d6","card 5 6 40 8d6 8d6 8d6 8d6","card 1day 9d6 9 54 20ft 150ft 16 8 6 2 9d6 31,5 9d6 8d6 4 1d6 3 248 9d6 9d6 0/1 3/3 1/1 9d6","8d6 fire says 20 note 16; slotsUsed.2 +1, turn.action","card 5 6 40 20 8d6 16 8d6 8d6","card 1day 9d6 9 54 20ft 150ft 16 8 6 2 9d6 31,5 9d6 8d6 4 1d6 3 248 9d6 9d6 0/1 3/3 1/1","slotsUsed.2 +1, concentration fireball, turn.action, concentrationSlot +3","9d6 fire note 9d6","card 5 6 45 9d6 9d6 9d6 9d6","9d6 fire says 22 note 16; slotsUsed.3 +1, turn.action","card 5 6 45 22 9d6 16 9d6 9d6","slotsUsed.3 +1, concentration fireball, turn.action, concentrationSlot +4"],
+    "spell:gaseous-form": ["row 3","card 1day 1h 0hp 10ft 219 2/3 3/3 1/1","card 1day 1h 0hp 10ft 219 0/1 3/3 1/1","slotsUsed.2 +1, concentration gaseous-form, concentrationSlot +3, turn.action, effects.gaseous-form.id gaseous-form, effects.gaseous-form.slot +3, effects.gaseous-form.remaining +3600, effects.gaseous-form.concentration, effects.gaseous-form.target other","slotsUsed.2 +1, concentration gaseous-form, concentrationSlot +3, turn.action","slotsUsed.3 +1, concentration gaseous-form, concentrationSlot +4, turn.action, effects.gaseous-form.id gaseous-form, effects.gaseous-form.slot +4, effects.gaseous-form.remaining +3600, effects.gaseous-form.concentration, effects.gaseous-form.target other","slotsUsed.3 +1, concentration gaseous-form, concentrationSlot +4, turn.action"],
+    "spell:lightning-bolt": ["row 3 8d6 16","card 1day 8d6 8 48 100ft 5ft 16 6 2 8d6 28 8d6 8d6 4 1d6 3 241 8d6 8d6 2/3 3/3 1/1 8d6","8d6 lightning note 8d6","card 5 6 40 8d6 8d6 8d6 8d6","card 1day 9d6 9 54 100ft 5ft 16 8 6 2 9d6 31,5 9d6 8d6 4 1d6 3 241 9d6 9d6 0/1 3/3 1/1 9d6","8d6 lightning says 20 note 16; slotsUsed.2 +1, turn.action","card 5 6 40 20 8d6 16 8d6 8d6","card 1day 9d6 9 54 100ft 5ft 16 8 6 2 9d6 31,5 9d6 8d6 4 1d6 3 241 9d6 9d6 0/1 3/3 1/1","slotsUsed.2 +1, concentration lightning-bolt, turn.action, concentrationSlot +3","9d6 lightning note 9d6","card 5 6 45 9d6 9d6 9d6 9d6","9d6 lightning says 22 note 16; slotsUsed.3 +1, turn.action","card 5 6 45 22 9d6 16 9d6 9d6","slotsUsed.3 +1, concentration lightning-bolt, turn.action, concentrationSlot +4"],
+    "spell:melfs-minute-meteors": ["row 3 2d6 16","card 1day 2d6 2 12 5ft 10min 16 8 6 2d6 7 2d6 120ft 2d6 3 154 2d6 2d6 2/3 3/3 1/1","2d6 fire note 2d6","card 5 6 10 2d6 2d6 2d6 2d6","card 1day 2d6 2 12 5ft 10min 16 8 6 2d6 7 2d6 120ft 2d6 3 154 2d6 2d6 0/1 3/3 1/1","slotsUsed.2 +1, concentration melfs-minute-meteors, concentrationSlot +3, turn.action, effects.melfs-minute-meteors.id melfs-minute-meteors, effects.melfs-minute-meteors.slot +3, effects.melfs-minute-meteors.remaining +600, effects.melfs-minute-meteors.concentration, effects.melfs-minute-meteors.target self","slotsUsed.2 +1, concentration melfs-minute-meteors, concentrationSlot +3, turn.action","slotsUsed.3 +1, concentration melfs-minute-meteors, concentrationSlot +4, turn.action, effects.melfs-minute-meteors.id melfs-minute-meteors, effects.melfs-minute-meteors.slot +4, effects.melfs-minute-meteors.remaining +600, effects.melfs-minute-meteors.concentration, effects.melfs-minute-meteors.target self","slotsUsed.3 +1, concentration melfs-minute-meteors, concentrationSlot +4, turn.action"],
+    "spell:summon-lesser-demons": ["row 3 60ft","card 1day 60ft 1h 24h 6 1 2 3 4 1/2 5 1/4 0hp 7 8 9 161 2/3 3/3 1/1","card 1day 60ft 1h 24h 6 1 2 3 4 1/2 5 1/4 0hp 7 8 9 161 0/1 3/3 1/1","slotsUsed.2 +1, concentration summon-lesser-demons, concentrationSlot +3, turn.action, effects.summon-lesser-demons.id summon-lesser-demons, effects.summon-lesser-demons.slot +3, effects.summon-lesser-demons.remaining +3600, effects.summon-lesser-demons.concentration, effects.summon-lesser-demons.target other","slotsUsed.2 +1, concentration summon-lesser-demons, concentrationSlot +3, turn.action","slotsUsed.3 +1, concentration summon-lesser-demons, concentrationSlot +4, turn.action, effects.summon-lesser-demons.id summon-lesser-demons, effects.summon-lesser-demons.slot +4, effects.summon-lesser-demons.remaining +3600, effects.summon-lesser-demons.concentration, effects.summon-lesser-demons.target other","slotsUsed.3 +1, concentration summon-lesser-demons, concentrationSlot +4, turn.action"],
+    "spell:summon-shadowspawn": ["row 3 90ft","card 1day 90ft 1h 300 0 11 35 15 3 40ft 13 16 4 10 120ft 5ft 20ft 1d12+3 30ft 1min 113 2/3 3/3 1/1","card 1day 90ft 1h 300 0 11 35 15 3 40ft 13 16 4 10 120ft 5ft 20ft 1d12+3 30ft 1min 113 0/1 3/3 1/1","slotsUsed.2 +1, concentration summon-shadowspawn, concentrationSlot +3, turn.action","slotsUsed.3 +1, concentration summon-shadowspawn, concentrationSlot +4, turn.action"]
+   },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "war magic": {
+    "screen": ["no turn.action"],
+    "item:whip": ["row +2 1d4+7 20 +13","d20+13; turn.bonus","card +2 15 20 +13 28 +5 +6","1d4+7 slashing","card +2 3 4 +7 10 1d4+7 1d4 1d4 +5 7","1d4+7 slashing; profiles.warrior.curse A, profiles.warrior.curseRenew"],
+    "item:crossbow-heavy": ["row 1d10+3 20 +9","d20+9; inventory.ammunition-1.qty -1, turn.bonus","card 15 20 +9 24 +2 +6 +1","1d10+3 piercing","card 8 10 +3 11 1d10+3 1d10 1d10 +2 +1 3","1d10+3 piercing; profiles.warrior.curse A, profiles.warrior.curseRenew"],
+    "item:javelin-of-lightning": ["row 1d6+5 20 +11","d20+11; turn.bonus","card 15 20 +11 26 +5 +6","1d6+5 piercing","card 5 6 +5 10 1d6+5 1d6 1d6","1d6+5 piercing; profiles.warrior.curse A, profiles.warrior.curseRenew"]
+   },
+   "wounded, next turn": { "screen": ["row 47 119 47/119"] },
+   "critical hit": {
+    "whip": ["row +2 20 +13 1d4+7 10ft 1d4+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 20 +13 33 +5 +6 1 4","2d4+7 slashing crit","card +2 4 +7 15 2d4+7 2d4 2d4 2 8 +5 7","2d4+7 slashing crit; profiles.warrior.curse A, profiles.warrior.curseRenew"]
+   },
+   "last hit points": {
+    "hits": ["card 119","card 0","hp.current +117","card 119 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 119 2 0 3","hp.current +3","card 119 2 5","hp.temp +3, vitals.tempSeconds +180","card 119 0 3 2","card 2 0","hp.current -3","card 119 116 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-eldritch-knight-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-spring",
+   "backgroundId": "acolyte",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"eldritch-knight","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "eldritch-adept" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "elemental-adept" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "great-weapon-master" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "gunner" }
+   },
+   "skills": ["survival","animal-handling"],
+   "languages": ["deep-speech","draconic"],
+   "choices": { "fighter-fighting-style": ["fighter-fighting-style-two-weapon-fighting"] },
+   "spells": {
+    "fighter": ["chill-touch","control-flames","fire-bolt","black-tentacles","conjure-minor-elementals","control-water","divination","hallucinatory-terrain","phantasmal-killer","summon-aberration","summon-elemental","summon-greater-demon","feign-death","glyph-of-warding","life-transference","sending"]
+   },
+   "inventory": [{"uid":"trident","baseId":"trident","magicId":"weapon-2","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-1","equipped":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true}],
+   "hp": { "current": 164, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-6 2 + asi-12 2 + asi-16 1",
+    "dex": "+3 · 16 = base 13 + elf 2 + feat:gunner 1",
+    "con": "+2 · 15 = base 14 + asi-16 1",
+    "int": "+1 · 12",
+    "wis": "+0 · 10",
+    "cha": "-1 · 9 = base 8 + eladrin-spring 1"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 8 = con 2 + prof 6" },
+   "skills": {
+    "animal-handling": "prof · 6 = wis 0 + prof 6",
+    "insight": "prof · 6 = wis 0 + prof 6",
+    "perception": "prof · 6 = wis 0 + prof 6",
+    "religion": "prof · 7 = int 1 + prof 6",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 16, insight 16, investigation 11",
+   "ac": "18 = armor-1 17 + armor-magic 1",
+   "initiative": "3 = dex 3",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "164 = fighter-20d10 124 + con×20 40",
+   "hp": "164/164",
+   "hitDice": "20d10",
+   "fight": "attacks 4, spell attack items 6",
+   "gear": "attuned 3, weight 67/300",
+   "features": ["fighter-fighting-style","fighter-fighting-style-two-weapon-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","eldritch-knight-eldritch-strike","eldritch-knight-arcane-charge","eldritch-knight-improved-war-magic"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-spring"],
+   "feats": ["eldritch-adept","elemental-adept","great-weapon-master","gunner"],
+   "profs": ["all-armor","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-insight","skill-perception","skill-religion","skill-survival"],
+   "languages": ["common","deep-speech","draconic","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "4h" },
+   "resources": { "second-wind": "1/1 short", "action-surge": "2/2 short", "indomitable": "3/3 long", "fey-step": "1/1 short" },
+   "attacks": {
+    "trident": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d6+7 piercing = 1d6 trident, +5 str, +2 weapon-magic",
+     "crit": "20: 2d6+7",
+     "at": "reach 5, range 20/60, str, magical",
+     "payment": "attack-1-of-4",
+     "riders": { "feat:great-weapon-master#0": "card", "eldritch-knight-eldritch-strike": "no damage" }
+    },
+    "longbow": {
+     "hit": "11 = dex 3 + prof 6 + ammunition-2 2",
+     "damage": "1d8+5 piercing = 1d8 longbow, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d8+5",
+     "at": "range 150/600, dex, magical, arrow 20 +2",
+     "payment": "attack-1-of-4",
+     "riders": { "eldritch-knight-eldritch-strike": "no damage" }
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-two-weapon-fighting#0": "passive",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "eldritch-knight-spellcasting#0": "passive; stats 15, +7",
+    "eldritch-knight-weapon-bond#0": "bonus",
+    "eldritch-knight-eldritch-strike#0": "passive",
+    "eldritch-knight-arcane-charge#0": "none; range 30ft; when free",
+    "eldritch-knight-improved-war-magic#0": "bonus; +1 attacks",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 13; says 30ft 3",
+    "trait:eladrin-spring#0": "none; range 5ft; says 30ft; when free",
+    "feat:eldritch-adept#0": "passive",
+    "feat:elemental-adept#0": "passive",
+    "feat:great-weapon-master#0": "bonus; hit-held-melee; +1 attacks",
+    "feat:great-weapon-master#1": "none; stats -5, +10; says -5 10; when attack",
+    "feat:gunner#0": "passive; says +1 20 5ft"
+   },
+   "blocked": { "needs-cantrip": ["eldritch-knight-improved-war-magic#0"] },
+   "magic": {
+    "casting": {
+     "fighter": {
+      "ability": "int",
+      "dc": "15 = base 8 + prof 6 + int 1",
+      "attack": "13 = prof 6 + int 1 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2 + wand-of-the-war-mage-3 3",
+      "limits": "list wizard, cantrips 3, known 13, up to 4"
+     }
+    },
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": {
+     "fighter": {
+      "chill-touch": "0; attack; 4d8 necrotic",
+      "control-flames": "0",
+      "fire-bolt": "0; attack; 4d10 fire",
+      "feign-death": "3 ritual",
+      "glyph-of-warding": "3; save dex half; 5d8; slot 4: save dex half; 6d8",
+      "life-transference": "3; 4d8 necrotic; slot 4: 5d8 necrotic",
+      "sending": "3",
+      "black-tentacles": "4 concentration; save dex none; 3d6 bludgeoning",
+      "conjure-minor-elementals": "4 concentration",
+      "control-water": "4 concentration; save str half; later 2d8 bludgeoning",
+      "divination": "4 ritual",
+      "hallucinatory-terrain": "4",
+      "phantasmal-killer": "4 concentration; save wis none; later 4d10 psychic",
+      "summon-aberration": "4 concentration",
+      "summon-elemental": "4 concentration",
+      "summon-greater-demon": "4 concentration; save cha other"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "splint-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "164/164+0",
+    "ac": 18,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 16,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["trident marks [\"enhanced\"]","trident base trident","trident ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["fighter:chill-touch ability int","fighter:fire-bolt ability int","fighter:summon-aberration attack 13","fighter:summon-aberration dc 15","fighter:summon-elemental attack 13"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, fey-step +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/164 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3 0/3 0/1",
+    "left": { "indomitable": "0/3" },
+    "ended": ["black-tentacles","probe"]
+   },
+   "long": {
+    "time": "240min",
+    "hp": "164/164",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 1/1",
+    "ended": ["black-tentacles","probe","temp"]
+   }
+  },
+  "states": {
+   "action surge": { "attacks/trident/payment": "surge-attack-1-of-4", "attacks/longbow/payment": "surge-attack-1-of-4" },
+   "war magic": {
+    "limits/attacks": "0 left",
+    "attacks/trident/ways": ["opportunity","ready","bonus"],
+    "attacks/trident/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all",
+    "attacks/trident/payment": null,
+    "attacks/trident/riders": null,
+    "attacks/longbow/payment": null,
+    "attacks/longbow/riders": null,
+    "blocked/needs-cantrip": null
+   },
+   "cast concentration": {
+    "effects": ["black-tentacles slot 4 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/trident/ways": ["opportunity","ready","bonus"],
+    "attacks/trident/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 0/1",
+    "magic/blocked/action-spent": ["fighter:chill-touch","fighter:control-flames","fighter:fire-bolt","fighter:feign-death","fighter:glyph-of-warding","fighter:life-transference","fighter:sending"],
+    "magic/blocked/no-slot": ["fighter:black-tentacles","fighter:conjure-minor-elementals","fighter:control-water","fighter:divination","fighter:hallucinatory-terrain","fighter:phantasmal-killer","fighter:summon-aberration","fighter:summon-elemental","fighter:summon-greater-demon"],
+    "table/slots": "4/4 3/3 3/3 0/1",
+    "table/concentration": "black-tentacles 4",
+    "table/effects": ["concentration black-tentacles power 4 10 rounds"],
+    "attacks/trident/payment": null,
+    "attacks/trident/riders": null,
+    "attacks/longbow/payment": null,
+    "attacks/longbow/riders": null,
+    "blocked/needs-cantrip": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/trident/ways": ["opportunity","ready","bonus"],
+    "attacks/trident/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 0/1",
+    "magic/blocked/action-spent": ["fighter:chill-touch","fighter:control-flames","fighter:fire-bolt","fighter:feign-death","fighter:glyph-of-warding","fighter:life-transference","fighter:sending"],
+    "magic/blocked/no-slot": ["fighter:black-tentacles","fighter:conjure-minor-elementals","fighter:control-water","fighter:divination","fighter:hallucinatory-terrain","fighter:phantasmal-killer","fighter:summon-aberration","fighter:summon-elemental","fighter:summon-greater-demon"],
+    "table/slots": "4/4 3/3 3/3 0/1",
+    "attacks/trident/payment": null,
+    "attacks/trident/riders": null,
+    "attacks/longbow/payment": null,
+    "attacks/longbow/riders": null,
+    "blocked/needs-cantrip": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/trident/payment": "attack-2-of-4",
+    "attacks/longbow/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/fey-step": "0/1 short",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","trait:fey-step#0"],
+    "magic/slots": "0/4 0/3 0/3 0/1",
+    "magic/blocked/no-slot": ["fighter:feign-death","fighter:glyph-of-warding","fighter:life-transference","fighter:sending","fighter:black-tentacles","fighter:conjure-minor-elementals","fighter:control-water","fighter:divination","fighter:hallucinatory-terrain","fighter:phantasmal-killer","fighter:summon-aberration","fighter:summon-elemental","fighter:summon-greater-demon"],
+    "table/slots": "0/4 0/3 0/3 0/1"
+   },
+   "wounded, next turn": { "hp": "65/164", "table/hp": "65/164+0" }
+  },
+  "ui": {
+   "rested": {
+    "eldritch-knight-weapon-bond#0": ["turn.bonus"],
+    "eldritch-knight-improved-war-magic#0": ["card 18 75"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "feat:great-weapon-master#0": ["card 0hp 167 -5 10"],
+    "feat:great-weapon-master#1": ["row -5 +10","card -5 +10 10 167 0hp"],
+    "eldritch-knight-arcane-charge#0": ["row 30ft","card 30ft 15 75"],
+    "trait:eladrin-spring#0": ["row 5ft","card 5ft 30ft 62 3"],
+    "spell:black-tentacles": ["row 4 3d6 90ft 15","card 1day 3d6 3 18 20ft 90ft 1min 15 8 6 1 3d6 10,5 3d6 3d6 3d6 289 3d6 3d6","3d6 bludgeoning note 3d6","card 5 6 15 3d6 3d6 3d6 3d6","slotsUsed.3 +1, concentration black-tentacles, concentrationSlot +4, turn.action, effects.black-tentacles.id black-tentacles, effects.black-tentacles.slot +4, effects.black-tentacles.remaining +60, effects.black-tentacles.concentration, effects.black-tentacles.target other","slotsUsed.3 +1, concentration black-tentacles, concentrationSlot +4, turn.action"]
+   }
+  }
+ }
+}

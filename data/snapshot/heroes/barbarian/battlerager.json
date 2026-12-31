@@ -1,0 +1,948 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-battlerager-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-winter",
+   "backgroundId": "outlander",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":5,"subclassId":"battlerager","hpRolls":[1,6,11,4,9]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "keen-mind" }
+   },
+   "skills": ["animal-handling","intimidation"],
+   "choices": { "outlander#0": ["horn"], "outlander#1": ["common"] },
+   "inventory": [{"uid":"maul","baseId":"maul","magicId":"weapon-2","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-3","equipped":true},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true,"attuned":true},{"uid":"dagger-of-venom","magicId":"dagger-of-venom","equipped":true}],
+   "hp": { "current": 52, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+2 · 14",
+    "int": "-1 · 9 = base 8 + feat:keen-mind 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + eladrin-winter 1"
+   },
+   "saves": {
+    "str": "prof · 6 = str 2 + prof 3 + cloak-of-protection 1",
+    "dex": "3 = dex 2 + cloak-of-protection 1",
+    "con": "prof · 6 = con 2 + prof 3 + cloak-of-protection 1",
+    "int": "0 = int -1 + cloak-of-protection 1",
+    "wis": "2 = wis 1 + cloak-of-protection 1",
+    "cha": "1 = cha 0 + cloak-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + cloak-of-protection 1",
+   "skills": {
+    "animal-handling": "prof · 4 = wis 1 + prof 3",
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "intimidation": "prof · 3 = cha 0 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "survival": "prof · 4 = wis 1 + prof 3"
+   },
+   "passive": "perception 14, insight 11, investigation 9",
+   "ac": "20 = armor-3 14 + dex 2 + armor-magic 3 + cloak-of-protection 1",
+   "initiative": "2 = dex 2",
+   "speed": "40 = elf 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "52 = barbarian-5d12 42 + con×5 10",
+   "hp": "52/52",
+   "hitDice": "5d12",
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 59/225",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","battlerager-armor"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-winter"],
+   "feats": ["keen-mind"],
+   "profs": ["horn","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-intimidation","skill-perception","skill-survival"],
+   "languages": ["common","elvish"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"maul\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "rage": "3/3 long", "fey-step": "1/1 short" },
+   "attacks": {
+    "maul": {
+     "hit": "7 = str 2 + prof 3 + weapon-magic 2",
+     "damage": "2d6+4 bludgeoning = 2d6 maul, +2 str, +2 weapon-magic",
+     "crit": "20: 4d6+4",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "longbow": {
+     "hit": "8 = dex 2 + prof 3 + ammunition-3 3",
+     "damage": "1d8+5 piercing = 1d8 longbow, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d8+5",
+     "at": "range 150/600, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "dagger-of-venom": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d4+3 piercing = 1d4 dagger, +2 str, +1 weapon-magic",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "battlerager-armor#0": "bonus; damage 1d4+2 piercing; range 5ft; stats +5, 1d4+2; says 3",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 11; says 30ft 3",
+    "trait:eladrin-winter#0": "none; wis 11; range 5ft; stats 11; says 5ft; when free",
+    "feat:keen-mind#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-rage": ["battlerager-armor#0"] },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "52/52+0",
+    "ac": 20,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 14,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"maul\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability str","longbow base longbow","longbow ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +3, fey-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/52 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/3" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "240min", "hp": "52/52", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, rage +2",
+    "attacks/maul/damage": "2d6+6 bludgeoning = 2d6 maul, +2 str, +2 weapon-magic, +2 rage",
+    "attacks/maul/crit": "20: 4d6+6",
+    "attacks/dagger-of-venom/damage": "1d4+5 piercing = 1d4 dagger, +2 str, +1 weapon-magic, +2 rage",
+    "attacks/dagger-of-venom/crit": "20: 2d4+5",
+    "attacks/dagger-of-venom/thrown": "1d4+3 piercing",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +2 str, +2 rage",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["maul damage 2d6+4","maul marks [\"enhanced\"]","maul base maul","maul ability str","longbow base longbow","longbow ability dex","dagger-of-venom damage 1d4+3","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed damage 3","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2",
+    "limits/attacks": "0 left",
+    "attacks/maul/damage": "2d6+4 bludgeoning = 2d6 maul, +2 str, +2 weapon-magic",
+    "attacks/maul/crit": "20: 4d6+4",
+    "attacks/maul/blocked": "not-my-turn",
+    "attacks/longbow/blocked": "not-my-turn",
+    "attacks/dagger-of-venom/damage": "1d4+3 piercing = 1d4 dagger, +2 str, +1 weapon-magic",
+    "attacks/dagger-of-venom/crit": "20: 2d4+3",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/not-my-turn": ["every action","every bonus"],
+    "table/attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability str","longbow base longbow","longbow ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/maul/payment": null,
+    "attacks/longbow/payment": null,
+    "attacks/dagger-of-venom/thrown": null,
+    "blocked/already-raging": null,
+    "rolls/advantage": null
+   },
+   "rage in plate": {
+    "ac": "19 = plate-armor 18 + cloak-of-protection 1",
+    "speed": "30 = elf 30",
+    "walk": 30,
+    "fight": "attacks 2",
+    "gear": "attuned 1, weight 124/225",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"maul\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false}",
+    "attacks/maul/damage": "2d6+4 bludgeoning = 2d6 maul, +2 str, +2 weapon-magic",
+    "attacks/maul/crit": "20: 4d6+4",
+    "attacks/dagger-of-venom/damage": "1d4+3 piercing = 1d4 dagger, +2 str, +1 weapon-magic",
+    "attacks/dagger-of-venom/crit": "20: 2d4+3",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 19,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"maul\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability str","longbow base longbow","longbow ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/dagger-of-venom/thrown": null,
+    "rolls/advantage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/maul/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = elf 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/52",
+    "fight": "attacks 2",
+    "conditions": ["prone"],
+    "attacks/maul/damage": "2d6+4 bludgeoning = 2d6 maul, +2 str, +2 weapon-magic",
+    "attacks/maul/crit": "20: 4d6+4",
+    "attacks/dagger-of-venom/damage": "1d4+3 piercing = 1d4 dagger, +2 str, +1 weapon-magic",
+    "attacks/dagger-of-venom/crit": "20: 2d4+3",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/52+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability str","longbow base longbow","longbow ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/dagger-of-venom/thrown": null,
+    "blocked/already-raging": null,
+    "rolls/advantage": null
+   },
+   "rage spikes": {
+    "attacks/rage:spikes/hit": "5 = str 2 + prof 3",
+    "attacks/rage:spikes/damage": "1d4+4 piercing = 1d4, +2 str, +2 rage",
+    "attacks/rage:spikes/crit": "20: 2d4+4",
+    "attacks/rage:spikes/at": "reach 5, str",
+    "attacks/rage:spikes/bonus": "battlerager-armor",
+    "attacks/rage:spikes/payment": "attack-1-of-2",
+    "table/other rage": "{\"bonus\":2,\"attacks\":[\"maul\",\"dagger-of-venom\",\"unarmed\",\"rage:spikes\"],\"bear\":false}",
+    "table/attacks": ["maul damage 2d6+4","maul marks [\"enhanced\"]","maul base maul","maul ability str","longbow base longbow","longbow ability dex","dagger-of-venom damage 1d4+3","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed damage 3","unarmed ability str","rage:spikes new {\"id\":\"rage:spikes\",\"toHit\":5,\"damage\":\"1d4+2\",\"card\":\"battlerager-armor#0\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/maul/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "maul": ["row +2 20 +7 2d6+4 5ft 2d6+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +2 15 20 +7 22 +3 1 2","2d6+4 bludgeoning","card +2 5 6 +4 14 2d6+4 2d6 2d6 10 4"],
+    "trait:eladrin-winter#0": ["row 11 5ft","card 11 5ft 62 3"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "maul": ["row +2 20 +7 2d6+6 5ft 2d6+6","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +7 22 +3 1 2","2d6+6 bludgeoning","card +2 5 6 +6 16 2d6+6 2d6 2d6 10"],
+    "dagger-of-venom": ["row 20 +6 1d4+5 5ft 1d4+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger-of-venom +1","card 15 20 +6 21 +2 +3 +1 1 2","1d4+5 piercing","card 3 4 +5 8 1d4+5 1d4 1d4 +2 +1 5"],
+    "unarmed": ["row 20 +5 5 5ft","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +5 +2 +3 1 2","5 bludgeoning","card 5 +2"]
+   },
+   "rage spikes": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "maul": ["row +2 20 +7 2d6+6 5ft 2d6+6","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +7 22 +3 1 2","2d6+6 bludgeoning","card +2 5 6 +6 16 2d6+6 2d6 2d6 10"],
+    "dagger-of-venom": ["row 20 +6 1d4+5 5ft 1d4+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger-of-venom +1","card 15 20 +6 21 +2 +3 +1 1 2","1d4+5 piercing","card 3 4 +5 8 1d4+5 1d4 1d4 +2 +1 5"],
+    "unarmed": ["row 20 +5 5 5ft","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +5 +2 +3 1 2","5 bludgeoning","card 5 +2"],
+    "feature:battlerager-armor": ["row 1d4+4 5ft 20 +5","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.bonus","card 15 20 +5 +2 +3","1d4+4 piercing","card 3 4 +4 7 1d4+4 1d4 1d4 +2"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-battlerager-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "high-elf",
+   "backgroundId": "sage",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"battlerager","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "fey-teleportation" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["athletics","survival"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "high-elf-cantrip": ["acid-splash"],
+    "primal-knowledge#0": ["animal-handling"],
+    "primal-knowledge-improvement#0": ["intimidation"],
+    "sage#0": ["deep-speech","draconic"],
+    "feat:fey-teleportation#0": ["cha"]
+   },
+   "inventory": [{"uid":"morningstar","baseId":"morningstar","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 104, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-8 2",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+2 · 14",
+    "int": "-1 · 9 = base 8 + high-elf 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + feat:fey-teleportation 1"
+   },
+   "saves": { "str": "prof · 7 = str 3 + prof 4", "con": "prof · 6 = con 2 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 5 = wis 1 + prof 4",
+    "arcana": "prof · 3 = int -1 + prof 4",
+    "athletics": "prof · 7 = str 3 + prof 4",
+    "history": "prof · 3 = int -1 + prof 4",
+    "intimidation": "prof · 4 = cha 0 + prof 4",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 15, insight 11, investigation 9",
+   "ac": "17 = dragon-scale-mail-brass 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "40 = elf 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "104 = barbarian-11d12 82 + con×11 22",
+   "hp": "104/104",
+   "hitDice": "11d12",
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 1, weight 153.4/255",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","battlerager-armor","battlerager-reckless-abandon","battlerager-charge","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","elf-weapon-training","high-elf-cantrip","extra-language"],
+   "feats": ["fey-teleportation"],
+   "profs": ["light-armor","longbows","longswords","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","shortbows","shortswords","simple-weapons","skill-animal-handling","skill-arcana","skill-athletics","skill-history","skill-intimidation","skill-perception","skill-survival"],
+   "languages": ["common","deep-speech","draconic","elvish"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"morningstar\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "rage": "4/4 long", "feat:fey-teleportation:misty-step": "1/1 long" },
+   "attacks": {
+    "morningstar": {
+     "hit": "10 = str 3 + prof 4 + weapon-magic 3",
+     "damage": "1d8+6 piercing = 1d8 morningstar, +3 str, +3 weapon-magic",
+     "crit": "20: 3d8+6",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "blowgun": {
+     "hit": "6 = dex 2 + prof 4",
+     "damage": "3 piercing = 1 blowgun, +2 dex",
+     "crit": "20: 3",
+     "at": "range 25/100, dex, blowgun-needle 20",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "battlerager-armor#0": "bonus; damage 1d4+3 piercing; range 5ft; stats +7, 1d4+3; says 3",
+    "battlerager-reckless-abandon#0": "none; temp 2; stats 2; when attack",
+    "battlerager-charge#0": "bonus",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "trait:high-elf-cantrip#0": "passive",
+    "trait:extra-language#0": "passive",
+    "feat:fey-teleportation#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-rage": ["battlerager-armor#0","battlerager-charge#0"] },
+   "magic": {
+    "casting": {
+     "owner:feat:fey-teleportation": { "ability": "int", "dc": "11 = base 8 + prof 4 + int -1", "attack": "3 = prof 4 + int -1", "limits": "cantrips 0, up to 0" },
+     "race": { "ability": "int", "dc": "11 = base 8 + prof 4 + int -1", "attack": "3 = prof 4 + int -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "race": { "acid-splash": "0 always; save dex none; 3d6 acid" },
+     "owner:feat:fey-teleportation": { "misty-step (own use)": "2 always; uses feat:fey-teleportation:misty-step" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "104/104+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"morningstar\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4, feat:fey-teleportation:misty-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/104 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/4", "feat:fey-teleportation:misty-step": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "240min", "hp": "104/104", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "attacks/morningstar/damage": "1d8+9 piercing = 1d8 morningstar, +3 str, +3 weapon-magic, +3 rage",
+    "attacks/morningstar/crit": "20: 3d8+9",
+    "attacks/unarmed/damage": "7 bludgeoning = 1 unarmed, +3 str, +3 rage",
+    "attacks/unarmed/crit": "20: 7",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["race:acid-splash","owner:feat:fey-teleportation:misty-step (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["morningstar damage 1d8+6","morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 4","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/morningstar/damage": "1d8+6 piercing = 1d8 morningstar, +3 str, +3 weapon-magic",
+    "attacks/morningstar/crit": "20: 3d8+6",
+    "attacks/morningstar/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/not-my-turn": ["every action","rage#0","battlerager-armor#0"],
+    "blocked/needs-rage": ["battlerager-charge#0"],
+    "magic/blocked/not-my-turn": ["race:acid-splash","owner:feat:fey-teleportation:misty-step (own use)"],
+    "table/attacks": ["morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard": null,
+    "attacks/morningstar/payment": null,
+    "attacks/blowgun/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = elf 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 1, weight 218.4/255",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"morningstar\",\"unarmed\"],\"bear\":false}",
+    "attacks/morningstar/damage": "1d8+6 piercing = 1d8 morningstar, +3 str, +3 weapon-magic",
+    "attacks/morningstar/crit": "20: 3d8+6",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"morningstar\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "table/spells": ["race:acid-splash absent","owner:feat:fey-teleportation:misty-step absent"],
+    "guard": null,
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/morningstar/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = elf 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/104",
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/morningstar/damage": "1d8+6 piercing = 1d8 morningstar, +3 str, +3 weapon-magic",
+    "attacks/morningstar/crit": "20: 3d8+6",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","battlerager-armor#0","battlerager-reckless-abandon#0","instinctive-pounce#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["battlerager-charge#0"],
+    "magic/blocked/zero-hp": ["race:acid-splash","owner:feat:fey-teleportation:misty-step (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/104+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage spikes": {
+    "attacks/rage:spikes/hit": "7 = str 3 + prof 4",
+    "attacks/rage:spikes/damage": "1d4+6 piercing = 1d4, +3 str, +3 rage",
+    "attacks/rage:spikes/crit": "20: 3d4+6",
+    "attacks/rage:spikes/at": "reach 5, str",
+    "attacks/rage:spikes/bonus": "battlerager-armor",
+    "attacks/rage:spikes/payment": "attack-1-of-2",
+    "table/other rage": "{\"bonus\":3,\"attacks\":[\"morningstar\",\"unarmed\",\"rage:spikes\"],\"bear\":false}",
+    "table/attacks": ["morningstar damage 1d8+6","morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 4","unarmed ability str","rage:spikes new {\"id\":\"rage:spikes\",\"toHit\":7,\"damage\":\"1d4+3\",\"card\":\"battlerager-armor#0\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"]
+   },
+   "cast highest": {
+    "resources/feat:fey-teleportation:misty-step": "0/1 long",
+    "blocked/bonus-spent": ["rage#0","battlerager-armor#0"],
+    "blocked/needs-rage": ["battlerager-charge#0"],
+    "magic/blocked/empty": ["owner:feat:fey-teleportation:misty-step (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/morningstar/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["race:acid-splash"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "battlerager-charge#0": ["row +40ft","card 10 121"],
+    "morningstar": ["row +3 20 +10 1d8+6 5ft 1d8+6","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +3 15 20 +10 25 +4 1 2","1d8+6 piercing","card +3 6 8 +6 12 1d8+6 1d8 1d8"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battlerager-charge#0": ["row +40ft","card 40ft","turn.bonus"],
+    "morningstar": ["row +3 20 +10 1d8+9 5ft 1d8+9","d20+10; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +4 1 2","1d8+9 piercing","card +3 6 8 +9 15 1d8+9 1d8 1d8 9"],
+    "unarmed": ["row 20 +7 7 5ft","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +7 22 +3 +4 1 2","7 bludgeoning","card 7 +3"]
+   },
+   "rage spikes": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battlerager-charge#0": ["row +40ft","card 40ft","turn.bonus"],
+    "morningstar": ["row +3 20 +10 1d8+9 5ft 1d8+9","d20+10; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +10 25 +4 1 2","1d8+9 piercing","card +3 6 8 +9 15 1d8+9 1d8 1d8 9"],
+    "unarmed": ["row 20 +7 7 5ft","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +7 22 +3 +4 1 2","7 bludgeoning","card 7 +3"],
+    "feature:battlerager-armor": ["row 1d4+6 5ft 20 +7","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.bonus","card 15 20 +7 22 +3 +4","1d4+6 piercing","card 3 4 +6 9 1d4+6 1d4 1d4 +3 6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-battlerager-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "sea-elf",
+   "backgroundId": "sailor",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"battlerager","hpRolls":[1,6,11,4,9,2,7,12,5,10,3,8,1,6,11,4,9,2,7,12]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "lightly-armored" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "linguist" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "lucky" }
+   },
+   "skills": ["nature","survival"],
+   "choices": { "feat:lightly-armored#0": ["dex"], "feat:linguist#1": ["dwarvish","elvish","giant"] },
+   "inventory": [{"uid":"pike","baseId":"pike","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold","equipped":true,"attuned":true}],
+   "hp": { "current": 241, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-8 1 + primal-champion 4",
+    "dex": "+4 · 18 = base 13 + elf 2 + asi-16 2 + feat:lightly-armored 1",
+    "con": "+5 · 20 = base 14 + sea-elf 1 + asi-8 1 + primal-champion 4",
+    "int": "-1 · 9 = base 8 + feat:linguist 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "nature": "prof · 5 = int -1 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 11, investigation 9",
+   "ac": "17 = dragon-scale-mail-gold 14 + dex 2 + armor-magic 1",
+   "initiative": "4 = dex 4",
+   "speed": "40 = elf 30 + fast-movement 10",
+   "walk": 40,
+   "otherSpeeds": "swim 30",
+   "hpMax": "241 = barbarian-20d12 141 + con×20 100",
+   "hp": "241/241",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 1, weight 157.5/300",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","battlerager-armor","battlerager-reckless-abandon","battlerager-charge","battlerager-spiked-retribution"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","sea-elf-training","child-of-the-sea","friend-of-the-sea","sea-elf-language"],
+   "feats": ["lightly-armored","linguist","lucky"],
+   "profs": ["crossbows-light","light-armor","martial-weapons","medium-armor","navigators-tools","nets","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-nature","skill-perception","skill-survival","spears","tridents","water-vehicles"],
+   "languages": ["common","dwarvish","elvish","giant"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "rage": "unlimited long", "luck-points": "3/3 long" },
+   "attacks": {
+    "pike": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d10+5 piercing = 1d10 pike, +5 str",
+     "crit": "20: 5d10+5",
+     "at": "reach 10, str",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-hand": {
+     "hit": "11 = dex 4 + prof 6 + ammunition-1 1",
+     "damage": "1d6+5 piercing = 1d6 crossbow-hand, +4 dex, +1 ammunition-1",
+     "crit": "20: 2d6+5",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 19; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 20",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "battlerager-armor#0": "bonus; damage 1d4+5 piercing; range 5ft; stats +11, 1d4+5; says 3",
+    "battlerager-reckless-abandon#0": "none; temp 5; stats 5; when attack",
+    "battlerager-charge#0": "bonus",
+    "battlerager-spiked-retribution#0": "passive; stats 3; says 5ft 3",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:sea-elf-training#0": "passive",
+    "trait:child-of-the-sea#0": "passive; stats 30ft",
+    "trait:friend-of-the-sea#0": "passive",
+    "trait:sea-elf-language#0": "passive",
+    "feat:lightly-armored#0": "passive; says +1 20",
+    "feat:linguist#0": "passive; stats 15; says +1 20",
+    "feat:lucky#0": "none; luck-points 1; says 20 20; when check"
+   },
+   "blocked": { "needs-rage": ["battlerager-armor#0","battlerager-charge#0"] },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "241/241+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 4,
+    "passivePerception": 17,
+    "travel": "walk 40, swim 30",
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["pike base pike","pike ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "luck-points +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/241 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "left": { "luck-points": "0/3" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "240min", "hp": "241/241", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/pike/damage": "1d10+9 piercing = 1d10 pike, +5 str, +4 rage",
+    "attacks/pike/crit": "20: 5d10+9",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["pike damage 1d10+5","pike base pike","pike ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed damage 6","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/pike/blocked": "not-my-turn",
+    "attacks/crossbow-hand/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","every bonus"],
+    "attacks/pike/payment": null,
+    "attacks/crossbow-hand/payment": null,
+    "blocked/already-raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = elf 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 1, weight 222.5/300",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+    "attacks/pike/damage": "1d10+5 piercing = 1d10 pike, +5 str",
+    "attacks/pike/crit": "20: 5d10+5",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/travel": "walk 30, swim 30",
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"pike\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["pike base pike","pike ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "guard": null,
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/pike/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = elf 30 + fast-movement 10 + zero-hp -40",
+    "otherSpeeds": "swim 0",
+    "hp": "0/241",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/pike/damage": "1d10+5 piercing = 1d10 pike, +5 str",
+    "attacks/pike/crit": "20: 5d10+5",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","battlerager-armor#0","battlerager-reckless-abandon#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["battlerager-charge#0"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/241+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["pike base pike","pike ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage spikes": {
+    "attacks/rage:spikes/hit": "11 = str 5 + prof 6",
+    "attacks/rage:spikes/damage": "1d4+9 piercing = 1d4, +5 str, +4 rage",
+    "attacks/rage:spikes/crit": "20: 5d4+9",
+    "attacks/rage:spikes/at": "reach 5, str",
+    "attacks/rage:spikes/bonus": "battlerager-armor",
+    "attacks/rage:spikes/payment": "attack-1-of-2",
+    "table/other rage": "{\"bonus\":4,\"attacks\":[\"pike\",\"unarmed\",\"rage:spikes\"],\"bear\":false}",
+    "table/attacks": ["pike damage 1d10+5","pike base pike","pike ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed damage 6","unarmed ability str","rage:spikes new {\"id\":\"rage:spikes\",\"toHit\":11,\"damage\":\"1d4+5\",\"card\":\"battlerager-armor#0\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"ability\":\"str\",\"magical\":false}"]
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/pike/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": { "resources/luck-points": "0/3 long", "blocked/empty": ["feat:lucky#0"] },
+   "wounded, next turn": { "hp": "96/241", "table/hp": "96/241+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d12", "acts/reckless-attack#0": null, "acts/danger-sense#0": null },
+   "2": { "hitDice": "2d12", "resources/rage": "2/2 long", "acts/battlerager-armor#0": null },
+   "3": { "hitDice": "3d12", "acts/barbarian-unarmored-defense#0": "passive; stats 14; says 10", "acts/feat:lightly-armored#0": null },
+   "4": {
+    "fight": "attacks 1",
+    "walk": 30,
+    "hitDice": "4d12",
+    "limits/attacks": "1 left",
+    "acts/battlerager-armor#0": "bonus; damage 1d4+2 piercing; range 5ft; stats +4, 1d4+2; says 3",
+    "attacks/pike/hit": "4 = str 2 + prof 2",
+    "acts/barbarian-extra-attack#0": null,
+    "acts/fast-movement#0": null,
+    "attacks/pike/payment": null
+   },
+   "5": { "hitDice": "5d12", "resources/rage": "3/3 long", "acts/battlerager-reckless-abandon#0": null },
+   "6": { "hitDice": "6d12", "acts/feral-instinct#0": null },
+   "7": {
+    "hitDice": "7d12",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/battlerager-armor#0": "bonus; damage 1d4+2 piercing; range 5ft; stats +5, 1d4+2; says 3",
+    "acts/battlerager-reckless-abandon#0": "none; temp 2; stats 2; when attack",
+    "attacks/pike/hit": "5 = str 2 + prof 3",
+    "attacks/pike/damage": "1d10+2 piercing = 1d10 pike, +2 str",
+    "attacks/pike/crit": "20: 2d10+2"
+   },
+   "8": {
+    "fight": "attacks 2",
+    "hitDice": "8d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +2",
+    "acts/battlerager-armor#0": "bonus; damage 1d4+3 piercing; range 5ft; stats +6, 1d4+3; says 3",
+    "attacks/pike/hit": "6 = str 3 + prof 3",
+    "attacks/pike/crit": "20: 2d10+3",
+    "acts/brutal-critical-1-die#0": null
+   },
+   "9": { "hitDice": "9d12", "acts/battlerager-charge#0": null },
+   "10": { "hitDice": "10d12", "acts/relentless-rage#0": null },
+   "11": { "hitDice": "11d12", "resources/rage": "4/4 long", "acts/feat:linguist#0": null },
+   "12": {
+    "fight": "attacks 2, brutal 1",
+    "hitDice": "12d12",
+    "acts/brutal-critical-1-die#0": "passive; stats +1",
+    "acts/battlerager-armor#0": "bonus; damage 1d4+3 piercing; range 5ft; stats +7, 1d4+3; says 3",
+    "acts/feat:linguist#0": "passive; stats 13; says +1 20",
+    "attacks/pike/hit": "7 = str 3 + prof 4",
+    "attacks/pike/crit": "20: 3d10+3",
+    "acts/brutal-critical-2-dice#0": null
+   },
+   "13": { "hitDice": "13d12", "acts/battlerager-spiked-retribution#0": null },
+   "14": { "hitDice": "14d12", "acts/persistent-rage#0": null },
+   "15": { "hitDice": "15d12", "acts/rage#0": "bonus; rage 1; for 1min; stats +3", "acts/barbarian-unarmored-defense#0": "passive; stats 16; says 10" },
+   "16": {
+    "fight": "attacks 2, brutal 2",
+    "hitDice": "16d12",
+    "resources/rage": "5/5 long",
+    "acts/brutal-critical-2-dice#0": "passive; stats +2",
+    "acts/battlerager-armor#0": "bonus; damage 1d4+3 piercing; range 5ft; stats +8, 1d4+3; says 3",
+    "acts/feat:linguist#0": "passive; stats 14; says +1 20",
+    "attacks/pike/hit": "8 = str 3 + prof 5",
+    "attacks/pike/crit": "20: 4d10+3",
+    "acts/brutal-critical-3-dice#0": null
+   },
+   "17": { "hitDice": "17d12", "acts/indomitable-might#0": null },
+   "18": { "hitDice": "18d12", "resources/luck-points": null, "acts/feat:lucky#0": null },
+   "19": {
+    "hitDice": "19d12",
+    "resources/rage": "6/6 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 17; says 10",
+    "acts/indomitable-might#0": "passive; stats 16",
+    "acts/battlerager-armor#0": "bonus; damage 1d4+3 piercing; range 5ft; stats +9, 1d4+3; says 3",
+    "acts/battlerager-reckless-abandon#0": "none; temp 3; stats 3; when attack",
+    "attacks/pike/hit": "9 = str 3 + prof 6",
+    "attacks/pike/damage": "1d10+3 piercing = 1d10 pike, +3 str",
+    "attacks/pike/crit": "20: 5d10+3",
+    "acts/primal-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "battlerager-charge#0": ["row +40ft","card 10 121"],
+    "pike": ["row 20 +11 1d10+5 10ft 1d10+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +11 26 +5 +6 1 2","1d10+5 piercing","card 8 10 +5 13 1d10+5 1d10 1d10 5"],
+    "feat:lucky#0": ["row 1","used.luck-points +1"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battlerager-charge#0": ["row +40ft","card 40ft","turn.bonus"],
+    "pike": ["row 20 +11 1d10+9 10ft 1d10+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 2","1d10+9 piercing","card 8 10 +9 17 1d10+9 1d10 1d10 +5 +4 9"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +5 +6 1 2","10 bludgeoning","card 10 +5 +4"]
+   },
+   "rage, next turn": {
+    "feature:rage": ["row 9rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battlerager-charge#0": ["row +40ft","card 40ft","turn.bonus"]
+   },
+   "rage without an attack": {
+    "screen": ["vitals.rageSeconds -6, no turn.outsideTurn","turn.once.other-turn:A +1"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage in plate": {
+    "screen": ["row 18","card 18 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 30","card 30"],
+    "feature:rage": ["row 10rnd","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "battlerager-charge#0": ["row +30ft","card 30ft","turn.bonus"]
+   },
+   "rage reckless": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battlerager-charge#0": ["row +40ft","card 40ft","turn.bonus"],
+    "reckless-attack": ["profiles.warrior.reckless false"]
+   },
+   "rage at zero hit points": {
+    "screen": ["row 0 241 0/241","row 1","deathSaves.ok +1, deathSaves.stable false","row 2","deathSaves.ok +2, deathSaves.stable false","row 3","deathSaves.stable","deathSaves.fail +1, deathSaves.stable false","deathSaves.fail +2, deathSaves.stable false","deathSaves.fail +3, deathSaves.stable false","row 0","card 30 +10 -40 0"],
+    "die:D20": ["row 20","d20+0; deathSaves.ok +1, vitals.deathRolled","card 15 20 +0 10 1 1hp"],
+    "condition:prone": ["row 0ft","card 0ft 0/241 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","no conditions:prone, no vitals.manual:prone","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-battlerager-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-battlerager-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-battlerager-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-battlerager-20, vitals.active.received:feign-death:1.since.n +1","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-battlerager-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-battlerager-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-battlerager-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-battlerager-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-battlerager-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-battlerager-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-battlerager-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-battlerager-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-battlerager-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-battlerager-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-battlerager-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-battlerager-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-battlerager-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-battlerager-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-battlerager-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-battlerager-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-battlerager-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-battlerager-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-battlerager-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-battlerager-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-battlerager-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-battlerager-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-battlerager-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-battlerager-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-battlerager-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-battlerager-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-battlerager-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-battlerager-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-battlerager-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-battlerager-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-battlerager-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-battlerager-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-battlerager-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-battlerager-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-battlerager-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-battlerager-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-battlerager-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-battlerager-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-battlerager-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-battlerager-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-battlerager-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-battlerager-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-battlerager-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-battlerager-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A"],
+    "feature:rage": ["no profiles.warrior.ended"]
+   },
+   "rage spikes": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "feature:battlerager-spiked-retribution": ["row 3 5ft","card 3 5ft 14 121"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battlerager-charge#0": ["row +40ft","card 40ft","turn.bonus"],
+    "pike": ["row 20 +11 1d10+9 10ft 1d10+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 2","1d10+9 piercing","card 8 10 +9 17 1d10+9 1d10 1d10 +5 +4 9"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +5 +6 1 2","10 bludgeoning","card 10 +5 +4"],
+    "feature:battlerager-armor": ["row 1d4+9 5ft 20 +11","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.bonus","card 15 20 +11 26 +5 +6","1d4+9 piercing","card 3 4 +9 12 1d4+9 1d4 1d4 +5 +4 9"]
+   },
+   "wounded, next turn": { "screen": ["row 96 241 96/241"] },
+   "critical hit": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "battlerager-charge#0": ["row +40ft","card 40ft","turn.bonus"],
+    "pike": ["row 20 +11 1d10+9 10ft 1d10+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +11 31 +5 +6 1 2","5d10+9 piercing crit note +3 10","card 10 +9 59 5d10+9 +3 5d10 5d10 50 +5 +4 9"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 20 +11 31 +5 +6 1 2","10 bludgeoning crit","card 10 +5 +4"]
+   },
+   "last hit points": {
+    "hits": ["card 241","card 0","hp.current +239","card 241 2","hp.current -2, conditions:prone, toggles.rage false, profiles.warrior.damaged, vitals.manual:prone","card 241 2 0 3","hp.current +3","card 241 2 5","hp.temp +3, vitals.tempSeconds +180","card 241 0 3 2","card 2 0","hp.current -3, profiles.warrior.damaged","card 241 238 3 2"]
+   },
+   "raging, last hit points": {
+    "hits": ["card 241","card 0","hp.current +239","card 241 2","card 2 0 3 10","hp.current +3","card 241 2 5","hp.temp +3, vitals.tempSeconds +180","card 241 0 3 2","card 2 0","d20+11 says 1hp; hp.current -1, vitals.relentlessDC +15, profiles.warrior.damaged","card 10 15 20 +11 26 1hp +5 +6","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone, profiles.warrior.damaged, profiles.warrior.ended, no vitals.rageSeconds","card 241 2 0 3","card 241 2 1 3","hp.current +241","deathSaves.fail +2","card 241 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +4","d20+4; fight","card 15 20 +4 19 4"] }
+  }
+ }
+}

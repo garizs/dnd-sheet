@@ -1,8 +1,12 @@
-import { SystemSymbol, symbolText } from "./library/SystemSymbol";
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { SystemMessage } from "./library/Notice";
-import { CheckboxField, Counter, NumericField, SelectField, TextField } from "./library/Fields";
-import { Button, Segmented } from "./library/Button";
+import { heroLevelLimit } from "@garizs/dnd-core/progression";
+import { SystemSymbol, symbolText } from "@garizs/dnd-ui/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { CheckboxField, Counter, NumericField, SelectField, TextField } from "@garizs/dnd-ui/Fields";
+import { Button, Segmented } from "@garizs/dnd-ui/Button";
+import { stormPath, terrain, type Terrain } from "@garizs/dnd-core/data/storm";
+import { canChooseTerrain } from "../rules/profiles/barbarian";
+import { warrior } from "../rules/profiles/warrior";
 import { growthNumbers } from "../rules/levelUpPreview";
 import { useSubclassAccess } from "./SubclassAccess";
 import { abilityImprovements, cannotAddClass } from "../rules/levelUp";
@@ -11,19 +15,22 @@ import { AasimarOptions, defaultBonuses, RevelationPicker } from "./Aasimar";
 import { BackgroundActions } from "./CustomBackground";
 import { backgroundOf, customOf } from "../rules/background";
 import { useMemo, useRef, useState } from "react";
-import { STANDARD_ARRAY, totalLevel, type AsiChoice, type Character } from "../rules/character";
+import { STANDARD_ARRAY, cloneHero, totalLevel, type AsiChoice, type Character } from "../rules/character";
 import { derive } from "../rules/derive";
-import { Art } from "./Art";
-import { ApplyButton, Facts, MechanicPrice, MechanicRow } from "./library/Mechanics";
-import { StatScore, ProficiencyMark } from "./library/StatScore";
+import { Art } from "@garizs/dnd-ui/Art";
+import { ApplyButton, Facts, MechanicPrice, MechanicRow } from "@garizs/dnd-ui/Mechanics";
+import { StatScore, ProficiencyMark } from "@garizs/dnd-ui/StatScore";
 import { growthFacts } from "./LevelUpSummary";
-import { assignGroup, expiredBuild, finishEditing, rollAbilityGroup, type AssignedGroup } from "./Editor.model";
+import { HeroName } from "./HeroName";
+import { assignGroup, editedElsewhere, expiredBuild, finishEditing, overLevel, rollAbilityGroup, type AssignedGroup } from "./Editor.model";
+import { useCommit, type CommitHero } from "./useCommit";
 import "./Editor.css";
 import { defaultSubrace } from "../rules/choices";
 import { ABILITIES, type Ability } from "../rules/types";
-import { catalog } from "../data/catalog";
+import { catalog as shared, type Catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import { rollDie } from "../rules/dice";
-import { SectionNav, focusSection } from "./library/Navigation";
+import { SectionNav, focusSection } from "@garizs/dnd-ui/Navigation";
 import { useStore } from "../state/store";
 import { RulesText } from "./common";
 import { bookLabel } from "./tabs/FeaturesTab";
@@ -33,25 +40,39 @@ import { pointBuyState } from "../rules/pointbuy";
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
 const SHORT: Record<Ability, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
 
+const changedElsewhere = "Пока вы редактировали героя, лист изменился. Закройте редактор и откройте его на обновлённых данных.";
+const byMaster = "Уровень за столом даёт мастер.";
+
 /** class level at which the subclass is chosen (first level that lists a subclass feature) */
-export function subclassLevel(classId: string): number {
+export function subclassLevel(classId: string, catalog = shared): number {
   const subs = catalog.classes[classId]?.subclasses ?? [];
   const lv = Math.min(...subs.map((s) => catalog.subclasses[s]?.levels[0]?.level ?? 99));
   return Number.isFinite(lv) && lv < 99 ? lv : 3;
 }
 
-export function Editor({ c: source, fresh = false, onDone }: { c: Character; fresh?: boolean; onDone: () => void }) {
+interface Props {
+  c: Character;
+  fresh?: boolean;
+  onDone: () => void;
+  /** At the table: the build goes there, and the editor waits for the answer. */
+  commit?: CommitHero;
+  /** The level of the hero may not exceed it. */
+  maxLevel?: number;
+}
+export function Editor({ c: source, fresh = false, onDone, commit, maxLevel }: Props) {
   const update = useStore((s) => s.update);
   const notify = useStore((s) => s.notify);
   const [original] = useState(source);
-  const accessTo = useSubclassAccess();
-  const [c, setDraft] = useState(() => structuredClone(source));
+  const [c, setDraft] = useState(() => cloneHero(source));
+  const catalog = catalogFor(c);
+  const accessTo = useSubclassAccess(catalog);
+  const { pending, status: answer, send } = useCommit(commit);
   const [manual, setManual] = useState<Partial<Record<Ability, string>>>({});
   const [assigned, setAssigned] = useState<AssignedGroup>({});
   const [rolled, setRolled] = useState<ReturnType<typeof rollAbilityGroup>[]>();
   const submitted = useRef(false);
   const upd = (f: (x: Character) => void) => {
-    const next = structuredClone(c);
+    const next = cloneHero(c);
     f(next);
     setDraft(next);
   };
@@ -62,25 +83,35 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
   const validScore = (value: string) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 30;
   const manualInvalid = method === "manual" && Object.values(manual).some(value => !validScore(value));
   const pointBuyInvalid = method === "pointbuy" && !pointBuyState(c.base).valid;
-  const stale = original !== source;
-  const invalid = pointBuyInvalid || manualInvalid || stale;
+  // The answer of the table brings the edited hero before the editor closes: that is not somebody else.
+  const stale = commit ? !pending && editedElsewhere(original, c, source) : original !== source;
+  const over = overLevel(c, Math.min(maxLevel ?? Infinity, Math.max(heroLevelLimit, totalLevel(source))));
+  const invalid = pointBuyInvalid || manualInvalid || stale || over;
   const finish = () => {
     if (invalid || submitted.current) return;
+    const accepted = () => {
+      if (removed.summary) notify({
+        text: "Убраны недоступные выборы · " + removed.summary,
+        action: { label: "Отменить", run: () => update(c.id, x => {
+          x.choices = { ...removed.choices, ...x.choices };
+          x.asi = { ...removed.asi, ...x.asi };
+        }) },
+      });
+      onDone();
+    };
+    if (commit) {
+      send(hero => !editedElsewhere(original, c, hero) && !!finishEditing(hero, c, fresh), changedElsewhere, accepted);
+      return;
+    }
     const current = useStore.getState();
     if (current.currentId !== original.id || current.chars[original.id] !== original) return;
     submitted.current = true;
     update(c.id, hero => { finishEditing(hero, c, fresh); });
-    if (removed.summary) notify({
-      text: "Убраны недоступные выборы · " + removed.summary,
-      action: { label: "Отменить", run: () => update(c.id, x => {
-        x.choices = { ...removed.choices, ...x.choices };
-        x.asi = { ...removed.asi, ...x.asi };
-      }) },
-    });
-    onDone();
+    accepted();
   };
   const race = catalog.races[c.raceId];
   const level = totalLevel(c);
+  const limit = Math.min(heroLevelLimit, maxLevel ?? heroLevelLimit);
 
   const usedStd = (a: Ability) => ABILITIES.filter((b) => b !== a).map((b) => c.base[b]);
   const stdOk = [...ABILITIES.map((a) => c.base[a])].sort((x, y) => y - x).join() === STANDARD_ARRAY.join();
@@ -135,9 +166,10 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
       <div className="topbar">
         <Button type="button" variant="ghost" className="small" onClick={onDone}>Отмена</Button>
         <div className="title"><b>Редактор</b><span>{c.name} · ур. {level}</span></div>
-        <ApplyButton className="small" onClick={finish} disabled={invalid}>Готово</ApplyButton>
+        <ApplyButton className="small" onClick={finish} pending={pending} disabled={invalid}>Готово</ApplyButton>
+        {answer && <div className="editor-answer">{answer}</div>}
       </div>
-      <div className="content">
+      <div className="content" inert={pending}>
         <Disclosure className="editor-jump">
           <DisclosureSummary>Разделы редактора</DisclosureSummary>
           <SectionNav label="Разделы редактора" items={Object.entries(sectionNames)
@@ -147,10 +179,11 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
         {firstChange && <SystemMessage className="editor-summary" role="status">
           {firstChange.label} <Facts items={growthFacts(firstChange,{original,c,before,sheet})}/>
         </SystemMessage>}
+        {over && <Button variant="secondary" onClick={() => jump("classes")}>{byMaster}</Button>}
         {blocked && <Button variant="secondary" onClick={() => jump("abilities")}>
           {pointBuyInvalid ? "Проверьте покупку характеристик" : "Введите значения от 1 до 30"}
         </Button>}
-        {stale && <SystemMessage className="warn-box" role="alert">Пока вы редактировали героя, лист изменился. Закройте редактор и откройте его на обновлённых данных.</SystemMessage>}
+        {stale && <SystemMessage className="warn-box" role="alert">{changedElsewhere}</SystemMessage>}
         {(removed.summary || lost.length > 0) && <SystemMessage className="warn-box editor-loss" role="status">
           {removed.summary && <div>При сохранении будут убраны выборы · {removed.summary}.</div>}
           {lost.length > 0 && <Disclosure><DisclosureSummary>Умения, которые станут недоступны · {lost.length}</DisclosureSummary>
@@ -161,8 +194,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
           <Button className="small" onClick={() => jump("race")}>Проверить расу</Button>
         </SystemMessage>}
         <div className="card" id="edit-identity" tabIndex={-1}>
-          <label>Имя персонажа</label>
-          <TextField aria-label="Имя персонажа" value={c.name} onChange={(e) => upd((x) => (x.name = e.target.value))} />
+          <HeroName label="Имя персонажа" value={c.name} change={(name) => upd((x) => (x.name = name))} />
           <div className="grid2" style={{ marginTop: 8 }}>
             <div>
               <label>Игрок</label>
@@ -189,7 +221,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
               value={c.raceId}
               onChange={(e) => upd((x) => {
                 x.raceId = e.target.value;
-                x.subraceId = defaultSubrace(e.target.value);
+                x.subraceId = defaultSubrace(e.target.value, catalog);
                 x.raceBonusChoice = x.raceId === AASIMAR ? defaultBonuses(x.classes[0].classId) : [];
                 if (x.turn) delete x.turn.revelation;
               })}
@@ -240,7 +272,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
           </SystemMessage>
           {c.classes.map((e, i) => {
             const cls = catalog.classes[e.classId];
-            const subLv = subclassLevel(e.classId);
+            const subLv = subclassLevel(e.classId, catalog);
             return (
               <div key={i} className="li" style={{ flexWrap: "wrap" }}>
                 <MechanicRow kind="class" title={cls.name+" · "+e.level} art={"badge:"+(e.subclassId || e.classId)} size={38}
@@ -249,7 +281,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                 <SelectField aria-label={"Класс " + (i + 1)} className="editor-career" value={e.classId} onChange={(ev) => upd((x) => { x.classes[i] = { classId: ev.target.value, subclassId: null, level: x.classes[i].level, hpRolls: [] }; })}>
                   {catalog.classList.map((k) => <option key={k.id} value={k.id} disabled={k.id !== e.classId && c.classes.some((y) => y.classId === k.id)}>{k.name}</option>)}
                 </SelectField>
-                <Counter label={"Уровень · " + cls.name} value={e.level} min={1} max={20 - (level - e.level)} onChange={(v) => upd((x) => {
+                <Counter label={"Уровень · " + cls.name} value={e.level} min={1} max={Math.max(e.level, limit - (level - e.level))} onChange={(v) => upd((x) => {
                   x.classes[i].level = v;
                   if (v < subLv) x.classes[i].subclassId = null;
                 })} />
@@ -265,10 +297,18 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                 ) : (
                   <span className="faint">Подкласс выбирается на {subLv} уровне.</span>
                 )}
+                {e.level >= subLv && stormPath(e.subclassId) && <label>Аура бури
+                  <SelectField aria-label="Аура бури" value={(canChooseTerrain(original, e.level) ? c : original).profiles?.warrior?.terrain ?? ""} disabled={!canChooseTerrain(original, e.level)}
+                    onChange={ev => upd(x => { Object.assign(warrior(x), { terrain: ev.target.value as Terrain, terrainLevel: e.level }); })}>
+                    <option value="" disabled>Среда</option>
+                    {Object.entries(terrain).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+                  </SelectField>
+                </label>}
               </div>
             );
           })}
-          {level < 20 && (
+          {maxLevel !== undefined && level >= limit && level < heroLevelLimit && <div className="faint" style={{ marginTop: 6 }}>{byMaster}</div>}
+          {level < limit && (
             <Disclosure style={{ marginTop: 8 }}>
               <DisclosureSummary className="faint">{symbolText("system:increase")} Мультикласс</DisclosureSummary>
               <div className="faint" style={{ margin: "6px 0" }}>Нужно значение 13 в основных характеристиках и старого, и нового класса (Книга игрока, «Мультиклассирование»).</div>
@@ -381,7 +421,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
             <h2>Увеличение характеристик</h2>
             {scoreSummary && <div className="editor-summary">{scoreSummary}</div>}
             <div className="faint" style={{ marginBottom: 6 }}>+2 к одной или +1 к двум характеристикам (не выше 20), либо черта вместо этого.</div>
-            {asiSlots.map((s) => <AsiEditor key={s.key} label={s.label} value={c.asi[s.key]} scores={sheet.scores} onChange={(v) => upd((x) => { if (v) x.asi[s.key] = v; else delete x.asi[s.key]; })} />)}
+            {asiSlots.map((s) => <AsiEditor key={s.key} label={s.label} value={c.asi[s.key]} scores={sheet.scores} catalog={catalog} onChange={(v) => upd((x) => { if (v) x.asi[s.key] = v; else delete x.asi[s.key]; })} />)}
             <div className="faint">Выборы внутри черты (характеристика, навыки) — на вкладке «Умения».</div>
           </div>
         )}
@@ -449,38 +489,11 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
         <div className="card" id="edit-hp" tabIndex={-1}>
           <h2>Хиты</h2>
           {comparison(before.hpMax.value, sheet.hpMax.value)}
-          <Segmented label="Расчёт хитов" style={{ marginBottom: 8 }} value={c.hpMethod}
-            options={[{value:"average", label:"Среднее"}, {value:"rolled", label:"Бросок"}]}
-            onChange={hpMethod => upd(x => { x.hpMethod = hpMethod; })}/>
-          <div className="faint">1 уровень — максимум Кости Хитов. Дальше {c.hpMethod === "average" ? "среднее значение (половина кости + 1)" : "результат броска за каждый уровень"} + модификатор ТЕЛ.</div>
-          {c.hpMethod === "rolled" && c.classes.map((e, ci) => {
-            const d = catalog.classes[e.classId].hitDie;
-            // the first class's 1st level is always the maximum, so it is not rolled
-            const levels = Array.from({ length: e.level }, (_, k) => k + 1).filter((lvl) => ci > 0 || lvl > 1);
-            if (!levels.length) return null;
-            return (
-              <div key={ci} style={{ marginTop: 8 }}>
-                <div className="faint">{catalog.classes[e.classId].name} <Facts items={{kind:"die",die:d}}/></div>
-                <div className="row wrap">
-                  {levels.map((lvl) => (
-                    <div key={lvl} style={{ width: 64 }}>
-                      <label>ур. {lvl}</label>
-                      <NumericField aria-label={catalog.classes[e.classId].name+" · хиты за уровень "+lvl}
-                        inputMode="numeric"
-                        value={e.hpRolls[lvl - 1] ?? ""}
-                        placeholder={String(d / 2 + 1)}
-                        onChange={(ev) => upd((x) => {
-                          const n = Math.max(1, Math.min(d, Number(ev.target.value) || 0));
-                          x.classes[ci].hpRolls[lvl - 1] = ev.target.value ? n : null;
-                        })}
-                      />
-                    </div>
-                  ))}
-                  <ApplyButton intent="secondary" className="small" onClick={() => upd((x) => { for (const lvl of levels) x.classes[ci].hpRolls[lvl - 1] = rollDie(d); })}>Бросить все</ApplyButton>
-                </div>
-              </div>
-            );
-          })}
+          <div className="faint">1 уровень — максимум Кости Хитов. Дальше среднее значение (половина кости + 1) + модификатор ТЕЛ.</div>
+          {c.hpMethod === "rolled" && c.classes.some(e => e.hpRolls.some(n => n != null)) && <div className="row wrap" style={{ marginTop: 8 }}>
+            <span>Прежние уровни этого героя посчитаны по броскам.</span>
+            <Button className="small" onClick={() => upd(x => { x.hpMethod = "average"; })}>Считать по среднему</Button>
+          </div>}
           <div style={{ marginTop: 8 }}>Максимум хитов: <b>{sheet.hpMax.value}</b></div>
           <label style={{ marginTop: 8 }}>
             <CheckboxField checked={c.hp.maxOverride != null} onChange={(e) => upd((x) => (x.hp.maxOverride = e.target.checked ? sheet.hpMax.value : null))} /> Задать максимум вручную
@@ -490,7 +503,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
           )}
         </div>
 
-        <ApplyButton onClick={finish} disabled={invalid}>
+        <ApplyButton onClick={finish} pending={pending} disabled={invalid}>
           Готово
         </ApplyButton>
       </div>
@@ -498,7 +511,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
   );
 }
 
-export function AsiEditor({ label, value, scores, onChange }: { label: string; value: AsiChoice | undefined; scores: Record<Ability, { value: number }>; onChange: (v: AsiChoice | null) => void }) {
+export function AsiEditor({ label, value, scores, catalog = shared, onChange }: { label: string; value: AsiChoice | undefined; scores: Record<Ability, { value: number }>; catalog?: Catalog; onChange: (v: AsiChoice | null) => void }) {
   const kind = value?.kind ?? "asi";
   const abilities = value?.kind === "asi" ? value.abilities : {};
   const spent = Object.values(abilities).reduce((s, v) => s + (v ?? 0), 0);

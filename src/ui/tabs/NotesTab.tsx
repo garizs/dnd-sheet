@@ -1,17 +1,18 @@
-import { SystemSymbol } from "../library/SystemSymbol";
-import { SystemMessage } from "../library/Notice";
-import { SearchField, TextAreaField } from "../library/Fields";
-import { Button, IconButton } from "../library/Button";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { SearchField, TextAreaField } from "@garizs/dnd-ui/Fields";
+import { Button, IconButton } from "@garizs/dnd-ui/Button";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
 import { inventoryName } from "../../rules/derive";
 import { useStore } from "../../state/store";
-import { itemArt } from "../Art";
-import { MechanicRow } from "../library/Mechanics";
+import { useTable } from "../../table/bridge";
+import { itemArt } from "@garizs/dnd-ui/drawings";
+import { MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import { ItemInfo } from "./ItemsTab";
-import { noteExcerpt, occurrences } from "./NotesTab.model";
+import { noteExcerpt, occurrences, recordsAtTable, textStates } from "./NotesTab.model";
 import "./NotesTab.css";
 
 // Selection offsets are character positions. Measure wrapped lines with the
@@ -36,6 +37,7 @@ function reveal(field: HTMLTextAreaElement, start: number, end: number) {
 export function NotesTab({ c }: { c: Character }) {
   const write = useStore(s => s.writeNotes);
   const notify = useStore(s => s.notify);
+  const table = useTable(), state = table?.texts?.state;
   const [search, setSearch] = useState(false);
   const [text, setText] = useState("");
   const [uid, setUid] = useState<string>();
@@ -110,9 +112,11 @@ export function NotesTab({ c }: { c: Character }) {
       {/* Keep the actual editing field and its caret while search results are open. */}
       <div hidden={!!needle}>
         <TextAreaField ref={editor} className="hero-journal" aria-label="Заметки персонажа"
-          placeholder="Имена, зацепки, планы на следующую встречу…"
+          placeholder="Имена, зацепки, планы…"
           value={c.notes} onChange={event => write(c.id, event.target.value)} />
-        <p className="faint">Сохраняются в этом браузере и в личном файле героя. Мастер и другие игроки их не видят.</p>
+        <p className="faint">{table?.seated ? recordsAtTable
+          : "Сохраняются в этом браузере и в личном файле героя. Мастер и другие игроки их не видят."}</p>
+        {table?.seated && state && <SystemMessage as="p" role="status" className="faint">{textStates[state]}</SystemMessage>}
       </div>
     </section>
     {(items.length > 0 || needle) && <section className="card">

@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { smallest } from "./viewports.mjs";
 import { leo } from "./profiles.mjs";
 import { gear } from "./gameplay-barbarian.mjs";
+import { diceMode, enterDice } from "./own-dice.mjs";
 const names={"battle-master":"Рада",champion:"Марк","eldritch-knight":"Илис","purple-dragon-knight":"Сира",
   "psi-warrior":"Лейла","rune-knight":"Скальд",cavalier:"Миро","arcane-archer":"Лина",samurai:"Акира"};
 const choices={
@@ -28,7 +29,7 @@ const precision = /Точная атака.*к попаданию/;
 const confirm = "dialog[open] .sheet-footer button.primary";
 const next = ".play-next";
 const rest=async({tap,btn,reload,snap},long=false)=>{
-  await tap(btn("Отдых"));if(long)await tap(btn("Продолжительный"));
+  await tap(btn("Отдых"));if(long)await tap(btn("Долгий"));
   await snap(long?"long-preview":"short-preview");await tap(".rest-modal .sheet-footer button.primary");await reload();
 };
 export async function fighterChecks(run) {
@@ -293,8 +294,7 @@ export async function fighterChecks(run) {
   await run("fighter-02-dash",["fighter-02"],rada(),async({tap,btn,snap,reload,loc})=>{
     for(const i of [1,2]){await tap(sword);await tap(".roll .miss");}
     await tap(surge);await tap(confirm);await snap("surge");
-    await tap(loc("summary").filter({hasText:"Базовые действия"}));
-    await tap('[data-act="base:dash"] .game-row-main');
+    await tap('[data-act="base:dash"] button');
     if(await loc(confirm).count())await tap(confirm);
     await reload();const result=await snap("spent");expect(result.turn.action).toContain("Рывок");
     expect(result.turn.extraActions).toBeFalsy();await tap(sword);expect((await snap("denied")).history).toHaveLength(2);
@@ -376,7 +376,7 @@ export async function fighterChecks(run) {
   }),async ui=>{
     const {tap,loc,page,snap,btn,reload,close}=ui;
     if(kind==="physical"){
-      await tap(".mode-btn");await page.getByLabel("Физические кости").check();await tap(btn("Готово"));
+      await tap(".mode-btn");await diceMode(page);await tap(btn("Готово"));
       await tap(".mode-btn");await tap(btn("С преимуществом"));
     }
     await trade(ui);
@@ -390,11 +390,11 @@ export async function fighterChecks(run) {
     if(kind==="physical"){
       await close();const cancelled=await snap("cancel");
       expect(cancelled.history).toHaveLength(0);expect(cancelled.turn?.action).toBeFalsy();expect(cancelled.warrior?.rapidTarget).toBeFalsy();
-      await tap(strike);await loc('dialog[open] input[inputmode=numeric]').fill("11");await tap(btn("Подтвердить"));
+      await tap(strike);await enterDice(page,11);
     }
     const chosen=await snap("paid");expect(chosen.history[0].note).toContain("преимущество обменено");expect(chosen.inspiration).toBeFalsy();expect(chosen.nextRoll).toBeUndefined();
     expect(chosen.turn.attacks).toBe(1);await tap(".roll .miss");
-    if(kind==="physical"){await tap(".mode-btn");await page.getByLabel("Физические кости").uncheck();await tap(btn("Готово"));}
+    if(kind==="physical"){await tap(".mode-btn");await diceMode(page,"table");await tap(btn("Готово"));}
     await tap(extra);const after=await snap("next");expect(after.history[0].faces).toHaveLength(1);expect(after.turn.attacks).toBe(1);
   });
 

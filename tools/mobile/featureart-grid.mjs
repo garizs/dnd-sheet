@@ -12,9 +12,9 @@ import { phoneFrame } from "./frame.mjs";
 import { smallest, largest } from "./viewports.mjs";
 import { leo } from "./profiles.mjs";
 import gear from "../../docs/mobile/registry/gear.json" with { type:"json" };
-import index from "../../src/data/art-index.json" with { type:"json" };
-import lock from "../../src/data/bg3-lock.json" with { type:"json" };
-import { packedName } from "../../src/data/art-url.ts";
+import index from "@garizs/dnd-ui/registry/art-index.json" with { type:"json" };
+import lock from "@garizs/dnd-ui/registry/bg3-lock.json" with { type:"json" };
+import { packedName } from "@garizs/dnd-ui/drawings";
 
 const root = resolve("test-results/mobile");
 const group = "review/grid";

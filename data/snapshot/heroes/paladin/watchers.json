@@ -1,0 +1,1067 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-watchers-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "dispater-tiefling",
+   "backgroundId": "mercenary-veteran",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "classes": [{"classId":"paladin","level":5,"subclassId":"watchers","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "athlete" }
+   },
+   "skills": ["insight","intimidation"],
+   "choices": {
+    "optional:paladin": ["paladin-harness-divine-power","paladin-martial-versatility"],
+    "paladin-fighting-style": ["fighting-style-dueling"],
+    "mercenary-veteran#0": ["dice-set"],
+    "feat:athlete#0": ["str"]
+   },
+   "spells": { "paladin": ["lesser-restoration","locate-object","magic-weapon","prayer-of-healing","protection-from-poison"] },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-2"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 29, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+3 · 16 = base 15 + feat:athlete 1",
+    "dex": "+0 · 11 = base 10 + dispater-tiefling 1",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+3 · 16 = base 14 + dispater-tiefling 2"
+   },
+   "saves": { "wis": "prof · 4 = wis 1 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "skills": {
+    "athletics": "prof · 6 = str 3 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "intimidation": "prof · 6 = cha 3 + prof 3",
+    "persuasion": "prof · 6 = cha 3 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 9",
+   "ac": "17 = dragon-scale-mail-brass 14 + armor-magic 1 + shield 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "29 = paladin-5d10 24 + con×5 5",
+   "hp": "29/29",
+   "hitDice": "5d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 177.5/240",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-dueling","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","watchers-channel-divinity-watchers-will","watchers-channel-divinity-abjure-the-extraplanar","paladin-harness-divine-power","paladin-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-dis"],
+   "feats": ["athlete"],
+   "profs": ["all-armor","dice-set","land-vehicles","martial-weapons","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-insight","skill-intimidation","skill-persuasion"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity-paladin": "1/1 short",
+    "divine-sense": "4/4 long",
+    "lay-on-hands": "25/25 long",
+    "legacy-of-dis:disguise-self": "1/1 long",
+    "legacy-of-dis:detect-thoughts": "1/1 long",
+    "paladin-harness-divine-power": "1/1 long"
+   },
+   "attacks": {
+    "war-pick": {
+     "hit": "6 = str 3 + prof 3",
+     "damage": "1d8+5 piercing = 1d8 war-pick, +3 str, +2 style-dueling",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "crossbow-heavy": {
+     "hit": "5 = dex 0 + prof 3 + ammunition-2 2",
+     "damage": "1d10+2 piercing = 1d10 crossbow-heavy, +2 ammunition-2",
+     "crit": "20: 2d10+2",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "6 = str 3 + prof 3", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 25; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-dueling#0": "passive; stats +2; says +2",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 14",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "watchers-channel-divinity-watchers-will#0": "action; channel-divinity-paladin 1; range 30ft; for 1min; stats 3",
+    "watchers-channel-divinity-abjure-the-extraplanar#0": "action; channel-divinity-paladin 1; wis 14; area 30ft; for 1min; stats 14; says 30ft",
+    "paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 2; says 2; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "paladin-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-dis#0": "passive; says 3 5",
+    "feat:athlete#0": "passive; says +1 20 5ft 5ft"
+   },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "14 = base 8 + prof 3 + cha 3",
+      "attack": "6 = prof 3 + cha 3",
+      "limits": "cantrips 0, prepared 5 = cha 3 + half-class-level 2, up to 2"
+     },
+     "owner:legacy-of-dis": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 2/2",
+    "spells": {
+     "owner:legacy-of-dis": {
+      "thaumaturgy": "0 always",
+      "disguise-self (own use)": "1 always; uses legacy-of-dis:disguise-self",
+      "detect-thoughts (own use)": "2 always concentration; uses legacy-of-dis:detect-thoughts; save wis other"
+     },
+     "paladin": {
+      "alarm": "1 always ritual",
+      "detect-magic": "1 always concentration ritual",
+      "lesser-restoration": "2",
+      "locate-object": "2 concentration",
+      "magic-weapon": "2 concentration; rider 1",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant",
+      "prayer-of-healing": "2; heal 2d8+3 = 2d8, +3 cha",
+      "protection-from-poison": "2",
+      "see-invisibility": "2 always"
+     }
+    },
+    "blocked": { "needs-choice": ["paladin:lesser-restoration"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "29/29+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "attacks": ["war-pick base war-pick","war-pick ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +25, legacy-of-dis:disguise-self +1, legacy-of-dis:detect-thoughts +1, paladin-harness-divine-power +1, slot-1 +4, slot-2 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/29 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/2",
+    "left": {
+     "divine-sense": "0/4",
+     "lay-on-hands": "0/25",
+     "legacy-of-dis:disguise-self": "0/1",
+     "legacy-of-dis:detect-thoughts": "0/1",
+     "paladin-harness-divine-power": "0/1"
+    },
+    "ended": ["detect-magic","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "29/29",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d10",
+    "slots": "4/4 2/2",
+    "ended": ["detect-magic","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "cast concentration": {
+    "effects": ["detect-magic slot 1 self 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 2/2",
+    "magic/blocked/action-spent": ["owner:legacy-of-dis:thaumaturgy","paladin:alarm","paladin:detect-magic","owner:legacy-of-dis:disguise-self (own use)","owner:legacy-of-dis:detect-thoughts (own use)","paladin:locate-object","paladin:moonbeam","paladin:prayer-of-healing","paladin:protection-from-poison","paladin:see-invisibility"],
+    "magic/blocked/one-spell-per-turn": ["paladin:magic-weapon"],
+    "table/slots": "3/4 2/2",
+    "table/concentration": "detect-magic 1",
+    "table/effects": ["detect-magic power 1 100 rounds","concentration detect-magic power 1 100 rounds"],
+    "attacks/war-pick/payment": null,
+    "attacks/war-pick/riders": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "cast highest": {
+    "effects": ["see-invisibility slot 2 self 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 1/2",
+    "magic/blocked/action-spent": ["owner:legacy-of-dis:thaumaturgy","paladin:alarm","paladin:detect-magic","owner:legacy-of-dis:disguise-self (own use)","owner:legacy-of-dis:detect-thoughts (own use)","paladin:locate-object","paladin:moonbeam","paladin:prayer-of-healing","paladin:protection-from-poison","paladin:see-invisibility"],
+    "magic/blocked/one-spell-per-turn": ["paladin:magic-weapon"],
+    "table/slots": "4/4 1/2",
+    "table/effects": ["see-invisibility power 2 600 rounds"],
+    "attacks/war-pick/payment": null,
+    "attacks/war-pick/riders": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/war-pick/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-dis:thaumaturgy","paladin:alarm","paladin:detect-magic","owner:legacy-of-dis:disguise-self (own use)","owner:legacy-of-dis:detect-thoughts (own use)","paladin:locate-object","paladin:moonbeam","paladin:prayer-of-healing","paladin:protection-from-poison","paladin:see-invisibility"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "war-pick": ["row 20 +6 1d8+5 5ft 1d8+5","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 1 2","card 15 20 +6 21 +3 1 2 4","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +3 +2 5"],
+    "watchers-channel-divinity-watchers-will#0": ["row 3 30ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.action, features.watchers-channel-divinity-watchers-will.id watchers-channel-divinity-watchers-will, features.watchers-channel-divinity-watchers-will.remaining +60; notice 1min"],
+    "watchers-channel-divinity-abjure-the-extraplanar#0": ["row 14 30ft 1min 1","card 1 1min 30ft 0","used.channel-divinity-paladin +1, turn.action; notice 1min"]
+   },
+   "wrathful smite": {
+    "war-pick": ["row 20 +6 1d8+5 5ft 1d8+5","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 1 2","card 15 20 +6 21 +3 1 2 4","1d8+5 piercing + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card 6 8 5 +5 16 11 1d8+5 1d6 1d8+5 1d6 14","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 14","card 6 8 5 +5 16 11 1d8+5 1d6 1d8+5 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 14","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 14"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-watchers-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "fierna-tiefling",
+   "backgroundId": "noble",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "classes": [{"classId":"paladin","level":11,"subclassId":"watchers","hpRolls":[]}],
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "charger" },
+    "paladin:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["athletics","medicine"],
+   "choices": { "paladin-fighting-style": ["fighting-style-great-weapon-fighting"], "noble#0": ["playing-card-set"], "noble#1": ["elvish"] },
+   "spells": { "paladin": ["remove-curse","revivify","spirit-shroud","warding-bond","zone-of-truth","bless","ceremony","command"] },
+   "inventory": [{"uid":"warhammer","baseId":"warhammer","magicId":"weapon-1","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold","equipped":true,"attuned":true}],
+   "hp": { "current": 81, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-8 2",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+1 · 13 = base 12 + fierna-tiefling 1",
+    "cha": "+3 · 16 = base 14 + fierna-tiefling 2"
+   },
+   "saves": {
+    "str": "6 = str 3 + aura-of-protection 3",
+    "dex": "3 = dex 0 + aura-of-protection 3",
+    "con": "4 = con 1 + aura-of-protection 3",
+    "int": "2 = int -1 + aura-of-protection 3",
+    "wis": "prof · 8 = wis 1 + prof 4 + aura-of-protection 3",
+    "cha": "prof · 10 = cha 3 + prof 4 + aura-of-protection 3"
+   },
+   "skills": {
+    "athletics": "prof · 7 = str 3 + prof 4",
+    "history": "prof · 3 = int -1 + prof 4",
+    "medicine": "prof · 5 = wis 1 + prof 4",
+    "persuasion": "prof · 7 = cha 3 + prof 4"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "17 = dragon-scale-mail-gold 14 + armor-magic 1 + shield 2",
+   "initiative": "4 = dex 0 + watchers-aura-of-the-sentinel 4",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "81 = paladin-11d10 70 + con×11 11",
+   "hp": "81/81",
+   "hitDice": "11d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 159/255",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-great-weapon-fighting","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","aura-of-protection","sacred-oath-improvement-1","paladin-ability-score-improvement-2","aura-of-courage","improved-divine-smite","watchers-channel-divinity-watchers-will","watchers-channel-divinity-abjure-the-extraplanar","watchers-aura-of-the-sentinel"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-phlegethos"],
+   "feats": ["charger"],
+   "profs": ["all-armor","martial-weapons","playing-card-set","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-history","skill-medicine","skill-persuasion"],
+   "languages": ["common","elvish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity-paladin": "1/1 short",
+    "divine-sense": "4/4 long",
+    "lay-on-hands": "55/55 long",
+    "legacy-of-phlegethos:charm-person": "1/1 long",
+    "legacy-of-phlegethos:suggestion": "1/1 long"
+   },
+   "attacks": {
+    "warhammer": {
+     "hit": "8 = str 3 + prof 4 + weapon-magic 1",
+     "damage": "1d8+4 bludgeoning = 1d8 warhammer, +3 str, +1 weapon-magic",
+     "crit": "20: 2d8+4 + 2d8",
+     "at": "reach 5, str, magical",
+     "always": ["1d8 radiant"],
+     "extra": ["1d8 radiant every-hit"],
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "longbow": {
+     "hit": "7 = dex 0 + prof 4 + ammunition-3 3",
+     "damage": "1d8+3 piercing = 1d8 longbow, +3 ammunition-3",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 55; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-great-weapon-fighting#0": "passive; says 1 2",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 15",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "aura-of-protection#0": "passive; area 10ft; stats +3; says +1",
+    "aura-of-courage#0": "passive; area 10ft",
+    "improved-divine-smite#0": "passive; stats 1d8; says 1d8",
+    "watchers-channel-divinity-watchers-will#0": "action; channel-divinity-paladin 1; range 30ft; for 1min; stats 3",
+    "watchers-channel-divinity-abjure-the-extraplanar#0": "action; channel-divinity-paladin 1; wis 15; area 30ft; for 1min; stats 15; says 30ft",
+    "watchers-aura-of-the-sentinel#0": "passive; stats +4, 10ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-phlegethos#0": "passive; says 3 2 5",
+    "feat:charger#0": "bonus; stats +5; says 10ft +5 10ft"
+   },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "15 = base 8 + prof 4 + cha 3",
+      "attack": "7 = prof 4 + cha 3",
+      "limits": "cantrips 0, prepared 8 = cha 3 + half-class-level 5, up to 3"
+     },
+     "owner:legacy-of-phlegethos": { "ability": "cha", "dc": "15 = base 8 + prof 4 + cha 3", "attack": "7 = prof 4 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3",
+    "spells": {
+     "owner:legacy-of-phlegethos": {
+      "friends": "0 always concentration",
+      "charm-person (own use)": "1 always; uses legacy-of-phlegethos:charm-person; save wis none",
+      "suggestion (own use)": "2 always concentration; uses legacy-of-phlegethos:suggestion; save wis none"
+     },
+     "paladin": {
+      "alarm": "1 always ritual",
+      "bless": "1 concentration",
+      "ceremony": "1 ritual",
+      "command": "1; save wis none",
+      "detect-magic": "1 always concentration ritual",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant; slot 3: save con half; 3d10 radiant",
+      "see-invisibility": "2 always",
+      "warding-bond": "2",
+      "zone-of-truth": "2; save cha other",
+      "counterspell": "3 always",
+      "nondetection": "3 always",
+      "remove-curse": "3",
+      "revivify": "3",
+      "spirit-shroud": "3 concentration; rider 1d8 radiant + rider 1d8 necrotic + rider 1d8 cold"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "81/81+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 4,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "attacks": ["warhammer marks [\"enhanced\"]","warhammer base warhammer","warhammer ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["paladin:counterspell check 3"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +55, legacy-of-phlegethos:charm-person +1, legacy-of-phlegethos:suggestion +1, slot-1 +4, slot-2 +3, slot-3 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/81 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 11",
+    "slots": "0/4 0/3 0/3",
+    "left": { "divine-sense": "0/4", "lay-on-hands": "0/55", "legacy-of-phlegethos:charm-person": "0/1", "legacy-of-phlegethos:suggestion": "0/1" },
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "81/81",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d10",
+    "slots": "4/4 3/3 3/3",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3",
+    "magic/blocked/action-spent": ["every action","paladin:alarm","paladin:ceremony"],
+    "magic/blocked/one-spell-per-turn": ["paladin:spirit-shroud"],
+    "table/slots": "3/4 3/3 3/3",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"],
+    "attacks/warhammer/payment": null,
+    "attacks/warhammer/riders": null,
+    "attacks/longbow/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/warhammer/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3",
+    "magic/blocked/action-spent": ["every action","paladin:alarm","paladin:ceremony"],
+    "magic/blocked/one-spell-per-turn": ["paladin:spirit-shroud"],
+    "table/slots": "4/4 3/3 2/3",
+    "attacks/warhammer/payment": null,
+    "attacks/warhammer/riders": null,
+    "attacks/longbow/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/warhammer/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","paladin:alarm","paladin:ceremony"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "warhammer": ["row +1 20 +8 1d8+4 1d8 5ft 1d8+4 1d8","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +8 23 +3 +4 1 2","card +1 15 20 +8 23 +3 +4 1 2 4 3","1d8+4 bludgeoning + 1d8 radiant","card +1 6 8 +4 16 10 1d8+4 1d8 1d8+4 1d8"],
+    "watchers-channel-divinity-watchers-will#0": ["row 3 30ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.action, features.watchers-channel-divinity-watchers-will.id watchers-channel-divinity-watchers-will, features.watchers-channel-divinity-watchers-will.remaining +60; notice 1min"],
+    "watchers-channel-divinity-abjure-the-extraplanar#0": ["row 15 30ft 1min 1","card 1 1min 30ft 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "feat:charger#0": ["row +5","turn.bonus"]
+   },
+   "wrathful smite": {
+    "warhammer": ["row +1 20 +8 1d8+4 1d8 5ft 1d8+4 1d8","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +8 23 +3 +4 1 2","card +1 15 20 +8 23 +3 +4 1 2 4 3","1d8+4 bludgeoning + 1d8 radiant + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card +1 6 8 5 +4 21 10 1d8+4 1d8 1d6 1d8+4 1d8 1d6 15","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 15","card +1 6 8 5 +4 21 10 1d8+4 1d8 1d6 1d8+4 1d8 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 15","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 15"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-watchers-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "glasya-tiefling",
+   "backgroundId": "outlander",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "classes": [{"classId":"paladin","level":20,"subclassId":"watchers","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "chef" },
+    "paladin:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "paladin:12": { "kind": "feat", "featId": "crossbow-expert" },
+    "paladin:16": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "paladin:19": { "kind": "feat", "featId": "crusher" }
+   },
+   "skills": ["persuasion","religion"],
+   "choices": {
+    "optional:paladin": ["paladin-harness-divine-power","paladin-martial-versatility"],
+    "paladin-fighting-style": ["fighting-style-interception"],
+    "outlander#0": ["flute"],
+    "outlander#1": ["giant"],
+    "feat:chef#0": ["wis"],
+    "feat:crusher#0": ["con"]
+   },
+   "spells": {
+    "paladin": ["circle-of-power","destructive-wave","find-greater-steed","locate-creature","staggering-smite","compelled-duel","cure-wounds","detect-evil-and-good","detect-poison-and-disease","divine-favor","heroism","protection-from-evil-and-good","purify-food-and-drink"]
+   },
+   "inventory": [{"uid":"whip","baseId":"whip","magicId":"weapon-2","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"breastplate","baseId":"breastplate"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver","equipped":true,"attuned":true}],
+   "hp": { "current": 119, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "dex": "+0 · 11 = base 10 + glasya-tiefling 1",
+    "con": "+2 · 14 = base 13 + feat:crusher 1",
+    "int": "-1 · 8",
+    "wis": "+1 · 13 = base 12 + feat:chef 1",
+    "cha": "+3 · 16 = base 14 + glasya-tiefling 2"
+   },
+   "saves": {
+    "str": "7 = str 4 + aura-of-protection 3",
+    "dex": "3 = dex 0 + aura-of-protection 3",
+    "con": "5 = con 2 + aura-of-protection 3",
+    "int": "2 = int -1 + aura-of-protection 3",
+    "wis": "prof · 10 = wis 1 + prof 6 + aura-of-protection 3",
+    "cha": "prof · 12 = cha 3 + prof 6 + aura-of-protection 3"
+   },
+   "skills": {
+    "athletics": "prof · 10 = str 4 + prof 6",
+    "persuasion": "prof · 9 = cha 3 + prof 6",
+    "religion": "prof · 5 = int -1 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "15 = dragon-scale-mail-silver 14 + armor-magic 1",
+   "initiative": "6 = dex 0 + watchers-aura-of-the-sentinel 6",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "119 = paladin-20d10 79 + con×20 40",
+   "hp": "119/119",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 2",
+   "gear": "attuned 1, weight 159.4/285",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-interception","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","aura-of-protection","sacred-oath-improvement-1","paladin-ability-score-improvement-2","aura-of-courage","improved-divine-smite","paladin-ability-score-improvement-3","cleansing-touch","sacred-oath-improvement-2","paladin-ability-score-improvement-4","aura-improvements","paladin-ability-score-improvement-5","sacred-oath-improvement-3","watchers-channel-divinity-watchers-will","watchers-channel-divinity-abjure-the-extraplanar","watchers-aura-of-the-sentinel","watchers-vigilant-rebuke","watchers-mortal-bulwark","paladin-harness-divine-power","paladin-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-malbolge"],
+   "feats": ["chef","crossbow-expert","crusher"],
+   "profs": ["all-armor","cooks-utensils","flute","martial-weapons","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-persuasion","skill-religion","skill-survival"],
+   "languages": ["common","giant","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity-paladin": "1/1 short",
+    "divine-sense": "4/4 long",
+    "lay-on-hands": "100/100 long",
+    "legacy-of-malbolge:disguise-self": "1/1 long",
+    "legacy-of-malbolge:invisibility": "1/1 long",
+    "watchers-mortal-bulwark": "1/1 long",
+    "paladin-harness-divine-power": "3/3 long",
+    "act:cleansing-touch": "3/3 long"
+   },
+   "attacks": {
+    "whip": {
+     "hit": "12 = str 4 + prof 6 + weapon-magic 2",
+     "damage": "1d4+6 slashing = 1d4 whip, +4 str, +2 weapon-magic",
+     "crit": "20: 2d4+6 + 2d8",
+     "at": "reach 10, str, magical",
+     "always": ["1d8 radiant"],
+     "extra": ["1d8 radiant every-hit"],
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant", "feat:crusher#0": "card" }
+    },
+    "blowgun": {
+     "hit": "6 = dex 0 + prof 6",
+     "damage": "1 piercing",
+     "crit": "20: 1",
+     "at": "range 25/100, dex, blowgun-needle 20",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:crusher#0": "card" }
+    },
+    "unarmed": { "hit": "10 = str 4 + prof 6", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 100; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-interception#0": "reaction; reduce 1d10+6; stats 1d10+6; says 0; shows other 1d10+6",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 17",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "aura-of-protection#0": "passive; area 30ft; stats +3; says +1",
+    "aura-of-courage#0": "passive; area 30ft",
+    "improved-divine-smite#0": "passive; stats 1d8; says 1d8",
+    "cleansing-touch#0": "action; act:cleansing-touch 1; range special; price act:cleansing-touch",
+    "aura-improvements#0": "passive; stats 30ft; says 30ft",
+    "watchers-channel-divinity-watchers-will#0": "action; channel-divinity-paladin 1; range 30ft; for 1min; stats 3",
+    "watchers-channel-divinity-abjure-the-extraplanar#0": "action; channel-divinity-paladin 1; wis 17; area 30ft; for 1min; stats 17; says 30ft",
+    "watchers-aura-of-the-sentinel#0": "passive; stats +6, 30ft",
+    "watchers-vigilant-rebuke#0": "reaction; damage 2d8+3 force; stats 2d8+3",
+    "watchers-mortal-bulwark#0": "bonus; watchers-mortal-bulwark 1; for 1min; stats 120ft; says 24h 5",
+    "paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 3; says 3; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "paladin-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-malbolge#0": "passive; says 3 5",
+    "feat:chef#0": "passive; stats 10, 6; says +1 20 1d8 8h",
+    "feat:chef#1": "bonus; temp 6; stats 6",
+    "feat:crossbow-expert#0": "passive; says 5ft",
+    "feat:crossbow-expert#1": "bonus",
+    "feat:crusher#0": "none; 1/turn; hit; says 5ft; when hit",
+    "feat:crusher#1": "passive"
+   },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "17 = base 8 + prof 6 + cha 3",
+      "attack": "9 = prof 6 + cha 3",
+      "limits": "cantrips 0, prepared 13 = cha 3 + half-class-level 10, up to 5"
+     },
+     "owner:legacy-of-malbolge": { "ability": "cha", "dc": "17 = base 8 + prof 6 + cha 3", "attack": "9 = prof 6 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": {
+     "owner:legacy-of-malbolge": {
+      "minor-illusion": "0 always",
+      "disguise-self (own use)": "1 always; uses legacy-of-malbolge:disguise-self",
+      "invisibility (own use)": "2 always concentration; uses legacy-of-malbolge:invisibility"
+     },
+     "paladin": {
+      "alarm": "1 always ritual",
+      "compelled-duel": "1 concentration; save wis none",
+      "cure-wounds": "1; heal 1d8+3 = 1d8, +3 cha; slot 5: heal 5d8+3 = 5d8, +3 cha",
+      "detect-evil-and-good": "1 concentration",
+      "detect-magic": "1 always concentration ritual",
+      "detect-poison-and-disease": "1 concentration ritual",
+      "divine-favor": "1 concentration; rider 1d4 radiant",
+      "heroism": "1 concentration; later temp 3",
+      "protection-from-evil-and-good": "1 concentration",
+      "purify-food-and-drink": "1 ritual",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant; slot 5: save con half; 5d10 radiant",
+      "see-invisibility": "2 always",
+      "counterspell": "3 always",
+      "nondetection": "3 always",
+      "aura-of-purity": "4 always concentration",
+      "banishment": "4 always concentration; save cha none",
+      "find-greater-steed": "4",
+      "locate-creature": "4 concentration",
+      "staggering-smite": "4 concentration; save wis none; rider 4d6 psychic",
+      "circle-of-power": "5 concentration",
+      "destructive-wave": "5; save con half; 5d6 thunder + 5d6",
+      "hold-monster": "5 always concentration; save wis none",
+      "scrying": "5 always concentration; save wis none"
+     }
+    },
+    "blocked": { "needs-choice": ["paladin:destructive-wave"] }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "119/119+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 6,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["paladin:counterspell check 3"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +100, legacy-of-malbolge:disguise-self +1, legacy-of-malbolge:invisibility +1, watchers-mortal-bulwark +1, paladin-harness-divine-power +3, act:cleansing-touch +3, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/119 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3 0/3 0/3 0/2",
+    "left": {
+     "divine-sense": "0/4",
+     "lay-on-hands": "0/100",
+     "legacy-of-malbolge:disguise-self": "0/1",
+     "legacy-of-malbolge:invisibility": "0/1",
+     "watchers-mortal-bulwark": "0/1",
+     "paladin-harness-divine-power": "0/3",
+     "act:cleansing-touch": "0/3"
+    },
+    "ended": ["compelled-duel","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "119/119",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "ended": ["compelled-duel","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "watchers-mortal-bulwark": { "effects": ["watchers-mortal-bulwark 60s"], "table/labels": ["1"] },
+   "cast concentration": {
+    "effects": ["compelled-duel slot 1 other 60s concentration"],
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2",
+    "magic/blocked/bonus-spell-cast": ["paladin:alarm","paladin:cure-wounds","paladin:detect-evil-and-good","paladin:detect-magic","paladin:detect-poison-and-disease","owner:legacy-of-malbolge:disguise-self (own use)","paladin:heroism","paladin:protection-from-evil-and-good","paladin:purify-food-and-drink","owner:legacy-of-malbolge:invisibility (own use)","paladin:moonbeam","paladin:see-invisibility","paladin:counterspell","paladin:nondetection","paladin:aura-of-purity","paladin:banishment","paladin:find-greater-steed","paladin:locate-creature","paladin:circle-of-power","paladin:hold-monster","paladin:scrying"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2",
+    "table/concentration": "compelled-duel 1",
+    "table/effects": ["concentration compelled-duel power 1 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["nondetection slot 3 other 28800s"],
+    "limits/attacks": "0 left",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3 3/3 2/2",
+    "magic/blocked/action-spent": ["owner:legacy-of-malbolge:minor-illusion","paladin:alarm","paladin:cure-wounds","paladin:detect-evil-and-good","paladin:detect-magic","paladin:detect-poison-and-disease","owner:legacy-of-malbolge:disguise-self (own use)","paladin:heroism","paladin:protection-from-evil-and-good","paladin:purify-food-and-drink","owner:legacy-of-malbolge:invisibility (own use)","paladin:moonbeam","paladin:see-invisibility","paladin:nondetection","paladin:aura-of-purity","paladin:banishment","paladin:find-greater-steed","paladin:locate-creature","paladin:circle-of-power","paladin:hold-monster","paladin:scrying"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 2/3 3/3 2/2",
+    "attacks/whip/payment": null,
+    "attacks/whip/riders": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/whip/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:legacy-of-malbolge:minor-illusion","paladin:alarm","paladin:cure-wounds","paladin:detect-evil-and-good","paladin:detect-magic","paladin:detect-poison-and-disease","owner:legacy-of-malbolge:disguise-self (own use)","paladin:heroism","paladin:protection-from-evil-and-good","paladin:purify-food-and-drink","owner:legacy-of-malbolge:invisibility (own use)","paladin:moonbeam","paladin:see-invisibility","paladin:nondetection","paladin:aura-of-purity","paladin:banishment","paladin:find-greater-steed","paladin:locate-creature","paladin:circle-of-power","paladin:hold-monster","paladin:scrying"]
+   },
+   "everything spent": {
+    "resources/channel-divinity-paladin": "0/1 short",
+    "resources/divine-sense": "0/4 long",
+    "resources/lay-on-hands": "0/100 long",
+    "resources/legacy-of-malbolge:disguise-self": "0/1 long",
+    "resources/legacy-of-malbolge:invisibility": "0/1 long",
+    "resources/watchers-mortal-bulwark": "0/1 long",
+    "resources/paladin-harness-divine-power": "0/3 long",
+    "resources/act:cleansing-touch": "0/3 long",
+    "acts/watchers-mortal-bulwark#0": "bonus; watchers-mortal-bulwark 1; for 1min; stats 120ft; says 24h 5; price slot 5",
+    "blocked/empty": ["divine-sense#0","lay-on-hands#0","lay-on-hands#1","cleansing-touch#0","watchers-channel-divinity-watchers-will#0","watchers-channel-divinity-abjure-the-extraplanar#0","paladin-harness-divine-power#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/2",
+    "magic/spells/paladin/alarm": "1 always ritual; slot 5",
+    "magic/spells/paladin/compelled-duel": "1 concentration; slot 5; save wis none",
+    "magic/spells/paladin/cure-wounds": "1; slot 5; heal 5d8+3 = 5d8, +3 cha",
+    "magic/spells/paladin/detect-evil-and-good": "1 concentration; slot 5",
+    "magic/spells/paladin/detect-magic": "1 always concentration ritual; slot 5",
+    "magic/spells/paladin/detect-poison-and-disease": "1 concentration ritual; slot 5",
+    "magic/spells/paladin/divine-favor": "1 concentration; slot 5; rider 1d4 radiant",
+    "magic/spells/paladin/heroism": "1 concentration; slot 5; later temp 3",
+    "magic/spells/paladin/protection-from-evil-and-good": "1 concentration; slot 5",
+    "magic/spells/paladin/purify-food-and-drink": "1 ritual; slot 5",
+    "magic/spells/paladin/moonbeam": "2 always concentration; slot 5; save con half; 5d10 radiant",
+    "magic/spells/paladin/see-invisibility": "2 always; slot 5",
+    "magic/spells/paladin/counterspell": "3 always; slot 5",
+    "magic/spells/paladin/nondetection": "3 always; slot 5",
+    "magic/spells/paladin/aura-of-purity": "4 always concentration; slot 5",
+    "magic/spells/paladin/banishment": "4 always concentration; slot 5; save cha none",
+    "magic/spells/paladin/find-greater-steed": "4; slot 5",
+    "magic/spells/paladin/locate-creature": "4 concentration; slot 5",
+    "magic/spells/paladin/staggering-smite": "4 concentration; slot 5; save wis none; rider 4d6 psychic",
+    "magic/blocked/empty": ["owner:legacy-of-malbolge:disguise-self (own use)","owner:legacy-of-malbolge:invisibility (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/2"
+   },
+   "wounded, next turn": { "hp": "47/119", "table/hp": "47/119+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "resources/lay-on-hands": "5/5 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 5; price lay-on-hands",
+    "slots": "0/0",
+    "spells": ["owner:legacy-of-malbolge 0/0 up to 0"],
+    "acts/paladin-fighting-style#0": null,
+    "acts/fighting-style-interception#0": null,
+    "acts/divine-smite#0": null,
+    "attacks/whip/riders": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "resources/lay-on-hands": "10/10 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 10; price lay-on-hands",
+    "slots": "2/2",
+    "resources/channel-divinity-paladin": null,
+    "resources/legacy-of-malbolge:disguise-self": null,
+    "resources/paladin-harness-divine-power": null,
+    "acts/divine-health#0": null,
+    "acts/oath-spells#0": null,
+    "acts/channel-divinity#0": null,
+    "acts/watchers-channel-divinity-watchers-will#0": null,
+    "acts/watchers-channel-divinity-abjure-the-extraplanar#0": null,
+    "acts/paladin-harness-divine-power#0": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "resources/lay-on-hands": "15/15 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 15; price lay-on-hands",
+    "spells": ["paladin 0/4 up to 1","owner:legacy-of-malbolge 0/0 up to 0"],
+    "acts/paladin-martial-versatility#0": null,
+    "acts/feat:chef#0": null,
+    "acts/feat:chef#1": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "resources/lay-on-hands": "20/20 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 20; price lay-on-hands",
+    "acts/fighting-style-interception#0": "reaction; reduce 1d10+2; stats 1d10+2; says 0; shows other 1d10+2",
+    "acts/channel-divinity#0": "passive; stats 13",
+    "acts/watchers-channel-divinity-abjure-the-extraplanar#0": "action; channel-divinity-paladin 1; wis 13; area 30ft; for 1min; stats 13; says 30ft",
+    "acts/paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 1; says 1; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "acts/feat:chef#0": "passive; stats 6, 2; says +1 20 1d8 8h",
+    "acts/feat:chef#1": "bonus; temp 2; stats 2",
+    "attacks/whip/hit": "6 = str 2 + prof 2 + weapon-magic 2",
+    "slots": "3/3",
+    "spells": ["paladin 0/5 up to 1","owner:legacy-of-malbolge 0/0 up to 0"],
+    "resources/legacy-of-malbolge:invisibility": null,
+    "acts/paladin-extra-attack#0": null,
+    "attacks/whip/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "resources/lay-on-hands": "25/25 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 25; price lay-on-hands",
+    "spells": ["paladin 0/5 up to 2","owner:legacy-of-malbolge 0/0 up to 0"],
+    "acts/aura-of-protection#0": null
+   },
+   "6": {
+    "hitDice": "6d10",
+    "resources/lay-on-hands": "30/30 long",
+    "resources/paladin-harness-divine-power": "1/1 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 30; price lay-on-hands",
+    "slots": "4/4 2/2",
+    "acts/watchers-aura-of-the-sentinel#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "resources/lay-on-hands": "35/35 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 35; price lay-on-hands",
+    "attacks/whip/hit": "7 = str 2 + prof 3 + weapon-magic 2",
+    "attacks/whip/damage": "1d4+4 slashing = 1d4 whip, +2 str, +2 weapon-magic",
+    "attacks/whip/crit": "20: 2d4+4",
+    "spells": ["paladin 0/6 up to 2","owner:legacy-of-malbolge 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d10",
+    "resources/lay-on-hands": "40/40 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 40; price lay-on-hands",
+    "acts/fighting-style-interception#0": "reaction; reduce 1d10+3; stats 1d10+3; says 0; shows other 1d10+3",
+    "acts/channel-divinity#0": "passive; stats 14",
+    "acts/watchers-channel-divinity-abjure-the-extraplanar#0": "action; channel-divinity-paladin 1; wis 14; area 30ft; for 1min; stats 14; says 30ft",
+    "acts/watchers-aura-of-the-sentinel#0": "passive; stats +3, 10ft",
+    "acts/feat:chef#0": "passive; stats 7, 3; says +1 20 1d8 8h",
+    "acts/feat:chef#1": "bonus; temp 3; stats 3",
+    "attacks/whip/hit": "8 = str 3 + prof 3 + weapon-magic 2",
+    "slots": "4/4 3/3",
+    "spells": ["paladin 0/7 up to 2","owner:legacy-of-malbolge 0/0 up to 0"]
+   },
+   "9": {
+    "hitDice": "9d10",
+    "resources/lay-on-hands": "45/45 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 45; price lay-on-hands",
+    "spells": ["paladin 0/7 up to 3","owner:legacy-of-malbolge 0/0 up to 0"],
+    "acts/aura-of-courage#0": null
+   },
+   "10": {
+    "hitDice": "10d10",
+    "resources/lay-on-hands": "50/50 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 50; price lay-on-hands",
+    "attacks/whip/crit": "20: 2d4+5",
+    "slots": "4/4 3/3 2/2",
+    "acts/improved-divine-smite#0": null,
+    "attacks/whip/always": null,
+    "attacks/whip/extra": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "resources/lay-on-hands": "55/55 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 55; price lay-on-hands",
+    "spells": ["paladin 0/8 up to 3","owner:legacy-of-malbolge 0/0 up to 0"],
+    "acts/feat:crossbow-expert#0": null,
+    "acts/feat:crossbow-expert#1": null
+   },
+   "12": {
+    "hitDice": "12d10",
+    "resources/lay-on-hands": "60/60 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 60; price lay-on-hands",
+    "acts/fighting-style-interception#0": "reaction; reduce 1d10+4; stats 1d10+4; says 0; shows other 1d10+4",
+    "acts/channel-divinity#0": "passive; stats 15",
+    "acts/watchers-channel-divinity-abjure-the-extraplanar#0": "action; channel-divinity-paladin 1; wis 15; area 30ft; for 1min; stats 15; says 30ft",
+    "acts/watchers-aura-of-the-sentinel#0": "passive; stats +4, 10ft",
+    "acts/paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 2; says 2; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "acts/feat:chef#0": "passive; stats 8, 4; says +1 20 1d8 8h",
+    "acts/feat:chef#1": "bonus; temp 4; stats 4",
+    "attacks/whip/hit": "9 = str 3 + prof 4 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["paladin 0/9 up to 3","owner:legacy-of-malbolge 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d10",
+    "resources/lay-on-hands": "65/65 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 65; price lay-on-hands",
+    "spells": ["paladin 0/9 up to 4","owner:legacy-of-malbolge 0/0 up to 0"],
+    "resources/act:cleansing-touch": null,
+    "acts/cleansing-touch#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "resources/lay-on-hands": "70/70 long",
+    "resources/paladin-harness-divine-power": "2/2 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 70; price lay-on-hands",
+    "slots": "4/4 3/3 3/3 1/1",
+    "acts/watchers-vigilant-rebuke#0": null
+   },
+   "15": {
+    "hitDice": "15d10",
+    "resources/lay-on-hands": "75/75 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 75; price lay-on-hands",
+    "attacks/whip/hit": "10 = str 3 + prof 5 + weapon-magic 2",
+    "attacks/whip/damage": "1d4+5 slashing = 1d4 whip, +3 str, +2 weapon-magic",
+    "attacks/whip/crit": "20: 2d4+5 + 2d8",
+    "spells": ["paladin 0/10 up to 4","owner:legacy-of-malbolge 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d10",
+    "resources/lay-on-hands": "80/80 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 80; price lay-on-hands",
+    "acts/fighting-style-interception#0": "reaction; reduce 1d10+5; stats 1d10+5; says 0; shows other 1d10+5",
+    "acts/channel-divinity#0": "passive; stats 16",
+    "acts/watchers-channel-divinity-abjure-the-extraplanar#0": "action; channel-divinity-paladin 1; wis 16; area 30ft; for 1min; stats 16; says 30ft",
+    "acts/watchers-aura-of-the-sentinel#0": "passive; stats +5, 10ft",
+    "acts/feat:chef#0": "passive; stats 9, 5; says +1 20 1d8 8h",
+    "acts/feat:chef#1": "bonus; temp 5; stats 5",
+    "attacks/whip/hit": "11 = str 4 + prof 5 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["paladin 0/11 up to 4","owner:legacy-of-malbolge 0/0 up to 0"]
+   },
+   "17": {
+    "hitDice": "17d10",
+    "resources/lay-on-hands": "85/85 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 85; price lay-on-hands",
+    "acts/aura-of-protection#0": "passive; area 10ft; stats +3; says +1",
+    "acts/aura-of-courage#0": "passive; area 10ft",
+    "acts/watchers-aura-of-the-sentinel#0": "passive; stats +6, 10ft",
+    "spells": ["paladin 0/11 up to 5","owner:legacy-of-malbolge 0/0 up to 0"],
+    "acts/aura-improvements#0": null
+   },
+   "18": {
+    "hitDice": "18d10",
+    "resources/lay-on-hands": "90/90 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 90; price lay-on-hands",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "acts/feat:crusher#0": null,
+    "acts/feat:crusher#1": null,
+    "attacks/whip/riders/feat:crusher#0": null
+   },
+   "19": {
+    "hitDice": "19d10",
+    "resources/lay-on-hands": "95/95 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 95; price lay-on-hands",
+    "spells": ["paladin 0/12 up to 5","owner:legacy-of-malbolge 0/0 up to 0"],
+    "resources/watchers-mortal-bulwark": null,
+    "acts/watchers-mortal-bulwark#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "whip": ["row +2 20 +12 1d4+6 1d8 10ft 1d4+6 1d8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +12 27 +4 +6 1 2","card +2 15 20 +12 27 +4 +6 1 2 4 3","1d4+6 slashing + 1d8 radiant","card +2 3 4 6 8 +6 15 9 1d4+6 1d8 1d4+6 1d8","1d4+6 slashing + 1d8 radiant; turn.once.feat:crusher +1"],
+    "watchers-vigilant-rebuke#0": ["row 2d8+3","2d8+3 force; turn.reaction","card 6 8 +3 15 2d8+3 2d8 2d8 12 3"],
+    "watchers-channel-divinity-watchers-will#0": ["row 3 30ft 1min 1","card 1 1min 0","used.channel-divinity-paladin +1, turn.action, features.watchers-channel-divinity-watchers-will.id watchers-channel-divinity-watchers-will, features.watchers-channel-divinity-watchers-will.remaining +60; notice 1min"],
+    "watchers-channel-divinity-abjure-the-extraplanar#0": ["row 17 30ft 1min 1","card 1 1min 30ft 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "watchers-mortal-bulwark#0": ["row 120ft 1min 1","card 1 1min 24h 5 0","used.watchers-mortal-bulwark +1, turn.bonus, features.watchers-mortal-bulwark.id watchers-mortal-bulwark, features.watchers-mortal-bulwark.remaining +60; notice 1min"],
+    "feat:chef#1": ["row 6","temp 6; turn.bonus","card 6 +0","hp.temp +6"],
+    "feat:crossbow-expert#1": ["turn.bonus"]
+   },
+   "wrathful smite": {
+    "whip": ["row +2 20 +12 1d4+6 1d8 10ft 1d4+6 1d8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +12 27 +4 +6 1 2","card +2 15 20 +12 27 +4 +6 1 2 4 3","1d4+6 slashing + 1d8 radiant + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card +2 3 4 6 8 5 +6 20 9 1d4+6 1d8 1d6 1d4+6 1d8 1d6 17","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 17","card +2 3 4 6 8 5 +6 20 9 1d4+6 1d8 1d6 1d4+6 1d8 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 17","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 17","1d4+6 slashing + 1d8 radiant + 1d6 psychic; effects.wrathful-smite.target other, turn.once.feat:crusher +1, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002"]
+   },
+   "watchers-mortal-bulwark": { "feature:watchers-mortal-bulwark": ["row 1min","card 1min 120ft 24h 5"] },
+   "everything spent": {
+    "watchers-mortal-bulwark#0": ["row 120ft 1min","card 1min 24h 5 1","card 1min 24h 5 1 0","slotsUsed.4 +1, turn.bonus, features.watchers-mortal-bulwark.id watchers-mortal-bulwark, features.watchers-mortal-bulwark.remaining +60; notice 1min"]
+   },
+   "wounded, next turn": { "screen": ["row 47 119 47/119"] },
+   "critical hit": {
+    "whip": ["row +2 20 +12 1d4+6 1d8 10ft 1d4+6 1d8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 20 +12 32 +4 +6 1 2","card +2 20 +12 32 +4 +6 1 2 4 3","2d4+6 slashing + 2d8 radiant crit","card +2 4 8 +6 30 14 16 2d4+6 2d8 2d4+6 2d8"]
+   },
+   "last hit points": {
+    "hits": ["card 119","card 0","hp.current +117","card 119 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 119 2 0 3","hp.current +3","card 119 2 5","hp.temp +3, vitals.tempSeconds +180","card 119 0 3 2","card 2 0","hp.current -3","card 119 116 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +6","d20+6; fight","card 15 20 +6 21 +0"] }
+  }
+ }
+}

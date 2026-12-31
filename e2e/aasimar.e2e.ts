@@ -80,7 +80,7 @@ test("chaotic aasimar chooses wings, flies, reloads and ends the revelation", as
   await use("Завершить откровение");
   await expect(page.locator(".play-state", { hasText: "Полёт 45 фт" })).toHaveCount(0);
   const start = page.locator(".game-row").filter({ has: page.getByText("Сияющая душа", { exact: true }) }).first();
-  for (const rest of ["Короткий", "Продолжительный"]) {
+  for (const rest of ["Короткий", "Долгий"]) {
     await page.getByRole("button", { name: "Отдых", exact: true }).click();
     await page.getByRole("button", { name: rest, exact: true }).click();
     await page.getByRole("button", { name: /Завершить .*отдых/ }).click();

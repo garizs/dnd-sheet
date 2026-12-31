@@ -1,7 +1,7 @@
-import { SystemSymbol } from "../library/SystemSymbol";
-import { SystemMessage } from "../library/Notice";
-import { Counter, NumericField, SearchField, SelectField, TextAreaField, TextField } from "../library/Fields";
-import { Button, Segmented } from "../library/Button";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { Counter, SearchField, SelectField } from "@garizs/dnd-ui/Fields";
+import { Button, Segmented } from "@garizs/dnd-ui/Button";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character, InvItem } from "../../rules/character";
@@ -10,41 +10,15 @@ import { magicBase, magicOptions, searchRank } from "../../rules/itemCatalog";
 import { gearItem, packageSize, unitWeight } from "../../rules/itemGear";
 import { ITEM_BASE_WEAPON } from "../../rules/itemEffects";
 import type { Equipment, MagicItem } from "../../rules/types";
-import { useStore } from "../../state/store";
-import { useTable } from "../../table/bridge";
-import { itemArt } from "../Art";
-import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "../library/Mechanics";
+import { runEdit, useStore } from "../../state/store";
+import { itemArt } from "@garizs/dnd-ui/drawings";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import { ItemEditor } from "./ItemEditor";
 import { baseCost, itemView, itemWeight } from "./ItemVisual";
 
 const rarityOrder = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact", "Varies"];
 const rarityRU: Record<string, string> = { Common: "Обычные", Uncommon: "Необычные", Rare: "Редкие", "Very Rare": "Очень редкие", Legendary: "Легендарные", Artifact: "Артефакты", Varies: "Разные" };
 const categories = ["all", "weapon", "armor", "adventuring-gear", "tools", "mounts-and-vehicles"];
-
-function PlainItem({ c, onClose }: { c: Character; onClose: () => void }) {
-  const [custom, setCustom] = useState({ name: "", desc: "", weight: "" });
-  const [error, setError] = useState("");
-  const update = useStore(s => s.update);
-  return <form className="item-editor" onSubmit={e => {
-    e.preventDefault();
-    const { name, desc } = custom;
-    const value = custom.weight.trim().replace(",", ".") || "0";
-    const weight = Number(value);
-    if (!name.trim()) return setError("Введите название предмета.");
-    if (!/^\d+(?:\.\d+)?$/.test(value) || weight > 1_000_000) return setError("Проверьте вес. Допустимо от 0 до 1 000 000 фнт.");
-    const item = gearItem(null);
-    item.custom = { name: name.trim(), desc, weight };
-    update(c.id, x => x.inventory.push(item));
-    onClose();
-  }}>
-    <label>Название<TextField value={custom.name} maxLength={128} onChange={e => setCustom({ ...custom, name: e.target.value })} placeholder="Медальон бабушки" /></label>
-    <label>Описание<TextAreaField value={custom.desc} maxLength={2048} onChange={e => setCustom({ ...custom, desc: e.target.value })} /></label>
-    <label>Вес, фнт<NumericField inputMode="decimal" value={custom.weight} onChange={e => setCustom({ ...custom, weight: e.target.value })} /></label>
-    <div className="faint">За столом можно добавить простую вещь. Личные характеристики доступны после отключения.</div>
-    {error && <SystemMessage as="p" role="alert">{error}</SystemMessage>}
-    <ApplyButton type="submit">Добавить</ApplyButton>
-  </form>;
-}
 
 /** A direct link from an empty weapon stack. Both views use the same catalogue
  * entry, package size and weight. Recording ammunition is not a purchase. */
@@ -74,8 +48,6 @@ export function AmmunitionPack({c,base,onClose}:{c:Character;base:Equipment;onCl
 
 export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: () => void; onSaved: (uid: string) => void }) {
   const cat = catalogFor(c);
-  const connected = !!useTable()?.project;
-  const update = useStore(s => s.update);
   const [tab, setTab] = useState<"gear" | "magic" | "custom">("gear");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -100,17 +72,19 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
     const base = itemBase(sample, cat);
     const options = m && !eq && magicOptions(cat, m);
     const title = (eq ?? m)!.name;
-    const edit = !!base?.weapon && !connected;
+    const edit = !!base?.weapon;
     const mass = unitWeight(sample, cat);
     const fresh = () => gearItem(baseId, id, qty);
     const add = () => {
       if (m && options) return setPick(m);
       const next = fresh();
-      update(c.id, x => { x.inventory.push(next); });
-      onSaved(next.uid);
       setPick(undefined);
       const name = inventoryName(next, cat);
-      setAdded(a => ({ name, count: a?.name === name ? a.count + 1 : 1 }));
+      runEdit(c.id, x => { x.inventory.push(next); }, undefined, ({ refusal }) => {
+        if (refusal !== undefined) return;
+        onSaved(next.uid);
+        setAdded(a => ({ name, count: a?.name === name ? a.count + 1 : 1 }));
+      });
     };
     const configure = () => edit ? setPreset(fresh()) : add();
     const view = itemView(c, sample, base);
@@ -147,7 +121,7 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
       </SelectField>}
       {added && <SystemMessage className="gear-positive" role="status">Добавлено · {added.name}{added.count > 1 && ` ×${added.count}`}</SystemMessage>}
     </div>
-    {tab === "custom" ? connected ? <PlainItem c={c} onClose={onClose} /> :
+    {tab === "custom" ?
       <ItemEditor c={c} onClose={onClose} onSaved={onSaved} /> :
       <div className="catalog-results">
         {!gear.length && !magic.length && <p>Ничего не найдено. <Button onClick={() => {
@@ -159,7 +133,7 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
       onClose={() => setPick(undefined)}>
       <div className="catalog-results">{magicOptions(cat, pick)?.map(e => row(e, pick))}</div>
     </MechanicCard>}
-    {preset && !connected && <MechanicCard kind="weapon" mode="edit" open title="Параметры оружия" onClose={() => setPreset(undefined)}>
+    {preset && <MechanicCard kind="weapon" mode="edit" open title="Параметры оружия" onClose={() => setPreset(undefined)}>
       <ItemEditor c={c} preset={preset} onClose={onClose} onSaved={onSaved} onCancel={() => setPreset(undefined)} />
     </MechanicCard>}
   </MechanicCard>;

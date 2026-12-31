@@ -1,5 +1,6 @@
 import { scenario, career, expect, finish } from "./resources-mobile.mjs";
 import { bard, leo } from "./profiles.mjs";
+import { diceMode } from "./own-dice.mjs";
 const B="bardic-inspiration", I="college-of-eloquence-infectious-inspiration";
 const source=(sub,n)=>({...bard,name:"Тея",classes:[career("bard",n,sub)],used:{}});
 const target={...leo,asi:{},inspiration:true};
@@ -11,7 +12,7 @@ async function give(d,name){
 }
 async function receive({tab,tap,dialog:d,shot,saved},valor=false) {
   await tab("Бой");await tap(/^к20 обычно/);
-  await d.getByRole("checkbox",{name:"Физические кости"}).check();
+  await diceMode(d);
   await d.getByText("Получить кость союзника").tap();
   await d.getByLabel("Кто вдохновил").fill("Тея");
   await d.getByLabel(valor?/Коллегия доблести/:/Коллегия созидания/).check();

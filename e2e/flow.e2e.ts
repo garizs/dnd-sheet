@@ -15,7 +15,11 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   });
   const hideNotice = async () => {
     const hide = page.locator(".notice").getByRole("button", { name: "Скрыть" });
-    if (await hide.count()) await hide.click();
+    // The ten-second auto-dismiss can remove the button while Playwright is about to click it.
+    await expect(async () => {
+      if (await hide.isVisible()) await hide.click({ timeout: 1000 });
+      await expect(hide).toBeHidden({ timeout: 1000 });
+    }).toPass({ timeout: 5000 });
   };
   await page.goto("/");
   await expectNoOverflow(page, "empty list");
@@ -170,8 +174,8 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   await dialog.getByLabel("Прошло минут").fill("1440");
   await dialog.getByRole("button", { name: "Учесть время без отдыха" }).click();
   expect((await hero()).slotsUsed[1]).toBe(1);
-  await tap("Отдых"); await tap("Продолжительный");
-  await tap("Завершить продолжительный отдых");
+  await tap("Отдых"); await tap("Долгий");
+  await tap("Завершить долгий отдых");
   await dialog.getByRole("button", { name: "Готово", exact: true }).click();
   await expect(hp).toHaveAttribute("aria-label","Хиты 24 из 24");
   await tab(page, "Магия");
@@ -186,16 +190,15 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   // ---- export / import ----
   await hideNotice();
   await page.locator(".topbar button[aria-label='Меню']").click();
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Сохранить героя/ }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Сохранить в файл/ }).click()]);
   const path = await download.path();
   const data = JSON.parse(readFileSync(path!, "utf8"));
-  expect(data.name).toBe("Тиана");
-  expect(data.v).toBe(1);
+  expect(data).toMatchObject({ kind: "dnd-hero", version: 1, character: { name: "Тиана", v: 1 } });
   if (await dialog.count()) await closeSheet(page);
   await page.locator(".topbar button[aria-label='К списку']").click();
   await page.locator("input[type=file]").setInputFiles(path!);
-  await expect(page.getByRole("dialog")).toContainText("Тиана");
-  await page.getByRole("button", { name: "Добавить копию" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Такой герой уже есть");
+  await page.getByRole("button", { name: "Добавить копией" }).click();
   await expect(page.locator(".topbar")).toContainText("Тиана");
   await hideNotice();
   await page.locator(".topbar button[aria-label='К списку']").click();
@@ -219,12 +222,14 @@ test("move only the selected character between offline devices without overwriti
   await page.context().setOffline(true);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: /Сохранить героя/ }).click(),
+    page.getByRole("button", { name: /Сохранить в файл/ }).click(),
   ]);
   const path = (await download.path())!;
   const bytes = readFileSync(path);
-  expect(JSON.parse(bytes.toString("utf8"))).toEqual(hero);
-  expect(JSON.parse(new TextDecoder("windows-1251").decode(bytes))).toEqual(hero);
+  const sent = JSON.parse(bytes.toString("utf8"));
+  expect(sent.character).toMatchObject({ id: hero.id, name: hero.name, notes: hero.notes, hp: hero.hp });
+  expect(JSON.stringify(sent)).not.toMatch(/seatToken|Другой герой/);
+  expect(JSON.parse(new TextDecoder("windows-1251").decode(bytes))).toEqual(sent);
 
   const destination = await browser.newContext({ viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true });
   try {
@@ -235,7 +240,7 @@ test("move only the selected character between offline devices without overwriti
       localStorage.setItem("dnd-sheet-v1", JSON.stringify({ state: { chars: { hero }, currentId: null }, version: 0 }));
     }, original);
     await phone.reload();
-    await expect(phone.getByRole("button", { name: /Загрузить героя/ })).toBeVisible();
+    await expect(phone.getByRole("button", { name: /Открыть файл/ })).toBeVisible();
     await destination.setOffline(true);
     const read = () => phone.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state);
     const input = phone.locator("input[type=file]");
@@ -244,7 +249,7 @@ test("move only the selected character between offline devices without overwriti
     await phone.getByRole("button", { name: "Отмена" }).click();
     expect((await read()).chars).toEqual({ hero: original });
     await input.setInputFiles(path);
-    await phone.getByRole("button", { name: "Добавить копию" }).click();
+    await phone.getByRole("button", { name: "Добавить копией" }).click();
     await expect(phone.locator(".topbar")).toContainText("Сора");
     const result = await read();
     expect(Object.keys(result.chars)).toHaveLength(2);

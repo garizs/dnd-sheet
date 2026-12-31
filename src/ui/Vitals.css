@@ -4,7 +4,7 @@
 .vital-initiative b {white-space:nowrap}
 .vital-panel {border-radius:14px;border:1px solid var(--mobile-line);background:var(--mobile-effects);padding:6px 12px;margin:0}
 .vital-overview {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
-.vital-health {position:relative;display:flex;flex-wrap:wrap;align-items:center;min-height:46px}
+.vital-health {position:relative;display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;min-height:46px}
 .vital-health button {display:flex;align-items:center;justify-content:center;background:none;border:none;min-height:44px;line-height:1;padding:0 0 10px;color:var(--mobile-ink);font-size:.9375rem}
 .vital-hp svg {color:var(--mobile-action);margin-right:4px;fill:#74dbab33}
 .vital-hp b {color:var(--mobile-ink)}

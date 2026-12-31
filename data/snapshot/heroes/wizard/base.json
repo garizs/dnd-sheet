@@ -1,0 +1,157 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-base-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "shadar-kai",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":1,"subclassId":null,"hpRolls":[]}],
+   "skills": ["medicine","investigation"],
+   "choices": { "clan-crafter#0": ["weavers-tools"], "clan-crafter#1": ["sylvan"] },
+   "spells": { "wizard": ["message","mold-earth","ray-of-frost","color-spray","disguise-self","feather-fall","-floating-disk","-grease","-identify"] },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true},{"uid":"dart","baseId":"dart","equipped":true}],
+   "hp": { "current": 8, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 16 = base 14 + elf 2",
+    "con": "+2 · 14 = base 13 + shadar-kai 1",
+    "int": "+2 · 15",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 4 = int 2 + prof 2", "wis": "prof · 3 = wis 1 + prof 2" },
+   "skills": {
+    "history": "prof · 4 = int 2 + prof 2",
+    "insight": "prof · 3 = wis 1 + prof 2",
+    "investigation": "prof · 4 = int 2 + prof 2",
+    "medicine": "prof · 3 = wis 1 + prof 2",
+    "perception": "prof · 3 = wis 1 + prof 2"
+   },
+   "passive": "perception 13, insight 13, investigation 14",
+   "ac": "13 = unarmored 10 + dex 3",
+   "initiative": "3 = dex 3",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "8 = wizard-1d6 6 + con×1 2",
+   "hp": "8/8",
+   "hitDice": "1d6",
+   "guard": { "resist": ["necrotic"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 4.25/120",
+   "features": ["spellcasting-wizard","arcane-recovery"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","shadar-kai-necrotic-resistance","blessing-of-the-raven-queen"],
+   "profs": ["crossbows-light","daggers","darts","quarterstaffs","saving-throw-int","saving-throw-wis","skill-history","skill-insight","skill-investigation","skill-medicine","skill-perception","slings","weavers-tools"],
+   "languages": ["common","elvish","sylvan"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": { "arcane-recovery": "1/1 long", "blessing-of-the-raven-queen": "1/1 long" },
+   "attacks": {
+    "quarterstaff": { "hit": "1 = str -1 + prof 2", "damage": "1d6-1 bludgeoning = 1d6 quarterstaff, -1 str", "crit": "20: 2d6-1", "at": "reach 5, str" },
+    "dart": { "hit": "5 = dex 3 + prof 2", "damage": "1d4+3 piercing = 1d4 dart, +3 dex", "crit": "20: 2d4+3", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 1; says 6; when short",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:shadar-kai-necrotic-resistance#0": "passive",
+    "trait:blessing-of-the-raven-queen#0": "bonus; blessing-of-the-raven-queen 1; range 30ft; says 30ft 3"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "12 = base 8 + prof 2 + int 2",
+      "attack": "4 = prof 2 + int 2",
+      "limits": "cantrips 3, prepared 3 = int 2 + class-level 1, up to 1"
+     }
+    },
+    "slots": "2/2",
+    "spells": {
+     "wizard": {
+      "message": "0",
+      "mold-earth": "0",
+      "ray-of-frost": "0; attack; 1d8 cold",
+      "color-spray": "1; pool 6d10",
+      "disguise-self": "1",
+      "feather-fall": "1",
+      "floating-disk": "1 unprepared ritual",
+      "grease": "1 unprepared; save dex none",
+      "identify": "1 unprepared ritual"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "8/8+0",
+    "ac": 13,
+    "speed": 30,
+    "initiative": 3,
+    "passivePerception": 13,
+    "resistances": ["necrotic"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "15",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:ray-of-frost ability int","wizard:identify ritualOnly true","wizard:floating-disk ritualOnly true","wizard:grease absent"]
+   }
+  },
+  "rests": {
+   "spent": "blessing-of-the-raven-queen +1, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/8 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d6",
+    "hitDie": "d6 = 6 heals 7",
+    "slots": "1/2",
+    "left": { "arcane-recovery": "0/1", "blessing-of-the-raven-queen": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "8/8", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d6", "slots": "2/2", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast highest": {
+    "effects": ["feather-fall slot 1 other 60s"],
+    "attacks/quarterstaff/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/slots": "1/2",
+    "magic/blocked/reaction-spent": ["wizard:feather-fall"],
+    "table/slots": "1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "quarterstaff": ["row 20 +1 1d6-1 5ft 1d6-1","d20+1; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +1 16 -1 +2","1d6-1 bludgeoning","card 5 6 -1 4 1d6-1 1d6 1d6"],
+    "trait:blessing-of-the-raven-queen#0": ["row 30ft 1","used.blessing-of-the-raven-queen +1, turn.bonus; notice 1/1 0/1"]
+   }
+  }
+ }
+}

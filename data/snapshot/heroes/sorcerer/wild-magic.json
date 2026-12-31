@@ -1,0 +1,1114 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-wild-magic-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "dispater-tiefling",
+   "backgroundId": "outlander",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"sorcerer","level":1,"subclassId":"wild-magic","hpRolls":[]}],
+   "skills": ["persuasion","insight"],
+   "choices": { "outlander#0": ["lute"], "outlander#1": ["infernal"] },
+   "spells": { "sorcerer": ["ray-of-frost","shape-water","shocking-grasp","sword-burst","chaos-bolt","chromatic-orb"] },
+   "inventory": [{"uid":"dagger","baseId":"dagger","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-1","baseId":"sling-bullet","magicId":"ammunition-1","qty":20}],
+   "hp": { "current": 8, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 14 = base 13 + dispater-tiefling 1",
+    "con": "+2 · 14",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + dispater-tiefling 2"
+   },
+   "saves": { "con": "prof · 4 = con 2 + prof 2", "cha": "prof · 5 = cha 3 + prof 2" },
+   "skills": {
+    "athletics": "prof · 1 = str -1 + prof 2",
+    "insight": "prof · 3 = wis 1 + prof 2",
+    "persuasion": "prof · 5 = cha 3 + prof 2",
+    "survival": "prof · 3 = wis 1 + prof 2"
+   },
+   "passive": "perception 11, insight 13, investigation 10",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "8 = sorcerer-1d6 6 + con×1 2",
+   "hp": "8/8",
+   "hitDice": "1d6",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 2.5/120",
+   "features": ["spellcasting-sorcerer","sorcerous-origin","wild-magic-wild-magic-surge","wild-magic-tides-of-chaos"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-dis"],
+   "profs": ["crossbows-light","daggers","darts","lute","quarterstaffs","saving-throw-cha","saving-throw-con","skill-athletics","skill-insight","skill-persuasion","skill-survival","slings"],
+   "languages": ["common","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "wild-magic-tides-of-chaos": "1/1 long" },
+   "attacks": {
+    "dagger": { "hit": "4 = dex 2 + prof 2", "damage": "1d4+2 piercing = 1d4 dagger, +2 dex", "crit": "20: 2d4+2", "at": "reach 5, range 20/60, dex" },
+    "sling": {
+     "hit": "5 = dex 2 + prof 2 + ammunition-1 1",
+     "damage": "1d4+3 bludgeoning = 1d4 sling, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d4+3",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +1"
+    },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "wild-magic-wild-magic-surge#0": "passive; 1/turn; says 1 20 1 100",
+    "wild-magic-tides-of-chaos#0": "none; wild-magic-tides-of-chaos 1; says 1; when free",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-dis#0": "passive; says 3 5"
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": { "ability": "cha", "dc": "13 = base 8 + prof 2 + cha 3", "attack": "5 = prof 2 + cha 3", "limits": "cantrips 4, known 2, up to 1" },
+     "owner:legacy-of-dis": { "ability": "cha", "dc": "13 = base 8 + prof 2 + cha 3", "attack": "5 = prof 2 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "2/2",
+    "spells": {
+     "sorcerer": {
+      "ray-of-frost": "0; attack; 1d8 cold",
+      "shape-water": "0",
+      "shocking-grasp": "0; attack; 1d8 lightning",
+      "sword-burst": "0; save dex none; 1d6 force",
+      "chaos-bolt": "1; attack; 2d8+1d6",
+      "chromatic-orb": "1; attack; 3d8 fire"
+     },
+     "owner:legacy-of-dis": { "thaumaturgy": "0 always" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "8/8+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["dagger base dagger","dagger ability dex","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["sorcerer:ray-of-frost ability cha","sorcerer:shocking-grasp ability cha","sorcerer:chaos-bolt ability cha","sorcerer:chromatic-orb ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "wild-magic-tides-of-chaos +1, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/8 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d6",
+    "hitDie": "d6 = 6 heals 7",
+    "slots": "0/2",
+    "left": { "wild-magic-tides-of-chaos": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "8/8", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d6", "slots": "2/2", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "dagger": ["row 20 +4 1d4+2 5ft 1d4+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card 15 20 +4 19 +2","1d4+2 piercing","card 3 4 +2 5 1d4+2 1d4 1d4 2"],
+    "wild-magic-tides-of-chaos#0": ["row 1","used.wild-magic-tides-of-chaos +1; notice 1/1 0/1"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-wild-magic-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "fierna-tiefling",
+   "backgroundId": "sage",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"sorcerer","level":5,"subclassId":"wild-magic","hpRolls":[1,6,5,4,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "sorcerer:4": { "kind": "feat", "featId": "tavern-brawler" }
+   },
+   "skills": ["intimidation","persuasion"],
+   "choices": {
+    "optional:sorcerer": ["magical-guidance","sorcerer-sorcerous-versatility"],
+    "metamagic-1": ["metamagic-seeking-spell","metamagic-subtle-spell"],
+    "sage#0": ["orc","primordial"],
+    "feat:tavern-brawler#0": ["con"]
+   },
+   "spells": {
+    "sorcerer": ["thunderclap","true-strike","acid-splash","blade-ward","booming-blade","fly","gaseous-form","haste","hypnotic-pattern","intellect-fortress","lightning-bolt"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-2","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true}],
+   "hp": { "current": 44, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+1 · 13",
+    "con": "+4 · 19 = base 14 + feat:tavern-brawler 1 + amulet-of-health 4",
+    "int": "+0 · 10",
+    "wis": "+1 · 13 = base 12 + fierna-tiefling 1",
+    "cha": "+3 · 17 = base 15 + fierna-tiefling 2"
+   },
+   "saves": { "con": "prof · 7 = con 4 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "skills": {
+    "arcana": "prof · 3 = int 0 + prof 3",
+    "history": "prof · 3 = int 0 + prof 3",
+    "intimidation": "prof · 6 = cha 3 + prof 3",
+    "persuasion": "prof · 6 = cha 3 + prof 3"
+   },
+   "passive": "perception 11, insight 11, investigation 10",
+   "ac": "11 = unarmored 10 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "44 = sorcerer-5d6 24 + con×5 20",
+   "hp": "44/44",
+   "hitDice": "5d6",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1, spell attack items 3",
+   "gear": "attuned 2, weight 4.25/120",
+   "features": ["spellcasting-sorcerer","sorcerous-origin","font-of-magic","flexible-casting-creating-spell-slots","flexible-casting-converting-spell-slot","metamagic-1","metamagic-seeking-spell","metamagic-subtle-spell","sorcerer-ability-score-improvement-1","wild-magic-wild-magic-surge","wild-magic-tides-of-chaos","magical-guidance","sorcerer-sorcerous-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-phlegethos"],
+   "feats": ["tavern-brawler"],
+   "profs": ["crossbows-light","daggers","darts","quarterstaffs","saving-throw-cha","saving-throw-con","skill-arcana","skill-history","skill-intimidation","skill-persuasion","slings"],
+   "languages": ["common","infernal","orc","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "sorcery-points": "5/5 long",
+    "legacy-of-phlegethos:charm-person": "1/1 long",
+    "legacy-of-phlegethos:suggestion": "1/1 long",
+    "wild-magic-tides-of-chaos": "1/1 long"
+   },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "4 = str -1 + prof 3 + weapon-magic 2",
+     "damage": "1d6+1 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, str, magical"
+    },
+    "dart": { "hit": "4 = dex 1 + prof 3", "damage": "1d4+1 piercing = 1d4 dart, +1 dex", "crit": "20: 2d4+1", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "1d4-1 bludgeoning = 1d4 feat:tavern-brawler, -1 str", "crit": "20: 2d4-1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "font-of-magic#0": "passive; stats 5",
+    "flexible-casting-creating-spell-slots#0": "bonus; sorcery-points 2; says 1 2 2 3 3 5 4 6 5 7 5",
+    "flexible-casting-converting-spell-slot#0": "bonus; slot 1+",
+    "metamagic-1#0": "passive; stats 2",
+    "metamagic-seeking-spell#0": "none; sorcery-points 2; says 20; when miss",
+    "metamagic-subtle-spell#0": "none; sorcery-points 1; when spell",
+    "wild-magic-wild-magic-surge#0": "passive; 1/turn; says 1 20 1 100",
+    "wild-magic-tides-of-chaos#0": "none; wild-magic-tides-of-chaos 1; says 1; when free",
+    "magical-guidance#0": "none; sorcery-points 1; says 20; when check",
+    "sorcerer-sorcerous-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-phlegethos#0": "passive; says 3 2 5",
+    "feat:tavern-brawler#0": "bonus"
+   },
+   "blocked": {
+    "full": ["flexible-casting-converting-spell-slot#0"],
+    "empty": ["metamagic-1#0","metamagic-seeking-spell#0","metamagic-subtle-spell#0","magical-guidance#0"]
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": {
+      "ability": "cha",
+      "dc": "14 = base 8 + prof 3 + cha 3",
+      "attack": "9 = prof 3 + cha 3 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 5, known 6, up to 3"
+     },
+     "owner:legacy-of-phlegethos": {
+      "ability": "cha",
+      "dc": "14 = base 8 + prof 3 + cha 3",
+      "attack": "9 = prof 3 + cha 3 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "sorcerer": {
+      "acid-splash": "0; save dex none; 2d6 acid",
+      "blade-ward": "0",
+      "booming-blade": "0; attack; 1d8 thunder + 2d8 thunder",
+      "thunderclap": "0; save con none; 2d6 thunder",
+      "true-strike": "0 concentration",
+      "fly": "3 concentration",
+      "gaseous-form": "3 concentration",
+      "haste": "3 concentration",
+      "hypnotic-pattern": "3 concentration; save wis none",
+      "intellect-fortress": "3 concentration",
+      "lightning-bolt": "3; save dex half; 8d6 lightning"
+     },
+     "owner:legacy-of-phlegethos": {
+      "friends": "0 always concentration",
+      "charm-person (own use)": "1 always; uses legacy-of-phlegethos:charm-person; save wis none",
+      "suggestion (own use)": "2 always concentration; uses legacy-of-phlegethos:suggestion; save wis none"
+     }
+    },
+    "metamagic": {
+     "seeking": ["price 2"],
+     "subtle": ["price 1","acid-splash","blade-ward","booming-blade","thunderclap","true-strike","fly","gaseous-form","haste","hypnotic-pattern","intellect-fortress","lightning-bolt"]
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "44/44+0",
+    "ac": 11,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["flexible-casting-creating-spell-slots#0 absent","flexible-casting-converting-spell-slot#0 absent"],
+    "spells": ["sorcerer:booming-blade ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "sorcery-points +5, legacy-of-phlegethos:charm-person +1, legacy-of-phlegethos:suggestion +1, wild-magic-tides-of-chaos +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/44 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d6",
+    "hitDie": "d6 = 6 heals 10",
+    "slots": "0/4 0/3 0/2",
+    "left": {
+     "sorcery-points": "0/5",
+     "legacy-of-phlegethos:charm-person": "0/1",
+     "legacy-of-phlegethos:suggestion": "0/1",
+     "wild-magic-tides-of-chaos": "0/1"
+    },
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "44/44",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d6",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "created slot": {
+    "resources/sorcery-points": "3/5 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/slots": "5/5 3/3 2/2",
+    "table/slots": "5/5 3/3 2/2",
+    "blocked/full": null
+   },
+   "cast concentration": {
+    "effects": ["suggestion slot 2 other 28800s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-phlegethos:suggestion": "0/1 long",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["sorcerer:acid-splash","sorcerer:blade-ward","sorcerer:booming-blade","owner:legacy-of-phlegethos:friends","sorcerer:thunderclap","sorcerer:true-strike","owner:legacy-of-phlegethos:charm-person (own use)","sorcerer:fly","sorcerer:gaseous-form","sorcerer:haste","sorcerer:hypnotic-pattern","sorcerer:intellect-fortress","sorcerer:lightning-bolt"],
+    "magic/blocked/empty": ["owner:legacy-of-phlegethos:suggestion (own use)"],
+    "table/concentration": "suggestion 2",
+    "table/effects": ["concentration suggestion power 2 4800 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:tavern-brawler#0": ["card 167 +1 20 4","turn.bonus"],
+    "quarterstaff": ["row +2 20 +4 1d6+1 5ft 1d6+1","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +4 19 -1 +3","1d6+1 bludgeoning","card +2 5 6 +1 1d6+1 1d6 1d6 -1 1"],
+    "wild-magic-tides-of-chaos#0": ["row 1","used.wild-magic-tides-of-chaos +1; notice 1/1 0/1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-wild-magic-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "glasya-tiefling",
+   "backgroundId": "sailor",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"sorcerer","level":11,"subclassId":"wild-magic","hpRolls":[]}],
+   "asi": {
+    "sorcerer:4": { "kind": "feat", "featId": "telekinetic" },
+    "sorcerer:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["religion","arcana"],
+   "choices": {
+    "metamagic-1": ["metamagic-transmuted-spell","metamagic-twinned-spell"],
+    "metamagic-2": ["metamagic-empowered-spell"],
+    "feat:telekinetic#0": ["wis"]
+   },
+   "spells": {
+    "sorcerer": ["chill-touch","control-flames","create-bonfire","dancing-lights","fire-bolt","friends","creation","dominate-person","enervation","far-step","hold-monster","immolation","seeming","skill-empowerment","synaptic-static","telekinesis","teleportation-circle","wall-of-light"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-3","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"dagger-3","baseId":"dagger","equipped":true,"offHand":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true}],
+   "hp": { "current": 68, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+8 · 27 = base 8 + belt-of-giant-strength-cloud 19",
+    "dex": "+2 · 14 = base 13 + glasya-tiefling 1",
+    "con": "+2 · 14",
+    "int": "+0 · 10",
+    "wis": "+1 · 13 = base 12 + feat:telekinetic 1",
+    "cha": "+4 · 19 = base 15 + glasya-tiefling 2 + asi-8 2"
+   },
+   "saves": { "con": "prof · 6 = con 2 + prof 4", "cha": "prof · 8 = cha 4 + prof 4" },
+   "skills": {
+    "arcana": "prof · 4 = int 0 + prof 4",
+    "athletics": "prof · 12 = str 8 + prof 4",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "religion": "prof · 4 = int 0 + prof 4"
+   },
+   "passive": "perception 15, insight 11, investigation 10",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "68 = sorcerer-11d6 46 + con×11 22",
+   "hp": "68/68",
+   "hitDice": "11d6",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 3.5/405",
+   "features": ["spellcasting-sorcerer","sorcerous-origin","font-of-magic","flexible-casting-creating-spell-slots","flexible-casting-converting-spell-slot","metamagic-1","metamagic-transmuted-spell","metamagic-twinned-spell","sorcerer-ability-score-improvement-1","sorcerous-origin-improvement-1","sorcerer-ability-score-improvement-2","metamagic-2","metamagic-empowered-spell","wild-magic-wild-magic-surge","wild-magic-tides-of-chaos","wild-magic-bend-luck"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-malbolge"],
+   "feats": ["telekinetic"],
+   "profs": ["crossbows-light","daggers","darts","navigators-tools","quarterstaffs","saving-throw-cha","saving-throw-con","skill-arcana","skill-athletics","skill-perception","skill-religion","slings","water-vehicles"],
+   "languages": ["common","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "sorcery-points": "11/11 long",
+    "legacy-of-malbolge:disguise-self": "1/1 long",
+    "legacy-of-malbolge:invisibility": "1/1 long",
+    "wild-magic-tides-of-chaos": "1/1 long"
+   },
+   "attacks": {
+    "dagger": {
+     "hit": "15 = str 8 + prof 4 + weapon-magic 3",
+     "damage": "1d4+11 piercing = 1d4 dagger, +8 str, +3 weapon-magic",
+     "crit": "20: 2d4+11",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "sling": {
+     "hit": "8 = dex 2 + prof 4 + ammunition-2 2",
+     "damage": "1d4+4 bludgeoning = 1d4 sling, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d4+4",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2"
+    },
+    "dagger-3": { "hit": "12 = str 8 + prof 4", "damage": "1d4 piercing", "crit": "20: 2d4", "at": "reach 5, range 20/60, str, off-hand" },
+    "unarmed": { "hit": "12 = str 8 + prof 4", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "font-of-magic#0": "passive; stats 11",
+    "flexible-casting-creating-spell-slots#0": "bonus; sorcery-points 2; says 1 2 2 3 3 5 4 6 5 7 5",
+    "flexible-casting-converting-spell-slot#0": "bonus; slot 1+",
+    "metamagic-1#0": "passive; stats 3",
+    "metamagic-transmuted-spell#0": "none; sorcery-points 1; when free",
+    "metamagic-twinned-spell#0": "none; sorcery-points 1; when free",
+    "metamagic-empowered-spell#0": "none; sorcery-points 1; stats 4; when free",
+    "wild-magic-wild-magic-surge#0": "passive; 1/turn; says 1 20 1 100",
+    "wild-magic-tides-of-chaos#0": "none; wild-magic-tides-of-chaos 1; says 1; when free",
+    "wild-magic-bend-luck#0": "reaction; sorcery-points 2; check 1d4; stats 1d4; says 4; shows other 1d4",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-malbolge#0": "passive; says 3 5",
+    "feat:telekinetic#0": "passive; says +1 20 +30ft",
+    "feat:telekinetic#1": "bonus; range 30ft; says 8 5ft"
+   },
+   "blocked": {
+    "full": ["flexible-casting-converting-spell-slot#0"],
+    "empty": ["metamagic-1#0","metamagic-transmuted-spell#0","metamagic-twinned-spell#0","metamagic-empowered-spell#0"]
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 6, known 12, up to 6" },
+     "owner:legacy-of-malbolge": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telekinetic": { "ability": "wis", "dc": "13 = base 8 + prof 4 + wis 1", "attack": "5 = prof 4 + wis 1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "sorcerer": {
+      "chill-touch": "0; attack; 3d8 necrotic",
+      "control-flames": "0",
+      "create-bonfire": "0 concentration; save dex none; 3d8 fire",
+      "dancing-lights": "0 concentration",
+      "fire-bolt": "0; attack; 3d10 fire",
+      "friends": "0 concentration",
+      "creation": "5",
+      "dominate-person": "5 concentration; save wis other",
+      "enervation": "5 concentration; save dex other; 4d8 necrotic + later 2d8 necrotic; slot 6: save dex other; 5d8 necrotic + later 3d8 necrotic",
+      "far-step": "5 concentration",
+      "hold-monster": "5 concentration; save wis none",
+      "immolation": "5 concentration; save dex half; 8d6 fire + later 4d6 fire",
+      "seeming": "5; save cha other",
+      "skill-empowerment": "5 concentration",
+      "synaptic-static": "5; save int half; 8d6 psychic",
+      "telekinesis": "5 concentration",
+      "teleportation-circle": "5",
+      "wall-of-light": "5 concentration; attack; save con half; 4d8 radiant; slot 6: attack; save con half; 5d8 radiant"
+     },
+     "owner:feat:telekinetic": { "mage-hand": "0 always" },
+     "owner:legacy-of-malbolge": {
+      "minor-illusion": "0 always",
+      "disguise-self (own use)": "1 always; uses legacy-of-malbolge:disguise-self",
+      "invisibility (own use)": "2 always concentration; uses legacy-of-malbolge:invisibility"
+     }
+    },
+    "metamagic": {
+     "empowered": ["price 1"],
+     "transmuted": ["price 1","create-bonfire","fire-bolt","immolation"],
+     "twinned": ["price 1/5","chill-touch","control-flames","dominate-person","enervation","hold-monster","immolation","skill-empowerment","telekinesis"]
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "68/68+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 15,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","sling base sling","sling ability dex","dagger-3 base dagger","dagger-3 ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["flexible-casting-creating-spell-slots#0 absent","flexible-casting-converting-spell-slot#0 absent"],
+    "spells": ["sorcerer:chill-touch ability cha","sorcerer:fire-bolt ability cha","sorcerer:wall-of-light ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "sorcery-points +11, legacy-of-malbolge:disguise-self +1, legacy-of-malbolge:invisibility +1, wild-magic-tides-of-chaos +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/68 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": {
+     "sorcery-points": "0/11",
+     "legacy-of-malbolge:disguise-self": "0/1",
+     "legacy-of-malbolge:invisibility": "0/1",
+     "wild-magic-tides-of-chaos": "0/1"
+    },
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "68/68",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["create-bonfire","probe","temp"]
+   }
+  },
+  "states": {
+   "created slot": {
+    "resources/sorcery-points": "9/11 long",
+    "blocked/bonus-spent": ["every bonus"],
+    "magic/slots": "5/5 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/bonus-spent": ["sorcerer:far-step"],
+    "table/slots": "5/5 3/3 3/3 3/3 2/2 1/1",
+    "blocked/full": null
+   },
+   "cast concentration": {
+    "effects": ["invisibility slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-malbolge:invisibility": "0/1 long",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["sorcerer:chill-touch","sorcerer:control-flames","sorcerer:create-bonfire","sorcerer:dancing-lights","sorcerer:fire-bolt","sorcerer:friends","owner:feat:telekinetic:mage-hand","owner:legacy-of-malbolge:minor-illusion","owner:legacy-of-malbolge:disguise-self (own use)","sorcerer:creation","sorcerer:dominate-person","sorcerer:enervation","sorcerer:hold-monster","sorcerer:immolation","sorcerer:seeming","sorcerer:skill-empowerment","sorcerer:synaptic-static","sorcerer:telekinesis","sorcerer:teleportation-circle","sorcerer:wall-of-light"],
+    "magic/blocked/empty": ["owner:legacy-of-malbolge:invisibility (own use)"],
+    "magic/blocked/one-spell-per-turn": ["sorcerer:far-step"],
+    "table/concentration": "invisibility 2",
+    "table/effects": ["concentration invisibility power 2 600 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": ["every action","sorcerer:creation","sorcerer:teleportation-circle"],
+    "magic/blocked/one-spell-per-turn": ["sorcerer:far-step"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "attacks/other hand": ["dagger-3 1d4"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","sorcerer:creation","sorcerer:teleportation-circle"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "wild-magic-bend-luck#0": ["row 1d4 2","other 1d4; used.sorcery-points +2, turn.reaction; notice -2","card 3 4 1d4 1d4 1d4"],
+    "feat:telekinetic#1": ["row 30ft","turn.bonus"],
+    "dagger": ["row +3 20 +15 1d4+11 5ft 1d4+11","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +3 15 20 +15 30 +8 +4","1d4+11 piercing","card +3 3 4 +11 14 1d4+11 1d4 1d4 +8 11"],
+    "wild-magic-tides-of-chaos#0": ["row 1","used.wild-magic-tides-of-chaos +1; notice 1/1 0/1"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "sorcerer-wild-magic-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "levistus-tiefling",
+   "backgroundId": "soldier",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"sorcerer","level":20,"subclassId":"wild-magic","hpRolls":[1,6,5,4,3,2,1,6,5,4,3,2,1,6,5,4,3,2,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "sorcerer:4": { "kind": "feat", "featId": "telepathic" },
+    "sorcerer:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "sorcerer:12": { "kind": "feat", "featId": "tough" },
+    "sorcerer:16": {
+     "kind": "asi",
+     "abilities": { "cha": 1, "con": 1 }
+    },
+    "sorcerer:19": { "kind": "feat", "featId": "war-caster" }
+   },
+   "skills": ["deception","insight"],
+   "choices": {
+    "optional:sorcerer": ["magical-guidance","sorcerer-sorcerous-versatility"],
+    "metamagic-1": ["metamagic-careful-spell","metamagic-distant-spell"],
+    "metamagic-2": ["metamagic-extended-spell"],
+    "metamagic-3": ["metamagic-quickened-spell"],
+    "soldier#0": ["playing-card-set"],
+    "feat:telepathic#0": ["int"]
+   },
+   "spells": {
+    "sorcerer": ["frostbite","green-flame-blade","gust","infestation","lightning-lure","mage-hand","dimension-door","greater-invisibility","sickening-radiance","storm-sphere","vitriolic-sphere","major-image","melfs-minute-meteors","slow","stinking-cloud","thunder-step","vampiric-touch","aganazzars-scorcher","alter-self","blur","cloud-of-daggers"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true,"twoHanded":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true}],
+   "hp": { "current": 175, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+9 · 29 = base 8 + belt-of-giant-strength-hill 13 + belt-of-giant-strength-stone 2 + belt-of-giant-strength-storm 6",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + levistus-tiefling 1 + asi-16 1",
+    "int": "+0 · 11 = base 10 + feat:telepathic 1",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + levistus-tiefling 2 + asi-8 2 + asi-16 1"
+   },
+   "saves": { "con": "prof · 9 = con 3 + prof 6", "cha": "prof · 11 = cha 5 + prof 6" },
+   "skills": {
+    "athletics": "prof · 15 = str 9 + prof 6",
+    "deception": "prof · 11 = cha 5 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "intimidation": "prof · 11 = cha 5 + prof 6"
+   },
+   "passive": "perception 11, insight 17, investigation 10",
+   "ac": "11 = unarmored 10 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "175 = sorcerer-20d6 75 + con×20 60 + feat:tough 40",
+   "hp": "175/175",
+   "hitDice": "20d6",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 4.25/435",
+   "features": ["spellcasting-sorcerer","sorcerous-origin","font-of-magic","flexible-casting-creating-spell-slots","flexible-casting-converting-spell-slot","metamagic-1","metamagic-careful-spell","metamagic-distant-spell","sorcerer-ability-score-improvement-1","sorcerous-origin-improvement-1","sorcerer-ability-score-improvement-2","metamagic-2","metamagic-extended-spell","sorcerer-ability-score-improvement-3","sorcerous-origin-improvement-2","sorcerer-ability-score-improvement-4","metamagic-3","metamagic-quickened-spell","sorcerous-origin-improvement-3","sorcerer-ability-score-improvement-5","sorcerous-restoration","wild-magic-wild-magic-surge","wild-magic-tides-of-chaos","wild-magic-bend-luck","wild-magic-controlled-chaos","wild-magic-spell-bombardment","magical-guidance","sorcerer-sorcerous-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-stygia"],
+   "feats": ["telepathic","tough","war-caster"],
+   "profs": ["crossbows-light","daggers","darts","land-vehicles","playing-card-set","quarterstaffs","saving-throw-cha","saving-throw-con","skill-athletics","skill-deception","skill-insight","skill-intimidation","slings"],
+   "languages": ["common","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "sorcery-points": "20/20 long",
+    "legacy-of-stygia:armor-of-agathys": "1/1 long",
+    "legacy-of-stygia:darkness": "1/1 long",
+    "feat:telepathic:detect-thoughts": "1/1 long",
+    "wild-magic-tides-of-chaos": "1/1 long"
+   },
+   "attacks": {
+    "quarterstaff": { "hit": "15 = str 9 + prof 6", "damage": "1d8+9 bludgeoning = 1d8 quarterstaff, +9 str", "crit": "20: 2d8+9", "at": "reach 5, str" },
+    "dart": { "hit": "7 = dex 1 + prof 6", "damage": "1d4+1 piercing = 1d4 dart, +1 dex", "crit": "20: 2d4+1", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "15 = str 9 + prof 6", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "font-of-magic#0": "passive; stats 20",
+    "flexible-casting-creating-spell-slots#0": "bonus; sorcery-points 2; says 1 2 2 3 3 5 4 6 5 7 5",
+    "flexible-casting-converting-spell-slot#0": "bonus; slot 1+",
+    "metamagic-1#0": "passive; stats 4",
+    "metamagic-careful-spell#0": "none; sorcery-points 1; stats 5; when save",
+    "metamagic-distant-spell#0": "none; sorcery-points 1; says 30ft; when free",
+    "metamagic-extended-spell#0": "none; sorcery-points 1; says 24h; when free",
+    "metamagic-quickened-spell#0": "none; sorcery-points 2; when free",
+    "sorcerous-restoration#0": "passive; stats +4; says 4",
+    "wild-magic-wild-magic-surge#0": "passive; 1/turn; says 1 20 1 100",
+    "wild-magic-tides-of-chaos#0": "none; wild-magic-tides-of-chaos 1; says 1; when free",
+    "wild-magic-bend-luck#0": "reaction; sorcery-points 2; check 1d4; stats 1d4; says 4; shows other 1d4",
+    "wild-magic-controlled-chaos#0": "passive",
+    "wild-magic-spell-bombardment#0": "none; 1/turn; when free",
+    "magical-guidance#0": "none; sorcery-points 1; says 20; when check",
+    "sorcerer-sorcerous-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-stygia#0": "passive; says 3 2 5",
+    "feat:telepathic#0": "passive; range 60ft; says +1 20 2",
+    "feat:tough#0": "passive; stats +40; says 2",
+    "feat:war-caster#0": "passive",
+    "feat:war-caster#1": "reaction; says 1day"
+   },
+   "blocked": {
+    "full": ["flexible-casting-converting-spell-slot#0"],
+    "empty": ["metamagic-1#0","metamagic-careful-spell#0","metamagic-distant-spell#0","metamagic-extended-spell#0","metamagic-quickened-spell#0","magical-guidance#0"]
+   },
+   "magic": {
+    "casting": {
+     "sorcerer": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 6, known 15, up to 9" },
+     "owner:legacy-of-stygia": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telepathic": { "ability": "int", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "sorcerer": {
+      "frostbite": "0; save con none; 4d6 cold",
+      "green-flame-blade": "0; attack; 3d8 fire + 3d8+5 fire = 3d8, +5 cha",
+      "gust": "0; save str none",
+      "infestation": "0; save con none; 4d6 poison",
+      "lightning-lure": "0; save str none; 4d8 lightning",
+      "mage-hand": "0",
+      "aganazzars-scorcher": "2; save dex half; 3d8 fire; slot 9: save dex half; 10d8 fire",
+      "alter-self": "2 concentration; rider 1d6 + rider 1",
+      "blur": "2 concentration",
+      "cloud-of-daggers": "2 concentration; 4d4 slashing; slot 9: 18d4 slashing",
+      "major-image": "3 concentration",
+      "melfs-minute-meteors": "3 concentration; save dex half; later 2d6 fire",
+      "slow": "3 concentration; save wis none",
+      "stinking-cloud": "3 concentration; save con none",
+      "thunder-step": "3; save con half; 3d10 thunder; slot 9: save con half; 9d10 thunder",
+      "vampiric-touch": "3 concentration; attack; 3d6 necrotic; slot 9: attack; 9d6 necrotic",
+      "dimension-door": "4; later 4d6 force",
+      "greater-invisibility": "4 concentration",
+      "sickening-radiance": "4 concentration; save con none; 4d10 radiant",
+      "storm-sphere": "4 concentration; attack; save str none; 2d6 bludgeoning + 4d6 lightning; slot 9: attack; save str none; 7d6 bludgeoning + 9d6 lightning",
+      "vitriolic-sphere": "4; save dex half; 10d4 acid + later 5d4 acid; slot 9: save dex half; 20d4 acid + later 5d4 acid"
+     },
+     "owner:legacy-of-stygia": {
+      "ray-of-frost": "0 always; attack; 4d8 cold",
+      "armor-of-agathys (own use)": "1 always; uses legacy-of-stygia:armor-of-agathys; temp 5 + 5 cold",
+      "darkness (own use)": "2 always concentration; uses legacy-of-stygia:darkness"
+     },
+     "owner:feat:telepathic": {
+      "detect-thoughts (own use)": "2 always concentration; uses feat:telepathic:detect-thoughts; save wis other",
+      "detect-thoughts": "2 always concentration; save wis other"
+     }
+    },
+    "metamagic": {
+     "careful": ["price 1","frostbite","gust","infestation","lightning-lure","aganazzars-scorcher","melfs-minute-meteors","slow","stinking-cloud","thunder-step","sickening-radiance","storm-sphere","vitriolic-sphere"],
+     "distant": ["price 1","frostbite","gust","infestation","mage-hand","aganazzars-scorcher","cloud-of-daggers","major-image","slow","stinking-cloud","thunder-step","dimension-door","greater-invisibility","sickening-radiance","storm-sphere","vitriolic-sphere"],
+     "extended": ["price 1","mage-hand","alter-self","blur","cloud-of-daggers","major-image","melfs-minute-meteors","slow","stinking-cloud","vampiric-touch","greater-invisibility","sickening-radiance","storm-sphere"],
+     "quickened": ["price 2","frostbite","green-flame-blade","gust","infestation","lightning-lure","mage-hand","aganazzars-scorcher","alter-self","blur","cloud-of-daggers","major-image","melfs-minute-meteors","slow","stinking-cloud","thunder-step","vampiric-touch","dimension-door","greater-invisibility","sickening-radiance","storm-sphere","vitriolic-sphere"]
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "175/175+0",
+    "ac": 11,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["flexible-casting-creating-spell-slots#0 absent","flexible-casting-converting-spell-slot#0 absent"],
+    "spells": ["sorcerer:green-flame-blade ability cha","owner:legacy-of-stygia:ray-of-frost ability cha","sorcerer:vampiric-touch ability cha","sorcerer:storm-sphere ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "sorcery-points +20, legacy-of-stygia:armor-of-agathys +1, legacy-of-stygia:darkness +1, feat:telepathic:detect-thoughts +1, wild-magic-tides-of-chaos +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/175 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d6",
+    "hitDie": "d6 = 6 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": {
+     "sorcery-points": "4/20",
+     "legacy-of-stygia:armor-of-agathys": "0/1",
+     "legacy-of-stygia:darkness": "0/1",
+     "feat:telepathic:detect-thoughts": "0/1",
+     "wild-magic-tides-of-chaos": "0/1"
+    },
+    "ended": ["claws","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "175/175",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["claws","probe","temp"]
+   }
+  },
+  "states": {
+   "created slot": {
+    "resources/sorcery-points": "18/20 long",
+    "blocked/bonus-spent": ["flexible-casting-creating-spell-slots#0","flexible-casting-converting-spell-slot#0"],
+    "magic/slots": "5/5 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/slots": "5/5 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "blocked/full": null
+   },
+   "cast concentration": {
+    "effects": ["alter-self slot 2 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 2/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "alter-self 2",
+    "table/effects": ["alter-self power 2 600 rounds","concentration alter-self power 2 600 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 2/3 3/3 2/2 2/2 1/1 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/sorcery-points": "0/20 long",
+    "resources/legacy-of-stygia:armor-of-agathys": "0/1 long",
+    "resources/legacy-of-stygia:darkness": "0/1 long",
+    "resources/feat:telepathic:detect-thoughts": "0/1 long",
+    "resources/wild-magic-tides-of-chaos": "0/1 long",
+    "blocked/empty": ["flexible-casting-creating-spell-slots#0","metamagic-1#0","metamagic-careful-spell#0","metamagic-distant-spell#0","metamagic-extended-spell#0","metamagic-quickened-spell#0","wild-magic-tides-of-chaos#0","wild-magic-bend-luck#0","magical-guidance#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/sorcerer/aganazzars-scorcher": "2; slot 5; save dex half; 6d8 fire; slot 9: save dex half; 10d8 fire",
+    "magic/spells/sorcerer/alter-self": "2 concentration; slot 5; rider 1d6 + rider 1",
+    "magic/spells/sorcerer/blur": "2 concentration; slot 5",
+    "magic/spells/sorcerer/cloud-of-daggers": "2 concentration; slot 5; 10d4 slashing; slot 9: 18d4 slashing",
+    "magic/spells/sorcerer/major-image": "3 concentration; slot 5",
+    "magic/spells/sorcerer/melfs-minute-meteors": "3 concentration; slot 5; save dex half; later 2d6 fire",
+    "magic/spells/sorcerer/slow": "3 concentration; slot 5; save wis none",
+    "magic/spells/sorcerer/stinking-cloud": "3 concentration; slot 5; save con none",
+    "magic/spells/sorcerer/thunder-step": "3; slot 5; save con half; 5d10 thunder; slot 9: save con half; 9d10 thunder",
+    "magic/spells/sorcerer/vampiric-touch": "3 concentration; slot 5; attack; 5d6 necrotic; slot 9: attack; 9d6 necrotic",
+    "magic/spells/sorcerer/dimension-door": "4; slot 5; later 4d6 force",
+    "magic/spells/sorcerer/greater-invisibility": "4 concentration; slot 5",
+    "magic/spells/sorcerer/sickening-radiance": "4 concentration; slot 5; save con none; 4d10 radiant",
+    "magic/spells/sorcerer/storm-sphere": "4 concentration; slot 5; attack; save str none; 3d6 bludgeoning + 5d6 lightning; slot 9: attack; save str none; 7d6 bludgeoning + 9d6 lightning",
+    "magic/spells/sorcerer/vitriolic-sphere": "4; slot 5; save dex half; 12d4 acid + later 5d4 acid; slot 9: save dex half; 20d4 acid + later 5d4 acid",
+    "magic/spells/owner:feat:telepathic/detect-thoughts": "2 always concentration; slot 5; save wis other",
+    "magic/blocked/empty": ["owner:legacy-of-stygia:armor-of-agathys (own use)","owner:legacy-of-stygia:darkness (own use)","owner:feat:telepathic:detect-thoughts (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "blocked/full": null
+   },
+   "wounded, next turn": { "hp": "70/175", "table/hp": "70/175+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d6",
+    "slots": "2/2",
+    "spells": ["sorcerer 4/2 up to 1","owner:legacy-of-stygia 0/0 up to 0"],
+    "resources/sorcery-points": null,
+    "acts/font-of-magic#0": null,
+    "acts/flexible-casting-creating-spell-slots#0": null,
+    "acts/flexible-casting-converting-spell-slot#0": null
+   },
+   "2": {
+    "hitDice": "2d6",
+    "resources/sorcery-points": "2/2 long",
+    "acts/font-of-magic#0": "passive; stats 2",
+    "slots": "3/3",
+    "spells": ["sorcerer 4/3 up to 1","owner:legacy-of-stygia 0/0 up to 0"],
+    "resources/legacy-of-stygia:armor-of-agathys": null,
+    "acts/metamagic-1#0": null,
+    "acts/metamagic-careful-spell#0": null,
+    "acts/metamagic-distant-spell#0": null
+   },
+   "3": {
+    "hitDice": "3d6",
+    "resources/sorcery-points": "3/3 long",
+    "acts/font-of-magic#0": "passive; stats 3",
+    "slots": "4/4 2/2",
+    "spells": ["sorcerer 4/4 up to 2","owner:legacy-of-stygia 0/0 up to 0"],
+    "resources/feat:telepathic:detect-thoughts": null,
+    "acts/sorcerer-sorcerous-versatility#0": null,
+    "acts/feat:telepathic#0": null
+   },
+   "4": {
+    "hitDice": "4d6",
+    "resources/sorcery-points": "4/4 long",
+    "acts/font-of-magic#0": "passive; stats 4",
+    "attacks/quarterstaff/hit": "11 = str 9 + prof 2",
+    "slots": "4/4 3/3",
+    "spells": ["sorcerer 5/5 up to 2","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "resources/legacy-of-stygia:darkness": null,
+    "acts/magical-guidance#0": null
+   },
+   "5": {
+    "hitDice": "5d6",
+    "resources/sorcery-points": "5/5 long",
+    "acts/font-of-magic#0": "passive; stats 5",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["sorcerer 5/6 up to 3","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/wild-magic-bend-luck#0": null
+   },
+   "6": {
+    "hitDice": "6d6",
+    "resources/sorcery-points": "6/6 long",
+    "acts/font-of-magic#0": "passive; stats 6",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["sorcerer 5/7 up to 3","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "7": {
+    "hitDice": "7d6",
+    "resources/sorcery-points": "7/7 long",
+    "acts/font-of-magic#0": "passive; stats 7",
+    "acts/metamagic-careful-spell#0": "none; sorcery-points 1; stats 3; when save",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["sorcerer 5/8 up to 4","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d6",
+    "resources/sorcery-points": "8/8 long",
+    "acts/font-of-magic#0": "passive; stats 8",
+    "attacks/quarterstaff/hit": "12 = str 9 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["sorcerer 5/9 up to 4","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "9": {
+    "hitDice": "9d6",
+    "resources/sorcery-points": "9/9 long",
+    "acts/font-of-magic#0": "passive; stats 9",
+    "acts/metamagic-1#0": "passive; stats 2",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["sorcerer 5/10 up to 5","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/metamagic-extended-spell#0": null
+   },
+   "10": {
+    "hitDice": "10d6",
+    "resources/sorcery-points": "10/10 long",
+    "acts/font-of-magic#0": "passive; stats 10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["sorcerer 6/11 up to 5","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "11": { "hitDice": "11d6", "resources/sorcery-points": "11/11 long", "acts/font-of-magic#0": "passive; stats 11", "acts/feat:tough#0": null },
+   "12": {
+    "hitDice": "12d6",
+    "resources/sorcery-points": "12/12 long",
+    "acts/font-of-magic#0": "passive; stats 12",
+    "acts/feat:tough#0": "passive; stats +24; says 2",
+    "attacks/quarterstaff/hit": "13 = str 9 + prof 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["sorcerer 6/12 up to 6","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d6",
+    "resources/sorcery-points": "13/13 long",
+    "acts/font-of-magic#0": "passive; stats 13",
+    "acts/feat:tough#0": "passive; stats +26; says 2",
+    "acts/wild-magic-controlled-chaos#0": null
+   },
+   "14": {
+    "hitDice": "14d6",
+    "resources/sorcery-points": "14/14 long",
+    "acts/font-of-magic#0": "passive; stats 14",
+    "acts/feat:tough#0": "passive; stats +28; says 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["sorcerer 6/13 up to 7","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "15": {
+    "hitDice": "15d6",
+    "resources/sorcery-points": "15/15 long",
+    "acts/font-of-magic#0": "passive; stats 15",
+    "acts/metamagic-careful-spell#0": "none; sorcery-points 1; stats 4; when save",
+    "acts/feat:tough#0": "passive; stats +30; says 2"
+   },
+   "16": {
+    "hitDice": "16d6",
+    "resources/sorcery-points": "16/16 long",
+    "acts/font-of-magic#0": "passive; stats 16",
+    "acts/metamagic-1#0": "passive; stats 3",
+    "acts/feat:tough#0": "passive; stats +32; says 2",
+    "attacks/quarterstaff/hit": "14 = str 9 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["sorcerer 6/14 up to 8","owner:legacy-of-stygia 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/metamagic-quickened-spell#0": null
+   },
+   "17": {
+    "hitDice": "17d6",
+    "resources/sorcery-points": "17/17 long",
+    "acts/font-of-magic#0": "passive; stats 17",
+    "acts/feat:tough#0": "passive; stats +34; says 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "acts/wild-magic-spell-bombardment#0": null
+   },
+   "18": {
+    "hitDice": "18d6",
+    "resources/sorcery-points": "18/18 long",
+    "acts/font-of-magic#0": "passive; stats 18",
+    "acts/feat:tough#0": "passive; stats +36; says 2",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "acts/feat:war-caster#0": null,
+    "acts/feat:war-caster#1": null
+   },
+   "19": {
+    "hitDice": "19d6",
+    "resources/sorcery-points": "19/19 long",
+    "acts/font-of-magic#0": "passive; stats 19",
+    "acts/feat:tough#0": "passive; stats +38; says 2",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "acts/sorcerous-restoration#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "wild-magic-bend-luck#0": ["row 1d4 2","other 1d4; used.sorcery-points +2, turn.reaction; notice -2","card 3 4 1d4 1d4 1d4"],
+    "feat:war-caster#1": ["turn.reaction"],
+    "quarterstaff": ["row 20 +15 1d8+9 5ft 1d8+9","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +15 30 +9 +6","1d8+9 bludgeoning","card 6 8 +9 15 1d8+9 1d8 1d8 9"],
+    "wild-magic-tides-of-chaos#0": ["row 1","used.wild-magic-tides-of-chaos +1; notice 1/1 0/1"],
+    "wild-magic-spell-bombardment#0": ["turn.once.wild-magic-spell-bombardment +1"]
+   },
+   "created slot": {
+    "screen": ["row 1","card 1","no turn.bonus","card 20 4/4 3/3 2/2 1/1","slotsUsed.0 +1","card 20 3/4 3/3 2/2 1/1","slotsUsed.1 +1","card 20 4/4 2/3 3/3 2/2 1/1","slotsUsed.2 +1","card 20 4/4 3/3 2/3 2/2 1/1","slotsUsed.3 +1","slotsUsed.4 +1","slotsUsed.5 +1","card 20 4/4 3/3 1/2 2/2 1/1","slotsUsed.6 +1","card 20 4/4 3/3 2/2 1/2 1/1","slotsUsed.7 +1","card 20 4/4 3/3 2/2 0/1 1/1","slotsUsed.8 +1","card 20 4/4 3/3 2/2 1/1 0/1","card 20 2/4 3/3 2/2 1/1","slotsUsed.0 -1","card 20 3/4 2/3 3/3 2/2 1/1","card 20 3/4 3/3 2/3 2/2 1/1","card 20 3/4 3/3 1/2 2/2 1/1","card 20 3/4 3/3 2/2 1/2 1/1","card 20 3/4 3/3 2/2 0/1 1/1","card 20 3/4 3/3 2/2 1/1 0/1","card 20 3/4 3/3 2/2 1/1 1 4 3 04 00","card 20 4/4 1/3 3/3 2/2 1/1","slotsUsed.1 -1"]
+   },
+   "wounded, next turn": { "screen": ["row 70 175 70/175"] },
+   "critical hit": {
+    "quarterstaff": ["row 20 +15 1d8+9 5ft 1d8+9","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +15 35 +9 +6","2d8+9 bludgeoning crit","card 8 +9 25 2d8+9 2d8 2d8 2 16 9"]
+   },
+   "wild magic comes": {
+    "feature:wild-magic-wild-magic-surge": ["row 20","card 20","other 1d20 says 100; profiles.arcana.wildSurge.face +0, profiles.arcana.wildSurge.effect, turn.once.wild-magic-wild-magic-surge +1","card 1 20 100 1d20 1d20 1d20"]
+   },
+   "wild magic": { "feature:wild-magic-wild-magic-surge": ["row 20","card 20","other 1d20; turn.once.wild-magic-wild-magic-surge +1","card 15 20 1d20 1d20 1d20"] },
+   "wild magic surges": {
+    "feature:wild-magic-wild-magic-surge": ["card 20 100","other 1d100 says 1min; profiles.arcana.wildSurge.face +71, profiles.arcana.wildSurge.effect","card 71 100 1min 1d100 1d100 1d100"]
+   },
+   "wild magic surges, known": { "feature:wild-magic-wild-magic-surge": ["row 100 40","card 20 2d10 100 40","profiles.arcana.wildSurge.effect A"] },
+   "last hit points": {
+    "hits": ["card 175","card 0","hp.current +173","card 175 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 175 2 0 3","hp.current +3","card 175 2 5","hp.temp +3, vitals.tempSeconds +180","card 175 0 3 2","card 2 0","hp.current -3","card 175 172 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16 1"] }
+  }
+ }
+}

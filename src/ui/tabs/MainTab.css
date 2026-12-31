@@ -84,11 +84,12 @@
   margin-top: 9px;
 }
 
+.main-rest { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; }
 .main-overview .main-stat-label { font-size: .71875rem; }
 .main-overview > .main-stat:first-child b { color: var(--accent); }
 /* The second target shares the initiative tile, never the roll button. */
 .main-initiative { display: flex; align-items: stretch; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-.main-initiative .main-stat { flex: 1; border: 0; min-height: 58px; background: transparent; }
+.main-initiative .main-stat[data-score] { flex: 1; border: 0; min-height: 58px; background: transparent; }
 .main-initiative .main-info { align-self: stretch; }
 .main-overview { grid-template-columns: .84fr 1.43fr .87fr 1fr; }
 

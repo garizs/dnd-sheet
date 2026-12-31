@@ -1,0 +1,990 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "monk-mercy-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "air-genasi",
+   "backgroundId": "clan-crafter",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":5,"subclassId":"mercy","hpRolls":[]}],
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "keen-mind" }
+   },
+   "skills": ["stealth","religion"],
+   "choices": { "monk-starting-tools#0": ["forgery-kit"], "clan-crafter#0": ["jewelers-tools"], "clan-crafter#1": ["common"] },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"giant-slayer","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"light-hammer","baseId":"light-hammer","equipped":true,"offHand":true},{"uid":"ioun-stone-of-mastery","magicId":"ioun-stone-of-mastery","equipped":true,"attuned":true},{"uid":"ioun-stone-of-protection","magicId":"ioun-stone-of-protection","equipped":true,"attuned":true}],
+   "hp": { "current": 38, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "4 = level 3 + ioun-stone-of-mastery 1",
+   "scores": {
+    "str": "+1 · 12",
+    "dex": "+3 · 16 = base 15 + air-genasi 1",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+0 · 11 = base 10 + feat:keen-mind 1",
+    "wis": "+2 · 14",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 5 = str 1 + prof 4", "dex": "prof · 7 = dex 3 + prof 4" },
+   "skills": {
+    "history": "prof · 4 = int 0 + prof 4",
+    "insight": "prof · 6 = wis 2 + prof 4",
+    "medicine": "prof · 6 = wis 2 + prof 4",
+    "religion": "prof · 4 = int 0 + prof 4",
+    "stealth": "prof · 7 = dex 3 + prof 4"
+   },
+   "passive": "perception 12, insight 16, investigation 10",
+   "ac": "16 = monk-unarmored-defense 10 + dex 3 + wis 2 + ioun-stone-of-protection 1",
+   "initiative": "3 = dex 3",
+   "speed": "40 = genasi 30 + unarmored-movement 10",
+   "walk": 40,
+   "hpMax": "38 = monk-5d8 28 + con×5 10",
+   "hp": "38/38",
+   "hitDice": "5d8",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 10.5/180",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","mercy-implements-of-mercy","mercy-hand-of-healing","mercy-hand-of-harm"],
+   "traits": ["unending-breath","mingle-with-the-wind"],
+   "feats": ["keen-mind"],
+   "profs": ["forgery-kit","herbalism-kit","jewelers-tools","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-history","skill-insight","skill-medicine","skill-religion","skill-stealth"],
+   "languages": ["common","primordial"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h", "healing hands": 1 },
+   "resources": { "ki": "5/5 short", "mingle-with-the-wind:levitate": "1/1 long" },
+   "attacks": {
+    "handaxe": {
+     "hit": "8 = dex 3 + prof 4 + weapon-magic 1",
+     "damage": "1d6+4 slashing = 1d6 handaxe, +3 dex, +1 weapon-magic",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, range 20/60, dex, magical",
+     "extra": ["2d6 slashing vs-giant"],
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "crossbow-light": {
+     "hit": "9 = dex 3 + prof 4 + ammunition-2 2",
+     "damage": "1d8+5 piercing = 1d8 crossbow-light, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d8+5",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "light-hammer": { "hit": "7 = dex 3 + prof 4", "damage": "1d6 bludgeoning", "crit": "20: 2d6", "at": "reach 5, range 20/60, dex, off-hand" },
+    "unarmed": {
+     "hit": "7 = dex 3 + prof 4",
+     "damage": "1d6+3 bludgeoning = 1d6 martial-arts, +3 dex",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, dex",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card", "mercy-hand-of-harm#0": "+ 1d6+2 necrotic; ki +1, once mercy-hand-of-harm" }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 15; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d6+3, +7; shows 1× 1d6+3 bludgeoning",
+    "ki#0": "passive; stats 5, 14; says 30min 14",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +7, 1d6+3; shows 2× 1d6+3 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +10ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+8; stats 1d10+8; says 0; shows other 1d10+8",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +7",
+    "slow-fall#0": "reaction; stats 25",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 14; stats 14; when hit",
+    "mercy-implements-of-mercy#0": "passive",
+    "mercy-hand-of-healing#0": "action; ki 1; heal 1d6+2; range special; stats 1d6+2",
+    "mercy-hand-of-harm#0": "none; ki 1; 1/turn; hit-unarmed; damage 1d6+2 necrotic; stats 1d6+2; when hit",
+    "trait:unending-breath#0": "passive",
+    "trait:mingle-with-the-wind#0": "passive",
+    "feat:keen-mind#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"] },
+   "magic": {
+    "casting": {
+     "owner:mingle-with-the-wind": { "ability": "con", "dc": "14 = base 8 + prof 4 + con 2", "attack": "6 = prof 4 + con 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:mingle-with-the-wind": { "levitate (own use)": "2 always concentration; uses mingle-with-the-wind:levitate; save con none" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "38/38+0",
+    "ac": 16,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "11",
+    "attacks": ["handaxe martial true","handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability dex","crossbow-light base crossbow-light","crossbow-light ability dex","light-hammer martial true","light-hammer base light-hammer","light-hammer ability dex","unarmed martial true","unarmed ability dex"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +5, mingle-with-the-wind:levitate +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/38 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "left": { "mingle-with-the-wind:levitate": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "38/38", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "attacks/handaxe/payment": null,
+    "attacks/handaxe/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "blocked/needs-attack": null
+   },
+   "hand of healing": { "limits/healing hands": 0 },
+   "cast concentration": {
+    "effects": ["levitate slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/mingle-with-the-wind:levitate": "0/1 long",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "attacks/unarmed/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:mingle-with-the-wind:levitate (own use)"],
+    "table/concentration": "levitate 2",
+    "table/effects": ["concentration levitate power 2 100 rounds"],
+    "attacks/handaxe/payment": null,
+    "attacks/handaxe/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/handaxe/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "attacks/other hand": ["light-hammer 1d6"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:mingle-with-the-wind:levitate (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "handaxe": ["row 20 +8 1d6+4 5ft 1d6+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +8 23 +3 +4 +1 1 2 2d6","1d6+4 slashing","card 5 6 +4 9 1d6+4 1d6 1d6 +3 +1 4","1d6+4 slashing note 14; used.ki +1, turn.kiAction; notice -1","card 5 6 +4 9 1d6+4 14 1d6 1d6 +3 +1 4","1d6+4 slashing + 2d6 slashing","card 5 6 +4 19 9 10 1d6+4 2d6 1d6+4 2d6"],
+    "crossbow-light": ["row 20 +9 1d8+5 80/320ft +2 1d8+5","d20+9; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +3 +4 +2 1 2","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 +3 +2 5"],
+    "mercy-hand-of-healing#0": ["row 1d6+2 1","heal 1d6+2; used.ki +1, turn.action, turn.kiAction; notice -1","card 5 6 +2 7 +7hp"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "monk-mercy-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "earth-genasi",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":11,"subclassId":"mercy","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "grappler" },
+    "monk:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    }
+   },
+   "skills": ["stealth","acrobatics"],
+   "choices": {
+    "optional:monk": ["dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+    "monk-starting-tools#0": ["leatherworkers-tools"],
+    "cloistered-scholar#0": ["arcana"],
+    "cloistered-scholar#1": ["deep-speech","draconic"]
+   },
+   "inventory": [{"uid":"javelin","baseId":"javelin","magicId":"weapon-1","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20},{"uid":"ioun-stone-of-strength","magicId":"ioun-stone-of-strength","equipped":true,"attuned":true},{"uid":"javelin-of-lightning","magicId":"javelin-of-lightning","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true}],
+   "hp": { "current": 75, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+2 · 15 = base 12 + earth-genasi 1 + ioun-stone-of-strength 2",
+    "dex": "+3 · 17 = base 15 + asi-8 2",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+0 · 10",
+    "wis": "+2 · 14",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 6 = str 2 + prof 4", "dex": "prof · 7 = dex 3 + prof 4" },
+   "skills": {
+    "acrobatics": "prof · 7 = dex 3 + prof 4",
+    "arcana": "prof · 4 = int 0 + prof 4",
+    "history": "prof · 4 = int 0 + prof 4",
+    "insight": "prof · 6 = wis 2 + prof 4",
+    "medicine": "prof · 6 = wis 2 + prof 4",
+    "stealth": "prof · 7 = dex 3 + prof 4"
+   },
+   "passive": "perception 12, insight 16, investigation 10",
+   "ac": "15 = monk-unarmored-defense 10 + dex 3 + wis 2",
+   "initiative": "3 = dex 3",
+   "speed": "50 = genasi 30 + unarmored-movement 20",
+   "walk": 50,
+   "hpMax": "75 = monk-11d8 53 + con×11 22",
+   "hp": "75/75",
+   "hitDice": "11d8",
+   "guard": { "immune": ["poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 11/225",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","ki-empowered-strikes","monastic-tradition-improvement-1","monk-evasion","stillness-of-mind","monk-ability-score-improvement-2","unarmored-movement-2","purity-of-body","monastic-tradition-improvement-2","mercy-implements-of-mercy","mercy-hand-of-healing","mercy-hand-of-harm","mercy-physicians-touch","mercy-flurry-of-healing-and-harm","dedicated-weapon","focused-aim","ki-fueled-attack","quickened-healing"],
+   "traits": ["earth-walk","merge-with-stone"],
+   "feats": ["grappler"],
+   "profs": ["herbalism-kit","leatherworkers-tools","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-acrobatics","skill-arcana","skill-history","skill-insight","skill-medicine","skill-stealth"],
+   "languages": ["common","deep-speech","draconic","primordial"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h", "healing hands": 2 },
+   "resources": { "ki": "11/11 short", "merge-with-stone:pass-without-trace": "1/1 long" },
+   "attacks": {
+    "javelin": {
+     "hit": "8 = dex 3 + prof 4 + weapon-magic 1",
+     "damage": "1d8+4 piercing = 1d8 javelin, +3 dex, +1 weapon-magic",
+     "crit": "20: 2d8+4",
+     "at": "reach 5, range 30/120, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "shortbow": {
+     "hit": "10 = dex 3 + prof 4 + ammunition-3 3",
+     "damage": "1d6+6 piercing = 1d6 shortbow, +3 dex, +3 ammunition-3",
+     "crit": "20: 2d6+6",
+     "at": "range 80/320, dex, magical, arrow 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "javelin-of-lightning": {
+     "hit": "7 = dex 3 + prof 4",
+     "damage": "1d8+3 piercing = 1d8 javelin, +3 dex",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, range 30/120, dex, magical"
+    },
+    "mace-of-disruption": {
+     "hit": "7 = dex 3 + prof 4",
+     "damage": "1d8+3 bludgeoning = 1d8 mace, +3 dex",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, dex, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "unarmed": {
+     "hit": "7 = dex 3 + prof 4",
+     "damage": "1d8+3 bludgeoning = 1d8 martial-arts, +3 dex",
+     "crit": "20: 2d8+3",
+     "at": "reach 5, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": {
+      "stunning-strike#0": "card",
+      "mercy-hand-of-harm#0": "+ 1d8+2 necrotic; ki +1, once mercy-hand-of-harm",
+      "mercy-hand-of-harm#1": "+ 1d8+2 necrotic; ki +1, once mercy-hand-of-harm"
+     }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 15; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d8+3, +7; shows 1× 1d8+3 bludgeoning",
+    "ki#0": "passive; stats 11, 14; says 30min 14",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +7, 1d8+3; shows 2× 1d8+3 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +20ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+14; stats 1d10+14; says 0; shows other 1d10+14",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +7",
+    "slow-fall#0": "reaction; stats 55",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 14; stats 14; when hit",
+    "ki-empowered-strikes#0": "passive",
+    "monk-evasion#0": "passive",
+    "stillness-of-mind#0": "action",
+    "unarmored-movement-2#0": "passive",
+    "purity-of-body#0": "passive",
+    "mercy-implements-of-mercy#0": "passive",
+    "mercy-hand-of-healing#0": "action; ki 1; heal 1d8+2; range special; stats 1d8+2",
+    "mercy-hand-of-harm#0": "none; ki 1; 1/turn; hit-unarmed; damage 1d8+2 necrotic; stats 1d8+2; when hit",
+    "mercy-hand-of-harm#1": "none; ki 1; 1/turn; hit-unarmed; damage 1d8+2 necrotic; stats 1d8+2; when hit",
+    "mercy-physicians-touch#0": "passive",
+    "mercy-flurry-of-healing-and-harm#0": "passive",
+    "dedicated-weapon#0": "passive",
+    "focused-aim#0": "none; ki 1; stats +2; says 1 3 +2; when miss",
+    "ki-fueled-attack#0": "bonus; +1 attacks; stats +7, 1d8+3",
+    "quickened-healing#0": "action; ki 2; heal 1d8+4; stats 1d8+4",
+    "trait:earth-walk#0": "passive",
+    "trait:merge-with-stone#0": "passive",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"], "needs-ki": ["ki-fueled-attack#0"] },
+   "magic": {
+    "casting": {
+     "owner:merge-with-stone": { "ability": "con", "dc": "14 = base 8 + prof 4 + con 2", "attack": "6 = prof 4 + con 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:merge-with-stone": { "pass-without-trace (own use)": "2 always concentration; uses merge-with-stone:pass-without-trace" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "75/75+0",
+    "ac": 15,
+    "speed": 50,
+    "initiative": 3,
+    "passivePerception": 12,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "attacks": ["javelin martial true","javelin marks [\"enhanced\"]","javelin base javelin","javelin ability dex","shortbow base shortbow","shortbow ability dex","javelin-of-lightning martial true","javelin-of-lightning base javelin","javelin-of-lightning ability dex","mace-of-disruption martial true","mace-of-disruption base mace","mace-of-disruption ability dex","unarmed martial true","unarmed ability dex"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "ki +11, merge-with-stone:pass-without-trace +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/75 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "left": { "merge-with-stone:pass-without-trace": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "75/75", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "attacks/unarmed/riders/mercy-hand-of-harm#0": "+ 1d8+2 necrotic; once mercy-hand-of-harm",
+    "attacks/unarmed/riders/mercy-hand-of-harm#1": "+ 1d8+2 necrotic; once mercy-hand-of-harm",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "attacks/javelin/payment": null,
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/payment": null,
+    "blocked/needs-attack": null,
+    "blocked/needs-ki": null
+   },
+   "hand of healing": { "limits/healing hands": 1 },
+   "cast concentration": {
+    "effects": ["pass-without-trace slot 2 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/merge-with-stone:pass-without-trace": "0/1 long",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "attacks/unarmed/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "table/concentration": "pass-without-trace 2",
+    "table/effects": ["pass-without-trace power 2 600 rounds","concentration pass-without-trace power 2 600 rounds"],
+    "attacks/javelin/payment": null,
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/payment": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/javelin/payment": "attack-2-of-2",
+    "attacks/shortbow/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:merge-with-stone:pass-without-trace (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "javelin": ["row +1 20 +8 1d8+4 5ft 1d8+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1","card +1 15 20 +8 23 +3 +4 1 2 +2","card +1 15 20 +8 23 +3 +4 1 2 +2 3 25","1d8+4 piercing","card +1 6 8 +4 10 1d8+4 1d8 1d8 +3 4","adds 2; used.ki +1, turn.kiAction","card +1 15 20 +10 25 +3 +4 +2 1 2","1d8+4 piercing note 14; used.ki +1, turn.kiAction; notice -1","card +1 6 8 +4 10 1d8+4 14 1d8 1d8 +3 4","card 1 +2 10/11 3 5 48","adds -2; used.ki -1"],
+    "shortbow": ["row 20 +10 1d6+6 80/320ft +3 1d6+6","d20+10; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +10 25 +3 +4 1 2 +2","card 15 20 +10 25 +3 +4 1 2 +2 3 27","1d6+6 piercing","card 5 6 +6 11 1d6+6 1d6 1d6 +3","adds 2; used.ki +1, turn.kiAction","card 15 20 +12 27 +3 +4 +2 1 2","adds -2; used.ki -1"],
+    "mercy-hand-of-healing#0": ["row 1d8+2 1","heal 1d8+2; used.ki +1, turn.action, turn.kiAction; notice -1","card 6 8 +2 +8hp"],
+    "feat:grappler#1": ["turn.action"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "monk-mercy-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "fire-genasi",
+   "backgroundId": "courtier",
+   "base": { "str": 12, "dex": 15, "con": 13, "int": 10, "wis": 14, "cha": 8 },
+   "classes": [{"classId":"monk","level":20,"subclassId":"mercy","hpRolls":[]}],
+   "asi": {
+    "monk:4": { "kind": "feat", "featId": "lightly-armored" },
+    "monk:8": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "monk:12": { "kind": "feat", "featId": "linguist" },
+    "monk:16": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "monk:19": { "kind": "feat", "featId": "lucky" }
+   },
+   "skills": ["stealth","athletics"],
+   "choices": {
+    "monk-starting-tools#0": ["masons-tools"],
+    "courtier#0": ["dwarvish","elvish"],
+    "feat:lightly-armored#0": ["str"],
+    "feat:linguist#1": ["giant","gnomish","goblin"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-2","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true},{"uid":"mace-of-terror","magicId":"mace-of-terror","equipped":true,"attuned":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true}],
+   "hp": { "current": 143, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+1 · 13 = base 12 + feat:lightly-armored 1",
+    "dex": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+1 · 12 = base 10 + fire-genasi 1 + feat:linguist 1",
+    "wis": "+2 · 14",
+    "cha": "-1 · 8"
+   },
+   "saves": {
+    "str": "prof · 7 = str 1 + prof 6",
+    "dex": "prof · 10 = dex 4 + prof 6",
+    "con": "prof · 8 = con 2 + prof 6",
+    "int": "prof · 7 = int 1 + prof 6",
+    "wis": "prof · 8 = wis 2 + prof 6",
+    "cha": "prof · 5 = cha -1 + prof 6"
+   },
+   "deathSave": "6 = base 0 + diamond-soul 6",
+   "skills": {
+    "athletics": "prof · 7 = str 1 + prof 6",
+    "insight": "prof · 8 = wis 2 + prof 6",
+    "medicine": "prof · 8 = wis 2 + prof 6",
+    "persuasion": "prof · 5 = cha -1 + prof 6",
+    "stealth": "prof · 10 = dex 4 + prof 6"
+   },
+   "passive": "perception 12, insight 18, investigation 11",
+   "ac": "16 = monk-unarmored-defense 10 + dex 4 + wis 2",
+   "initiative": "4 = dex 4",
+   "speed": "60 = genasi 30 + unarmored-movement 30",
+   "walk": 60,
+   "hpMax": "143 = monk-20d8 103 + con×20 40",
+   "hp": "143/143",
+   "hitDice": "20d8",
+   "guard": { "resist": ["fire"], "immune": ["poison"] },
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 20.5/195",
+   "features": ["monk-unarmored-defense","martial-arts","monk-starting-tools","ki","flurry-of-blows","patient-defense","step-of-the-wind","unarmored-movement-1","monastic-tradition","deflect-missiles","monk-ability-score-improvement-1","slow-fall","monk-extra-attack","stunning-strike","ki-empowered-strikes","monastic-tradition-improvement-1","monk-evasion","stillness-of-mind","monk-ability-score-improvement-2","unarmored-movement-2","purity-of-body","monastic-tradition-improvement-2","monk-ability-score-improvement-3","tongue-of-the-sun-and-moon","diamond-soul","monk-timeless-body","monk-ability-score-improvement-4","monastic-tradition-improvement-3","empty-body","monk-ability-score-improvement-5","perfect-self","mercy-implements-of-mercy","mercy-hand-of-healing","mercy-hand-of-harm","mercy-physicians-touch","mercy-flurry-of-healing-and-harm","mercy-hand-of-ultimate-mercy"],
+   "traits": ["darkvision","fire-resistance-genasi","reach-to-the-blaze"],
+   "feats": ["lightly-armored","linguist","lucky"],
+   "profs": ["herbalism-kit","light-armor","masons-tools","saving-throw-dex","saving-throw-str","shortswords","simple-weapons","skill-athletics","skill-insight","skill-medicine","skill-persuasion","skill-stealth"],
+   "languages": ["common","dwarvish","elvish","giant","gnomish","goblin","primordial"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h", "healing hands": 2 },
+   "resources": { "ki": "20/20 short", "reach-to-the-blaze:burning-hands": "1/1 long", "mercy-hand-of-ultimate-mercy": "1/1 long", "luck-points": "3/3 long" },
+   "attacks": {
+    "mace": {
+     "hit": "12 = dex 4 + prof 6 + weapon-magic 2",
+     "damage": "1d10+6 bludgeoning = 1d10 mace, +4 dex, +2 weapon-magic",
+     "crit": "20: 2d10+6",
+     "at": "reach 5, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "stunning-strike#0": "card" }
+    },
+    "crossbow-light": {
+     "hit": "10 = dex 4 + prof 6",
+     "damage": "1d8+4 piercing = 1d8 crossbow-light, +4 dex",
+     "crit": "20: 2d8+4",
+     "at": "range 80/320, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-2"
+    },
+    "mace-of-smiting": {
+     "hit": "11 = dex 4 + prof 6 + weapon-magic 1",
+     "damage": "1d10+5 bludgeoning = 1d10 mace, +4 dex, +1 weapon-magic",
+     "crit": "20: 2d10+5",
+     "at": "reach 5, dex, magical"
+    },
+    "mace-of-terror": { "hit": "10 = dex 4 + prof 6", "damage": "1d10+4 bludgeoning = 1d10 mace, +4 dex", "crit": "20: 2d10+4", "at": "reach 5, dex, magical" },
+    "oathbow": { "hit": "4 = dex 4", "damage": "1d8+4 piercing = 1d8 longbow, +4 dex", "crit": "20: 2d8+4", "at": "range 150/600, dex, magical, unproficient" },
+    "unarmed": {
+     "hit": "10 = dex 4 + prof 6",
+     "damage": "1d10+4 bludgeoning = 1d10 martial-arts, +4 dex",
+     "crit": "20: 2d10+4",
+     "at": "reach 5, dex, magical",
+     "payment": "attack-1-of-2",
+     "riders": {
+      "stunning-strike#0": "card",
+      "mercy-hand-of-harm#0": "+ 1d10+2 necrotic; ki +1, once mercy-hand-of-harm",
+      "mercy-hand-of-harm#1": "+ 1d10+2 necrotic; ki +1, once mercy-hand-of-harm"
+     }
+    }
+   },
+   "acts": {
+    "monk-unarmored-defense#0": "passive; stats 16; says 10",
+    "martial-arts#0": "bonus; +1 attacks; stats 1d10+4, +10; shows 1× 1d10+4 bludgeoning",
+    "ki#0": "passive; stats 20, 16; says 30min 16",
+    "flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +10, 1d10+4; shows 2× 1d10+4 bludgeoning",
+    "patient-defense#0": "bonus; ki 1; for special; says 0",
+    "step-of-the-wind#0": "bonus; ki 1",
+    "unarmored-movement-1#0": "passive; stats +30ft",
+    "deflect-missiles#0": "reaction; reduce 1d10+24; stats 1d10+24; says 0; shows other 1d10+24",
+    "deflect-missiles#1": "none; ki 1; range 20/60ft; stats +10",
+    "slow-fall#0": "reaction; stats 100",
+    "monk-extra-attack#0": "passive; stats 2",
+    "stunning-strike#0": "none; ki 1; hit-melee-weapon; con 16; stats 16; when hit",
+    "ki-empowered-strikes#0": "passive",
+    "monk-evasion#0": "passive",
+    "stillness-of-mind#0": "action",
+    "unarmored-movement-2#0": "passive",
+    "purity-of-body#0": "passive",
+    "tongue-of-the-sun-and-moon#0": "passive",
+    "diamond-soul#0": "passive",
+    "diamond-soul#1": "none; ki 1; when save",
+    "monk-timeless-body#0": "passive",
+    "empty-body#0": "action; ki 4; for 1min",
+    "empty-body#1": "action; ki 8",
+    "perfect-self#0": "passive; says 4",
+    "mercy-implements-of-mercy#0": "passive",
+    "mercy-hand-of-healing#0": "action; ki 1; heal 1d10+2; range special; stats 1d10+2",
+    "mercy-hand-of-harm#0": "none; ki 1; 1/turn; hit-unarmed; damage 1d10+2 necrotic; stats 1d10+2; when hit",
+    "mercy-hand-of-harm#1": "none; ki 1; 1/turn; hit-unarmed; damage 1d10+2 necrotic; stats 1d10+2; when hit",
+    "mercy-physicians-touch#0": "passive",
+    "mercy-flurry-of-healing-and-harm#0": "passive",
+    "mercy-hand-of-ultimate-mercy#0": "action; ki 5; heal 4d10+2; stats 4d10+2; says 24h",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fire-resistance-genasi#0": "passive",
+    "trait:reach-to-the-blaze#0": "passive; says 3 1",
+    "feat:lightly-armored#0": "passive; says +1 20",
+    "feat:linguist#0": "passive; stats 18; says +1 20",
+    "feat:lucky#0": "none; luck-points 1; says 20 20; when check"
+   },
+   "blocked": { "needs-attack": ["martial-arts#0","flurry-of-blows#0"] },
+   "magic": {
+    "casting": {
+     "owner:reach-to-the-blaze": { "ability": "con", "dc": "16 = base 8 + prof 6 + con 2", "attack": "8 = prof 6 + con 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:reach-to-the-blaze": {
+      "produce-flame": "0 always; attack; later 4d8 fire",
+      "burning-hands (own use)": "1 always; uses reach-to-the-blaze:burning-hands; save dex half; 3d6 fire"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "143/143+0",
+    "ac": 16,
+    "speed": 60,
+    "initiative": 4,
+    "passivePerception": 12,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "12",
+    "attacks": ["mace martial true","mace marks [\"enhanced\"]","mace base mace","mace ability dex","crossbow-light base crossbow-light","crossbow-light ability dex","mace-of-smiting martial true","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability dex","mace-of-terror martial true","mace-of-terror base mace","mace-of-terror ability dex","oathbow base longbow","oathbow ability dex","unarmed martial true","unarmed ability dex"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:reach-to-the-blaze:produce-flame ability con"]
+   }
+  },
+  "rests": {
+   "spent": "ki +20, reach-to-the-blaze:burning-hands +1, mercy-hand-of-ultimate-mercy +1, luck-points +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/143 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "left": { "reach-to-the-blaze:burning-hands": "0/1", "mercy-hand-of-ultimate-mercy": "0/1", "luck-points": "0/3" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "143/143", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d8", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "flurry of blows": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "attacks/unarmed/payment": "flurry-of-blows",
+    "attacks/unarmed/riders/mercy-hand-of-harm#0": "+ 1d10+2 necrotic; once mercy-hand-of-harm",
+    "attacks/unarmed/riders/mercy-hand-of-harm#1": "+ 1d10+2 necrotic; once mercy-hand-of-harm",
+    "blocked/bonus-spent": ["every bonus"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)"],
+    "attacks/mace/payment": null,
+    "attacks/mace/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "blocked/needs-attack": null
+   },
+   "empty body": {
+    "guard/resist": ["acid","bludgeoning","cold","fire","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["invisible"],
+    "effects": ["empty-body 60s"],
+    "attacks/mace/advantage": "empty-body",
+    "attacks/crossbow-light/advantage": "empty-body",
+    "attacks/unarmed/advantage": "empty-body",
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/labels": ["1"],
+    "table/effects": ["invisible"]
+   },
+   "hand of healing": { "limits/healing hands": 1 },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/reach-to-the-blaze:burning-hands": "0/1 long",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "attacks/unarmed/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:reach-to-the-blaze:produce-flame"],
+    "magic/blocked/empty": ["owner:reach-to-the-blaze:burning-hands (own use)"],
+    "attacks/mace/payment": null,
+    "attacks/mace/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/mace/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "attacks/unarmed/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:reach-to-the-blaze:produce-flame","owner:reach-to-the-blaze:burning-hands (own use)"]
+   },
+   "everything spent": {
+    "resources/ki": "0/20 short",
+    "resources/reach-to-the-blaze:burning-hands": "0/1 long",
+    "resources/mercy-hand-of-ultimate-mercy": "0/1 long",
+    "resources/luck-points": "0/3 long",
+    "attacks/unarmed/riders/mercy-hand-of-harm#0": "off: empty; price ki 1",
+    "attacks/unarmed/riders/mercy-hand-of-harm#1": "off: empty; price ki 1",
+    "blocked/needs-attack": ["martial-arts#0"],
+    "blocked/empty": ["flurry-of-blows#0","patient-defense#0","step-of-the-wind#0","stunning-strike#0","diamond-soul#1","empty-body#0","empty-body#1","mercy-hand-of-healing#0","mercy-hand-of-harm#0","mercy-hand-of-harm#1","mercy-hand-of-ultimate-mercy#0","feat:lucky#0"],
+    "magic/blocked/empty": ["owner:reach-to-the-blaze:burning-hands (own use)"]
+   },
+   "wounded, next turn": { "hp": "57/143", "table/hp": "57/143+0" }
+  },
+  "steps": {
+   "1": {
+    "walk": 30,
+    "hitDice": "1d8",
+    "resources": null,
+    "acts/ki#0": null,
+    "acts/flurry-of-blows#0": null,
+    "acts/patient-defense#0": null,
+    "acts/step-of-the-wind#0": null,
+    "acts/unarmored-movement-1#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "resources/ki": "2/2 short",
+    "acts/ki#0": "passive; stats 2, 12; says 30min 12",
+    "limits/healing hands": null,
+    "resources/reach-to-the-blaze:burning-hands": null,
+    "acts/deflect-missiles#0": null,
+    "acts/deflect-missiles#1": null,
+    "acts/mercy-implements-of-mercy#0": null,
+    "acts/mercy-hand-of-healing#0": null,
+    "acts/mercy-hand-of-harm#0": null,
+    "attacks/unarmed/riders": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "resources/ki": "3/3 short",
+    "acts/ki#0": "passive; stats 3, 12; says 30min 12",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+5; stats 1d10+5; says 0; shows other 1d10+5",
+    "acts/slow-fall#0": null,
+    "acts/feat:lightly-armored#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "hitDice": "4d8",
+    "limits/attacks": "1 left",
+    "resources/ki": "4/4 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d4+2, +4; shows 1× 1d4+2 bludgeoning",
+    "acts/ki#0": "passive; stats 4, 12; says 30min 12",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +4, 1d4+2; shows 2× 1d4+2 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+6; stats 1d10+6; says 0; shows other 1d10+6",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +4",
+    "acts/slow-fall#0": "reaction; stats 20",
+    "acts/mercy-hand-of-healing#0": "action; ki 1; heal 1d4+2; range special; stats 1d4+2",
+    "acts/mercy-hand-of-harm#0": "none; ki 1; 1/turn; hit-unarmed; damage 1d4+2 necrotic; stats 1d4+2; when hit",
+    "attacks/mace/hit": "6 = dex 2 + prof 2 + weapon-magic 2",
+    "attacks/unarmed/hit": "4 = dex 2 + prof 2",
+    "attacks/unarmed/damage": "1d4+2 bludgeoning = 1d4 martial-arts, +2 dex",
+    "attacks/unarmed/crit": "20: 2d4+2",
+    "attacks/unarmed/riders/mercy-hand-of-harm#0": "+ 1d4+2 necrotic; ki +1, once mercy-hand-of-harm",
+    "acts/monk-extra-attack#0": null,
+    "acts/stunning-strike#0": null,
+    "attacks/mace/payment": null,
+    "attacks/mace/riders": null,
+    "attacks/unarmed/payment": null,
+    "attacks/unarmed/riders/stunning-strike#0": null
+   },
+   "5": {
+    "walk": 40,
+    "hitDice": "5d8",
+    "resources/ki": "5/5 short",
+    "acts/ki#0": "passive; stats 5, 13; says 30min 13",
+    "acts/unarmored-movement-1#0": "passive; stats +10ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+7; stats 1d10+7; says 0; shows other 1d10+7",
+    "acts/slow-fall#0": "reaction; stats 25",
+    "attacks/unarmed/at": "reach 5, dex",
+    "acts/ki-empowered-strikes#0": null,
+    "acts/mercy-hand-of-harm#1": null,
+    "acts/mercy-physicians-touch#0": null,
+    "attacks/unarmed/riders/mercy-hand-of-harm#1": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "resources/ki": "6/6 short",
+    "acts/ki#0": "passive; stats 6, 13; says 30min 13",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+8; stats 1d10+8; says 0; shows other 1d10+8",
+    "acts/slow-fall#0": "reaction; stats 30",
+    "acts/monk-evasion#0": null,
+    "acts/stillness-of-mind#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "resources/ki": "7/7 short",
+    "acts/monk-unarmored-defense#0": "passive; stats 14; says 10",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+2, +5; shows 1× 1d6+2 bludgeoning",
+    "acts/ki#0": "passive; stats 7, 13; says 30min 13",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +5, 1d6+2; shows 2× 1d6+2 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+9; stats 1d10+9; says 0; shows other 1d10+9",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +5",
+    "acts/slow-fall#0": "reaction; stats 35",
+    "attacks/mace/hit": "7 = dex 2 + prof 3 + weapon-magic 2",
+    "attacks/mace/damage": "1d6+4 bludgeoning = 1d6 mace, +2 dex, +2 weapon-magic",
+    "attacks/mace/crit": "20: 2d6+4",
+    "attacks/unarmed/hit": "5 = dex 2 + prof 3",
+    "attacks/unarmed/damage": "1d6+2 bludgeoning = 1d6 martial-arts, +2 dex",
+    "attacks/unarmed/crit": "20: 2d6+2"
+   },
+   "8": {
+    "hitDice": "8d8",
+    "resources/ki": "8/8 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+3, +6; shows 1× 1d6+3 bludgeoning",
+    "acts/ki#0": "passive; stats 8, 13; says 30min 13",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +6, 1d6+3; shows 2× 1d6+3 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+11; stats 1d10+11; says 0; shows other 1d10+11",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +6",
+    "acts/slow-fall#0": "reaction; stats 40",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 13; stats 13; when hit",
+    "attacks/mace/hit": "8 = dex 3 + prof 3 + weapon-magic 2",
+    "attacks/unarmed/hit": "6 = dex 3 + prof 3",
+    "acts/unarmored-movement-2#0": null
+   },
+   "9": {
+    "walk": 45,
+    "hitDice": "9d8",
+    "resources/ki": "9/9 short",
+    "acts/ki#0": "passive; stats 9, 14; says 30min 14",
+    "acts/unarmored-movement-1#0": "passive; stats +15ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+12; stats 1d10+12; says 0; shows other 1d10+12",
+    "acts/slow-fall#0": "reaction; stats 45",
+    "guard/immune": null,
+    "acts/purity-of-body#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "limits/healing hands": 1,
+    "resources/ki": "10/10 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d6+3, +7; shows 1× 1d6+3 bludgeoning",
+    "acts/ki#0": "passive; stats 10, 14; says 30min 14",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +7, 1d6+3; shows 2× 1d6+3 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+13; stats 1d10+13; says 0; shows other 1d10+13",
+    "acts/slow-fall#0": "reaction; stats 50",
+    "acts/mercy-hand-of-healing#0": "action; ki 1; heal 1d6+2; range special; stats 1d6+2",
+    "acts/mercy-hand-of-harm#0": "none; ki 1; 1/turn; hit-unarmed; damage 1d6+2 necrotic; stats 1d6+2; when hit",
+    "acts/mercy-hand-of-harm#1": "none; ki 1; 1/turn; hit-unarmed; damage 1d6+2 necrotic; stats 1d6+2; when hit",
+    "attacks/mace/damage": "1d6+5 bludgeoning = 1d6 mace, +3 dex, +2 weapon-magic",
+    "attacks/mace/crit": "20: 2d6+5",
+    "attacks/unarmed/damage": "1d6+3 bludgeoning = 1d6 martial-arts, +3 dex",
+    "attacks/unarmed/crit": "20: 2d6+3",
+    "attacks/unarmed/riders/mercy-hand-of-harm#0": "+ 1d6+2 necrotic; ki +1, once mercy-hand-of-harm",
+    "attacks/unarmed/riders/mercy-hand-of-harm#1": "+ 1d6+2 necrotic; ki +1, once mercy-hand-of-harm",
+    "acts/mercy-flurry-of-healing-and-harm#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "resources/ki": "11/11 short",
+    "acts/ki#0": "passive; stats 11, 14; says 30min 14",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+14; stats 1d10+14; says 0; shows other 1d10+14",
+    "acts/slow-fall#0": "reaction; stats 55",
+    "acts/feat:linguist#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "resources/ki": "12/12 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+3, +7; shows 1× 1d8+3 bludgeoning",
+    "acts/ki#0": "passive; stats 12, 14; says 30min 14",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +7, 1d8+3; shows 2× 1d8+3 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+15; stats 1d10+15; says 0; shows other 1d10+15",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +7",
+    "acts/slow-fall#0": "reaction; stats 60",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 14; stats 14; when hit",
+    "acts/feat:linguist#0": "passive; stats 16; says +1 20",
+    "attacks/mace/hit": "9 = dex 3 + prof 4 + weapon-magic 2",
+    "attacks/unarmed/hit": "7 = dex 3 + prof 4",
+    "acts/tongue-of-the-sun-and-moon#0": null
+   },
+   "13": {
+    "walk": 50,
+    "hitDice": "13d8",
+    "resources/ki": "13/13 short",
+    "acts/ki#0": "passive; stats 13, 15; says 30min 15",
+    "acts/unarmored-movement-1#0": "passive; stats +20ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+16; stats 1d10+16; says 0; shows other 1d10+16",
+    "acts/slow-fall#0": "reaction; stats 65",
+    "acts/diamond-soul#0": null,
+    "acts/diamond-soul#1": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "resources/ki": "14/14 short",
+    "acts/ki#0": "passive; stats 14, 15; says 30min 15",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+17; stats 1d10+17; says 0; shows other 1d10+17",
+    "acts/slow-fall#0": "reaction; stats 70",
+    "acts/monk-timeless-body#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/ki": "15/15 short",
+    "acts/monk-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+3, +8; shows 1× 1d8+3 bludgeoning",
+    "acts/ki#0": "passive; stats 15, 15; says 30min 15",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +8, 1d8+3; shows 2× 1d8+3 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+18; stats 1d10+18; says 0; shows other 1d10+18",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +8",
+    "acts/slow-fall#0": "reaction; stats 75",
+    "attacks/mace/hit": "10 = dex 3 + prof 5 + weapon-magic 2",
+    "attacks/mace/damage": "1d8+5 bludgeoning = 1d8 mace, +3 dex, +2 weapon-magic",
+    "attacks/mace/crit": "20: 2d8+5",
+    "attacks/unarmed/hit": "8 = dex 3 + prof 5",
+    "attacks/unarmed/damage": "1d8+3 bludgeoning = 1d8 martial-arts, +3 dex",
+    "attacks/unarmed/crit": "20: 2d8+3"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "resources/ki": "16/16 short",
+    "acts/martial-arts#0": "bonus; +1 attacks; stats 1d8+4, +9; shows 1× 1d8+4 bludgeoning",
+    "acts/ki#0": "passive; stats 16, 15; says 30min 15",
+    "acts/flurry-of-blows#0": "bonus; ki 1; +2 attacks; stats 2, +9, 1d8+4; shows 2× 1d8+4 bludgeoning",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+20; stats 1d10+20; says 0; shows other 1d10+20",
+    "acts/deflect-missiles#1": "none; ki 1; range 20/60ft; stats +9",
+    "acts/slow-fall#0": "reaction; stats 80",
+    "acts/stunning-strike#0": "none; ki 1; hit-melee-weapon; con 15; stats 15; when hit",
+    "acts/mercy-hand-of-healing#0": "action; ki 1; heal 1d8+2; range special; stats 1d8+2",
+    "acts/mercy-hand-of-harm#0": "none; ki 1; 1/turn; hit-unarmed; damage 1d8+2 necrotic; stats 1d8+2; when hit",
+    "acts/mercy-hand-of-harm#1": "none; ki 1; 1/turn; hit-unarmed; damage 1d8+2 necrotic; stats 1d8+2; when hit",
+    "acts/feat:linguist#0": "passive; stats 17; says +1 20",
+    "attacks/mace/hit": "11 = dex 4 + prof 5 + weapon-magic 2",
+    "attacks/mace/damage": "1d8+6 bludgeoning = 1d8 mace, +4 dex, +2 weapon-magic",
+    "attacks/mace/crit": "20: 2d8+6",
+    "attacks/unarmed/hit": "9 = dex 4 + prof 5",
+    "attacks/unarmed/damage": "1d8+4 bludgeoning = 1d8 martial-arts, +4 dex",
+    "attacks/unarmed/crit": "20: 2d8+4",
+    "attacks/unarmed/riders/mercy-hand-of-harm#0": "+ 1d8+2 necrotic; ki +1, once mercy-hand-of-harm",
+    "attacks/unarmed/riders/mercy-hand-of-harm#1": "+ 1d8+2 necrotic; ki +1, once mercy-hand-of-harm",
+    "resources/mercy-hand-of-ultimate-mercy": null,
+    "acts/mercy-hand-of-ultimate-mercy#0": null
+   },
+   "17": {
+    "walk": 55,
+    "hitDice": "17d8",
+    "resources/ki": "17/17 short",
+    "acts/ki#0": "passive; stats 17, 16; says 30min 16",
+    "acts/unarmored-movement-1#0": "passive; stats +25ft",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+21; stats 1d10+21; says 0; shows other 1d10+21",
+    "acts/slow-fall#0": "reaction; stats 85",
+    "acts/empty-body#0": null,
+    "acts/empty-body#1": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "resources/ki": "18/18 short",
+    "acts/ki#0": "passive; stats 18, 16; says 30min 16",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+22; stats 1d10+22; says 0; shows other 1d10+22",
+    "acts/slow-fall#0": "reaction; stats 90",
+    "resources/luck-points": null,
+    "acts/feat:lucky#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "resources/ki": "19/19 short",
+    "acts/ki#0": "passive; stats 19, 16; says 30min 16",
+    "acts/deflect-missiles#0": "reaction; reduce 1d10+23; stats 1d10+23; says 0; shows other 1d10+23",
+    "acts/slow-fall#0": "reaction; stats 95",
+    "acts/perfect-self#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "mace": ["row +2 20 +12 1d10+6 5ft 1d10+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1","card +2 15 20 +12 27 +4 +6 1 2","1d10+6 bludgeoning","card +2 8 10 +6 14 1d10+6 1d10 1d10 +4 6","1d10+6 bludgeoning note 16; used.ki +1, turn.kiAction; notice -1","card +2 8 10 +6 14 1d10+6 16 1d10 1d10 +4 6"],
+    "crossbow-light": ["row 20 +10 1d8+4 80/320ft 1d8+4","d20+10; inventory.crossbow-bolt.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +10 25 +4 +6 1 2","1d8+4 piercing","card 6 8 +4 10 1d8+4 1d8 1d8 4"],
+    "mercy-hand-of-healing#0": ["row 1d10+2 1","heal 1d10+2; used.ki +1, turn.action, turn.kiAction; notice -1","card 8 10 +2 +10hp"],
+    "mercy-hand-of-ultimate-mercy#0": ["row 4d10+2 5","card 5 4d10+2 20/20 24h 20 17 51 4d10","turn.action"],
+    "feat:lucky#0": ["row 1","used.luck-points +1"]
+   },
+   "flurry of blows": {
+    "screen": ["no turn.action, no turn.attacks, no turn.once.attack:attempt, no turn.once.attack:unarmed, no turn.once.attack:monk","no turn.bonus, no turn.pool.left, no turn.pool.kind"],
+    "flurry-of-blows#0": ["row 1 1d10+4 20 +10","card 1d10+4 20 +10","card 1d10+2 choose-0","d20+10; turn.pool.left -1","card 1 2 15 20 +10 25 +4 +6","card 1d10+2 choose-5","turn.once.mercy-hand-of-healing +1, turn.pool.left -1, turn.pool.healed","card 1d10+2 10 143","1d10+4 bludgeoning","card 8 10 +4 12 1d10+4 1d10 1d10 4","card 1d10+2 10","1d10+4 bludgeoning + 1d10+2 necrotic; turn.once.mercy-hand-of-harm +1","card 8 10 +6 22 12 1d10+4 1d10+2 1d10+4 1d10+2"]
+   },
+   "empty body": {
+    "condition:invisible": ["row 60ft","card 60ft 143/143 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 2 120ft 40ft","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on monk-mercy-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn monk-mercy-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on monk-mercy-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn monk-mercy-20, vitals.active.received:feign-death:1.since.n +1","card 0ft 143/143 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on monk-mercy-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn monk-mercy-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on monk-mercy-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn monk-mercy-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on monk-mercy-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn monk-mercy-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on monk-mercy-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn monk-mercy-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on monk-mercy-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn monk-mercy-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on monk-mercy-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn monk-mercy-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on monk-mercy-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn monk-mercy-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on monk-mercy-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn monk-mercy-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on monk-mercy-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn monk-mercy-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on monk-mercy-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn monk-mercy-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on monk-mercy-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn monk-mercy-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on monk-mercy-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn monk-mercy-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on monk-mercy-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn monk-mercy-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on monk-mercy-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn monk-mercy-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on monk-mercy-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn monk-mercy-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on monk-mercy-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn monk-mercy-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on monk-mercy-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn monk-mercy-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on monk-mercy-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn monk-mercy-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on monk-mercy-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn monk-mercy-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on monk-mercy-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn monk-mercy-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on monk-mercy-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn monk-mercy-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on monk-mercy-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn monk-mercy-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A","vitals.active.received:blink:2.key blink, vitals.active.received:blink:2.until.0.minutes +1, vitals.active.received:blink:2.tick.outcome.0.kind table, vitals.active.received:blink:2.tick.outcome.0.die +20, vitals.active.received:blink:2.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:2.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:2.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:2.uid received:blink:2, vitals.active.received:blink:2.on monk-mercy-20, vitals.active.received:blink:2.rule blink, vitals.active.received:blink:2.power +3, vitals.active.received:blink:2.since.round +0, vitals.active.received:blink:2.since.turn monk-mercy-20, vitals.active.received:blink:2.since.n +2","vitals.active.received:feign-death:2.key feign-death, vitals.active.received:feign-death:2.mods.0.stat speed, vitals.active.received:feign-death:2.mods.0.times +0, vitals.active.received:feign-death:2.mods.1.damage:acid, vitals.active.received:feign-death:2.mods.1.damage:bludgeoning, vitals.active.received:feign-death:2.mods.1.damage:cold, vitals.active.received:feign-death:2.mods.1.damage:fire, vitals.active.received:feign-death:2.mods.1.damage:force, vitals.active.received:feign-death:2.mods.1.damage:lightning, vitals.active.received:feign-death:2.mods.1.damage:necrotic, vitals.active.received:feign-death:2.mods.1.damage:piercing, vitals.active.received:feign-death:2.mods.1.damage:poison, vitals.active.received:feign-death:2.mods.1.damage:radiant, vitals.active.received:feign-death:2.mods.1.damage:slashing, vitals.active.received:feign-death:2.mods.1.damage:thunder, vitals.active.received:feign-death:2.mods.1.how resist, vitals.active.received:feign-death:2.conditions:blinded, vitals.active.received:feign-death:2.conditions:incapacitated, vitals.active.received:feign-death:2.until.0.minutes +60, vitals.active.received:feign-death:2.uid received:feign-death:2, vitals.active.received:feign-death:2.on monk-mercy-20, vitals.active.received:feign-death:2.rule feign-death, vitals.active.received:feign-death:2.power +3, vitals.active.received:feign-death:2.since.round +0, vitals.active.received:feign-death:2.since.turn monk-mercy-20, vitals.active.received:feign-death:2.since.n +2","vitals.active.received:tree-stride:2.key tree-stride, vitals.active.received:tree-stride:2.until.0.minutes +1, vitals.active.received:tree-stride:2.until.1.concentration, vitals.active.received:tree-stride:2.tick.outcome.0.kind apply, vitals.active.received:tree-stride:2.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:2.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:2.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:2.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:2.uid received:tree-stride:2, vitals.active.received:tree-stride:2.on monk-mercy-20, vitals.active.received:tree-stride:2.rule tree-stride, vitals.active.received:tree-stride:2.power +5, vitals.active.received:tree-stride:2.since.round +0, vitals.active.received:tree-stride:2.since.turn monk-mercy-20, vitals.active.received:tree-stride:2.since.n +2","vitals.active.received:raise-dead:2.key raise-dead:ordeal, vitals.active.received:raise-dead:2.mods.0.to:attack, vitals.active.received:raise-dead:2.mods.0.to:save, vitals.active.received:raise-dead:2.mods.0.to:check, vitals.active.received:raise-dead:2.mods.0.flat -4, vitals.active.received:raise-dead:2.until.0.manual, vitals.active.received:raise-dead:2.wanes, vitals.active.received:raise-dead:2.uid received:raise-dead:2, vitals.active.received:raise-dead:2.on monk-mercy-20, vitals.active.received:raise-dead:2.rule raise-dead, vitals.active.received:raise-dead:2.power +5, vitals.active.received:raise-dead:2.since.round +0, vitals.active.received:raise-dead:2.since.turn monk-mercy-20, vitals.active.received:raise-dead:2.since.n +2","vitals.active.received:heroes-feast:2.key heroes-feast, vitals.active.received:heroes-feast:2.mods.0.damage:poison, vitals.active.received:heroes-feast:2.mods.0.how immune, vitals.active.received:heroes-feast:2.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:2.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:2.mods.2.to:save, vitals.active.received:heroes-feast:2.mods.2.ability wis, vitals.active.received:heroes-feast:2.mods.2.mode advantage, vitals.active.received:heroes-feast:2.until.0.minutes +1440, vitals.active.received:heroes-feast:2.uid received:heroes-feast:2, vitals.active.received:heroes-feast:2.on monk-mercy-20, vitals.active.received:heroes-feast:2.rule heroes-feast, vitals.active.received:heroes-feast:2.power +6, vitals.active.received:heroes-feast:2.since.round +0, vitals.active.received:heroes-feast:2.since.turn monk-mercy-20, vitals.active.received:heroes-feast:2.since.n +2","vitals.active.received:word-of-recall:2.key word-of-recall, vitals.active.received:word-of-recall:2.mods.0.away, vitals.active.received:word-of-recall:2.until.0.manual, vitals.active.received:word-of-recall:2.uid received:word-of-recall:2, vitals.active.received:word-of-recall:2.on monk-mercy-20, vitals.active.received:word-of-recall:2.rule word-of-recall, vitals.active.received:word-of-recall:2.power +6, vitals.active.received:word-of-recall:2.since.round +0, vitals.active.received:word-of-recall:2.since.turn monk-mercy-20, vitals.active.received:word-of-recall:2.since.n +2","vitals.active.received:resurrection:2.key resurrection:ordeal, vitals.active.received:resurrection:2.mods.0.to:attack, vitals.active.received:resurrection:2.mods.0.to:save, vitals.active.received:resurrection:2.mods.0.to:check, vitals.active.received:resurrection:2.mods.0.flat -4, vitals.active.received:resurrection:2.until.0.manual, vitals.active.received:resurrection:2.wanes, vitals.active.received:resurrection:2.uid received:resurrection:2, vitals.active.received:resurrection:2.on monk-mercy-20, vitals.active.received:resurrection:2.rule resurrection, vitals.active.received:resurrection:2.power +7, vitals.active.received:resurrection:2.since.round +0, vitals.active.received:resurrection:2.since.turn monk-mercy-20, vitals.active.received:resurrection:2.since.n +2","vitals.active.received:feeblemind:2.key feeblemind, vitals.active.received:feeblemind:2.mods.0.forbid:cast, vitals.active.received:feeblemind:2.until.0.manual, vitals.active.received:feeblemind:2.uid received:feeblemind:2, vitals.active.received:feeblemind:2.on monk-mercy-20, vitals.active.received:feeblemind:2.rule feeblemind, vitals.active.received:feeblemind:2.power +8, vitals.active.received:feeblemind:2.since.round +0, vitals.active.received:feeblemind:2.since.turn monk-mercy-20, vitals.active.received:feeblemind:2.since.n +2","vitals.active.received:shillelagh:2.key shillelagh, vitals.active.received:shillelagh:2.mods.0.weapon.die +8, vitals.active.received:shillelagh:2.mods.0.weapon.ability casting, vitals.active.received:shillelagh:2.mods.0.weapon.magical, vitals.active.received:shillelagh:2.mods.0.weapon.only:club, vitals.active.received:shillelagh:2.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:2.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:2.until.0.minutes +1, vitals.active.received:shillelagh:2.single, vitals.active.received:shillelagh:2.uid received:shillelagh:2, vitals.active.received:shillelagh:2.on monk-mercy-20, vitals.active.received:shillelagh:2.rule shillelagh, vitals.active.received:shillelagh:2.power +0, vitals.active.received:shillelagh:2.since.round +0, vitals.active.received:shillelagh:2.since.turn monk-mercy-20, vitals.active.received:shillelagh:2.since.n +2","vitals.active.received:light:2.key light, vitals.active.received:light:2.mods.0.light.bright +20, vitals.active.received:light:2.mods.0.light.dim +20, vitals.active.received:light:2.until.0.minutes +60, vitals.active.received:light:2.single, vitals.active.received:light:2.uid received:light:2, vitals.active.received:light:2.on monk-mercy-20, vitals.active.received:light:2.rule light, vitals.active.received:light:2.power +0, vitals.active.received:light:2.since.round +0, vitals.active.received:light:2.since.turn monk-mercy-20, vitals.active.received:light:2.since.n +2"],
+    "feature:empty-body": ["row 1min","card 18 4 1min 8"]
+   },
+   "everything spent": { "screen": ["row 0 20 30min 0/20","card 0/20 30min 16"] },
+   "wounded, next turn": { "screen": ["row 57 143 57/143"] },
+   "critical hit": {
+    "mace": ["row +2 20 +12 1d10+6 5ft 1d10+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:monk +1","card +2 20 +12 32 +4 +6 1 2","2d10+6 bludgeoning crit","card +2 10 +6 26 2d10+6 2d10 2d10 2 20 +4 6","2d10+6 bludgeoning crit note 16; used.ki +1, turn.kiAction; notice -1","card +2 10 +6 26 2d10+6 16 2d10 2d10 2 20 +4 6"]
+   },
+   "last hit points": {
+    "hits": ["card 143","card 0","hp.current +141","card 143 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 143 2 0 3","hp.current +3","card 143 2 5","hp.temp +3, vitals.tempSeconds +180","card 143 0 3 2","card 2 0","hp.current -3","card 143 140 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +4","d20+4; used.ki -4, fight","card 15 20 +4 19"] }
+  }
+ }
+}

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { ACTS } from "../data/acts";
 import { catalog } from "../data/catalog";
 import { blankCharacter, type Character } from "./character";
 import { assertSupplement, assertSupplementVars, type HeroSupplement } from "./supplement";
@@ -31,14 +30,12 @@ function reject(input: unknown) {
 }
 
 describe("supplement structure before installation", () => {
-  it("accepts every private local definition with its own action cards unchanged", () => {
+  it("accepts every private local definition unchanged without needing the combat catalogue", () => {
     const invalid: string[] = [];
     for (const kind of ["classes", "subclasses", "features", "feats", "races", "subraces", "traits", "backgrounds", "spells"] as const) {
       for (const row of Object.values(catalog[kind])) {
         if (row.source === "srd") continue;
-        const key = kind === "feats" ? "feat:" + row.id : kind === "traits" ? "trait:" + row.id :
-          kind === "features" ? row.id : "";
-        const input = { ...empty(), [kind]: { [row.id]: row }, acts: ACTS[key] ? { [key]: ACTS[key] } : {} };
+        const input = { ...empty(), [kind]: { [row.id]: row } };
         const before = JSON.stringify(input);
         try {
           assertSupplement(input, character);
@@ -49,6 +46,22 @@ describe("supplement structure before installation", () => {
       }
     }
     expect(invalid).toEqual([]);
+  });
+
+  // VGM p. 119. A goblin hero carries the choice of Nimble Escape in his file.
+  it("takes only known basic actions of a card", () => {
+    const acting = (does: unknown) => ({ ...sample(), acts: { "feat:probe": { economy: "bonus", summary: "Проверка", does } } });
+    for (const does of ["base:dodge", ["base:disengage", "base:hide"]]) assertSupplement(acting(does), character);
+    for (const does of ["base:teleport", "constructor", ["base:hide"], ["base:hide", "rage"]]) reject(acting(does));
+  });
+
+  it("К-6. Прежняя карточка без момента читается, неизвестный момент и длительность отклоняются", () => {
+    const make = (more: object) => ({ ...sample(), acts: { "feat:probe": { economy: "none", summary: "Проверка", ...more } } });
+    assertSupplement(make({}), character);
+    assertSupplement(make({ moment: "hit", also: ["miss"] }), character);
+    reject(make({ moment: "unknown" }));
+    reject(make({ moment: "hit", also: ["unknown"] }));
+    reject(make({ moment: "outside", minutes: -1 }));
   });
 
   it("can validate saved data before character normalization", () => {
@@ -82,6 +95,20 @@ describe("supplement structure before installation", () => {
       { effects: [{ k: "resource", id: "constructor", name: "Проверка", max: 1, reset: "long" }] },
       { effects: [{ k: "hp", script: "1" }] }, { effects: [{ k: "spellDc", value: Infinity }] },
     ]) reject({ ...data, feats: { probe: { ...data.feats.probe, ...changes } } });
+  });
+
+  it("links an option it carries to a choice it does not", () => {
+    const option = { id: "style", name: "Стиль", en: "Style", source: "tce", tr: true, src: null, class: "fighter", subclass: null,
+      level: 1, parent: "fighter-fighting-style", desc: [], choice: null, invocations: null, prereq: null } as HeroSupplement["features"][string];
+    const data = { ...empty(), growth: 1 as const, features: { style: option } }, link = { owner: "fighter-fighting-style", id: "style" };
+    assertSupplement({ ...data, links: [link] }, character);
+    assertSupplement({ ...data, links: [] }, character);
+    reject({ ...data, growth: 2 });
+    reject({ ...data, links: [{ ...link, id: "absent" }] });
+    reject({ ...data, links: [{ ...link, owner: "style" }] });
+    reject({ ...data, links: [{ ...link, owner: "constructor" }] });
+    reject({ ...data, links: [{ ...link, note: "Приватно" }] });
+    reject({ ...data, links: Array.from({ length: 513 }, () => link) });
   });
 
   it("rejects unsafe keys before any record parser or overlay merge", () => {

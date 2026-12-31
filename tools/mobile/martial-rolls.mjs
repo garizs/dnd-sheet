@@ -58,7 +58,7 @@ await suite({
     await tap("2 ци",dialog);
     assert.equal((await hero()).used.ki,2);
     await shot("focus-choice");
-    await tap(/Отметить расход/,dialog);
+    await tap(/Потратить/,dialog);
     await shot("focused");
     assert.equal(await roll(dialog),17);
     assert.equal((await hero()).used.ki,4);

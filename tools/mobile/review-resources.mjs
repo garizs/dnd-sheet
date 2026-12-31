@@ -50,7 +50,7 @@ try {
     await expect(bar(rogue)).toHaveAccessibleName(/Клинок душ.*к8.*6 из 8/);
     await shot("initial");
     await tab("Бой");
-    await tap(/Псионическая сила: защитное поле/i);
+    await tap(/Защитное поле/i);
     await dialog.getByLabel("Входящий урон").fill("15");
     await dialog.getByLabel("Грань к8").fill("8");
     const submit = dialog.getByRole("button", { name:"Подтвердить снижение" });
@@ -90,7 +90,7 @@ try {
     await tap(/Наложить и бросить/, dialog);
     await tap(/^Готово$/, dialog);
     expect((await saved()).pactUsed).toBe(1);
-    const file = "Warlock_Spell_Slot_Icon.webp";
+    const file = "Class_Warlock_Badge_Icon.png";
     const images = page.locator('[data-art="resource:pact-magic"]');
     const battle = await matchesAsset(images.first(), file);
     await shot("battle");

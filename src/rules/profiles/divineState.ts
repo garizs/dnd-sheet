@@ -1,4 +1,5 @@
 import type { Character } from "../character";
+import type { Sheet } from "../derive";
 import { catalogFor } from "../../data/personal";
 
 /** Data shared by the combat, equipment, spell and rest surfaces. Targets describe only
@@ -48,45 +49,7 @@ export function validDivineState(value: unknown): value is DivineState {
 export function divineState(c: Character): DivineState {
   return (c.profiles ??= {}).divine ??= {};
 }
-export const gameTime = (c: Character) => c.vitals?.elapsed ?? 0;
-export function clearDivineChoices(c: Character) {
-  const d = c.profiles?.divine;
-  if (!d) return;
-  delete d.balm;
-  delete d.healing;
-  delete d.orders;
-  delete d.twilightTurn;
-}
-export function expireDivine(c: Character) {
-  const d = c.profiles?.divine;
-  if (!d) return;
-  const now = gameTime(c);
-  if (d.spirit && d.spirit.expires <= now) delete d.spirit;
-  if (d.totem && d.totem.expires <= now) delete d.totem;
-  if (d.stars && d.stars.expires <= now) delete d.stars;
-  if (d.symbiosis && (d.symbiosis <= now || !c.hp.temp)) delete d.symbiosis;
-  if (d.twilight && d.twilight <= now) delete d.twilight;
-  if (!c.vitals?.features?.some(f => f.id === "knowledge-channel-divinity-knowledge-of-the-ages")) delete d.knowledge;
-}
-
-/** Project effects into a temporary character. Never overwrite the underlying item. */
-export function divineInputs(c: Character): Character {
-  const merged = c.vitals?.form?.merged;
-  const forge = c.profiles?.divine?.forge;
-  if (!merged?.length && !forge) return c;
-  const cat = catalogFor(c);
-  const inventory = c.inventory.map(it => {
-    if (merged?.includes(it.uid)) return { ...it, equipped: false, attuned: false };
-    if (!forge || it.uid !== forge || it.magicId || it.stats?.magical || !it.baseId || c.deathSaves.fail >= 3) return it;
-    const base = cat.equipment[it.baseId];
-    if (!base?.weapon && (!base?.armor || base.armor.cat === "shield")) return it;
-    const effect = base.weapon
-      ? { attackBonus: (it.stats?.attackBonus ?? 0) + 1, damageBonus: (it.stats?.damageBonus ?? 0) + 1 }
-      : { acBonus: (it.stats?.acBonus ?? 0) + 1 };
-    return { ...it, stats: { ...it.stats, magical: true, ...effect } };
-  });
-  return { ...c, inventory };
-}
+/** Clerics and druids share this state, so one handler answers for both. */
 
 export function forgeItems(c: Character) {
   const cat = catalogFor(c);
@@ -98,6 +61,11 @@ export function forgeItems(c: Character) {
       bonus: base.weapon ? "+1 к атаке и урону" : "+1 к КД" }];
   });
 }
+
+const owns = (id: string) => (sheet: Sheet) => sheet.features.some(f => f.feature.id === id);
+export const hasForge = owns("forge-blessing-of-the-forge");
+/** The omen is thrown at the end of every long rest. */
+export const hasOmen = owns("stars-cosmic-omen");
 
 export function restForge(c: Character, uid?: string): string | null {
   if (c.profiles?.divine) delete c.profiles.divine.forge;

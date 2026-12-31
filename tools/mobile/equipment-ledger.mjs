@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { indexLibrary } from "./equipment-library.mjs";
 import { data, dest, results, engine } from "./equipment-guide.mjs";
-import { packedName } from "../../src/data/art-url.ts";
+import lockedArt from "@garizs/dnd-ui/registry/bg3-lock.json" with { type: "json" };
+import { packedName } from "@garizs/dnd-ui/drawings";
 
 await results();
 const read = async name => JSON.parse(await readFile(resolve(dest,name),"utf8"));
@@ -79,7 +80,7 @@ if(commands&&commands.batch===process.env.EQUIPMENT_BATCH){
     assert.equal(art.file,data("mobile-art")[art.key].file);
     assert.equal(art.file,data("art-index")[art.key]);
     assert.notEqual(art.file,"Black_Hole_Icon.webp");
-    assert.equal(art.hash,data("bg3-lock")[art.file]);
+    assert.equal(art.hash,lockedArt[art.file]);
     assert.equal(art.path,"/assets/"+packedName(art.file,art.hash));
     assert.deepEqual(art.views.map(v=>v.phase),["inventory","card","dropped","picked-up"]);
     assert.ok(art.views.every(v=>v.src===art.path&&v.width>0&&v.height>0&&v.visible===true));

@@ -4,7 +4,9 @@ import { blankCharacter, type Character, type InvItem } from "./character";
 import { derive, mod, profByLevel } from "./derive";
 import { average, formatDice, hitChance, parseDice, rollD20, rollExpr } from "./dice";
 import { ITEM_EFFECTS } from "./itemEffects";
-import { computeSpell, effectAverage, pickByLevel, SPELL_OVERRIDES } from "./spellcalc";
+import { threshold as pickByLevel } from "@garizs/dnd-core/engine/numbers";
+import { sheetBook } from "./sheetBook";
+import { castAt, field } from "../test/round";
 
 const seq = (...vals: number[]) => {
   let i = 0;
@@ -74,7 +76,7 @@ describe("fighter 1, human, chain mail + shield, Defense style", () => {
   });
   it("AC 16 + 2 shield + 1 Defense = 19", () => {
     expect(s.ac.value).toBe(19);
-    expect(s.ac.parts.map((p) => p.value)).toEqual([16, 1, 2]);
+    expect(s.ac.parts.map((p) => p.value)).toEqual([16, 2, 1]);
   });
   it("HP at level 1 = d10 max + CON", () => expect(s.hpMax.value).toBe(12));
   it("longsword +5 to hit, 1d8+3", () => {
@@ -113,10 +115,13 @@ describe("wizard (evocation), high elf", () => {
     expect(s.casting[0].dc.value).toBe(14);
     expect(s.casting[0].attack.value).toBe(6);
     expect(s.slots.slice(0, 3)).toEqual([4, 3, 2]);
-    const fb = computeSpell(catalog.spells.fireball, c, s, { slot: 3 });
-    expect(formatDice(fb.effects[0].expr)).toBe("8к6");
-    expect(fb.save?.dc.value).toBe(14);
-    expect(formatDice(computeSpell(catalog.spells.fireball, c, s, { slot: 4 }).effects[0].expr)).toBe("9к6");
+    const fb = castAt(c,"fireball",3);
+    expect(fb.damage).toMatchObject([{count:8,sides:6}]);
+    expect(fb.rolls.find(q=>q.purpose==="save")?.dc).toBe(14);
+    expect(fb.target.hp).toBe(76);
+    const high = castAt(wiz(7),"fireball",4);
+    expect(high.damage.reduce((n,q)=>n+q.count,0)).toBe(9);
+    expect(high.damage.every(q=>q.sides===6)).toBe(true);
   });
   it("prepared spells = INT mod + level", () => {
     const s = derive(wiz(5));
@@ -124,15 +129,15 @@ describe("wizard (evocation), high elf", () => {
   });
   it("level 10: Empowered Evocation adds INT to fireball", () => {
     const c = wiz(10);
-    const s = derive(c);
-    const fb = computeSpell(catalog.spells.fireball, c, s, { slot: 3 });
-    expect(formatDice(fb.effects[0].expr)).toBe("8к6 + 3");
+    const fb = castAt(c,"fireball",3);
+    expect(fb.damage).toMatchObject([{count:8,sides:6}]);
+    expect(fb.target.hp).toEqual(73);
   });
   it("cantrip scales with character level: fire bolt 2d10 at 5", () => {
     const c = wiz(5);
-    const r = computeSpell(catalog.spells["fire-bolt"], c, derive(c));
-    expect(formatDice(r.effects[0].expr)).toBe("2к10");
-    expect(r.attack?.value).toBe(6);
+    const fb = castAt(c,"fire-bolt",0);
+    expect(fb.damage).toMatchObject([{count:2,sides:10}]);
+    expect(fb.notices.find(n=>n.kind==="roll" && n.actor==="self")?.total).toBe(21);
   });
   it("HP wizard 5 average: 6 + 4×4 + CON 2×5 = 32", () => {
     expect(derive(wiz(5)).hpMax.value).toBe(32);
@@ -149,10 +154,11 @@ describe("warlock eldritch blast", () => {
   const s = derive(c);
   it("pact slots: two 3rd-level slots", () => expect(s.pact).toEqual({ level: 3, count: 2 }));
   it("two beams of 1d10 + CHA", () => {
-    const r = computeSpell(catalog.spells["eldritch-blast"], c, s);
-    expect(r.effects[0].count).toBe(2);
-    expect(formatDice(r.effects[0].expr)).toBe("1к10 + 4");
-    expect(effectAverage(r.effects[0])).toBe(19);
+    const r = castAt(c,"eldritch-blast",0,{targets:["other","other"]});
+    expect(r.damage).toMatchObject([{count:1,sides:10},{count:1,sides:10}]);
+    expect(r.target.hp).toBe(86);
+    expect(r.hits.map(n=>n.amount)).toEqual([7,7]);
+    expect(r.hits.reduce((sum,n)=>sum + n.amount! - 3 + average(parseDice("1d10")),0)).toBe(19);
   });
 });
 
@@ -164,12 +170,18 @@ describe("life cleric healing", () => {
   });
   const s = derive(c);
   it("cure wounds at slot 1: 1d8 + 3 (WIS) + 3 (Disciple of Life 2 + 1)", () => {
-    const r = computeSpell(catalog.spells["cure-wounds"], c, s, { slot: 1 });
-    expect(formatDice(r.effects[0].expr)).toBe("1к8 + 6");
+    const result = castAt(c,"cure-wounds",1,{targets:["self"]});
+    const heal = result.rolls.filter(q=>q.purpose==="heal");
+    expect(heal.every(q=>q.sides===8)).toBe(true);
+    expect(heal.reduce((sum,q)=>sum + q.count,0)).toBe(1);
+    expect(result.heals[0]?.amount).toBe(9);
   });
   it("slot 3: 3d8 + 3 + 5", () => {
-    const r = computeSpell(catalog.spells["cure-wounds"], c, s, { slot: 3 });
-    expect(formatDice(r.effects[0].expr)).toBe("3к8 + 8");
+    const result = castAt(c,"cure-wounds",3,{targets:["self"]});
+    const heal = result.rolls.filter(q=>q.purpose==="heal");
+    expect(heal.every(q=>q.sides===8)).toBe(true);
+    expect(heal.reduce((sum,q)=>sum + q.count,0)).toBe(3);
+    expect(result.heals[0]?.amount).toBe(17);
   });
   it("life domain grants heavy armor", () => expect(s.profs.has("heavy-armor")).toBe(true));
 });
@@ -256,9 +268,10 @@ describe("magic items", () => {
     expect(formatDice(a.damage)).toBe("1к8 + 4");
     expect(s.ac.value).toBe(20);
   });
-  it("every item effect and spell override refers to a real catalog entry", () => {
+  it("every item effect and quoted spell refers to a real catalog entry", () => {
     for (const id of Object.keys(ITEM_EFFECTS)) expect(catalog.magicItems[id], id).toBeTruthy();
-    for (const id of Object.keys(SPELL_OVERRIDES)) expect(catalog.spells[id], id).toBeTruthy();
+    for (const spell of sheetBook().entries) if (spell.kind==="spell" && spell.level<=6)
+      expect(catalog.spells[spell.id],spell.id).toBeTruthy();
   });
   it.each(Object.entries(ITEM_EFFECTS))("shows the original values in the Russian rule for %s", (id, effect) => {
     expect(catalog.magicItems[id].tr).toBe(true);
@@ -296,28 +309,41 @@ describe("race and class specials", () => {
         { classId: "barbarian", subclassId: null, level: 9, hpRolls: [] },
         { classId: "fighter", subclassId: null, level: 3, hpRolls: [] },
       ],
-      toggles: { rage: true },
       inventory: [item({ baseId: "greataxe", twoHanded: true })],
     });
     const s = derive(c);
-    const axe = s.attacks.find((a) => a.uid !== "unarmed")!;
-    expect(formatDice(axe.damage)).toBe("1к12 + 6"); // STR 16 +3, rage +3 at 9th
+    const axe = s.attacks.find((a) => !a.unarmed)!;
+    const f = field(c);
+    f.use("rage");
+    const hit = f.use("strike", { weapon:axe.uid, targets:[f.other] }, q =>
+      q.kind==="roll" ? q.sides===20 ? 19 : 6 : undefined);
+    expect(hit.target.hp).toBe(100 - 6 - 3 - 3); // STR 16 +3, ярость +3 на 9-м
     expect(s.brutalDice).toBe(1); // barbarian 9, not character level 12
   });
   it("tiefling gets thaumaturgy and CHA racial casting", () => {
     const c = make({ raceId: "tiefling", base: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 14 }, classes: [{ classId: "fighter", subclassId: null, level: 3, hpRolls: [] }] });
     const s = derive(c);
     expect(s.racialSpells.map((r) => r.spellId)).toEqual(["thaumaturgy", "hellish-rebuke"]);
-    const r = computeSpell(catalog.spells["hellish-rebuke"], c, s, { classId: "race", slot: 2 });
-    expect(formatDice(r.effects[0].expr)).toBe("3к10");
-    expect(r.save?.dc.value).toBe(8 + 2 + 3);
+    const f = field(c);
+    const enemy = f.world.state.actors.other!;
+    f.world.state.actors.self!.hp = 10;
+    enemy.npc = false;
+    f.world.state.clock.current = enemy.id;
+    const result = f.act({type:"attack",actor:"other",weapon:"unarmed-strike",targets:["self"]}, q =>
+      q.kind==="reaction" && q.source==="skill:infernal-legacy" ? q.options[0].id :
+        q.kind==="roll" && q.sides===20 ? q.purpose==="attack" ? 19 : 2 : undefined);
+    expect(result.rolls.filter(q=>q.sides===10).reduce((n,q)=>n+q.count,0)).toBe(3);
+    expect(result.rolls.find(q=>q.purpose==="save")?.dc).toBe(8 + 2 + 3);
+    expect(result.target.hp).toBe(85);
+    expect(result.hero.turn.reaction).toBe(0);
   });
 });
 
 describe("data sanity", () => {
-  it("every damage/heal string of non-overridden spells parses", () => {
+  it("every damage/heal string of the catalogue parses", () => {
     for (const s of catalog.spellList) {
-      if (SPELL_OVERRIDES[s.id]) continue;
+      // «4d6 OR 5d6»: огонь или излучение, на выбор.
+      if (s.id === "flame-strike") continue;
       for (const d of s.dmg ?? []) for (const v of Object.values({ ...(d.slot ?? {}), ...(d.char ?? {}) })) expect(() => parseDice(v, { MOD: 0 }), `${s.id}: ${v}`).not.toThrow();
       for (const v of Object.values(s.heal ?? {})) expect(() => parseDice(v, { MOD: 0 }), `${s.id}: ${v}`).not.toThrow();
     }

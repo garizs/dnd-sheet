@@ -1,0 +1,1168 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-ancestral-guardian-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-autumn",
+   "backgroundId": "knight-of-the-order",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":5,"subclassId":"ancestral-guardian","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "grappler" }
+   },
+   "skills": ["survival","animal-handling"],
+   "choices": {
+    "optional:barbarian": ["primal-knowledge"],
+    "primal-knowledge#0": ["athletics"],
+    "knight-of-the-order#0": ["religion"],
+    "knight-of-the-order#1": ["flute"],
+    "knight-of-the-order#2": ["abyssal"]
+   },
+   "inventory": [{"uid":"halberd","baseId":"halberd","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-1","equipped":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true}],
+   "hp": { "current": 60, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+8 · 27 = base 15 + belt-of-giant-strength-cloud 12",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+4 · 19 = base 14 + amulet-of-health 5",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + eladrin-autumn 1"
+   },
+   "saves": { "str": "prof · 11 = str 8 + prof 3", "con": "prof · 7 = con 4 + prof 3" },
+   "skills": {
+    "animal-handling": "prof · 4 = wis 1 + prof 3",
+    "athletics": "prof · 11 = str 8 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "persuasion": "prof · 3 = cha 0 + prof 3",
+    "religion": "prof · 2 = int -1 + prof 3",
+    "survival": "prof · 4 = wis 1 + prof 3"
+   },
+   "passive": "perception 14, insight 11, investigation 9",
+   "ac": "14 = armor-1 11 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "40 = elf 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "60 = barbarian-5d12 40 + con×5 20",
+   "hp": "60/60",
+   "hitDice": "5d12",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 17.4/405",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","ancestral-guardian-ancestral-protectors","primal-knowledge"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-autumn"],
+   "feats": ["grappler"],
+   "profs": ["flute","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-perception","skill-persuasion","skill-religion","skill-survival"],
+   "languages": ["abyssal","common","elvish"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "rage": "3/3 long", "fey-step": "1/1 short" },
+   "attacks": {
+    "halberd": {
+     "hit": "11 = str 8 + prof 3",
+     "damage": "1d10+8 slashing = 1d10 halberd, +8 str",
+     "crit": "20: 2d10+8",
+     "at": "reach 10, str",
+     "payment": "attack-1-of-2"
+    },
+    "blowgun": {
+     "hit": "5 = dex 2 + prof 3",
+     "damage": "3 piercing = 1 blowgun, +2 dex",
+     "crit": "20: 3",
+     "at": "range 25/100, dex, blowgun-needle 20",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "11 = str 8 + prof 3", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 16; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "ancestral-guardian-ancestral-protectors#0": "passive; for special",
+    "primal-knowledge#0": "passive; says 1 10",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 11; says 30ft 3",
+    "trait:eladrin-autumn#0": "none; wis 11; range 10ft; for 1min; stats 11; says 10ft; when free",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action"
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "60/60+0",
+    "ac": 14,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 14,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +3, fey-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/60 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d12",
+    "hitDie": "d12 = 12 heals 16",
+    "left": { "rage": "0/3" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "240min", "hp": "60/60", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, rage +2",
+    "attacks/halberd/damage": "1d10+10 slashing = 1d10 halberd, +8 str, +2 rage",
+    "attacks/halberd/crit": "20: 2d10+10",
+    "attacks/halberd/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/blowgun/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/unarmed/damage": "11 bludgeoning = 1 unarmed, +8 str, +2 rage",
+    "attacks/unarmed/crit": "20: 11",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["halberd damage 1d10+8","halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 9","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2",
+    "limits/attacks": "0 left",
+    "attacks/halberd/damage": "1d10+8 slashing = 1d10 halberd, +8 str",
+    "attacks/halberd/crit": "20: 2d10+8",
+    "attacks/halberd/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "9 bludgeoning = 1 unarmed, +8 str",
+    "attacks/unarmed/crit": "20: 9",
+    "blocked/not-my-turn": ["every action","rage#0","trait:fey-step#0"],
+    "table/attacks": ["halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard": null,
+    "attacks/halberd/payment": null,
+    "attacks/halberd/riders": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null,
+    "blocked/already-raging": null,
+    "rolls": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = elf 30",
+    "walk": 30,
+    "fight": "attacks 2",
+    "gear": "attuned 2, weight 82.4/405",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+    "attacks/halberd/damage": "1d10+8 slashing = 1d10 halberd, +8 str",
+    "attacks/halberd/crit": "20: 2d10+8",
+    "attacks/unarmed/damage": "9 bludgeoning = 1 unarmed, +8 str",
+    "attacks/unarmed/crit": "20: 9",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard": null,
+    "rolls/advantage": null
+   },
+   "rage reckless": { "attacks/halberd/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = elf 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/60",
+    "fight": "attacks 2",
+    "conditions": ["prone"],
+    "attacks/halberd/damage": "1d10+8 slashing = 1d10 halberd, +8 str",
+    "attacks/halberd/crit": "20: 2d10+8",
+    "attacks/unarmed/damage": "9 bludgeoning = 1 unarmed, +8 str",
+    "attacks/unarmed/crit": "20: 9",
+    "blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/60+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["halberd base halberd","halberd ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard": null,
+    "attacks/halberd/riders": null,
+    "attacks/blowgun/riders": null,
+    "blocked/already-raging": null,
+    "rolls/advantage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/halberd/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "rage#0": ["row 1min 1","used.rage +1, toggles.rage, turn.raged, turn.bonus, vitals.rageSeconds +60; notice 10rnd"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "reckless-attack": ["profiles.warrior.reckless"],
+    "halberd": ["row 20 +11 1d10+8 10ft 1d10+8","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +11 26 +8 +3 1 2","1d10+8 slashing","card 8 10 +8 16 1d10+8 1d10 1d10"],
+    "feat:grappler#1": ["turn.action"],
+    "trait:eladrin-autumn#0": ["row 11 10ft 1min","card 11 10ft 1min 62 3"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "halberd": ["row 20 +11 1d10+10 10ft 1d10+10","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +8 +3 1 2","1d10+10 slashing; profiles.warrior.ancestors","card 8 10 +10 18 1d10+10 1d10 1d10 +8 +2","1d10+10 slashing; profiles.warrior.ancestors A"],
+    "unarmed": ["row 20 +11 11 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +8 +3 1 2","11 bludgeoning; profiles.warrior.ancestors","card 11 +8 +2","11 bludgeoning; profiles.warrior.ancestors A"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-ancestral-guardian-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-spring",
+   "backgroundId": "mercenary-veteran",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"ancestral-guardian","hpRolls":[1,6,11,4,9,2,7,12,5,10,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "gunner" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["intimidation","survival"],
+   "choices": { "mercenary-veteran#0": ["playing-card-set"] },
+   "inventory": [{"uid":"lance","baseId":"lance","magicId":"weapon-1","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-2","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true}],
+   "hp": { "current": 103, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+7 · 25 = base 15 + asi-8 2 + belt-of-giant-strength-fire 8",
+    "dex": "+3 · 16 = base 13 + elf 2 + feat:gunner 1",
+    "con": "+2 · 14",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + eladrin-spring 1"
+   },
+   "saves": { "str": "prof · 11 = str 7 + prof 4", "con": "prof · 6 = con 2 + prof 4" },
+   "skills": {
+    "athletics": "prof · 11 = str 7 + prof 4",
+    "intimidation": "prof · 4 = cha 0 + prof 4",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "persuasion": "prof · 4 = cha 0 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 15, insight 11, investigation 9",
+   "ac": "18 = armor-2 11 + dex 3 + armor-magic 2 + shield 2",
+   "initiative": "3 = dex 3",
+   "speed": "40 = elf 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "103 = barbarian-11d12 81 + con×11 22",
+   "hp": "103/103",
+   "hitDice": "11d12",
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 3, weight 24.5/375",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","ancestral-guardian-ancestral-protectors","ancestral-guardian-spirit-shield","ancestral-guardian-consult-the-spirits"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-spring"],
+   "feats": ["gunner"],
+   "profs": ["land-vehicles","light-armor","martial-weapons","medium-armor","playing-card-set","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-intimidation","skill-perception","skill-persuasion","skill-survival"],
+   "languages": ["common","elvish"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "rage": "4/4 long", "ancestral-guardian-consult-the-spirits": "1/1 short", "fey-step": "1/1 short" },
+   "attacks": {
+    "lance": {
+     "hit": "12 = str 7 + prof 4 + weapon-magic 1",
+     "damage": "1d12+8 piercing = 1d12 lance, +7 str, +1 weapon-magic",
+     "crit": "20: 3d12+8",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-hand": {
+     "hit": "8 = dex 3 + prof 4 + ammunition-1 1",
+     "damage": "1d6+4 piercing = 1d6 crossbow-hand, +3 dex, +1 ammunition-1",
+     "crit": "20: 2d6+4",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "11 = str 7 + prof 4", "damage": "8 bludgeoning = 1 unarmed, +7 str", "crit": "20: 8", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "ancestral-guardian-ancestral-protectors#0": "passive; for special",
+    "ancestral-guardian-spirit-shield#0": "reaction; reduce 3d6; stats 3d6; shows other 3d6",
+    "ancestral-guardian-consult-the-spirits#0": "none; ancestral-guardian-consult-the-spirits 1; when free",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 12; says 30ft 3",
+    "trait:eladrin-spring#0": "none; range 5ft; says 30ft; when free",
+    "feat:gunner#0": "passive; says +1 20 5ft"
+   },
+   "blocked": { "needs-rage": ["ancestral-guardian-spirit-shield#0"] },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "103/103+0",
+    "ac": 18,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4, ancestral-guardian-consult-the-spirits +1, fey-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/103 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/4" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "240min", "hp": "103/103", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "attacks/lance/damage": "1d12+11 piercing = 1d12 lance, +7 str, +1 weapon-magic, +3 rage",
+    "attacks/lance/crit": "20: 3d12+11",
+    "attacks/lance/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/crossbow-hand/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/unarmed/damage": "11 bludgeoning = 1 unarmed, +7 str, +3 rage",
+    "attacks/unarmed/crit": "20: 11",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["lance damage 1d12+8","lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed damage 8","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/lance/damage": "1d12+8 piercing = 1d12 lance, +7 str, +1 weapon-magic",
+    "attacks/lance/crit": "20: 3d12+8",
+    "attacks/lance/blocked": "not-my-turn",
+    "attacks/crossbow-hand/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "blocked/not-my-turn": ["every action","rage#0","trait:fey-step#0"],
+    "blocked/needs-rage": ["ancestral-guardian-spirit-shield#0"],
+    "table/attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "guard": null,
+    "attacks/lance/payment": null,
+    "attacks/lance/riders": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/crossbow-hand/riders": null,
+    "blocked/already-raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "speed": "30 = elf 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 3, weight 89.5/375",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+    "attacks/lance/damage": "1d12+8 piercing = 1d12 lance, +7 str, +1 weapon-magic",
+    "attacks/lance/crit": "20: 3d12+8",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 20,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "guard": null,
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/padded-armor": null
+   },
+   "rage reckless": { "attacks/lance/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = elf 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/103",
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/lance/damage": "1d12+8 piercing = 1d12 lance, +7 str, +1 weapon-magic",
+    "attacks/lance/crit": "20: 3d12+8",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["ancestral-guardian-spirit-shield#0"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/103+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "guard": null,
+    "attacks/lance/riders": null,
+    "attacks/crossbow-hand/riders": null,
+    "blocked/already-raging": null,
+    "rolls/advantage/rage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/lance/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": {
+    "speed": "0 = elf 30 + fast-movement 10 + grappled -40",
+    "conditions": ["grappled"],
+    "table/travel": "walk 40, grappled",
+    "table/effects": ["grappled"]
+   },
+   "incapacitated": {
+    "conditions": ["incapacitated"],
+    "blocked/incapacitated": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "table/effects": ["incapacitated"]
+   },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = elf 30 + fast-movement 10 + paralyzed -40",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 40, paralyzed",
+    "table/effects": ["paralyzed"]
+   },
+   "petrified": {
+    "speed": "0 = elf 30 + fast-movement 10 + petrified -40",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 40, petrified",
+    "table/effects": ["petrified"]
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = elf 30 + fast-movement 10 + restrained -40",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 40, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = elf 30 + fast-movement 10 + stunned -40",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 40, stunned",
+    "table/effects": ["stunned"]
+   },
+   "unconscious": {
+    "speed": "0 = elf 30 + fast-movement 10 + unconscious -40",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 40, unconscious",
+    "table/effects": ["unconscious"]
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 40, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "20 = elf 30 + fast-movement 10 + exhaustion -20",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 20,
+    "table/travel": "walk 40, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "20 = elf 30 + fast-movement 10 + exhaustion -20",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 20,
+    "table/travel": "walk 40, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "20 = elf 30 + fast-movement 10 + exhaustion -20",
+    "hpMax": "51 = barbarian-11d12 81 + con×11 22 + exhaustion-4 -52",
+    "hp": "51/51, before exhaustion 103",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "51/51+0",
+    "table/speed": 20,
+    "table/travel": "walk 40, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = elf 30 + fast-movement 10 + exhaustion -40",
+    "hpMax": "51 = barbarian-11d12 81 + con×11 22 + exhaustion-4 -52",
+    "hp": "51/51, before exhaustion 103",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "51/51+0",
+    "table/speed": 0,
+    "table/travel": "walk 40, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "speed": "0 = elf 30 + fast-movement 10 + exhaustion -40",
+    "hpMax": "51 = barbarian-11d12 81 + con×11 22 + exhaustion-4 -52",
+    "hp": "0/51, before exhaustion 103",
+    "exhaustion": 6,
+    "blocked/dead": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/51+0",
+    "table/speed": 0,
+    "table/travel": "walk 40, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"]
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "20 = armor-2 11 + dex 3 + armor-magic 2 + shield 2 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": {
+    "ac": "23 = armor-2 11 + dex 3 + armor-magic 2 + shield 2 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "haste": {
+    "ac": "20 = armor-2 11 + dex 3 + armor-magic 2 + shield 2 + haste 2",
+    "speed": "80 = elf 30 + fast-movement 10 + haste 40",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/lance/payment": "haste",
+    "attacks/crossbow-hand/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/lance/extra": ["1d6 piercing hunters-mark"],
+    "attacks/crossbow-hand/extra": ["1d6 piercing hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "attacks/lance/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "bonus spent": { "blocked/bonus-spent": ["rage#0","trait:fey-step#0"] },
+   "reaction spent": { "attacks/lance/ways": ["none"], "blocked/reaction-spent": ["base:opportunity-attack#0"] },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "not-my-turn",
+    "attacks/crossbow-hand/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0","trait:fey-step#0"],
+    "attacks/lance/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "51/103", "table/hp": "51/103+0" },
+   "zero hit points": {
+    "speed": "0 = elf 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/103",
+    "conditions": ["prone"],
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","trait:fey-step#0","trait:eladrin-spring#0","base:opportunity-attack#0"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/103+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"]
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+9 · 29 = base 15 + asi-8 2 + belt-of-giant-strength-fire 8 + hammer-of-thunderbolts 4",
+    "saves/str": "prof · 13 = str 9 + prof 4",
+    "skills/athletics": "prof · 13 = str 9 + prof 4",
+    "gear": "attuned 5, weight 34.5/435",
+    "warnings": ["attunement-over","noisy-armor"],
+    "other rage": "{\"bonus\":3,\"attacks\":[\"lance\",\"extra-hammer-of-thunderbolts\",\"unarmed\"],\"bear\":false}",
+    "attacks/lance/hit": "14 = str 9 + prof 4 + weapon-magic 1",
+    "attacks/lance/damage": "1d12+10 piercing = 1d12 lance, +9 str, +1 weapon-magic",
+    "attacks/lance/crit": "20: 3d12+10",
+    "attacks/extra-hammer-of-thunderbolts/hit": "14 = str 9 + prof 4 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+10 bludgeoning = 2d6 maul, +9 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 5d6+10",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical",
+    "attacks/unarmed/hit": "13 = str 9 + prof 4",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +9 str",
+    "attacks/unarmed/crit": "20: 10",
+    "table/other rage": "{\"bonus\":3,\"attacks\":[\"lance\",\"extra-hammer-of-thunderbolts\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+2 · 14 = base 12 + signet-ring 2",
+    "scores/cha": "+2 · 15 = base 10 + eladrin-spring 1 + signet-ring 4",
+    "skills/intimidation": "prof · 6 = cha 2 + prof 4",
+    "skills/perception": "prof · 6 = wis 2 + prof 4",
+    "skills/persuasion": "prof · 6 = cha 2 + prof 4",
+    "skills/survival": "prof · 6 = wis 2 + prof 4",
+    "passive": "perception 16, insight 12, investigation 9",
+    "ac": "24 = armor-2 15 + dex 3 + armor-magic 2 + shield 2 + armor-2 1 + signet-ring 1",
+    "gear": "attuned 3, weight 29.5/375",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"unarmed\"],\"bear\":false}",
+    "attacks/lance/hit": "8 = cha 2 + prof 4 + weapon-magic 2",
+    "attacks/lance/damage": "2d4+5 force = 2d4 weapon-1, +2 cha, +3 weapon-magic",
+    "attacks/lance/crit": "20: 5d4+5 + 2d4",
+    "attacks/lance/at": "reach 10, cha, magical, effect 1d12",
+    "attacks/lance/always": ["1d4 acid"],
+    "attacks/lance/extra": ["1d4 acid"],
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 14; says 30ft 3",
+    "table/ac": 24,
+    "table/passivePerception": 16,
+    "table/other rage": "{\"bonus\":3,\"attacks\":[\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability cha","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"]
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "103/99", "table/hp": "99/99+0" },
+   "all abilities 1": {
+    "scores/str": "+7 · 25 = base 1 + asi-8 2 + belt-of-giant-strength-fire 22",
+    "scores/dex": "-3 · 4 = base 1 + elf 2 + feat:gunner 1",
+    "scores/con": "-5 · 1",
+    "scores/int": "-5 · 1",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-4 · 2 = base 1 + eladrin-spring 1",
+    "saves/con": "prof · -1 = con -5 + prof 4",
+    "skills/intimidation": "prof · 0 = cha -4 + prof 4",
+    "skills/perception": "prof · -1 = wis -5 + prof 4",
+    "skills/persuasion": "prof · 0 = cha -4 + prof 4",
+    "skills/survival": "prof · -1 = wis -5 + prof 4",
+    "passive": "perception 9, insight 5, investigation 5",
+    "ac": "12 = armor-2 11 + dex -3 + armor-magic 2 + shield 2",
+    "initiative": "-3 = dex -3",
+    "hpMax": "17 = barbarian-11d12 22 + con×11 -55 + minimum 50",
+    "hp": "103/17",
+    "attacks/crossbow-hand/hit": "2 = dex -3 + prof 4 + ammunition-1 1",
+    "attacks/crossbow-hand/damage": "1d6-2 piercing = 1d6 crossbow-hand, -3 dex, +1 ammunition-1",
+    "attacks/crossbow-hand/crit": "20: 2d6-2",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 2; says 10",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 8; says 30ft 3",
+    "table/hp": "17/17+0",
+    "table/ac": 12,
+    "table/initiative": -3,
+    "table/passivePerception": 9,
+    "table/other intelligence": "1"
+   },
+   "shield without armor": {
+    "ac": "17 = barbarian-unarmored-defense 10 + dex 3 + con 2 + shield 2",
+    "gear": "attuned 3, weight 30.5/375",
+    "table/ac": 17,
+    "warnings": null,
+    "rolls/disadvantage": null
+   },
+   "no armor": { "ac": "15 = barbarian-unarmored-defense 10 + dex 3 + con 2", "table/ac": 15, "warnings": null, "rolls/disadvantage": null },
+   "plate and shield": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "speed": "30 = elf 30",
+    "walk": 30,
+    "gear": "attuned 3, weight 95.5/375",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 20,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+    "rolls/disadvantage/padded-armor": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "rage#0": ["row 1min 1","used.rage +1, toggles.rage, turn.raged, turn.bonus, vitals.rageSeconds +60; notice 10rnd"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "reckless-attack": ["profiles.warrior.reckless"],
+    "lance": ["row +1 20 +12 1d12+8 10ft 1d12+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +1 15 20 +12 27 +7 +4 1 2","1d12+8 piercing","card +1 9 12 +8 17 1d12+8 1d12 1d12 +7 8"],
+    "ancestral-guardian-spirit-shield#0": ["row 3d6 30ft","card 3d6 30ft 6 15 2d6 3d6 10 4d6 14"],
+    "relentless-rage#0": ["row 10","card 10 0hp 1hp 5 11 49"],
+    "ancestral-guardian-consult-the-spirits#0": ["row 1","used.ancestral-guardian-consult-the-spirits +1; notice 1/1 0/1"],
+    "trait:eladrin-spring#0": ["row 5ft","card 5ft 30ft 62 3"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "lance": ["row +1 20 +12 1d12+11 10ft 1d12+11","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +12 27 +7 +4 1 2","1d12+11 piercing; profiles.warrior.ancestors","card +1 9 12 +11 20 1d12+11 1d12 1d12 +7 +3 11","1d12+11 piercing; profiles.warrior.ancestors A"],
+    "unarmed": ["row 20 +11 11 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +7 +4 1 2","11 bludgeoning; profiles.warrior.ancestors","card 11 +7 +3","11 bludgeoning; profiles.warrior.ancestors A"],
+    "ancestral-guardian-spirit-shield#0": ["row 3d6 30ft","card 3d6","other 3d6 says 3 3 0 note 3ft; turn.reaction","card 5 6 15 3 0 3d6 3ft 3d6 3d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-ancestral-guardian-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-summer",
+   "backgroundId": "noble",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"ancestral-guardian","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "healer" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "heavily-armored" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "heavy-armor-master" }
+   },
+   "skills": ["animal-handling","athletics"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "primal-knowledge#0": ["intimidation"],
+    "primal-knowledge-improvement#0": ["survival"],
+    "noble#0": ["dice-set"],
+    "noble#1": ["celestial"]
+   },
+   "inventory": [{"uid":"longsword","baseId":"longsword","magicId":"defender","equipped":true,"attuned":true,"twoHanded":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true}],
+   "hp": { "current": 245, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+9 · 29 = base 15 + asi-8 1 + feat:heavily-armored 1 + feat:heavy-armor-master 1 + primal-champion 4 + belt-of-giant-strength-stone 1 + belt-of-giant-strength-storm 6",
+    "dex": "+3 · 16 = base 13 + elf 2 + asi-16 1",
+    "con": "+5 · 20 = base 14 + asi-8 1 + asi-16 1 + primal-champion 4",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + eladrin-summer 1"
+   },
+   "saves": { "str": "prof · 15 = str 9 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "animal-handling": "prof · 7 = wis 1 + prof 6",
+    "athletics": "prof · 15 = str 9 + prof 6",
+    "history": "prof · 5 = int -1 + prof 6",
+    "intimidation": "prof · 6 = cha 0 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "persuasion": "prof · 6 = cha 0 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 11, investigation 9",
+   "ac": "18 = barbarian-unarmored-defense 10 + dex 3 + con 5",
+   "initiative": "3 = dex 3",
+   "speed": "40 = elf 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "245 = barbarian-20d12 145 + con×20 100",
+   "hp": "245/245",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 3, weight 22.5/435",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","ancestral-guardian-ancestral-protectors","ancestral-guardian-spirit-shield","ancestral-guardian-consult-the-spirits","ancestral-guardian-vengeful-ancestors","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-summer"],
+   "feats": ["healer","heavily-armored","heavy-armor-master"],
+   "profs": ["dice-set","heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-history","skill-intimidation","skill-perception","skill-persuasion","skill-survival"],
+   "languages": ["celestial","common","elvish"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"longsword\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "4h" },
+   "resources": { "rage": "unlimited long", "ancestral-guardian-consult-the-spirits": "1/1 short", "fey-step": "1/1 short" },
+   "attacks": {
+    "longsword": {
+     "hit": "18 = str 9 + prof 6 + weapon-magic 3",
+     "damage": "1d10+12 slashing = 1d10 longsword, +9 str, +3 weapon-magic",
+     "crit": "20: 5d10+12",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-heavy": {
+     "hit": "11 = dex 3 + prof 6 + ammunition-2 2",
+     "damage": "1d10+5 piercing = 1d10 crossbow-heavy, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d10+5",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "15 = str 9 + prof 6", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 18; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 29",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "ancestral-guardian-ancestral-protectors#0": "passive; for special",
+    "ancestral-guardian-spirit-shield#0": "reaction; reduce 4d6; stats 4d6; shows other 4d6",
+    "ancestral-guardian-consult-the-spirits#0": "none; ancestral-guardian-consult-the-spirits 1; when free",
+    "ancestral-guardian-vengeful-ancestors#0": "passive",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 14; says 30ft 3",
+    "trait:eladrin-summer#0": "none; damage 1 fire; range 5ft; stats 1; says 5ft 1; when free",
+    "feat:healer#0": "passive; says 1hp",
+    "feat:healer#1": "action; heal 1d6+4; stats 1d6+4; says 1d6+4",
+    "feat:heavily-armored#0": "passive; says +1 20",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3"
+   },
+   "blocked": { "needs-rage": ["ancestral-guardian-spirit-shield#0"] },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "245/245+0",
+    "ac": 18,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"longsword\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "ancestral-guardian-consult-the-spirits +1, fey-step +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/245 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "240min", "hp": "245/245", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/longsword/damage": "1d10+16 slashing = 1d10 longsword, +9 str, +3 weapon-magic, +4 rage",
+    "attacks/longsword/crit": "20: 5d10+16",
+    "attacks/longsword/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/crossbow-heavy/riders/ancestral-guardian-ancestral-protectors": "no damage",
+    "attacks/unarmed/damage": "14 bludgeoning = 1 unarmed, +9 str, +4 rage",
+    "attacks/unarmed/crit": "20: 14",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["longsword damage 1d10+12","longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed damage 10","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "not-my-turn",
+    "attacks/crossbow-heavy/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0","trait:fey-step#0"],
+    "attacks/longsword/payment": null,
+    "attacks/longsword/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/already-raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = elf 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 3, weight 87.5/435",
+    "warnings": ["noisy-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"longsword\",\"unarmed\"],\"bear\":false}",
+    "attacks/longsword/damage": "1d10+12 slashing = 1d10 longsword, +9 str, +3 weapon-magic",
+    "attacks/longsword/crit": "20: 5d10+12",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +9 str",
+    "attacks/unarmed/crit": "20: 10",
+    "rolls/disadvantage/plate-armor": ["stealth"],
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"longsword\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "guard": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/longsword/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = elf 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/245",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/longsword/damage": "1d10+12 slashing = 1d10 longsword, +9 str, +3 weapon-magic",
+    "attacks/longsword/crit": "20: 5d10+12",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +9 str",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","ancestral-guardian-consult-the-spirits#0","instinctive-pounce#0","trait:fey-step#0","trait:eladrin-summer#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["ancestral-guardian-spirit-shield#0"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/245+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "guard": null,
+    "attacks/longsword/riders": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/already-raging": null,
+    "rolls/advantage/rage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/longsword/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": {
+    "resources/ancestral-guardian-consult-the-spirits": "0/1 short",
+    "resources/fey-step": "0/1 short",
+    "blocked/empty": ["ancestral-guardian-consult-the-spirits#0","trait:fey-step#0"]
+   },
+   "wounded, next turn": { "hp": "98/245", "table/hp": "98/245+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d12", "acts/reckless-attack#0": null, "acts/danger-sense#0": null },
+   "2": {
+    "hitDice": "2d12",
+    "resources/rage": "2/2 long",
+    "acts/ancestral-guardian-ancestral-protectors#0": null,
+    "acts/primal-knowledge#0": null,
+    "acts/trait:eladrin-summer#0": null
+   },
+   "3": { "hitDice": "3d12", "acts/feat:healer#0": null, "acts/feat:healer#1": null },
+   "4": {
+    "fight": "attacks 1",
+    "walk": 30,
+    "hitDice": "4d12",
+    "limits/attacks": "1 left",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 10; says 30ft 3",
+    "attacks/longsword/hit": "14 = str 9 + prof 2 + weapon-magic 3",
+    "acts/barbarian-extra-attack#0": null,
+    "acts/fast-movement#0": null,
+    "attacks/longsword/payment": null
+   },
+   "5": { "hitDice": "5d12", "resources/rage": "3/3 long", "acts/ancestral-guardian-spirit-shield#0": null },
+   "6": { "hitDice": "6d12", "acts/feral-instinct#0": null, "acts/instinctive-pounce#0": null },
+   "7": { "hitDice": "7d12" },
+   "8": {
+    "fight": "attacks 2",
+    "hitDice": "8d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +2",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 11; says 30ft 3",
+    "attacks/longsword/hit": "15 = str 9 + prof 3 + weapon-magic 3",
+    "attacks/longsword/crit": "20: 2d10+12",
+    "acts/brutal-critical-1-die#0": null
+   },
+   "9": {
+    "hitDice": "9d12",
+    "acts/ancestral-guardian-spirit-shield#0": "reaction; reduce 2d6; stats 2d6; shows other 2d6",
+    "resources/ancestral-guardian-consult-the-spirits": null,
+    "acts/ancestral-guardian-consult-the-spirits#0": null,
+    "acts/primal-knowledge-improvement#0": null
+   },
+   "10": { "hitDice": "10d12", "acts/relentless-rage#0": null },
+   "11": { "hitDice": "11d12", "resources/rage": "4/4 long", "acts/feat:heavily-armored#0": null },
+   "12": {
+    "fight": "attacks 2, brutal 1",
+    "hitDice": "12d12",
+    "acts/brutal-critical-1-die#0": "passive; stats +1",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 12; says 30ft 3",
+    "attacks/longsword/hit": "16 = str 9 + prof 4 + weapon-magic 3",
+    "attacks/longsword/crit": "20: 3d10+12",
+    "acts/brutal-critical-2-dice#0": null
+   },
+   "13": {
+    "hitDice": "13d12",
+    "acts/ancestral-guardian-spirit-shield#0": "reaction; reduce 3d6; stats 3d6; shows other 3d6",
+    "acts/ancestral-guardian-vengeful-ancestors#0": null
+   },
+   "14": { "hitDice": "14d12", "acts/persistent-rage#0": null },
+   "15": { "hitDice": "15d12", "acts/rage#0": "bonus; rage 1; for 1min; stats +3", "acts/barbarian-unarmored-defense#0": "passive; stats 14; says 10" },
+   "16": {
+    "fight": "attacks 2, brutal 2",
+    "hitDice": "16d12",
+    "resources/rage": "5/5 long",
+    "acts/brutal-critical-2-dice#0": "passive; stats +2",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 13; says 30ft 3",
+    "attacks/longsword/hit": "17 = str 9 + prof 5 + weapon-magic 3",
+    "attacks/longsword/crit": "20: 4d10+12",
+    "acts/brutal-critical-3-dice#0": null
+   },
+   "17": { "hitDice": "17d12", "acts/indomitable-might#0": null },
+   "18": { "hitDice": "18d12", "acts/feat:heavy-armor-master#0": null },
+   "19": {
+    "hitDice": "19d12",
+    "resources/rage": "6/6 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 16; says 10",
+    "acts/primal-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "rage#0": ["row 1min","toggles.rage, turn.raged, turn.bonus, vitals.rageSeconds +60; notice 10rnd"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "reckless-attack": ["profiles.warrior.reckless"],
+    "longsword": ["row 20 +18 1d10+12 5ft 1d10+12","d20+18; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +18 33 +9 +6 +3 1 2","1d10+12 slashing","card 8 10 +12 20 1d10+12 1d10 1d10 +9 +3 12"],
+    "ancestral-guardian-spirit-shield#0": ["row 4d6 30ft","card 4d6 30ft 6 15 2d6 3d6 10 4d6 14"],
+    "feat:healer#1": ["row 1d6+4","card 1d6+4 1d6+4 1d6+4 167 1hp 1d6+4","turn.action"],
+    "relentless-rage#0": ["row 10","card 10 0hp 1hp 5 11 49"],
+    "ancestral-guardian-consult-the-spirits#0": ["row 1","used.ancestral-guardian-consult-the-spirits +1; notice 1/1 0/1"],
+    "instinctive-pounce#0": ["card 7 24"],
+    "trait:eladrin-summer#0": ["row 1 5ft","1 fire","card 1"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "longsword": ["row 20 +18 1d10+16 5ft 1d10+16","d20+18; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +18 33 +9 +6 +3 1 2","1d10+16 slashing; profiles.warrior.ancestors","card 8 10 +16 24 1d10+16 1d10 1d10 +9 +3 +4 16","1d10+16 slashing; profiles.warrior.ancestors A"],
+    "unarmed": ["row 20 +15 14 5ft","d20+15; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +15 30 +9 +6 1 2","14 bludgeoning; profiles.warrior.ancestors","card 14 +9 +4","14 bludgeoning; profiles.warrior.ancestors A"],
+    "ancestral-guardian-spirit-shield#0": ["row 4d6 30ft","card 4d6","other 4d6 says 3 3 0 3 note 3ft; turn.reaction","card 5 6 20 3 0 4d6 3ft 4d6 4d6"]
+   },
+   "rage, next turn": {
+    "feature:rage": ["row 9rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "ancestral-guardian-spirit-shield#0": ["row 4d6 30ft","card 4d6","other 4d6 says 3 3 0 3 note 3ft; turn.reaction","card 5 6 20 3 0 4d6 3ft 4d6 4d6"]
+   },
+   "rage without an attack": {
+    "screen": ["vitals.rageSeconds -6, no turn.outsideTurn","turn.once.other-turn:A +1"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "ancestral-guardian-spirit-shield#0": ["row 4d6 30ft","card 4d6","other 4d6 says 3 3 0 3 note 3ft; turn.reaction","card 5 6 20 3 0 4d6 3ft 4d6 4d6"]
+   },
+   "rage in plate": {
+    "feature:rage": ["row 10rnd","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 30","card 30"],
+    "ancestral-guardian-spirit-shield#0": ["row 4d6 30ft","card 4d6","other 4d6 says 3 3 0 3 note 3ft; turn.reaction","card 5 6 20 3 0 4d6 3ft 4d6 4d6"]
+   },
+   "rage reckless": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "reckless-attack": ["profiles.warrior.reckless false"],
+    "ancestral-guardian-spirit-shield#0": ["row 4d6 30ft","card 4d6","other 4d6 says 3 3 0 3 note 3ft; turn.reaction","card 5 6 20 3 0 4d6 3ft 4d6 4d6"]
+   },
+   "rage at zero hit points": {
+    "screen": ["row 0 245 0/245","row 1","deathSaves.ok +1, deathSaves.stable false","row 2","deathSaves.ok +2, deathSaves.stable false","row 3","deathSaves.stable","deathSaves.fail +1, deathSaves.stable false","deathSaves.fail +2, deathSaves.stable false","deathSaves.fail +3, deathSaves.stable false","row 0","card 30 +10 -40 0"],
+    "die:D20": ["row 20","d20+0; deathSaves.ok +1, vitals.deathRolled","card 15 20 +0 10 1 1hp"],
+    "condition:prone": ["row 0ft","card 0ft 0/245 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","no conditions:prone, no vitals.manual:prone","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-ancestral-guardian-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-ancestral-guardian-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:feign-death:1.since.n +1","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-ancestral-guardian-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-ancestral-guardian-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-ancestral-guardian-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-ancestral-guardian-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-ancestral-guardian-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-ancestral-guardian-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-ancestral-guardian-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-ancestral-guardian-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-ancestral-guardian-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-ancestral-guardian-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-ancestral-guardian-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-ancestral-guardian-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-ancestral-guardian-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-ancestral-guardian-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-ancestral-guardian-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-ancestral-guardian-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-ancestral-guardian-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-ancestral-guardian-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-ancestral-guardian-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-ancestral-guardian-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-ancestral-guardian-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-ancestral-guardian-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-ancestral-guardian-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A"],
+    "feature:rage": ["no profiles.warrior.ended"]
+   },
+   "wounded, next turn": { "screen": ["row 98 245 98/245"] },
+   "critical hit": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "longsword": ["row 20 +18 1d10+16 5ft 1d10+16","d20+18; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +18 38 +9 +6 +3 1 2","5d10+16 slashing crit note +3 10; profiles.warrior.ancestors","card 10 +16 66 5d10+16 +3 5d10 5d10 50 +9 +4 16","5d10+16 slashing crit note +3 10; profiles.warrior.ancestors A"],
+    "unarmed": ["row 20 +15 14 5ft","d20+15; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 20 +15 35 +9 +6 1 2","14 bludgeoning crit; profiles.warrior.ancestors","card 14 +9 +4","14 bludgeoning crit; profiles.warrior.ancestors A"],
+    "ancestral-guardian-spirit-shield#0": ["row 4d6 30ft","card 4d6","other 4d6 says 3 3 0 3 note 3ft; turn.reaction","card 6 24 3 0 4d6 3ft 4d6 4d6"]
+   },
+   "last hit points": {
+    "hits": ["card 245","card 0","hp.current +243","card 245 2","hp.current -2, conditions:prone, toggles.rage false, profiles.warrior.damaged, vitals.manual:prone","card 245 2 0 3","hp.current +3","card 245 2 5","hp.temp +3, vitals.tempSeconds +180","card 245 0 3 2","card 2 0","hp.current -3, profiles.warrior.damaged","card 245 242 3 2"]
+   },
+   "raging, last hit points": {
+    "hits": ["card 245","card 0","hp.current +243","card 245 2","card 2 0 3 10","hp.current +3","card 245 2 5","hp.temp +3, vitals.tempSeconds +180","card 245 0 3 2","card 2 0","d20+11 says 1hp; hp.current -1, vitals.relentlessDC +15, profiles.warrior.damaged","card 10 15 20 +11 26 1hp +5 +6","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone, profiles.warrior.damaged, profiles.warrior.ended, no vitals.rageSeconds","card 245 2 0 3","card 245 2 1 3","hp.current +245","deathSaves.fail +2","card 245 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +3","d20+3; fight","card 15 20 +3 18 3"] }
+  }
+ }
+}

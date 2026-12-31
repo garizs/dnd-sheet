@@ -1,34 +1,40 @@
-import { SelectField, TextAreaField, TextField } from "./library/Fields";
-import { Button } from "./library/Button";
-import { symbolText } from "./library/SystemSymbol";
+import { SelectField, TextAreaField, TextField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
+import { symbolText } from "@garizs/dnd-ui/SystemSymbol";
 import { useState } from "react";
 import { catalog as baseCatalog, skillById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import { copyBackground, customOf, isTool } from "../rules/background";
+import { useCommit, type CommitHero } from "./useCommit";
 import type { Character, CustomBackground } from "../rules/character";
-import { Art } from "./Art";
-import { ApplyButton, MechanicCard } from "./library/Mechanics";
+import { Art } from "@garizs/dnd-ui/Art";
+import { ApplyButton, MechanicCard } from "@garizs/dnd-ui/Mechanics";
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "ru");
 const tools = Object.entries(baseCatalog.ref.proficiencies)
   .filter(([, p]) => isTool(p.type)).map(([id, p]) => ({ id, name: p.name })).sort(byName);
 
 type Props = { c: Character; upd: (f: (x: Character) => void) => void };
+const changedElsewhere = "Герой изменился. Проверьте предысторию и сохраните ещё раз.";
 
-export function BackgroundActions({ c, upd, showSummary = true }: Props & { showSummary?: boolean }) {
+export function BackgroundActions({ c, upd, showSummary = true, commit }: Props & { showSummary?: boolean; commit?: CommitHero }) {
+  const { pending, status, send, forget } = useCommit(commit);
   const catalog = catalogFor(c);
   const [draft, setDraft] = useState<CustomBackground | null>(null);
   const active = customOf(c);
   const book = c.backgroundId ? catalog.backgrounds[c.backgroundId] : undefined;
   const save = () => {
     if (!draft?.name.trim()) return;
-    upd((x) => {
+    const write = (x: Character) => {
       x.backgroundId = null;
       x.skills = x.skills.filter((id) => !draft.skills.includes(id));
       x.customBackground = { ...draft, name: draft.name.trim(), description: draft.description.trim(), feature: draft.feature.trim() };
-    });
+    };
+    if (commit) return send(x => { write(x); return true; }, changedElsewhere, () => setDraft(null));
+    upd(write);
     setDraft(null);
   };
+  const close = () => { setDraft(null); forget(); };
   return (
     <div className="bg-actions">
       {active && showSummary && (
@@ -43,9 +49,10 @@ export function BackgroundActions({ c, upd, showSummary = true }: Props & { show
       </Button>
       {book && <Button onClick={() => setDraft(copyBackground(c, book))}>Изменить «{book.name}»</Button>}
       {draft && (
-        <MechanicCard kind="character" mode="edit" open onClose={() => setDraft(null)} title="Своя предыстория" footer={<>
-            <Button onClick={() => setDraft(null)}>Отмена</Button>
-            <ApplyButton className="grow" disabled={!draft.name.trim()} onClick={save}>Сохранить</ApplyButton>
+        <MechanicCard kind="character" mode="edit" open onClose={close} title="Своя предыстория" footer={<>
+            {status}
+            <Button onClick={close}>Отмена</Button>
+            <ApplyButton className="grow" pending={pending} disabled={!draft.name.trim()} onClick={save}>Сохранить</ApplyButton>
         </>}>
           <BackgroundForm c={c} draft={draft} change={(patch) => setDraft({ ...draft, ...patch })} />
         </MechanicCard>

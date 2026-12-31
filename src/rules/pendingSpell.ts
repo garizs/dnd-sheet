@@ -9,6 +9,9 @@ export interface SpellDraft {
   slot: number;
   target: "self" | "other";
   targets?: string[];
+  shares?: number[];
+  ailment?: string;
+  stand?: boolean;
   hexAbility?: Ability;
   ready?: string;
   ritual?: boolean;
@@ -53,7 +56,6 @@ export interface SavedSpellRoll {
   declared?: { label:string; type?:string; formula:string }[];
   groups?: { label: string; type?: string; count: number; total: number; flat: number; formula?:string }[];
   applied?: string[];
-  blessed?: boolean;
   forcedHit?: string;
   face?: number;
   critFrom?: number;
@@ -66,8 +68,13 @@ export interface PendingSpell extends SpellDraft {
   stage: "ready" | "casting" | "attack" | "damage" | "explode";
   number: number;
   outcomes: string[];
+  /** A previous projectile hit. Older saves only had the lines of the roll. */
+  hitBefore?: boolean;
   last?: SavedSpellRoll;
 }
+
+/** Импорт старых бросков. В свежих записях строки — только для показа. */
+export const hitBefore = (p: PendingSpell) => p.hitBefore ?? p.outcomes.some(line => !line.endsWith(" · промах"));
 
 const num = (v: unknown, max: number) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= max;
 const text = (v: unknown) => typeof v === "string" && v.length <= 2048;
@@ -97,14 +104,14 @@ export function savedRoll(r: SavedSpellRoll) {
     (r.damageType === undefined || text(r.damageType)) && savedRollEffects(r) &&
     (r.forcedHit === undefined || text(r.forcedHit)) &&
     [r.face, r.critFrom].every(f => f === undefined || num(f, 20) && f > 0) &&
-    [r.crit, r.fumble, r.blessed].every(b => b === undefined || typeof b === "boolean");
+    [r.crit, r.fumble].every(b => b === undefined || typeof b === "boolean");
 }
 
 export function isPendingSpell(data: unknown): data is PendingSpell {
   if (!data || typeof data !== "object") return false;
   const p = data as PendingSpell;
   return [p.spellId, p.classId, p.access, p.source].every(text) && num(p.slot, 9) &&
-    [p.element, p.ready, p.meta].every(v => v === undefined || text(v)) &&
+    [p.element, p.ready, p.meta, p.ailment].every(v => v === undefined || text(v)) &&
     (p.hexAbility === undefined || p.spellId === "hex" && ["str","dex","con","int","wis","cha"].includes(p.hexAbility)) &&
     (p.throwFlame === undefined || p.spellId === "produce-flame" && typeof p.throwFlame === "boolean") &&
     (p.flameCast === undefined || p.spellId === "produce-flame" && p.repeat === true && Number.isSafeInteger(p.flameCast) && p.flameCast > 0) &&
@@ -113,10 +120,11 @@ export function isPendingSpell(data: unknown): data is PendingSpell {
     [p.sculpt, p.protected, p.metamagicUsed].every(v => v === undefined || strings(v)) &&
     (p.attackCount === undefined || num(p.attackCount, 5) && p.attackCount > 0) &&
     (p.tempest === undefined || num(p.tempest, 10)) &&
-    [p.resist, p.artificerFocus, p.wounded, p.overchannel, p.omitInt, p.book, p.storm, p.ritual, p.extendedCast, p.repeat, p.confirmed].every(b => b === undefined || typeof b === "boolean") &&
+    [p.hitBefore, p.resist, p.artificerFocus, p.wounded, p.overchannel, p.omitInt, p.book, p.storm, p.ritual, p.extendedCast, p.repeat, p.confirmed].every(b => b === undefined || typeof b === "boolean") &&
     [p.adept, p.triggerLevel].every(v => v === undefined || num(v, 9)) &&
     ["ready", "casting", "attack", "damage", "explode"].includes(p.stage) &&
     ["self", "other"].includes(p.target) && num(p.number, 100) && p.number > 0 &&
+    (p.shares === undefined || Array.isArray(p.shares) && p.shares.length === p.targets?.length && p.shares.every(n => Number.isSafeInteger(n) && n > 0)) &&
     strings(p.outcomes) && (p.targets === undefined || strings(p.targets)) &&
     (p.last === undefined || savedRoll(p.last));
 }

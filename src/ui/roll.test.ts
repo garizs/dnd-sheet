@@ -4,7 +4,7 @@ import { calc, derive } from "../rules/derive";
 import { dice, parseDice } from "../rules/dice";
 import { useStore } from "../state/store";
 import { installTableRolls, rollCheck, rollDamage, rollFree, type TableRollResult } from "./roll";
-import { rollCardDice } from "./Acts";
+import { healCharacter } from "../rules/vitals";
 
 const original = useStore.getState();
 let disconnect: (() => void) | undefined;
@@ -29,7 +29,7 @@ describe("rollCheck context", () => {
     expect(saved.faces).toHaveLength(1);
     expect(saved.note).toContain("Test note");
     expect(saved.note).toContain("Истощение");
-    expect(saved.note).toContain("Отравление");
+    expect(saved.note).toContain("Отравлен");
     expect(saved.note).toContain("отменяют");
   });
 });
@@ -152,7 +152,7 @@ describe("table rolls", () => {
     expect(r).toBeUndefined();
     expect(useStore.getState().lastRoll).toBeNull();
     expect(onResult).not.toHaveBeenCalled();
-    expect(request).toHaveBeenCalledWith("1d20+3", "advantage", expect.any(Function));
+    expect(request).toHaveBeenCalledWith("1d20+3", "advantage", expect.any(Function), { title: "Атака" });
     const resolve = request.mock.calls[0]![2];
     const reply: TableRollResult = {
       kind: "digital", formula: "1d20+3", mode: "advantage", total: 22, natural: 19,
@@ -174,6 +174,19 @@ describe("table rolls", () => {
     expect(onHit.run).toHaveBeenCalledWith(true, ["sneak"]);
   });
 
+  it("tells the window what is thrown and whether anybody else can be meant", () => {
+    const request = connect(), about = () => request.mock.lastCall![3];
+    rollDamage("Зелье лечения", parseDice("2d4+2"), { effectKind: "heal", self: true });
+    expect(about()).toEqual({ title: "Зелье лечения", self: true });
+    rollDamage("Зелье лечения", parseDice("2d4+2"), { effectKind: "heal" });
+    expect(about()).toEqual({ title: "Зелье лечения" });
+    // Loose dice are called by their formula, and the window shows it anyway.
+    rollFree(parseDice("2d6+3"));
+    expect(about()).toEqual({});
+    rollFree(parseDice("1d6"), "Эффект · Посох");
+    expect(about()).toEqual({ title: "Эффект · Посох" });
+  });
+
   it("applies contextual disadvantage and negative modifiers before requesting a save", () => {
     const request = connect();
     const c = blankCharacter();
@@ -181,7 +194,7 @@ describe("table rolls", () => {
     rollCheck("Спасбросок", calc([{ label: "ТЕЛ", value: -1 }]), {
       context: { character: c, sheet: derive(c), kind: "save" },
     });
-    expect(request).toHaveBeenCalledWith("1d20-1", "disadvantage", expect.any(Function));
+    expect(request).toHaveBeenCalledWith("1d20-1", "disadvantage", expect.any(Function), { title: "Спасбросок" });
     request.mock.calls[0]![2]({
       kind: "digital", formula: "1d20-1", mode: "disadvantage", total: 0, natural: 1,
       groups: [{ sign: 1, values: [1, 18], dropped: 1 }, { sign: -1, values: [1] }],
@@ -193,7 +206,7 @@ describe("table rolls", () => {
     const request = connect();
     const onResult = vi.fn();
     rollDamage("Урон", parseDice("1d12+3"), { crit: true, criticalExtra: dice(1, 12), damageType: "fire", onResult });
-    expect(request).toHaveBeenCalledWith("3d12+3", "normal", expect.any(Function));
+    expect(request).toHaveBeenCalledWith("3d12+3", "normal", expect.any(Function), { title: "Урон" });
     request.mock.calls[0]![2]({
       kind: "digital", formula: "3d12+3", mode: "normal", total: 12,
       groups: [{ sign: 1, values: [2, 4, 3] }, { sign: 1, values: [3] }],
@@ -201,7 +214,7 @@ describe("table rolls", () => {
     expect(onResult).toHaveBeenCalledWith({ terms: [{ d: 12, sign: 1, rolls: [2, 4, 3] }], flat: 3, total: 12 });
     expect(useStore.getState().lastRoll).toMatchObject({ total: 12, damageType: "fire", crit: true });
     rollFree(parseDice("1к8-1к4-2"));
-    expect(request).toHaveBeenLastCalledWith("1d8-1d4-2", "normal", expect.any(Function));
+    expect(request).toHaveBeenLastCalledWith("1d8-1d4-2", "normal", expect.any(Function), {});
     request.mock.calls[1]![2]({
       kind: "digital", formula: "1d8-1d4-2", mode: "normal", total: 2,
       groups: [{ sign: 1, values: [5] }, { sign: -1, values: [1] }, { sign: -1, values: [2] }],
@@ -220,17 +233,15 @@ describe("table rolls", () => {
     const request = connect();
     const c = blankCharacter();
     useStore.setState({ chars: { [c.id]: c } });
-    rollCardDice(c, derive(c), {
-      id: "healing", key: "healing", name: "Лечение", source: "", economy: "bonus",
-      stats: [], summary: "", desc: [], level: 1,
-      dice: { expr: dice(1, 6), text: "1к6", kind: "heal", label: "Лечение" },
-    });
+    const heal=vi.fn((roll:{total:number})=>healCharacter(c,derive(c),roll.total));
+    rollDamage("Лечение",dice(1,6),{self:true,effectKind:"heal",onResult:heal});
     expect(useStore.getState().lastRoll).toBeNull();
+    expect(heal).not.toHaveBeenCalled();
+    expect(c.hp.current).toBe(0);
     request.mock.calls[0]![2](reply);
-    const { followUp } = useStore.getState().lastRoll!;
-    expect(followUp?.label).toContain("+4");
-    followUp!.run(false, []);
-    expect(useStore.getState().chars[c.id]!.hp.current).toBe(4);
+    expect(useStore.getState().lastRoll).toMatchObject({total:4,effectKind:"heal"});
+    expect(heal).toHaveBeenCalledOnce();
+    expect(c.hp.current).toBe(4);
   });
 
   it("discards stale replies after remount and never replaces failed requests with a local roll", () => {
@@ -244,7 +255,7 @@ describe("table rolls", () => {
     request.mock.calls[0]![2](reply);
     rollDamage("Урон", dice(1, 6), { onResult });
     request.mock.calls[1]![2]({ ...reply, total: 7 });
-    expect(useStore.getState().notice?.text).toContain("не совпадает");
+    expect(useStore.getState().notice?.text).toContain("не на тот бросок");
     request.mockImplementationOnce(() => { throw new Error("Нет связи"); });
     rollDamage("Урон", dice(1, 6), { onResult });
     expect(useStore.getState().notice?.text).toContain("Нет связи");

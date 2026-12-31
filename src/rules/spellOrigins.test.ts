@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { blankCharacter } from "./character";
 import { derive } from "./derive";
-import { listedSpells, spellListKey } from "./listedSpells";
-import { castLocalSpell, type SpellDraft } from "./spellAction";
+import { listedSpells } from "./listedSpells";
+import { ownCards, useOwnCard } from "./ownCards";
 import { exchangeOriginSpell, originExchange } from "./spellOrigins";
 import { spellSelectionStatus, subclassSpellAccess } from "./spellselection";
 
@@ -39,12 +39,23 @@ it("a replaced psionic spell still requires its consumed offering, paid in addit
   expect(exchangeOriginSpell(c,before,key,"divination")).toBe(true);
   const l=listedSpells(c,derive(c)).find(g=>g.spell.id==="divination")!;
   expect(l.always).toBe(true);
-  const d:SpellDraft={spellId:l.spell.id,access:spellListKey(l),classId:l.classId,target:"self",slot:4,source:"",special:"psionic"};
+  const options=()=>ownCards(c,derive(c)).filter(k=>k.art===l.spell.id && !k.reason);
+  const paid=()=>options().find(k=>k.costs.some(p=>p.kind==="pool" && p.count===4))!;
+  expect(options().some(k=>k.costs.some(p=>p.kind==="slot"))).toBe(true);
   const copy=structuredClone(c);
-  expect(castLocalSpell(c,d)).toContain("компонентов");expect(c).toEqual(copy);
-  expect(castLocalSpell(c,{...d,confirmed:true})).toBeNull();
+  expect(paid()).toBeDefined();
+  expect(useOwnCard(c,paid())).toContain("компонента");
+  expect(c).toEqual(copy);
+  c.inventory.push({uid:"gift",baseId:null,magicId:null,custom:{name:"Подношение"},stats:{component:"spell:divination",gold:24},qty:1,equipped:false,attuned:false});
+  expect(useOwnCard(c,paid())).toContain("компонента");
+  c.inventory[0].stats!.gold=25;
+  c.slotsUsed[3]=1;
+  expect(options()).toHaveLength(1);
+  expect(useOwnCard(c,paid())).toBeUndefined();
+  expect(c.inventory).toEqual([]);
   expect(c.used["sorcery-points"]).toBe(4);
-  expect(c.slotsUsed.every(n=>n===0)).toBe(true);
+  expect(c.slotsUsed[3]).toBe(1);
+  expect(c.slotsUsed.every((n,i)=>i===3 || n===0)).toBe(true);
 });
 
 it("ignores an imported choice of the wrong school and blocks a second replacement before applying a level",()=>{

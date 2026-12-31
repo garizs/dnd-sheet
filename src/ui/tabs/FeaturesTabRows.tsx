@@ -1,17 +1,15 @@
-import { SystemSymbol } from "../library/SystemSymbol";
-import { SelectField } from "../library/Fields";
-import { Button } from "../library/Button";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SelectField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { useState, type ReactNode } from "react";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
 import { catalogFor } from "../../data/personal";
 import { backgroundOf } from "../../rules/background";
-import { abilityMatches, timing, type AbilityEntry, type AbilityFilter, type Timing } from "../../rules/abilityList";
-import { abilityCalculation } from "../../rules/abilityUse";
-import { FeatureTile } from "../library/FeatureTile";
-import { EconomyMark, MechanicCard } from "../library/Mechanics";
-import { abilityOffer } from "../abilityOffer";
-import { AbilityRow } from "../library/AbilityRow";
+import { abilityMatches, timing, type AbilityEntry, type AbilityFilter, type Timing } from "../../rules/featureRows";
+import { FeatureTile } from "@garizs/dnd-ui/FeatureTile";
+import { EconomyMark, MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
+import { useLabels } from "@garizs/dnd-ui/labels";
 import { ResourceHeader } from "../Resources";
 
 const filters: Record<AbilityFilter,string> = {
@@ -25,14 +23,8 @@ function heading(moment: Timing) {
   </h2>;
 }
 
-function Passive({row,open,sheet,need}: {row: AbilityEntry; open: () => void; sheet:Sheet; need:number}) {
-  const calc = abilityCalculation(row.key,sheet);
-  return <FeatureTile id={row.key} title={row.title} art={row.art} detail={row.detail}
-    effects={row.effects} reason={calc?.reason} remaining={need} onInfo={open}/>;
-}
-
 type Props = {
-  c: Character; sheet: Sheet; rows: AbilityEntry[]; onRest: () => void;
+  c: Character; sheet: Sheet; rows: AbilityEntry[]; onRest?: () => void;
   onOpen: (row: AbilityEntry) => void; pending: (key:string) => number;
   showSupporting: (source:string) => ReactNode;
 };
@@ -41,7 +33,7 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
   const [filter,setFilter] = useState<AbilityFilter>("all");
   const [source,setSource] = useState("");
   const [panel,setPanel] = useState(false);
-  const catalog = catalogFor(c);
+  const say = useLabels(), catalog = catalogFor(c);
   const background = backgroundOf(c);
   const sources: [string,string][] = [];
   for (const {classId,subclassId,level} of c.classes) {
@@ -84,12 +76,13 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
       <div className="aa-head">{heading(when)}{index === 0 && filterButton}</div>
       <div className={when === "passive" ? "aa-passive-grid" : "game-group aa-group"}>
         {list.map(row => {
-          const card = row.cards[0];
-          const id = card?.id || row.key;
-          const open = () => onOpen(row);
-          const need = pending(row.key);
-          if (when === "passive") return <Passive key={id} {...{row, open, sheet, need}}/>;
-          return <AbilityRow key={id} view="features" offer={abilityOffer(row,c,sheet)} remaining={need} onInfo={open}/>;
+          const open = () => onOpen(row), need = pending(row.key);
+          if (when === "passive") return <FeatureTile key={row.key} id={row.key} title={row.title} art={row.art}
+            detail={row.detail} remaining={need} onInfo={open}/>;
+          return <div key={row.key} data-ability={row.key} data-ability-view="features">
+            <MechanicRow kind="ability" title={row.title} art={row.art} price={{kind:"next"}} onTap={open} hideInfo
+              meta={need ? {kind:"warning",text:say.chooseMore(need)} : {kind:"source",text:row.detail}}/>
+          </div>;
         })}
       </div>
       {topRecovery && index === 0 && <ResourceHeader c={c} sheet={sheet} onRest={onRest}/>}
@@ -109,7 +102,7 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
         </label>
         {(Object.keys(filters) as AbilityFilter[]).map(key => {
           const count = rows.filter(row => abilityMatches(row,key,["base","all"].includes(key) ? "" : source))
-            .reduce((sum,r) => sum + (r.key === "deflect-missiles" ? 1 : r.cards.length || 1), 0);
+            .length;
           return <Button key={key} variant="secondary" pressed={key === filter && (key !== "all" || !source)} onClick={() => select(key)}>
             {filters[key]} <small>{count}</small>
           </Button>;

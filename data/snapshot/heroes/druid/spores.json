@@ -1,0 +1,1074 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "druid-spores-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "subraceId": "ghostwise-halfling",
+   "backgroundId": "acolyte",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 12, "wis": 15, "cha": 10 },
+   "classes": [{"classId":"druid","level":5,"subclassId":"spores","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "druid:4": { "kind": "feat", "featId": "resilient" }
+   },
+   "skills": ["survival","animal-handling"],
+   "languages": ["infernal","orc"],
+   "choices": { "optional:druid": ["druid-cantrip-versatility","wild-companion"], "feat:resilient#0": ["cha"] },
+   "spells": {
+    "druid": ["thorn-whip","control-flames","create-bonfire","dust-devil","earthbind","enlarge-reduce","flame-blade","flaming-sphere","gust-of-wind","healing-spirit","heat-metal"]
+   },
+   "inventory": [{"uid":"spear","baseId":"spear","magicId":"weapon-2","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-2"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + halfling 2",
+    "con": "+2 · 14",
+    "int": "+1 · 12",
+    "wis": "+3 · 16 = base 15 + ghostwise-halfling 1",
+    "cha": "+0 · 11 = base 10 + feat:resilient 1"
+   },
+   "saves": { "int": "prof · 4 = int 1 + prof 3", "wis": "prof · 6 = wis 3 + prof 3", "cha": "prof · 3 = cha 0 + prof 3" },
+   "skills": {
+    "animal-handling": "prof · 6 = wis 3 + prof 3",
+    "insight": "prof · 6 = wis 3 + prof 3",
+    "religion": "prof · 4 = int 1 + prof 3",
+    "survival": "prof · 6 = wis 3 + prof 3"
+   },
+   "passive": "perception 13, insight 16, investigation 11",
+   "ac": "19 = dragon-scale-mail-white 14 + dex 2 + armor-magic 1 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "40 = druid-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 144.25/120",
+   "toggles": ["symbiotic-entity"],
+   "features": ["spellcasting-druid","druidic","wild-shape-cr-1-4-or-below-no-flying-or-swim-speed","druid-circle","wild-shape-cr-1-2-or-below-no-flying-speed","druid-ability-score-improvement-1","spores-halo-of-spores","spores-symbiotic-entity","druid-cantrip-versatility","wild-companion"],
+   "traits": ["brave","halfling-nimbleness","lucky","silent-speech"],
+   "feats": ["resilient"],
+   "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-animal-handling","skill-insight","skill-religion","skill-survival","slings","spears"],
+   "languages": ["common","halfling","infernal","orc"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "wild-shape": "2/2 short" },
+   "attacks": {
+    "spear": {
+     "hit": "4 = str -1 + prof 3 + weapon-magic 2",
+     "damage": "1d6+1 piercing = 1d6 spear, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "dart": { "hit": "5 = dex 2 + prof 3", "damage": "1d4+2 piercing = 1d4 dart, +2 dex", "crit": "20: 2d4+2", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "druidic#0": "passive; stats 15; says 15",
+    "wild-shape-cr-1-2-or-below-no-flying-speed#0": "action; wild-shape 1; for 2; stats 1/2, text; says 1/2 0hp",
+    "spores-halo-of-spores#0": "reaction; damage 1d4 necrotic; con 14; range 10ft; stats 14, 1d4",
+    "spores-symbiotic-entity#0": "action; wild-shape 1; temp 20; for 10min; stats 20, 1d6; says 1d6",
+    "druid-cantrip-versatility#0": "passive",
+    "wild-companion#0": "action; wild-shape 1; stats 2",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "trait:silent-speech#0": "passive; range 30ft",
+    "feat:resilient#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "druid": {
+      "ability": "wis",
+      "dc": "14 = base 8 + prof 3 + wis 3",
+      "attack": "6 = prof 3 + wis 3",
+      "limits": "cantrips 3, prepared 8 = wis 3 + class-level 5, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "druid": {
+      "chill-touch": "0 always; attack; 2d8 necrotic",
+      "control-flames": "0",
+      "create-bonfire": "0 concentration; save dex none; 2d8 fire",
+      "thorn-whip": "0; attack; 2d6 piercing",
+      "blindness-deafness": "2 always; save con none",
+      "dust-devil": "2 concentration; save str half; 1d8 bludgeoning; slot 3: save str half; 2d8 bludgeoning",
+      "earthbind": "2 concentration; save str none",
+      "enlarge-reduce": "2 concentration; save con none; rider 1d4 + later rider -1d4",
+      "flame-blade": "2 concentration; attack; later 3d6 fire",
+      "flaming-sphere": "2 concentration; save dex half; 2d6 fire; slot 3: save dex half; 3d6 fire",
+      "gentle-repose": "2 always ritual",
+      "gust-of-wind": "2 concentration; save str none",
+      "healing-spirit": "2 concentration; heal 1d6; slot 3: heal 2d6",
+      "heat-metal": "2 concentration; save con other; later 2d8 fire; slot 3: save con other; later 3d8 fire",
+      "animate-dead": "3 always",
+      "gaseous-form": "3 always concentration"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 19,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 13,
+    "size": "small",
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "12",
+    "attacks": ["spear marks [\"enhanced\"]","spear base spear","spear ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["druid:chill-touch ability wis","druid:thorn-whip ability wis","druid:flame-blade ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "wild-shape +2, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "3/3 d8",
+    "hitDie": "d8 = 8 heals 0",
+    "slots": "0/4 0/3 0/2",
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["create-bonfire","probe","form:ape","temp"]
+   }
+  },
+  "states": {
+   "form": {
+    "scores/str": "+3 · 16 = form:ape 16",
+    "scores/dex": "+2 · 14 = form:ape 14",
+    "scores/con": "+2 · 14 = form:ape 14",
+    "skills/athletics": "prof · 5 = form:ape 5",
+    "skills/perception": "prof · 3 = wis 3",
+    "ac": "12 = form:ape 12",
+    "speed": "30 = form:ape 30",
+    "walk": 30,
+    "otherSpeeds": "climb 30",
+    "form": "ape hp 19/19 ac 12 for 7200s",
+    "hitDice": "3d8",
+    "gear": "attuned 0, weight 144.25/120",
+    "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-animal-handling","skill-athletics","skill-insight","skill-perception","skill-religion","skill-survival","slings","spears"],
+    "warnings": ["overloaded"],
+    "attacks/form": ["multiattack reach 5 2×","fist +5 reach 5 1d6+3 bludgeoning","rock +5 reach 25 1d6+3 bludgeoning"],
+    "blocked/in-form": ["wild-companion#0"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 1200 rounds"],
+    "table/mods": "str -1",
+    "table/bare": "absent",
+    "table/ownMods": "[{\"label\":\"trait:brave\",\"mod\":{\"to\":[\"save\"],\"versus\":[\"frightened\"],\"mode\":\"advantage\"}},{\"label\":\"trait:lucky\",\"mod\":{\"to\":[\"attack\",\"check\",\"save\"],\"reroll\":[1]}},{\"label\":\"scale-mail\",\"mod\":{\"to\":[\"check\"],\"skill\":[\"stealth\"],\"mode\":\"disadvantage\"}}]",
+    "table/checks": "str -1",
+    "table/saves": "str -1",
+    "table/skills": "athletics -1",
+    "table/attacks": ["spear new {\"id\":\"spear\",\"toHit\":4,\"damage\":\"1d6+1\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"spear\",\"ability\":\"str\",\"magical\":true}","dart new {\"id\":\"dart\",\"toHit\":5,\"damage\":\"1d4+2\",\"critFrom\":20,\"offHand\":false,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"dart\",\"ability\":\"dex\",\"magical\":false}","unarmed ability str"],
+    "attacks/spear": null,
+    "attacks/dart": null,
+    "rolls": null
+   },
+   "form worn gear": {
+    "scores/str": "+2 · 15 = form:black-bear 15",
+    "scores/dex": "+0 · 10 = form:black-bear 10",
+    "scores/con": "+2 · 14 = form:black-bear 14",
+    "ac": "17 = dragon-scale-mail-white 14 + armor-magic 1 + shield 2",
+    "initiative": "0 = dex 0",
+    "speed": "40 = form:black-bear 40",
+    "walk": 40,
+    "otherSpeeds": "climb 30",
+    "form": "black-bear hp 19/19 ac 11 for 7200s",
+    "hitDice": "3d8",
+    "attacks/form": ["multiattack reach 5 1× 1×","bite +3 reach 5 1d6+2 piercing","claws +3 reach 5 2d4+2 slashing"],
+    "blocked/in-form": ["wild-companion#0"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 1200 rounds"],
+    "table/mods": "str -1, dex 2",
+    "table/checks": "str -1, dex 2",
+    "table/saves": "str -1, dex 2",
+    "table/skills": "acrobatics 2, athletics -1, sleight-of-hand 2, stealth 2"
+   },
+   "symbiosis": { "hp": "40/40, temp 20", "table/hp": "40/40+20", "table/labels": ["10"] },
+   "cast concentration": {
+    "effects": ["dust-devil slot 2 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action","druid:animate-dead"],
+    "magic/blocked/one-spell-per-turn": ["druid:flame-blade","druid:healing-spirit"],
+    "table/slots": "4/4 2/3 2/2",
+    "table/concentration": "dust-devil 2",
+    "table/effects": ["concentration dust-devil power 2 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["gentle-repose slot 2 other 864000s"],
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action","druid:animate-dead"],
+    "magic/blocked/one-spell-per-turn": ["druid:flame-blade","druid:healing-spirit"],
+    "table/slots": "4/4 2/3 2/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/spear/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","druid:animate-dead"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "spores-halo-of-spores#0": ["row 1d4 14 10ft","card 1d4 14 10ft 1d4","card 1d4 14 10ft 2 40 1d4 1d6 6 1d8 10 1d10","turn.reaction"],
+    "spear": ["row +2 20 +4 1d6+1 5ft 1d6+1","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +4 19 -1 +3","1d6+1 piercing","card +2 5 6 +1 1d6+1 1d6 1d6 -1 1"],
+    "spores-symbiotic-entity#0": ["row 20 10min 1","card 20 10min 1d6 1","card 1 20 1d6 10min 2/2 1d6 2 40 4 1d6","hp.temp +20, used.wild-shape +1, turn.action, profiles.divine.symbiosis +600"]
+   },
+   "storm above": {
+    "spell:call-lightning": ["row 3d10 14","card 3d10 14 5ft 3d10","3d10 lightning says 12 note 14; turn.action","card 8 10 24 12 3d10 14 3d10 3d10"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "druid-spores-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "subraceId": "lightfoot-halfling",
+   "backgroundId": "charlatan",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 12, "wis": 15, "cha": 10 },
+   "classes": [{"classId":"druid","level":11,"subclassId":"spores","hpRolls":[]}],
+   "asi": {
+    "druid:4": { "kind": "feat", "featId": "ritual-caster" },
+    "druid:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["arcana","nature"],
+   "spells": {
+    "druid": ["druidcraft","frostbite","gust","infestation","locate-animals-or-plants","moonbeam","pass-without-trace","skywrite","spike-growth","summon-beast","warding-wind","absorb-elements","animal-friendship","beast-bond","charm-person","earth-tremor","entangle","faerie-fire"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-3","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain"},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 19 = base 8 + gauntlets-of-ogre-power 11",
+    "dex": "+2 · 15 = base 13 + halfling 2",
+    "con": "+2 · 14",
+    "int": "+1 · 12",
+    "wis": "+3 · 17 = base 15 + asi-8 2",
+    "cha": "+0 · 11 = base 10 + lightfoot-halfling 1"
+   },
+   "saves": { "int": "prof · 5 = int 1 + prof 4", "wis": "prof · 7 = wis 3 + prof 4" },
+   "skills": {
+    "arcana": "prof · 5 = int 1 + prof 4",
+    "deception": "prof · 4 = cha 0 + prof 4",
+    "nature": "prof · 5 = int 1 + prof 4",
+    "sleight-of-hand": "prof · 6 = dex 2 + prof 4"
+   },
+   "passive": "perception 13, insight 13, investigation 11",
+   "ac": "17 = glamoured-studded-leather-armor 12 + dex 2 + armor-magic 1 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "80 = druid-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 54.5/285",
+   "toggles": ["symbiotic-entity"],
+   "features": ["spellcasting-druid","druidic","wild-shape-cr-1-4-or-below-no-flying-or-swim-speed","druid-circle","wild-shape-cr-1-2-or-below-no-flying-speed","druid-ability-score-improvement-1","druid-circle-improvement-1","wild-shape-cr-1-or-below","druid-ability-score-improvement-2","druid-circle-improvement-2","spores-halo-of-spores","spores-symbiotic-entity","spores-fungal-infestation","spores-spreading-spores"],
+   "traits": ["brave","halfling-nimbleness","lucky","naturally-stealthy"],
+   "feats": ["ritual-caster"],
+   "profs": ["clubs","daggers","darts","disguise-kit","forgery-kit","herbalism-kit","javelins","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-arcana","skill-deception","skill-nature","skill-sleight-of-hand","slings","spears"],
+   "languages": ["common","halfling"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "wild-shape": "2/2 short", "spores-fungal-infestation": "3/3 long" },
+   "attacks": {
+    "dagger": {
+     "hit": "11 = str 4 + prof 4 + weapon-magic 3",
+     "damage": "1d4+7 piercing = 1d4 dagger, +4 str, +3 weapon-magic",
+     "crit": "20: 2d4+7",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "sling": {
+     "hit": "8 = dex 2 + prof 4 + ammunition-2 2",
+     "damage": "1d4+4 bludgeoning = 1d4 sling, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d4+4",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2"
+    },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "druidic#0": "passive; stats 15; says 15",
+    "wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 5; stats 1; says 1 0hp",
+    "spores-halo-of-spores#0": "reaction; damage 1d8 necrotic; con 15; range 10ft; stats 15, 1d8",
+    "spores-symbiotic-entity#0": "action; wild-shape 1; temp 44; for 10min; stats 44, 1d6; says 1d6",
+    "spores-fungal-infestation#0": "reaction; spores-fungal-infestation 1; range 10ft; for 1h; says 1hp",
+    "spores-spreading-spores#0": "bonus; damage 1d8 necrotic; con 15; range 30ft; area 10ft; for 1min; stats 15",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "trait:naturally-stealthy#0": "passive",
+    "feat:ritual-caster#0": "passive; says 1 2 50"
+   },
+   "magic": {
+    "casting": {
+     "druid": {
+      "ability": "wis",
+      "dc": "15 = base 8 + prof 4 + wis 3",
+      "attack": "7 = prof 4 + wis 3",
+      "limits": "cantrips 4, prepared 14 = wis 3 + class-level 11, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "druid": {
+      "chill-touch": "0 always; attack; 3d8 necrotic",
+      "druidcraft": "0",
+      "frostbite": "0; save con none; 3d6 cold",
+      "gust": "0; save str none",
+      "infestation": "0; save con none; 3d6 poison",
+      "absorb-elements": "1; later rider 1d6; slot 6: later rider 6d6",
+      "animal-friendship": "1; save wis none",
+      "beast-bond": "1 concentration",
+      "charm-person": "1; save wis none",
+      "earth-tremor": "1; save dex none; 1d6 bludgeoning; slot 6: save dex none; 6d6 bludgeoning",
+      "entangle": "1 concentration; save str none",
+      "faerie-fire": "1 concentration; save dex none",
+      "blindness-deafness": "2 always; save con none",
+      "gentle-repose": "2 always ritual",
+      "locate-animals-or-plants": "2 ritual",
+      "moonbeam": "2 concentration; save con half; 2d10 radiant; slot 6: save con half; 6d10 radiant",
+      "pass-without-trace": "2 concentration",
+      "skywrite": "2 concentration ritual",
+      "spike-growth": "2 concentration; 2d4 piercing",
+      "summon-beast": "2 concentration",
+      "warding-wind": "2 concentration",
+      "animate-dead": "3 always",
+      "gaseous-form": "3 always concentration",
+      "blight": "4 always; save con half; 8d8 necrotic; slot 6: save con half; 10d8 necrotic",
+      "confusion": "4 always concentration; save wis none",
+      "cloudkill": "5 always concentration; save con half; 5d8 poison; slot 6: save con half; 6d8 poison",
+      "contagion": "5 always; attack; save con other"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 17,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 13,
+    "size": "small",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "12",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["druid:chill-touch ability wis","druid:summon-beast attack 7","druid:contagion ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "wild-shape +2, spores-fungal-infestation +3, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "3/3 d8",
+    "hitDie": "d8 = 8 heals 0",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": { "spores-fungal-infestation": "0/3" },
+    "ended": ["beast-bond","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["beast-bond","probe","form:ape","temp"]
+   }
+  },
+  "states": {
+   "form": {
+    "scores/str": "+4 · 19 = form:brown-bear 19",
+    "scores/dex": "+0 · 10 = form:brown-bear 10",
+    "scores/con": "+3 · 16 = form:brown-bear 16",
+    "skills/perception": "prof · 3 = wis 3",
+    "skills/sleight-of-hand": "prof · 4 = dex 0 + prof 4",
+    "ac": "11 = form:brown-bear 11",
+    "initiative": "0 = dex 0",
+    "speed": "40 = form:brown-bear 40",
+    "walk": 40,
+    "otherSpeeds": "climb 30",
+    "form": "brown-bear hp 34/34 ac 11 for 18000s",
+    "hitDice": "4d10",
+    "gear": "attuned 0, weight 54.5/120",
+    "profs": ["clubs","daggers","darts","disguise-kit","forgery-kit","herbalism-kit","javelins","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-arcana","skill-deception","skill-nature","skill-perception","skill-sleight-of-hand","slings","spears"],
+    "attacks/form": ["multiattack reach 5 1× 1×","bite +5 reach 5 1d8+4 piercing","claws +5 reach 5 2d6+4 slashing"],
+    "attacks/unarmed/hit": "3 = str -1 + prof 4",
+    "attacks/unarmed/damage": "0 bludgeoning = 1 unarmed, -1 str",
+    "attacks/unarmed/crit": "20: 0",
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 3000 rounds"],
+    "table/mods": "dex 2, con 2",
+    "table/bare": "absent",
+    "table/checks": "dex 2, con 2",
+    "table/saves": "dex 2, con 2",
+    "table/skills": "acrobatics 2, sleight-of-hand 6, stealth 2",
+    "table/attacks": ["dagger new {\"id\":\"dagger\",\"toHit\":11,\"damage\":\"1d4+7\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"dagger\",\"ability\":\"str\",\"magical\":true}","sling new {\"id\":\"sling\",\"toHit\":8,\"damage\":\"1d4+4\",\"critFrom\":20,\"offHand\":false,\"range\":{\"normal\":30,\"long\":120},\"damageType\":\"bludgeoning\",\"base\":\"sling\",\"ability\":\"dex\",\"magical\":true}","unarmed toHit 8","unarmed damage 5","unarmed ability str"],
+    "attacks/dagger": null,
+    "attacks/sling": null
+   },
+   "form worn gear": {
+    "scores/str": "+3 · 17 = form:dire-wolf 17",
+    "scores/dex": "+2 · 15 = form:dire-wolf 15",
+    "scores/con": "+2 · 15 = form:dire-wolf 15",
+    "skills/perception": "prof · 3 = wis 3",
+    "skills/stealth": "prof · 4 = form:dire-wolf 4",
+    "speed": "50 = form:dire-wolf 50",
+    "walk": 50,
+    "form": "dire-wolf hp 37/37 ac 14 for 18000s",
+    "hitDice": "5d10",
+    "profs": ["clubs","daggers","darts","disguise-kit","forgery-kit","herbalism-kit","javelins","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-arcana","skill-deception","skill-nature","skill-perception","skill-sleight-of-hand","skill-stealth","slings","spears"],
+    "attacks/form": ["bite +5 reach 5 2d6+3 piercing str 13"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 3000 rounds"],
+    "table/mods": "str 4",
+    "table/checks": "str 4",
+    "table/saves": "str 4",
+    "table/skills": "athletics 4, stealth 2"
+   },
+   "symbiosis": { "hp": "80/80, temp 44", "table/hp": "80/80+44", "table/labels": ["10"] },
+   "cast concentration": {
+    "effects": ["beast-bond slot 1 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action","druid:animate-dead"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "beast-bond 1",
+    "table/effects": ["concentration beast-bond power 1 100 rounds"]
+   },
+   "cast highest": {
+    "effects": ["contagion slot 5 other 604800s"],
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": ["every action","druid:animate-dead"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","druid:animate-dead"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "spores-halo-of-spores#0": ["row 1d8 15 10ft","card 1d8 15 10ft 1d8","card 1d8 15 10ft 2 40 1d4 1d6 6 1d8 10 1d10 14","turn.reaction"],
+    "spores-fungal-infestation#0": ["row 10ft 1h 1","card 1hp 10ft 1 choose-3 choose-4","card 1 10ft 1h 3/3 1hp 6 40","used.spores-fungal-infestation +1, turn.reaction, features.spores-fungal-infestation#1.id spores-fungal-infestation#1, features.spores-fungal-infestation#1.remaining +3600"],
+    "spores-spreading-spores#0": ["row 1d8 15 30ft 10ft 1min","1d8 necrotic note 10ft 15; turn.bonus","card 6 8 1d8 10ft 15 1d8 1d8"],
+    "dagger": ["row +3 20 +11 1d4+7 5ft 1d4+7","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +3 15 20 +11 26 +4","1d4+7 piercing","card +3 3 4 +7 10 1d4+7 1d4 1d4 +4 7"],
+    "spores-symbiotic-entity#0": ["row 44 10min 1","card 44 10min 1d6 1","card 1 44 1d6 10min 2/2 1d6 2 40 4 1d6","hp.temp +44, used.wild-shape +1, turn.action, profiles.divine.symbiosis +600"]
+   },
+   "storm above": {
+    "spell:call-lightning": ["row 3d10 15","card 3d10 15 5ft 3d10","3d10 lightning says 12 note 15; turn.action","card 8 10 24 12 3d10 15 3d10 3d10"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "druid-spores-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "subraceId": "stout",
+   "backgroundId": "city-watch",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 12, "wis": 15, "cha": 10 },
+   "classes": [{"classId":"druid","level":20,"subclassId":"spores","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "druid:4": { "kind": "feat", "featId": "savage-attacker" },
+    "druid:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "druid:12": { "kind": "feat", "featId": "second-chance" },
+    "druid:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "druid:19": { "kind": "feat", "featId": "sentinel" }
+   },
+   "skills": ["perception","survival"],
+   "choices": { "optional:druid": ["druid-cantrip-versatility","wild-companion"], "city-watch#0": ["halfling","primordial"], "feat:second-chance#0": ["con"] },
+   "spells": {
+    "druid": ["magic-stone","mold-earth","poison-spray","primal-savagery","fog-cloud","goodberry","ice-knife","jump","longstrider","snare","speak-with-animals","thunderwave","foresight","shapechange","storm-of-vengeance","animal-shapes","antipathy-sympathy","feeblemind","incendiary-cloud","tsunami","mirage-arcane","reverse-gravity","whirlwind","bones-of-the-earth","conjure-fey","druid-grove","flesh-to-stone","investiture-of-flame"]
+   },
+   "inventory": [{"uid":"javelin","baseId":"javelin","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"breastplate","baseId":"breastplate","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true}],
+   "hp": { "current": 177, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 17 = base 13 + halfling 2 + ioun-stone-of-agility 2",
+    "con": "+4 · 18 = base 14 + stout 1 + feat:second-chance 1 + ioun-stone-of-fortitude 2",
+    "int": "+4 · 19 = base 12 + headband-of-intellect 7",
+    "wis": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 10 = int 4 + prof 6", "wis": "prof · 10 = wis 4 + prof 6" },
+   "skills": {
+    "athletics": "prof · 5 = str -1 + prof 6",
+    "insight": "prof · 10 = wis 4 + prof 6",
+    "perception": "prof · 10 = wis 4 + prof 6",
+    "survival": "prof · 10 = wis 4 + prof 6"
+   },
+   "passive": "perception 20, insight 20, investigation 14",
+   "ac": "18 = breastplate 14 + dex 2 + shield 2",
+   "initiative": "3 = dex 3",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "177 = druid-20d8 97 + con×20 80",
+   "hp": "177/177",
+   "hitDice": "20d8",
+   "guard": { "resist": ["poison"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 28.25/120",
+   "toggles": ["symbiotic-entity"],
+   "features": ["spellcasting-druid","druidic","wild-shape-cr-1-4-or-below-no-flying-or-swim-speed","druid-circle","wild-shape-cr-1-2-or-below-no-flying-speed","druid-ability-score-improvement-1","druid-circle-improvement-1","wild-shape-cr-1-or-below","druid-ability-score-improvement-2","druid-circle-improvement-2","druid-ability-score-improvement-3","druid-circle-improvement-3","druid-ability-score-improvement-4","druid-timeless-body","beast-spells","druid-ability-score-improvement-5","archdruid","spores-halo-of-spores","spores-symbiotic-entity","spores-fungal-infestation","spores-spreading-spores","spores-fungal-body","druid-cantrip-versatility","wild-companion"],
+   "traits": ["brave","halfling-nimbleness","lucky","stout-resilience"],
+   "feats": ["savage-attacker","second-chance","sentinel"],
+   "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-athletics","skill-insight","skill-perception","skill-survival","slings","spears"],
+   "languages": ["common","halfling","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "wild-shape": "unlimited short", "spores-fungal-infestation": "4/4 long", "second-chance": "1/1 short" },
+   "attacks": {
+    "javelin": {
+     "hit": "5 = str -1 + prof 6",
+     "damage": "1d6-1 piercing = 1d6 javelin, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, range 30/120, str",
+     "riders": { "feat:savage-attacker#0": "card" }
+    },
+    "dart": { "hit": "9 = dex 3 + prof 6", "damage": "1d4+3 piercing = 1d4 dart, +3 dex", "crit": "20: 2d4+3", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "druidic#0": "passive; stats 15; says 15",
+    "wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 10; stats 1; says 1 0hp",
+    "druid-timeless-body#0": "passive; says 10 1",
+    "beast-spells#0": "passive",
+    "archdruid#0": "passive",
+    "spores-halo-of-spores#0": "reaction; damage 1d10 necrotic; con 18; range 10ft; stats 18, 1d10",
+    "spores-symbiotic-entity#0": "action; wild-shape 1; temp 80; for 10min; stats 80, 1d6; says 1d6",
+    "spores-fungal-infestation#0": "reaction; spores-fungal-infestation 1; range 10ft; for 1h; says 1hp",
+    "spores-spreading-spores#0": "bonus; damage 1d10 necrotic; con 18; range 30ft; area 10ft; for 1min; stats 18",
+    "spores-fungal-body#0": "passive",
+    "druid-cantrip-versatility#0": "passive",
+    "wild-companion#0": "action; wild-shape 1; stats 10",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "trait:stout-resilience#0": "passive",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit",
+    "feat:second-chance#0": "reaction; second-chance 1; says +1 20",
+    "feat:sentinel#0": "passive; says 0",
+    "feat:sentinel#1": "reaction"
+   },
+   "magic": {
+    "casting": {
+     "druid": {
+      "ability": "wis",
+      "dc": "18 = base 8 + prof 6 + wis 4",
+      "attack": "10 = prof 6 + wis 4",
+      "limits": "cantrips 4, prepared 24 = wis 4 + class-level 20, up to 9"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "druid": {
+      "chill-touch": "0 always; attack; 4d8 necrotic",
+      "magic-stone": "0; attack; later 1d6+4 bludgeoning = 1d6, +4 wis",
+      "mold-earth": "0",
+      "poison-spray": "0; save con none; 4d12 poison",
+      "primal-savagery": "0; attack; 4d10 acid",
+      "fog-cloud": "1 concentration",
+      "goodberry": "1; later heal 1",
+      "ice-knife": "1; attack; save dex none; 1d10 piercing + 2d6 cold; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold",
+      "jump": "1",
+      "longstrider": "1",
+      "snare": "1; save dex none",
+      "speak-with-animals": "1 ritual",
+      "thunderwave": "1; save con half; 2d8 thunder; slot 9: save con half; 10d8 thunder",
+      "blindness-deafness": "2 always; save con none",
+      "gentle-repose": "2 always ritual",
+      "animate-dead": "3 always",
+      "gaseous-form": "3 always concentration",
+      "blight": "4 always; save con half; 8d8 necrotic; slot 9: save con half; 13d8 necrotic",
+      "confusion": "4 always concentration; save wis none",
+      "cloudkill": "5 always concentration; save con half; 5d8 poison; slot 9: save con half; 9d8 poison",
+      "contagion": "5 always; attack; save con other",
+      "bones-of-the-earth": "6; save dex none; later 6d6 bludgeoning",
+      "conjure-fey": "6 concentration",
+      "druid-grove": "6",
+      "flesh-to-stone": "6 concentration; save con none",
+      "investiture-of-flame": "6 concentration; save dex half; 1d10 fire + later 4d8 fire",
+      "mirage-arcane": "7",
+      "reverse-gravity": "7 concentration; save dex other",
+      "whirlwind": "7 concentration; save dex half; 10d6 bludgeoning",
+      "animal-shapes": "8 concentration",
+      "antipathy-sympathy": "8; save wis other",
+      "feeblemind": "8; save int other; 4d6 psychic",
+      "incendiary-cloud": "8 concentration; save dex half; 10d8 fire",
+      "tsunami": "8 concentration; save str half; 6d10 bludgeoning",
+      "foresight": "9",
+      "shapechange": "9 concentration",
+      "storm-of-vengeance": "9 concentration; save con none; 2d6 thunder"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "177/177+0",
+    "ac": 18,
+    "speed": 25,
+    "initiative": 3,
+    "passivePerception": 20,
+    "resistances": ["poison"],
+    "size": "small",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["javelin base javelin","javelin ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["druid:magic-stone ability wis","druid:chill-touch ability wis","druid:primal-savagery ability wis","druid:ice-knife ability wis","druid:contagion ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "spores-fungal-infestation +4, second-chance +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/157 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "3/3 d8",
+    "hitDie": "d8 = 8 heals 0",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "spores-fungal-infestation": "0/4" },
+    "ended": ["fog-cloud","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "177/177",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["fog-cloud","probe","form:ape","temp"]
+   }
+  },
+  "states": {
+   "form": {
+    "scores/str": "+4 · 19 = form:brown-bear 19",
+    "scores/dex": "+0 · 10 = form:brown-bear 10",
+    "scores/con": "+3 · 16 = form:brown-bear 16",
+    "scores/int": "+1 · 12",
+    "saves/int": "prof · 7 = int 1 + prof 6",
+    "skills/athletics": "prof · 10 = str 4 + prof 6",
+    "passive": "perception 20, insight 20, investigation 11",
+    "ac": "11 = form:brown-bear 11",
+    "initiative": "0 = dex 0",
+    "speed": "40 = form:brown-bear 40",
+    "walk": 40,
+    "otherSpeeds": "climb 30",
+    "hpMax": "157 = druid-20d8 97 + con×20 60",
+    "hp": "177/157",
+    "form": "brown-bear hp 34/34 ac 11 for 36000s",
+    "hitDice": "4d10",
+    "gear": "attuned 0, weight 28.25/120",
+    "attacks/form": ["multiattack reach 5 1× 1×","bite +5 reach 5 1d8+4 piercing","claws +5 reach 5 2d6+4 slashing"],
+    "attacks/unarmed/riders/feat:savage-attacker#0": "card",
+    "magic/blocked/no-material": ["druid:snare","druid:druid-grove","druid:shapechange"],
+    "table/effects": ["shape 6000 rounds"],
+    "table/mods": "str -1, dex 3, con 4, int 4",
+    "table/bare": "absent",
+    "table/checks": "str -1, dex 3, con 4, int 4",
+    "table/saves": "str -1, dex 3, con 4, int 10",
+    "table/skills": "acrobatics 3, arcana 4, athletics 5, history 4, investigation 4, nature 4, religion 4, sleight-of-hand 3, stealth 3",
+    "table/attacks": ["javelin new {\"id\":\"javelin\",\"toHit\":5,\"damage\":\"1d6-1\",\"critFrom\":20,\"offHand\":false,\"reach\":5,\"range\":{\"normal\":30,\"long\":120},\"damageType\":\"piercing\",\"base\":\"javelin\",\"ability\":\"str\",\"magical\":false}","dart new {\"id\":\"dart\",\"toHit\":9,\"damage\":\"1d4+3\",\"critFrom\":20,\"offHand\":false,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"dart\",\"ability\":\"dex\",\"magical\":false}","unarmed ability str"],
+    "attacks/javelin": null,
+    "attacks/dart": null
+   },
+   "form worn gear": {
+    "scores/str": "+3 · 17 = form:dire-wolf 17",
+    "scores/dex": "+2 · 15 = form:dire-wolf 15",
+    "scores/con": "+2 · 15 = form:dire-wolf 15",
+    "skills/athletics": "prof · 9 = str 3 + prof 6",
+    "skills/stealth": "prof · 4 = form:dire-wolf 4",
+    "initiative": "2 = dex 2",
+    "speed": "50 = form:dire-wolf 50",
+    "walk": 50,
+    "form": "dire-wolf hp 37/37 ac 14 for 36000s",
+    "hitDice": "5d10",
+    "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-athletics","skill-insight","skill-perception","skill-stealth","skill-survival","slings","spears"],
+    "attacks/form": ["bite +5 reach 5 2d6+3 piercing str 13"],
+    "magic/blocked/no-material": ["druid:snare","druid:druid-grove","druid:shapechange"],
+    "table/effects": ["shape 6000 rounds"],
+    "table/mods": "str -1, dex 3, con 4",
+    "table/checks": "str -1, dex 3, con 4",
+    "table/saves": "str -1, dex 3, con 4",
+    "table/skills": "acrobatics 3, athletics 5, sleight-of-hand 3, stealth 3"
+   },
+   "symbiosis": { "hp": "177/177, temp 80", "table/hp": "177/177+80", "table/labels": ["10"] },
+   "cast concentration": {
+    "effects": ["fog-cloud slot 1 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","druid:snare","druid:animate-dead","druid:conjure-fey","druid:druid-grove","druid:mirage-arcane","druid:antipathy-sympathy","druid:tsunami","druid:foresight"],
+    "magic/blocked/one-spell-per-turn": ["druid:magic-stone"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "fog-cloud 1",
+    "table/effects": ["concentration fog-cloud power 1 600 rounds"],
+    "attacks/javelin/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "magic/spells/druid/animal-shapes": "8 concentration; slot 9",
+    "magic/spells/druid/antipathy-sympathy": "8; slot 9; save wis other",
+    "magic/spells/druid/feeblemind": "8; slot 9; save int other; 4d6 psychic",
+    "magic/spells/druid/incendiary-cloud": "8 concentration; slot 9; save dex half; 10d8 fire",
+    "magic/spells/druid/tsunami": "8 concentration; slot 9; save str half; 6d10 bludgeoning",
+    "magic/blocked/action-spent": ["every action","druid:snare","druid:animate-dead","druid:conjure-fey","druid:druid-grove","druid:mirage-arcane","druid:antipathy-sympathy","druid:tsunami","druid:foresight"],
+    "magic/blocked/one-spell-per-turn": ["druid:magic-stone"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "attacks/javelin/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","druid:snare","druid:animate-dead","druid:conjure-fey","druid:druid-grove","druid:mirage-arcane","druid:antipathy-sympathy","druid:tsunami","druid:foresight"],
+    "attacks/javelin/riders": null
+   },
+   "everything spent": {
+    "resources/spores-fungal-infestation": "0/4 long",
+    "resources/second-chance": "0/1 short",
+    "blocked/empty": ["spores-fungal-infestation#0","feat:second-chance#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/druid/fog-cloud": "1 concentration; slot 5",
+    "magic/spells/druid/goodberry": "1; slot 5; later heal 1",
+    "magic/spells/druid/ice-knife": "1; slot 5; attack; save dex none; 1d10 piercing + 6d6 cold; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold",
+    "magic/spells/druid/jump": "1; slot 5",
+    "magic/spells/druid/longstrider": "1; slot 5",
+    "magic/spells/druid/snare": "1; slot 5; save dex none",
+    "magic/spells/druid/speak-with-animals": "1 ritual; slot 5",
+    "magic/spells/druid/thunderwave": "1; slot 5; save con half; 6d8 thunder; slot 9: save con half; 10d8 thunder",
+    "magic/spells/druid/blindness-deafness": "2 always; slot 5; save con none",
+    "magic/spells/druid/gentle-repose": "2 always ritual; slot 5",
+    "magic/spells/druid/animate-dead": "3 always; slot 5",
+    "magic/spells/druid/gaseous-form": "3 always concentration; slot 5",
+    "magic/spells/druid/blight": "4 always; slot 5; save con half; 9d8 necrotic; slot 9: save con half; 13d8 necrotic",
+    "magic/spells/druid/confusion": "4 always concentration; slot 5; save wis none",
+    "magic/blocked/no-slot": ["druid:bones-of-the-earth","druid:conjure-fey","druid:druid-grove","druid:flesh-to-stone","druid:investiture-of-flame","druid:mirage-arcane","druid:reverse-gravity","druid:whirlwind","druid:animal-shapes","druid:antipathy-sympathy","druid:feeblemind","druid:incendiary-cloud","druid:tsunami","druid:foresight","druid:shapechange","druid:storm-of-vengeance"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "70/177", "table/hp": "70/177+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["druid 2/3 up to 1"],
+    "resources": null,
+    "acts/wild-shape-cr-1-4-or-below-no-flying-or-swim-speed#0": null,
+    "acts/spores-halo-of-spores#0": null,
+    "acts/spores-symbiotic-entity#0": null,
+    "acts/wild-companion#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 8; for 10min; stats 8, 1d6; says 1d6",
+    "slots": "3/3",
+    "spells": ["druid 2/4 up to 1"]
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/wild-shape-cr-1-4-or-below-no-flying-or-swim-speed#0": "action; wild-shape 1; for 1; stats 1/4, text; says 1/4 0hp",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 12; for 10min; stats 12, 1d6; says 1d6",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 1",
+    "slots": "4/4 2/2",
+    "spells": ["druid 2/5 up to 2"],
+    "acts/wild-shape-cr-1-2-or-below-no-flying-speed#0": null,
+    "acts/druid-cantrip-versatility#0": null,
+    "acts/feat:savage-attacker#0": null,
+    "attacks/javelin/riders": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d4 necrotic; con 12; range 10ft; stats 12, 1d4",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 16; for 10min; stats 16, 1d6; says 1d6",
+    "attacks/javelin/hit": "1 = str -1 + prof 2",
+    "slots": "4/4 3/3",
+    "spells": ["druid 3/6 up to 2"]
+   },
+   "5": {
+    "hitDice": "5d8",
+    "acts/wild-shape-cr-1-2-or-below-no-flying-speed#0": "action; wild-shape 1; for 2; stats 1/2, text; says 1/2 0hp",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d4 necrotic; con 13; range 10ft; stats 13, 1d4",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 20; for 10min; stats 20, 1d6; says 1d6",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 2",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["druid 3/7 up to 3"],
+    "resources/spores-fungal-infestation": null,
+    "acts/spores-fungal-infestation#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 24; for 10min; stats 24, 1d6; says 1d6",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["druid 3/8 up to 3"]
+   },
+   "7": {
+    "hitDice": "7d8",
+    "resources/spores-fungal-infestation": "2/2 long",
+    "acts/wild-shape-cr-1-2-or-below-no-flying-speed#0": "action; wild-shape 1; for 3; stats 1/2, text; says 1/2 0hp",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d6 necrotic; con 13; range 10ft; stats 13, 1d6",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 28; for 10min; stats 28, 1d6; says 1d6",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 3",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["druid 3/9 up to 4"],
+    "acts/wild-shape-cr-1-or-below#0": null
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d6 necrotic; con 14; range 10ft; stats 14, 1d6",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 32; for 10min; stats 32, 1d6; says 1d6",
+    "attacks/javelin/hit": "2 = str -1 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["druid 3/11 up to 4"]
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 4; stats 1; says 1 0hp",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d6 necrotic; con 15; range 10ft; stats 15, 1d6",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 36; for 10min; stats 36, 1d6; says 1d6",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 4",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["druid 3/12 up to 5"],
+    "acts/spores-spreading-spores#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 40; for 10min; stats 40, 1d6; says 1d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["druid 4/13 up to 5"]
+   },
+   "11": {
+    "hitDice": "11d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 5; stats 1; says 1 0hp",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 44; for 10min; stats 44, 1d6; says 1d6",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 5",
+    "spells": ["druid 4/14 up to 6"],
+    "resources/second-chance": null,
+    "acts/feat:second-chance#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d8 necrotic; con 15; range 10ft; stats 15, 1d8",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 48; for 10min; stats 48, 1d6; says 1d6",
+    "acts/spores-spreading-spores#0": "bonus; damage 1d8 necrotic; con 15; range 30ft; area 10ft; for 1min; stats 15",
+    "attacks/javelin/hit": "3 = str -1 + prof 4",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["druid 4/15 up to 6"]
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 6; stats 1; says 1 0hp",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d8 necrotic; con 16; range 10ft; stats 16, 1d8",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 52; for 10min; stats 52, 1d6; says 1d6",
+    "acts/spores-spreading-spores#0": "bonus; damage 1d8 necrotic; con 16; range 30ft; area 10ft; for 1min; stats 16",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 6",
+    "spells": ["druid 4/16 up to 7"],
+    "acts/spores-fungal-body#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 56; for 10min; stats 56, 1d6; says 1d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["druid 4/17 up to 7"]
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/spores-fungal-infestation": "3/3 long",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 7; stats 1; says 1 0hp",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d10 necrotic; con 16; range 10ft; stats 16, 1d10",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 60; for 10min; stats 60, 1d6; says 1d6",
+    "acts/spores-spreading-spores#0": "bonus; damage 1d10 necrotic; con 16; range 30ft; area 10ft; for 1min; stats 16",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 7",
+    "spells": ["druid 4/18 up to 8"]
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/spores-halo-of-spores#0": "reaction; damage 1d10 necrotic; con 17; range 10ft; stats 17, 1d10",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 64; for 10min; stats 64, 1d6; says 1d6",
+    "acts/spores-spreading-spores#0": "bonus; damage 1d10 necrotic; con 17; range 30ft; area 10ft; for 1min; stats 17",
+    "attacks/javelin/hit": "4 = str -1 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["druid 4/20 up to 8"]
+   },
+   "17": {
+    "hitDice": "17d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 8; stats 1; says 1 0hp",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 68; for 10min; stats 68, 1d6; says 1d6",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["druid 4/21 up to 9"],
+    "acts/druid-timeless-body#0": null,
+    "acts/beast-spells#0": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 72; for 10min; stats 72, 1d6; says 1d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["druid 4/22 up to 9"],
+    "acts/feat:sentinel#0": null,
+    "acts/feat:sentinel#1": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "resources/wild-shape": "2/2 short",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 9; stats 1; says 1 0hp",
+    "acts/spores-symbiotic-entity#0": "action; wild-shape 1; temp 76; for 10min; stats 76, 1d6; says 1d6",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 9",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["druid 4/23 up to 9"],
+    "acts/archdruid#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "spores-halo-of-spores#0": ["row 1d10 18 10ft","card 1d10 18 10ft 1d10","card 1d10 18 10ft 2 40 1d4 1d6 6 1d8 10 1d10 14","turn.reaction"],
+    "spores-fungal-infestation#0": ["row 10ft 1h 1","card 1hp 10ft 1 choose-3 choose-4","card 1 10ft 1h 4/4 1hp 6 40","used.spores-fungal-infestation +1, turn.reaction, features.spores-fungal-infestation#1.id spores-fungal-infestation#1, features.spores-fungal-infestation#1.remaining +3600"],
+    "feat:second-chance#0": ["row 1","used.second-chance +1, turn.reaction; notice 1/1 0/1"],
+    "feat:sentinel#1": ["turn.reaction"],
+    "spores-spreading-spores#0": ["row 1d10 18 30ft 10ft 1min","1d10 necrotic note 10ft 18; turn.bonus","card 8 10 1d10 10ft 18 1d10 1d10"],
+    "javelin": ["row 20 +5 1d6-1 5ft 1d6-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 -1 +6","1d6-1 piercing","card 5 6 -1 4 1d6-1 1d6 1d6","1d6-1 piercing; turn.once.feat:savage-attacker +1"],
+    "spores-symbiotic-entity#0": ["row 80 10min","card 80 10min 1d6","card 80 1d6 10min 1d6 2 40 4 1d6","hp.temp +80, turn.action, profiles.divine.symbiosis +600"]
+   },
+   "form": {
+    "die:D20": ["row 20 +0","d20+0; fight","card 15 20 +0"],
+    "screen": ["row 34 34/34","row 11","card 11 20 1","card 10 1 34hp 11 40ft 30ft 2 45hp 12 0 3hp 20ft 5ft 42hp 1/2 19hp 60ft 1/8 15hp 9 50ft 1/4 13hp 11hp 13 1hp 10ft 5 126hp 39hp 7hp 9hp 22hp 18hp 4hp 14 15 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 90hp 2hp 37hp 6 68hp 4 76hp 95hp","card 11 34/34 40ft 30ft 19 10 16 4d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 12 45/45 40ft 18 13 15 6d10 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 10 3/3 20ft 5ft 4 12 1d4 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 12 42/42 40ft 30ft 20 10 16 5d10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 19/19 60ft 18 12 13 3d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 9 15/15 50ft 16 8 14 2d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 10 13/13 60ft 16 12 2d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 13 11/11 40ft 12 15 2d8 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 12 1/1 10ft 50ft 2 14 8 1d4 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 13 126/126 50ft 23 21 11d12 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 12 45/45 50ft 16 14 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 39/39 20ft 40ft 15 13 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 11 12 7/7 30ft 7 15 2d6 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","turn.action","inventory.javelin.equipped false, inventory.dart.equipped false, inventory.breastplate.equipped false, inventory.shield.equipped false, inventory.headband-of-intellect.equipped false, inventory.ioun-stone-of-agility.equipped false, inventory.ioun-stone-of-fortitude.equipped false, profiles.divine.ground:javelin, profiles.divine.ground:dart, profiles.divine.ground:breastplate, profiles.divine.ground:shield, profiles.divine.ground:headband-of-intellect, profiles.divine.ground:ioun-stone-of-agility, profiles.divine.ground:ioun-stone-of-fortitude, turn.action, no vitals.form.merged:javelin, no vitals.form.merged:dart, no vitals.form.merged:breastplate, no vitals.form.merged:shield, no vitals.form.merged:headband-of-intellect, no vitals.form.merged:ioun-stone-of-agility, no vitals.form.merged:ioun-stone-of-fortitude","row 40","card 40"],
+    "beastact:multiattack": ["row 1","turn.action, turn.once.beast:bite +1, turn.once.beast:claws +1"],
+    "beastact:bite": ["row 1d8+4 5ft 20 +5","d20+5; turn.action, turn.attacks +1","card 15 20 +5 5ft 1d8+4 1d8+4","1d8+4 piercing","card 6 8 +4 10 1d8+4 1d8 1d8 4","row 1d8+4 20 +5","d20+5; turn.reaction"],
+    "beastact:claws": ["row 2d6+4 5ft 20 +5","d20+5; turn.action, turn.attacks +1","card 15 20 +5 5ft 2d6+4 2d6+4","2d6+4 slashing","card 5 6 +4 14 2d6+4 2d6 2d6 10 4","row 2d6+4 20 +5","d20+5; turn.reaction"],
+    "wild-shape-cr-1-or-below#0": ["card 157/157","card 1 10 0hp 8 66 2 1/4 1hp 9","turn.bonus, no vitals.form"]
+   },
+   "form worn gear": {
+    "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"],
+    "screen": ["row 37 37/37","card 10 1 37hp 14 50ft 2 45hp 12 40ft 0 3hp 20ft 5ft 42hp 30ft 1/2 19hp 11 60ft 34hp 1/8 15hp 9 1/4 13hp 11hp 13 1hp 10ft 5 126hp 39hp 7hp 9hp 22hp 18hp 4hp 15 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 90hp 2hp 6 68hp 4 76hp 95hp","card 18 14 37/37 50ft 17 15 5d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 12 45/45 40ft 13 15 6d10 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 10 3/3 20ft 5ft 4 11 12 1d4 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 12 42/42 40ft 30ft 20 10 16 5d10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 11 19/19 60ft 12 13 3d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 11 34/34 40ft 30ft 19 10 16 4d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 9 15/15 50ft 16 8 14 2d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 10 13/13 60ft 16 12 2d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 13 11/11 40ft 12 15 2d8 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 12 1/1 10ft 50ft 2 14 8 1d4 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 13 126/126 50ft 23 11 21 11d12 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 12 45/45 50ft 16 14 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 18 11 39/39 20ft 40ft 15 13 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","vitals.form.merged:javelin, vitals.form.merged:dart, vitals.form.merged:breastplate, vitals.form.merged:shield, vitals.form.merged:headband-of-intellect, vitals.form.merged:ioun-stone-of-agility, vitals.form.merged:ioun-stone-of-fortitude, turn.action","inventory.javelin.equipped false, inventory.dart.equipped false, inventory.breastplate.equipped false, inventory.shield.equipped false, inventory.headband-of-intellect.equipped false, inventory.ioun-stone-of-agility.equipped false, inventory.ioun-stone-of-fortitude.equipped false, profiles.divine.ground:javelin, profiles.divine.ground:dart, profiles.divine.ground:breastplate, profiles.divine.ground:shield, profiles.divine.ground:headband-of-intellect, profiles.divine.ground:ioun-stone-of-agility, profiles.divine.ground:ioun-stone-of-fortitude, turn.action","row 50","card 50"],
+    "beastact:bite": ["row 2d6+3 5ft 20 +5","d20+5; turn.action, turn.attacks +1","card 15 20 +5 5ft 2d6+3 2d6+3","2d6+3 piercing note 13","card 5 6 +3 13 2d6+3 2d6 2d6 10 3","row 2d6+3 20 +5","d20+5; turn.reaction"],
+    "wild-shape-cr-1-or-below#0": ["card 177/177","card 1 10 0hp 8 66 2 1/4 1hp 9","turn.bonus, no vitals.form"]
+   },
+   "symbiosis": { "feature:spores-symbiotic-entity": ["row 2d10 10min","card 80 1d6 10min 1d6 2 40 4 1d6"] },
+   "wounded, next turn": { "screen": ["row 70 177 70/177"] },
+   "critical hit": {
+    "javelin": ["row 20 +5 1d6-1 5ft 1d6-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +5 25 -1 +6","2d6-1 piercing crit","card 6 -1 11 2d6-1 2d6 2d6 2 12","2d6-1 piercing crit; turn.once.feat:savage-attacker +1"]
+   },
+   "wounded form": {
+    "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"],
+    "screen": ["row 1 19 1/19","row 12","card 12 20 1","card 10 1/2 19hp 12 30ft 2 45hp 40ft 1 0 3hp 20ft 5ft 42hp 11 60ft 34hp 1/8 15hp 9 50ft 1/4 13hp 11hp 13 1hp 10ft 5 126hp 39hp 7hp 9hp 22hp 18hp 4hp 14 15 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 90hp 2hp 37hp 6 68hp 4 76hp 95hp","card 12 19/19 30ft 16 14 3d8 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 45/45 40ft 18 13 15 6d10 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 10 3/3 20ft 5ft 4 11 1d4 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 42/42 40ft 30ft 20 10 16 5d10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 11 19/19 60ft 18 13 3d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 11 34/34 40ft 30ft 19 10 16 4d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 9 15/15 50ft 16 8 14 2d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 10 13/13 60ft 16 2d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 13 11/11 40ft 15 2d8 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 1/1 10ft 50ft 2 14 8 1d4 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 13 126/126 50ft 23 11 21 11d12 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 45/45 50ft 16 14 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 12 11 39/39 20ft 40ft 15 13 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","vitals.form.current +18, turn.action","inventory.javelin.equipped false, inventory.dart.equipped false, inventory.breastplate.equipped false, inventory.shield.equipped false, inventory.headband-of-intellect.equipped false, inventory.ioun-stone-of-agility.equipped false, inventory.ioun-stone-of-fortitude.equipped false, profiles.divine.ground:javelin, profiles.divine.ground:dart, profiles.divine.ground:breastplate, profiles.divine.ground:shield, profiles.divine.ground:headband-of-intellect, profiles.divine.ground:ioun-stone-of-agility, profiles.divine.ground:ioun-stone-of-fortitude, vitals.form.current +18, turn.action, no vitals.form.merged:javelin, no vitals.form.merged:dart, no vitals.form.merged:breastplate, no vitals.form.merged:shield, no vitals.form.merged:headband-of-intellect, no vitals.form.merged:ioun-stone-of-agility, no vitals.form.merged:ioun-stone-of-fortitude","row 30","card 30"],
+    "beastact:multiattack": ["row 2","turn.action, turn.once.beast:fist +2"],
+    "beastact:fist": ["row 1d6+3 5ft 20 +5","d20+5; turn.action, turn.attacks +1","card 15 20 +5 5ft 1d6+3 1d6+3","1d6+3 bludgeoning","card 5 6 +3 8 1d6+3 1d6 1d6 3","row 1d6+3 20 +5","d20+5; turn.reaction"],
+    "beastact:rock": ["row 1d6+3 25ft 20 +5","d20+5; turn.action, turn.attacks +1","card 15 20 +5 25ft 1d6+3 1d6+3","1d6+3 bludgeoning","card 5 6 +3 8 1d6+3 1d6 1d6 3"],
+    "wild-shape-cr-1-or-below#0": ["card 157/157","card 1 10 0hp 8 66 2 1/4 1hp 9","turn.bonus, no vitals.form"]
+   },
+   "form with two kinds of damage": {
+    "die:D20": ["row 20 +4","d20+4; fight","card 15 20 +4 19"],
+    "screen": ["row 5 5/5","row 14","card 14 20 1","card 10 1/8 5hp 14 30ft 60ft 2 45hp 12 40ft 1 0 3hp 20ft 5ft 42hp 1/2 19hp 11 34hp 15hp 9 50ft 1/4 13hp 11hp 13 1hp 10ft 5 126hp 39hp 7hp 9hp 22hp 18hp 4hp 15 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 90hp 2hp 37hp 6 68hp 4 76hp 95hp","card 14 5/5 30ft 60ft 4 18 11 2d4 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 12 45/45 40ft 18 13 15 6d10 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 10 3/3 20ft 5ft 4 11 12 1d4 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 12 42/42 40ft 30ft 20 10 16 5d10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 11 19/19 60ft 18 12 13 3d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 11 34/34 40ft 30ft 19 10 16 4d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 9 15/15 50ft 16 8 2d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 10 13/13 60ft 16 12 2d10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 13 11/11 40ft 12 15 2d8 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 12 1/1 10ft 50ft 2 8 1d4 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 13 126/126 50ft 23 11 21 11d12 10 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 12 45/45 50ft 16 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 11 39/39 20ft 40ft 15 13 6d10 10 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card choose-3 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","turn.action","inventory.javelin.equipped false, inventory.dart.equipped false, inventory.breastplate.equipped false, inventory.shield.equipped false, inventory.headband-of-intellect.equipped false, inventory.ioun-stone-of-agility.equipped false, inventory.ioun-stone-of-fortitude.equipped false, profiles.divine.ground:javelin, profiles.divine.ground:dart, profiles.divine.ground:breastplate, profiles.divine.ground:shield, profiles.divine.ground:headband-of-intellect, profiles.divine.ground:ioun-stone-of-agility, profiles.divine.ground:ioun-stone-of-fortitude, turn.action, no vitals.form.merged:javelin, no vitals.form.merged:dart, no vitals.form.merged:breastplate, no vitals.form.merged:shield, no vitals.form.merged:headband-of-intellect, no vitals.form.merged:ioun-stone-of-agility, no vitals.form.merged:ioun-stone-of-fortitude","row 30","card 30"],
+    "beastact:bite": ["row 1 3d4 5ft 20 +6","d20+6; turn.action, turn.attacks +1","card 15 20 +6 21 5ft 1 3d4 3d4","1 piercing + 3d4 poison","card 3 4 +1 10 1 9 3d4 3d4","row 1 3d4 20 +6","d20+6; turn.reaction"],
+    "wild-shape-cr-1-or-below#0": ["card 157/157","card 1 10 0hp 8 66 2 1/4 1hp 9","turn.bonus, no vitals.form"]
+   },
+   "storm above": {
+    "spell:call-lightning": ["row 3d10 18","card 3d10 18 5ft 3d10","3d10 lightning says 12 note 18; turn.action","card 8 10 24 12 3d10 18 3d10 3d10"]
+   },
+   "real storm above": {
+    "spell:call-lightning": ["row 6d10 18","card 6d10 18 5ft 6d10","6d10 lightning says 24 note 18; turn.action","card 8 10 48 24 6d10 18 6d10 6d10"]
+   },
+   "last hit points": {
+    "hits": ["card 177","card 0","hp.current +175","card 177 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 177 2 0 3","hp.current +3","card 177 2 5","hp.temp +3, vitals.tempSeconds +180","card 177 0 3 2","card 2 0","hp.current -3","card 177 174 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +3","d20+3; used.second-chance -1, fight","card 15 20 +3 18"] }
+  }
+ }
+}

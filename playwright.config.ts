@@ -15,6 +15,7 @@ export default defineConfig({
     baseURL: "http://localhost:5174",
     channel,
     trace: "retain-on-failure",
+    launchOptions: !channel && process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : undefined,
   },
   projects: [
     { name: "phone", use: { ...devices["Galaxy S9+"], deviceScaleFactor: 1, channel, viewport: smallest, screen: smallest, isMobile: true, hasTouch: true }, testIgnore: "**/smoke.e2e.ts" },

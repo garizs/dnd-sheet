@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { classLine } from "../../App";
-import { ACTS } from "../../data/acts";
+import { sheetBook } from "../../rules/sheetBook";
 import { catalog } from "../../data/catalog";
 import { blankCharacter } from "../../rules/character";
 import { derive } from "../../rules/derive";
@@ -73,5 +73,5 @@ it("keeps extra subclass, action and spell cards scoped to the selected game fil
   }
   expect(catalog.spells["test-light"]).toBeUndefined();
   expect(catalog.classes.wizard.subclasses).not.toContain("test-school");
-  expect(ACTS["test-echo"]).toBeUndefined();
+  expect(sheetBook().action("skill:test-echo")).toBeUndefined();
 });

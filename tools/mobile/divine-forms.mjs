@@ -1,5 +1,6 @@
 // MOBILE_BUILD=test-results/mobile/build-N MOBILE_URL=http://127.0.0.1:PORT node tools/mobile/divine-forms.mjs
 // A focused run accepts form IDs (without "beast:") and writes a separate partial report.
+import { waitForOfflineArt } from "./offline-ready.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -7,7 +8,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { expectNoGarbage, expectNoOverflow, seedCharacter, watchErrors } from "../../e2e/helpers.ts";
-import { packedName } from "../../src/data/art-url.ts";
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { phoneFrame } from "./frame.mjs";
 import { phone } from "./viewports.mjs";
 import { prepareImage, resolveAsset } from "./art-source.mjs";
@@ -28,8 +29,8 @@ const before = new URL("../../../fill-art/before.json", import.meta.url);
 if (existsSync(before)) assert.deepEqual(Object.keys(json(before).missing).slice(37,58), cohort.map(id=>"beast:"+id));
 const registry = existsSync(source("mobile-art")) ? json(source("mobile-art")) : {};
 const beasts = json(source("beasts"));
-const index = json(source("art-index"));
-const lock = json(source("bg3-lock"));
+const index = json(new URL("../../node_modules/@garizs/dnd-ui/dist/registry/art-index.json", import.meta.url));
+const lock = json(new URL("../../node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json", import.meta.url));
 const sha = buf => createHash("sha256").update(buf).digest("hex");
 const baseURL = process.env.MOBILE_URL;
 assert(baseURL && process.env.MOBILE_BUILD, "Set MOBILE_URL and MOBILE_BUILD to the same production build");
@@ -248,6 +249,7 @@ try {
   await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(()=>true),
     new Promise((_,reject)=>setTimeout(()=>reject(Error("Service worker installation timed out")),120000))]));
   assert((await page.reload())?.fromServiceWorker());
+  await waitForOfflineArt(page);
   report.serviceWorker=true;
   report.control=await exercise(page,"cat",{control:true});
   for(const id of ids){

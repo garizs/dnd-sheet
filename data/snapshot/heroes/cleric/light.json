@@ -1,0 +1,1213 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-light-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "subraceId": "fallen-aasimar",
+   "backgroundId": "courtier",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":1,"subclassId":"light","hpRolls":[]}],
+   "skills": ["history","religion"],
+   "choices": { "courtier#0": ["giant","gnomish"] },
+   "spells": { "cleric": ["thaumaturgy","toll-the-dead","word-of-radiance","cure-wounds","bane","bless"] },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","equipped":true}],
+   "hp": { "current": 9, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "+2 · 15 = base 14 + fallen-aasimar 1",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+2 · 15",
+    "cha": "+2 · 14 = base 12 + aasimar 2"
+   },
+   "saves": { "wis": "prof · 4 = wis 2 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "history": "prof · 1 = int -1 + prof 2",
+    "insight": "prof · 4 = wis 2 + prof 2",
+    "persuasion": "prof · 4 = cha 2 + prof 2",
+    "religion": "prof · 1 = int -1 + prof 2"
+   },
+   "passive": "perception 12, insight 14, investigation 9",
+   "ac": "13 = chain-shirt 13",
+   "initiative": "0 = dex 0",
+   "speed": "30 = aasimar 30",
+   "walk": 30,
+   "hpMax": "9 = cleric-1d8 8 + con×1 1",
+   "hp": "9/9",
+   "hitDice": "1d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 36.5/225",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","light-bonus-cantrip","light-warding-flare"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer","necrotic-shroud"],
+   "profs": ["light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-history","skill-insight","skill-persuasion","skill-religion"],
+   "languages": ["celestial","common","giant","gnomish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "light-warding-flare": "2/2 long", "healing-hands": "1/1 long", "necrotic-shroud": "1/1 long" },
+   "attacks": {
+    "greatclub": { "hit": "4 = str 2 + prof 2", "damage": "1d8+2 bludgeoning = 1d8 greatclub, +2 str", "crit": "20: 2d8+2", "at": "reach 5, str" },
+    "crossbow-light": {
+     "hit": "5 = dex 0 + prof 2 + ammunition-3 3",
+     "damage": "1d8+3 piercing = 1d8 crossbow-light, +3 ammunition-3",
+     "crit": "20: 2d8+3",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "4 = str 2 + prof 2", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "domain-spells-1#0": "passive",
+    "light-bonus-cantrip#0": "passive",
+    "light-warding-flare#0": "reaction; light-warding-flare 1; range 30ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 1; range special; stats 1",
+    "trait:light-bearer#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "12 = base 8 + prof 2 + wis 2",
+      "attack": "4 = prof 2 + wis 2",
+      "limits": "cantrips 3, prepared 3 = wis 2 + class-level 1, up to 1"
+     },
+     "owner:light-bonus-cantrip": { "ability": "wis", "dc": "12 = base 8 + prof 2 + wis 2", "attack": "4 = prof 2 + wis 2", "limits": "cantrips 0, up to 0" },
+     "owner:light-bearer": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "2/2",
+    "spells": {
+     "owner:light-bonus-cantrip": { "light": "0 always; save dex none" },
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "cleric": {
+      "thaumaturgy": "0",
+      "toll-the-dead": "0; save wis none; 1d8 necrotic",
+      "word-of-radiance": "0; save con none; 1d6 radiant",
+      "bane": "1 concentration; save cha none",
+      "bless": "1 concentration",
+      "burning-hands": "1 always; save dex half; 3d6 fire",
+      "cure-wounds": "1; heal 1d8+2 = 1d8, +2 wis",
+      "faerie-fire": "1 always concentration; save dex none"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "9/9+0",
+    "ac": 13,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 12,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["greatclub base greatclub","greatclub ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "light-warding-flare +2, healing-hands +1, necrotic-shroud +1, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/9 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 8",
+    "slots": "0/2",
+    "left": { "light-warding-flare": "0/2", "healing-hands": "0/1", "necrotic-shroud": "0/1" },
+    "ended": ["bane","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "9/9",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "slots": "2/2",
+    "ended": ["bane","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["bane slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2",
+    "table/concentration": "bane 1",
+    "table/effects": ["concentration bane power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatclub/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "light-warding-flare#0": ["row 30ft 1","card 30ft 1","card 1 30ft 2/2 63","used.light-warding-flare +1, turn.reaction"],
+    "greatclub": ["row 20 +4 1d8+2 5ft 1d8+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 +2","1d8+2 bludgeoning","card 6 8 +2 1d8+2 1d8 1d8 2"],
+    "trait:healing-hands#0": ["row 1","heal 1; used.healing-hands +1, turn.action; notice 1/1 0/1","card 1 +0 +1hp"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-light-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "subraceId": "protector-aasimar",
+   "backgroundId": "criminal",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":5,"subclassId":"light","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "spell-sniper" }
+   },
+   "skills": ["insight","persuasion"],
+   "choices": { "criminal#0": ["playing-card-set"] },
+   "spells": {
+    "cleric": ["guidance","light","mending","resistance","spiritual-weapon","animate-dead","aura-of-vitality","beacon-of-hope","bestow-curse","clairvoyance","create-food-and-water","dispel-magic"]
+   },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"giant-slayer","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"half-plate-armor","baseId":"half-plate-armor","magicId":"armor-2"},{"uid":"light-hammer","baseId":"light-hammer","equipped":true,"offHand":true},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white","equipped":true,"attuned":true}],
+   "hp": { "current": 35, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 8",
+    "wis": "+3 · 16 = base 15 + protector-aasimar 1",
+    "cha": "+2 · 14 = base 12 + aasimar 2"
+   },
+   "saves": { "wis": "prof · 6 = wis 3 + prof 3", "cha": "prof · 5 = cha 2 + prof 3" },
+   "skills": {
+    "deception": "prof · 5 = cha 2 + prof 3",
+    "insight": "prof · 6 = wis 3 + prof 3",
+    "persuasion": "prof · 5 = cha 2 + prof 3",
+    "stealth": "prof · 3 = dex 0 + prof 3"
+   },
+   "passive": "perception 13, insight 16, investigation 9",
+   "ac": "15 = dragon-scale-mail-white 14 + armor-magic 1",
+   "initiative": "0 = dex 0",
+   "speed": "30 = aasimar 30",
+   "walk": 30,
+   "hpMax": "35 = cleric-5d8 30 + con×5 5",
+   "hp": "35/35",
+   "hitDice": "5d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 134.25/210",
+   "toggles": ["radiant-soul"],
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","light-bonus-cantrip","light-warding-flare","light-channel-divinity-radiance-of-the-dawn"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer","radiant-soul"],
+   "feats": ["spell-sniper"],
+   "profs": ["light-armor","medium-armor","playing-card-set","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-deception","skill-insight","skill-persuasion","skill-stealth","thieves-tools"],
+   "languages": ["celestial","common"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity": "1/1 short", "light-warding-flare": "3/3 long", "healing-hands": "1/1 long", "radiant-soul": "1/1 long" },
+   "attacks": {
+    "handaxe": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d6+3 slashing = 1d6 handaxe, +2 str, +1 weapon-magic",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, range 20/60, str, magical",
+     "extra": ["2d6 slashing vs-giant"],
+     "riders": { "trait:radiant-soul#1": "+ 5 radiant" }
+    },
+    "dart": {
+     "hit": "3 = dex 0 + prof 3",
+     "damage": "1d4 piercing",
+     "crit": "20: 2d4",
+     "at": "range 20/60, dex",
+     "riders": { "trait:radiant-soul#1": "+ 5 radiant" }
+    },
+    "light-hammer": { "hit": "5 = str 2 + prof 3", "damage": "1d4 bludgeoning", "crit": "20: 2d4", "at": "reach 5, range 20/60, str, off-hand" },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-1-rest#0": "passive; stats 1, 14",
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 14; area 30ft; for 1min; stats 14; says 30ft; price action + channel-divinity 1",
+    "domain-spells-3#0": "passive",
+    "destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "light-bonus-cantrip#0": "passive",
+    "light-warding-flare#0": "reaction; light-warding-flare 1; range 30ft",
+    "light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+5 radiant; con 14; area 30ft; stats 2d10+5, 14",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 5; range special; stats 5",
+    "trait:light-bearer#0": "passive",
+    "trait:radiant-soul#0": "action; radiant-soul 1; for 1min; stats 30ft, 5; says 30ft",
+    "trait:radiant-soul#1": "none; 1/turn; hit; damage 5 radiant; stats 5; when hit",
+    "feat:spell-sniper#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "14 = base 8 + prof 3 + wis 3",
+      "attack": "6 = prof 3 + wis 3",
+      "limits": "cantrips 4, prepared 8 = wis 3 + class-level 5, up to 3"
+     },
+     "owner:light-bonus-cantrip": { "ability": "wis", "dc": "14 = base 8 + prof 3 + wis 3", "attack": "6 = prof 3 + wis 3", "limits": "cantrips 0, up to 0" },
+     "owner:light-bearer": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "mending": "0",
+      "resistance": "0 concentration",
+      "burning-hands": "1 always; save dex half; 3d6 fire; slot 3: save dex half; 5d6 fire",
+      "faerie-fire": "1 always concentration; save dex none",
+      "flaming-sphere": "2 always concentration; save dex half; 2d6 fire; slot 3: save dex half; 3d6 fire",
+      "scorching-ray": "2 always; attack; 3× 2d6 fire; feat:spell-sniper; slot 3: attack; 4× 2d6 fire; feat:spell-sniper",
+      "spiritual-weapon": "2; attack; 1d8+3 force = 1d8, +3 wis; feat:spell-sniper",
+      "animate-dead": "3",
+      "aura-of-vitality": "3 concentration; heal 2d6",
+      "beacon-of-hope": "3 concentration",
+      "bestow-curse": "3 concentration; save wis none; later rider 1d8 necrotic",
+      "clairvoyance": "3 concentration",
+      "create-food-and-water": "3",
+      "daylight": "3 always",
+      "dispel-magic": "3",
+      "fireball": "3 always; save dex half; 8d6 fire"
+     },
+     "owner:light-bonus-cantrip": { "light": "0 always; save dex none" },
+     "owner:light-bearer": { "light": "0 always; save dex none" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "35/35+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 13,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","dart base dart","dart ability dex","light-hammer base light-hammer","light-hammer ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:spiritual-weapon ability wis","cleric:scorching-ray ability wis","cleric:dispel-magic check 3"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +1, light-warding-flare +3, healing-hands +1, radiant-soul +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/35 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/2",
+    "left": { "light-warding-flare": "0/3", "healing-hands": "0/1", "radiant-soul": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "35/35",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:animate-dead","cleric:clairvoyance"],
+    "magic/blocked/one-spell-per-turn": ["cleric:spiritual-weapon"],
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"],
+    "attacks/handaxe/riders": null,
+    "attacks/dart/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:animate-dead","cleric:clairvoyance"],
+    "magic/blocked/one-spell-per-turn": ["cleric:spiritual-weapon"],
+    "table/slots": "4/4 3/3 1/2",
+    "attacks/handaxe/riders": null,
+    "attacks/dart/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/handaxe/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "attacks/other hand": ["light-hammer 1d4"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:animate-dead","cleric:clairvoyance"],
+    "attacks/handaxe/riders": null,
+    "attacks/dart/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "light-warding-flare#0": ["row 30ft 1","card 30ft 1","card 1 30ft 3/3 63","used.light-warding-flare +1, turn.reaction"],
+    "handaxe": ["row 20 +6 1d6+3 5ft 1d6+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +6 21 +2 +3 +1 5 2d6","1d6+3 slashing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3","1d6+3 slashing + 5 radiant note +5; turn.once.trait:radiant-soul +1","card 5 6 +8 13 8 1d6+3 +5 1d6+3","1d6+3 slashing + 2d6 slashing","card 5 6 +3 18 8 10 1d6+3 2d6 1d6+3 2d6"],
+    "light-channel-divinity-radiance-of-the-dawn#0": ["row 2d10+5 14 30ft 1","2d10+5 radiant note 30ft 14; used.channel-divinity +1, turn.action","card 8 10 +5 21 2d10+5 30ft 14 2d10 2d10 16 5"],
+    "trait:healing-hands#0": ["row 5 1","heal 5; used.healing-hands +1, turn.action; notice 1/1 0/1","card 5 +0 +5hp"],
+    "trait:radiant-soul#0": ["row 30ft 1min 1","used.radiant-soul +1, turn.action; notice 1/1 0/1"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-light-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "subraceId": "scourge-aasimar",
+   "backgroundId": "entertainer",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":11,"subclassId":"light","hpRolls":[]}],
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "tavern-brawler" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["history","insight"],
+   "choices": {
+    "optional:cleric": ["blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+    "entertainer#0": ["horn"],
+    "feat:tavern-brawler#0": ["con"]
+   },
+   "spells": {
+    "cleric": ["sacred-flame","spare-the-dying","thaumaturgy","toll-the-dead","word-of-radiance","commune","contagion","dawn","dispel-evil-and-good","geas","greater-restoration","hallow","holy-weapon","insect-plague","legend-lore","mass-cure-wounds","planar-binding","raise-dead","summon-celestial"]
+   },
+   "inventory": [{"uid":"javelin","baseId":"javelin","magicId":"weapon-1","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"hide-armor","baseId":"hide-armor","magicId":"armor-3"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain"},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 19 = base 14 + gauntlets-of-ogre-power 5",
+    "dex": "+0 · 10",
+    "con": "+2 · 15 = base 13 + scourge-aasimar 1 + feat:tavern-brawler 1",
+    "int": "-1 · 8",
+    "wis": "+3 · 17 = base 15 + asi-8 2",
+    "cha": "+2 · 14 = base 12 + aasimar 2"
+   },
+   "saves": { "wis": "prof · 7 = wis 3 + prof 4", "cha": "prof · 6 = cha 2 + prof 4" },
+   "skills": {
+    "acrobatics": "prof · 4 = dex 0 + prof 4",
+    "history": "prof · 3 = int -1 + prof 4",
+    "insight": "prof · 7 = wis 3 + prof 4",
+    "performance": "prof · 6 = cha 2 + prof 4"
+   },
+   "passive": "perception 13, insight 17, investigation 9",
+   "ac": "15 = glamoured-studded-leather-armor 12 + armor-magic 1 + shield 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = aasimar 30",
+   "walk": 30,
+   "hpMax": "80 = cleric-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 56/285",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","light-bonus-cantrip","light-warding-flare","light-channel-divinity-radiance-of-the-dawn","light-improved-flare","blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer","radiant-consumption"],
+   "feats": ["tavern-brawler"],
+   "profs": ["disguise-kit","horn","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-acrobatics","skill-history","skill-insight","skill-performance"],
+   "languages": ["celestial","common"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "2/2 short",
+    "light-warding-flare": "3/3 long",
+    "cleric-harness-divine-power": "2/2 long",
+    "healing-hands": "1/1 long",
+    "radiant-consumption": "1/1 long",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "javelin": {
+     "hit": "9 = str 4 + prof 4 + weapon-magic 1",
+     "damage": "1d6+5 piercing = 1d6 javelin, +4 str, +1 weapon-magic",
+     "crit": "20: 2d6+5",
+     "at": "reach 5, range 30/120, str, magical",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant", "trait:radiant-consumption#1": "+ 11 radiant" }
+    },
+    "shortbow": {
+     "hit": "4 = dex 0 + prof 4",
+     "damage": "1d6 piercing",
+     "crit": "20: 2d6",
+     "at": "range 80/320, dex, arrow 20",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant", "trait:radiant-consumption#1": "+ 11 radiant" }
+    },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "1d4+4 bludgeoning = 1d4 feat:tavern-brawler, +4 str", "crit": "20: 2d4+4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "light-bonus-cantrip#0": "passive",
+    "light-warding-flare#0": "reaction; light-warding-flare 1; range 30ft",
+    "light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+11 radiant; con 15; area 30ft; stats 2d10+11, 15",
+    "light-improved-flare#0": "passive; says 30ft",
+    "blessed-strikes#0": "none; 1/turn; hit; damage 1d8 radiant; stats 1d8; when hit",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 2; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 11; range special; stats 11",
+    "trait:light-bearer#0": "passive",
+    "trait:radiant-consumption#0": "action; radiant-consumption 1; area 10ft; for 1min; stats 6, 11; says 10ft 10ft 10ft",
+    "trait:radiant-consumption#1": "none; 1/turn; hit; damage 11 radiant; stats 11; when hit",
+    "feat:tavern-brawler#0": "bonus"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "15 = base 8 + prof 4 + wis 3",
+      "attack": "7 = prof 4 + wis 3",
+      "limits": "cantrips 5, prepared 14 = wis 3 + class-level 11, up to 6"
+     },
+     "owner:light-bonus-cantrip": { "ability": "wis", "dc": "15 = base 8 + prof 4 + wis 3", "attack": "7 = prof 4 + wis 3", "limits": "cantrips 0, up to 0" },
+     "owner:light-bearer": { "ability": "cha", "dc": "14 = base 8 + prof 4 + cha 2", "attack": "6 = prof 4 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "owner:light-bonus-cantrip": { "light": "0 always; save dex none" },
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "cleric": {
+      "sacred-flame": "0; save dex none; 3d8 radiant",
+      "spare-the-dying": "0",
+      "thaumaturgy": "0",
+      "toll-the-dead": "0; save wis none; 3d8 necrotic",
+      "word-of-radiance": "0; save con none; 3d6 radiant",
+      "burning-hands": "1 always; save dex half; 3d6 fire; slot 6: save dex half; 8d6 fire",
+      "faerie-fire": "1 always concentration; save dex none",
+      "flaming-sphere": "2 always concentration; save dex half; 2d6 fire; slot 6: save dex half; 6d6 fire",
+      "scorching-ray": "2 always; attack; 3× 2d6 fire; slot 6: attack; 7× 2d6 fire",
+      "daylight": "3 always",
+      "fireball": "3 always; save dex half; 8d6 fire; slot 6: save dex half; 11d6 fire",
+      "guardian-of-faith": "4 always; save dex half; 20 radiant",
+      "wall-of-fire": "4 always concentration; save dex half; 5d8 fire; slot 6: save dex half; 7d8 fire",
+      "commune": "5 ritual",
+      "contagion": "5; attack; save con other",
+      "dawn": "5 concentration; save con half; 4d10 radiant",
+      "dispel-evil-and-good": "5 concentration; save cha other",
+      "flame-strike": "5 always; save dex half; 4d6 fire + 4d6 radiant; slot 6: save dex half; 4d6 fire + 4d6 radiant + 1d6",
+      "geas": "5; save wis none; 5d10 psychic",
+      "greater-restoration": "5",
+      "hallow": "5; save cha none",
+      "holy-weapon": "5 concentration; save con half; rider 2d8 radiant + later 4d8 radiant",
+      "insect-plague": "5 concentration; save con half; 4d10 piercing; slot 6: save con half; 5d10 piercing",
+      "legend-lore": "5",
+      "mass-cure-wounds": "5; heal 3d8+3 = 3d8, +3 wis; slot 6: heal 4d8+3 = 4d8, +3 wis",
+      "planar-binding": "5; save cha none",
+      "raise-dead": "5",
+      "scrying": "5 always concentration; save wis none",
+      "summon-celestial": "5 concentration"
+     }
+    },
+    "blocked": { "needs-choice": ["cleric:greater-restoration"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 13,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","shortbow base shortbow","shortbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:scorching-ray ability wis","cleric:contagion ability wis","cleric:summon-celestial attack 7","cleric:dispel-evil-and-good attack 7"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +2, light-warding-flare +3, cleric-harness-divine-power +2, healing-hands +1, radiant-consumption +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": {
+     "light-warding-flare": "0/3",
+     "cleric-harness-divine-power": "0/2",
+     "healing-hands": "0/1",
+     "radiant-consumption": "0/1",
+     "act:divine-intervention": "0/1"
+    },
+    "ended": ["faerie-fire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["faerie-fire","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","light-channel-divinity-radiance-of-the-dawn#0","trait:healing-hands#0","trait:radiant-consumption#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["owner:light-bonus-cantrip:light","owner:light-bearer:light","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:burning-hands","cleric:faerie-fire","cleric:flaming-sphere","cleric:scorching-ray","cleric:daylight","cleric:fireball","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["owner:light-bonus-cantrip:light","owner:light-bearer:light","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:burning-hands","cleric:faerie-fire","cleric:flaming-sphere","cleric:scorching-ray","cleric:daylight","cleric:fireball","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "magic/blocked/one-spell-per-turn": ["cleric:holy-weapon"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"],
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": ["owner:light-bonus-cantrip:light","owner:light-bearer:light","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:burning-hands","cleric:faerie-fire","cleric:flaming-sphere","cleric:scorching-ray","cleric:daylight","cleric:fireball","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "magic/blocked/one-spell-per-turn": ["cleric:holy-weapon"],
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:light-bonus-cantrip:light","owner:light-bearer:light","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","cleric:toll-the-dead","cleric:word-of-radiance","cleric:burning-hands","cleric:faerie-fire","cleric:flaming-sphere","cleric:scorching-ray","cleric:daylight","cleric:fireball","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:commune","cleric:contagion","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:geas","cleric:hallow","cleric:insect-plague","cleric:legend-lore","cleric:mass-cure-wounds","cleric:planar-binding","cleric:raise-dead","cleric:scrying","cleric:summon-celestial"],
+    "attacks/javelin/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "light-warding-flare#0": ["row 30ft 1","card 30ft 1","card 1 30ft 3/3 63","used.light-warding-flare +1, turn.reaction"],
+    "feat:tavern-brawler#0": ["card 167 +1 20 4","turn.bonus"],
+    "javelin": ["row +1 20 +9 1d6+5 5ft 1d6+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +9 24 +4 1d8 11","1d6+5 piercing","card +1 5 6 +5 10 1d6+5 1d6 1d6 +4","1d6+5 piercing + 1d8 radiant note +1 8; turn.once.blessed-strikes +1","card +1 5 6 8 +5 16 10 1d6+5 1d8 1d6+5 1d8","1d6+5 piercing + 11 radiant note +11; turn.once.trait:radiant-consumption +1","card +1 5 6 +16 21 10 11 1d6+5 +11 1d6+5"],
+    "light-channel-divinity-radiance-of-the-dawn#0": ["row 2d10+11 15 30ft 1","2d10+11 radiant note 30ft 15; used.channel-divinity +1, turn.action","card 8 10 +11 27 2d10+11 30ft 15 2d10 2d10 16 11"],
+    "trait:healing-hands#0": ["row 11 1","heal 11; used.healing-hands +1, turn.action; notice 1/1 0/1","card 11 +0 +11hp"],
+    "trait:radiant-consumption#0": ["row 6 10ft 1min 1","used.radiant-consumption +1, turn.action; notice 1/1 0/1 10ft"]
+   },
+   "blessed cantrip": {
+    "spell:sacred-flame": ["row 3d8 60ft 15","card 1day 3d8 3 24 60ft 15 8 4 3d8 13,5 3d8 1d8 1d8 5 2d8 11 3d8 17 4d8 275 3d8 3d8 3d8","3d8 radiant note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","3d8 radiant note 15; turn.action","card 6 8 18 3d8 15 3d8 3d8 +1 1d8","concentration sacred-flame, turn.action, concentrationSlot +0","adds 6; turn.once.blessed-strikes +1","card 6 8 24 3d8+1 15 1d8 +6 3d8 1d8 3d8 18 1d8"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-light-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "bugbear",
+   "backgroundId": "faction-agent",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":20,"subclassId":"light","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "telekinetic" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:12": { "kind": "feat", "featId": "telepathic" },
+    "cleric:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:19": { "kind": "feat", "featId": "tough" }
+   },
+   "skills": ["medicine","persuasion"],
+   "choices": { "faction-agent#0": ["deception"], "faction-agent#1": ["goblin","halfling"], "feat:telekinetic#0": ["int"], "feat:telepathic#0": ["wis"] },
+   "spells": {
+    "cleric": ["guidance","light","mending","resistance","sacred-flame","arcane-eye","aura-of-life","aura-of-purity","banishment","control-water","death-ward","freedom-of-movement","locate-creature","stone-shape","feign-death","glyph-of-warding","life-transference","magic-circle","mass-healing-word","meld-into-stone","protection-from-energy","remove-curse","revivify","sending","speak-with-dead","spirit-guardians","spirit-shroud","tongues","water-walk","aid"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-2","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-1","baseId":"sling-bullet","magicId":"ammunition-1","qty":20},{"uid":"scale-mail","baseId":"scale-mail","equipped":true},{"uid":"headband-of-intellect","magicId":"headband-of-intellect","equipped":true,"attuned":true},{"uid":"ioun-stone-of-agility","magicId":"ioun-stone-of-agility","equipped":true,"attuned":true},{"uid":"ioun-stone-of-fortitude","magicId":"ioun-stone-of-fortitude","equipped":true,"attuned":true}],
+   "hp": { "current": 177, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+3 · 16 = base 14 + bugbear 2",
+    "dex": "+1 · 13 = base 10 + bugbear 1 + ioun-stone-of-agility 2",
+    "con": "+2 · 15 = base 13 + ioun-stone-of-fortitude 2",
+    "int": "+4 · 19 = base 8 + feat:telekinetic 1 + headband-of-intellect 10",
+    "wis": "+5 · 20 = base 15 + asi-8 2 + asi-16 2 + feat:telepathic 1",
+    "cha": "+1 · 12"
+   },
+   "saves": { "wis": "prof · 11 = wis 5 + prof 6", "cha": "prof · 7 = cha 1 + prof 6" },
+   "skills": {
+    "deception": "prof · 7 = cha 1 + prof 6",
+    "insight": "prof · 11 = wis 5 + prof 6",
+    "medicine": "prof · 11 = wis 5 + prof 6",
+    "persuasion": "prof · 7 = cha 1 + prof 6",
+    "stealth": "prof · 7 = dex 1 + prof 6"
+   },
+   "passive": "perception 15, insight 21, investigation 14",
+   "ac": "15 = scale-mail 14 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = bugbear 30",
+   "walk": 30,
+   "hpMax": "177 = cleric-20d8 97 + con×20 40 + feat:tough 40",
+   "hp": "177/177",
+   "hitDice": "20d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 50.5/240",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","cleric-ability-score-improvement-3","destroy-undead-cr-3-or-below","cleric-ability-score-improvement-4","destroy-undead-cr-4-or-below","divine-domain-improvement-4","channel-divinity-3-rest","cleric-ability-score-improvement-5","divine-intervention-improvement","light-bonus-cantrip","light-warding-flare","light-channel-divinity-radiance-of-the-dawn","light-improved-flare","light-potent-spellcasting","light-corona-of-light"],
+   "traits": ["darkvision","long-limbed","powerful-build","bugbear-sneaky","surprise-attack"],
+   "feats": ["telekinetic","telepathic","tough"],
+   "profs": ["light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-deception","skill-insight","skill-medicine","skill-persuasion","skill-stealth"],
+   "languages": ["common","goblin","halfling"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "3/3 short",
+    "feat:telepathic:detect-thoughts": "1/1 long",
+    "light-warding-flare": "5/5 long",
+    "surprise-attack": "1/1 short",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "mace": {
+     "hit": "11 = str 3 + prof 6 + weapon-magic 2",
+     "damage": "1d6+5 bludgeoning = 1d6 mace, +3 str, +2 weapon-magic",
+     "crit": "20: 2d6+5",
+     "at": "reach 5, str, magical"
+    },
+    "sling": {
+     "hit": "8 = dex 1 + prof 6 + ammunition-1 1",
+     "damage": "1d4+2 bludgeoning = 1d4 sling, +1 dex, +1 ammunition-1",
+     "crit": "20: 2d4+2",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +1"
+    },
+    "unarmed": { "hit": "9 = str 3 + prof 6", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 19; area 30ft; for 1min; stats 19; says 30ft; price action + channel-divinity 1",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 20; says 7day",
+    "destroy-undead-cr-4-or-below#0": "passive; stats 4; says 4",
+    "channel-divinity-3-rest#0": "passive; stats 3, 19",
+    "divine-intervention-improvement#0": "passive",
+    "light-bonus-cantrip#0": "passive",
+    "light-warding-flare#0": "reaction; light-warding-flare 1; range 30ft",
+    "light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+20 radiant; con 19; area 30ft; stats 2d10+20, 19",
+    "light-improved-flare#0": "passive; says 30ft",
+    "light-potent-spellcasting#0": "passive; stats +5",
+    "light-corona-of-light#0": "action; area 60ft; for 1min; says 60ft 30ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:long-limbed#0": "passive; stats +5ft; says 5ft",
+    "trait:powerful-build#0": "passive",
+    "trait:bugbear-sneaky#0": "passive",
+    "trait:surprise-attack#0": "none; surprise-attack 1; damage 2d6; stats 2d6; when hit",
+    "feat:telekinetic#0": "passive; says +1 20 +30ft",
+    "feat:telekinetic#1": "bonus; range 30ft; says 8 5ft",
+    "feat:telepathic#0": "passive; range 60ft; says +1 20 2",
+    "feat:tough#0": "passive; stats +40; says 2"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "19 = base 8 + prof 6 + wis 5",
+      "attack": "11 = prof 6 + wis 5",
+      "limits": "cantrips 5, prepared 25 = wis 5 + class-level 20, up to 9"
+     },
+     "owner:light-bonus-cantrip": { "ability": "wis", "dc": "19 = base 8 + prof 6 + wis 5", "attack": "11 = prof 6 + wis 5", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telekinetic": { "ability": "int", "dc": "18 = base 8 + prof 6 + int 4", "attack": "10 = prof 6 + int 4", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telepathic": { "ability": "wis", "dc": "19 = base 8 + prof 6 + wis 5", "attack": "11 = prof 6 + wis 5", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "light": "0; save dex none",
+      "mending": "0",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 4d8+5 radiant = 4d8, +5 light-potent-spellcasting; light-potent-spellcasting",
+      "burning-hands": "1 always; save dex half; 3d6 fire; slot 9: save dex half; 11d6 fire",
+      "faerie-fire": "1 always concentration; save dex none",
+      "aid": "2; hpmax 5; slot 9: hpmax 40",
+      "flaming-sphere": "2 always concentration; save dex half; 2d6 fire; slot 9: save dex half; 9d6 fire",
+      "scorching-ray": "2 always; attack; 3× 2d6 fire; slot 9: attack; 10× 2d6 fire",
+      "daylight": "3 always",
+      "feign-death": "3 ritual",
+      "fireball": "3 always; save dex half; 8d6 fire; slot 9: save dex half; 14d6 fire",
+      "glyph-of-warding": "3; save dex half; 5d8; slot 9: save dex half; 11d8",
+      "life-transference": "3; 4d8 necrotic; slot 9: 10d8 necrotic",
+      "magic-circle": "3; save cha other",
+      "mass-healing-word": "3; heal 1d4+5 = 1d4, +5 wis; slot 9: heal 7d4+5 = 7d4, +5 wis",
+      "meld-into-stone": "3 ritual",
+      "protection-from-energy": "3 concentration",
+      "remove-curse": "3",
+      "revivify": "3",
+      "sending": "3",
+      "speak-with-dead": "3",
+      "spirit-guardians": "3 concentration; save wis half; 3d8; slot 9: save wis half; 9d8",
+      "spirit-shroud": "3 concentration; rider 1d8 radiant + rider 1d8 necrotic + rider 1d8 cold; slot 9: rider 4d8 radiant + rider 4d8 necrotic + rider 4d8 cold",
+      "tongues": "3",
+      "water-walk": "3 ritual",
+      "arcane-eye": "4 concentration",
+      "aura-of-life": "4 concentration; heal 1",
+      "aura-of-purity": "4 concentration",
+      "banishment": "4 concentration; save cha none",
+      "control-water": "4 concentration; save str half; later 2d8 bludgeoning",
+      "death-ward": "4",
+      "freedom-of-movement": "4",
+      "guardian-of-faith": "4 always; save dex half; 20 radiant",
+      "locate-creature": "4 concentration",
+      "stone-shape": "4",
+      "wall-of-fire": "4 always concentration; save dex half; 5d8 fire; slot 9: save dex half; 10d8 fire",
+      "flame-strike": "5 always; save dex half; 4d6 fire + 4d6 radiant; slot 9: save dex half; 4d6 fire + 4d6 radiant + 4d6",
+      "scrying": "5 always concentration; save wis none"
+     },
+     "owner:light-bonus-cantrip": { "light": "0 always; save dex none" },
+     "owner:feat:telekinetic": { "mage-hand": "0 always" },
+     "owner:feat:telepathic": {
+      "detect-thoughts (own use)": "2 always concentration; uses feat:telepathic:detect-thoughts; save wis other",
+      "detect-thoughts": "2 always concentration; save wis other"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "177/177+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "19",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:scorching-ray ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +3, feat:telepathic:detect-thoughts +1, light-warding-flare +5, surprise-attack +1, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/177 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": { "feat:telepathic:detect-thoughts": "0/1", "light-warding-flare": "0/5", "act:divine-intervention": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "177/177",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","light-channel-divinity-radiance-of-the-dawn#0","light-corona-of-light#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:glyph-of-warding","cleric:magic-circle","cleric:scrying"]
+   },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:glyph-of-warding","cleric:magic-circle","cleric:scrying"],
+    "magic/blocked/one-spell-per-turn": ["cleric:mass-healing-word","cleric:spirit-shroud"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:glyph-of-warding","cleric:magic-circle","cleric:scrying"],
+    "magic/blocked/one-spell-per-turn": ["cleric:mass-healing-word","cleric:spirit-shroud"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:mending","cleric:glyph-of-warding","cleric:magic-circle","cleric:scrying"]
+   },
+   "everything spent": {
+    "resources/channel-divinity": "0/3 short",
+    "resources/feat:telepathic:detect-thoughts": "0/1 long",
+    "resources/light-warding-flare": "0/5 long",
+    "resources/surprise-attack": "0/1 short",
+    "resources/act:divine-intervention": "0/1 long",
+    "blocked/empty": ["channel-divinity-turn-undead#0","divine-intervention#0","light-warding-flare#0","light-channel-divinity-radiance-of-the-dawn#0","trait:surprise-attack#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/cleric/burning-hands": "1 always; slot 5; save dex half; 7d6 fire; slot 9: save dex half; 11d6 fire",
+    "magic/spells/cleric/faerie-fire": "1 always concentration; slot 5; save dex none",
+    "magic/spells/cleric/aid": "2; slot 5; hpmax 20; slot 9: hpmax 40",
+    "magic/spells/cleric/flaming-sphere": "2 always concentration; slot 5; save dex half; 5d6 fire; slot 9: save dex half; 9d6 fire",
+    "magic/spells/cleric/scorching-ray": "2 always; slot 5; attack; 6× 2d6 fire; slot 9: attack; 10× 2d6 fire",
+    "magic/spells/cleric/daylight": "3 always; slot 5",
+    "magic/spells/cleric/feign-death": "3 ritual; slot 5",
+    "magic/spells/cleric/fireball": "3 always; slot 5; save dex half; 10d6 fire; slot 9: save dex half; 14d6 fire",
+    "magic/spells/cleric/glyph-of-warding": "3; slot 5; save dex half; 7d8; slot 9: save dex half; 11d8",
+    "magic/spells/cleric/life-transference": "3; slot 5; 6d8 necrotic; slot 9: 10d8 necrotic",
+    "magic/spells/cleric/magic-circle": "3; slot 5; save cha other",
+    "magic/spells/cleric/mass-healing-word": "3; slot 5; heal 3d4+5 = 3d4, +5 wis; slot 9: heal 7d4+5 = 7d4, +5 wis",
+    "magic/spells/cleric/meld-into-stone": "3 ritual; slot 5",
+    "magic/spells/cleric/protection-from-energy": "3 concentration; slot 5",
+    "magic/spells/cleric/remove-curse": "3; slot 5",
+    "magic/spells/cleric/revivify": "3; slot 5",
+    "magic/spells/cleric/sending": "3; slot 5",
+    "magic/spells/cleric/speak-with-dead": "3; slot 5",
+    "magic/spells/cleric/spirit-guardians": "3 concentration; slot 5; save wis half; 5d8; slot 9: save wis half; 9d8",
+    "magic/spells/cleric/spirit-shroud": "3 concentration; slot 5; rider 2d8 radiant + rider 2d8 necrotic + rider 2d8 cold; slot 9: rider 4d8 radiant + rider 4d8 necrotic + rider 4d8 cold",
+    "magic/spells/cleric/tongues": "3; slot 5",
+    "magic/spells/cleric/water-walk": "3 ritual; slot 5",
+    "magic/spells/cleric/arcane-eye": "4 concentration; slot 5",
+    "magic/spells/cleric/aura-of-life": "4 concentration; slot 5; heal 1",
+    "magic/spells/cleric/aura-of-purity": "4 concentration; slot 5",
+    "magic/spells/cleric/banishment": "4 concentration; slot 5; save cha none",
+    "magic/spells/cleric/control-water": "4 concentration; slot 5; save str half; later 2d8 bludgeoning",
+    "magic/spells/cleric/death-ward": "4; slot 5",
+    "magic/spells/cleric/freedom-of-movement": "4; slot 5",
+    "magic/spells/cleric/guardian-of-faith": "4 always; slot 5; save dex half; 20 radiant",
+    "magic/spells/cleric/locate-creature": "4 concentration; slot 5",
+    "magic/spells/cleric/stone-shape": "4; slot 5",
+    "magic/spells/cleric/wall-of-fire": "4 always concentration; slot 5; save dex half; 6d8 fire; slot 9: save dex half; 10d8 fire",
+    "magic/spells/owner:feat:telepathic/detect-thoughts": "2 always concentration; slot 5; save wis other",
+    "magic/blocked/empty": ["owner:feat:telepathic:detect-thoughts (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "70/177", "table/hp": "70/177+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["cleric 3/3 up to 1","owner:light-bonus-cantrip 0/0 up to 0"],
+    "resources/channel-divinity": null,
+    "acts/channel-divinity-1-rest#0": null,
+    "acts/channel-divinity-turn-undead#0": null,
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/domain-spells-1#0": "passive",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+2 radiant; con 12; area 30ft; stats 2d10+2, 12",
+    "slots": "3/3",
+    "spells": ["cleric 3/4 up to 1","owner:light-bonus-cantrip 0/0 up to 0"],
+    "acts/domain-spells-2#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+3 radiant; con 12; area 30ft; stats 2d10+3, 12",
+    "slots": "4/4 2/2",
+    "spells": ["cleric 3/5 up to 2","owner:light-bonus-cantrip 0/0 up to 0"],
+    "acts/feat:telekinetic#0": null,
+    "acts/feat:telekinetic#1": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 12",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 12; area 30ft; for 1min; stats 12; says 30ft; price action + channel-divinity 1",
+    "acts/domain-spells-2#0": "passive",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+4 radiant; con 12; area 30ft; stats 2d10+4, 12",
+    "attacks/mace/hit": "7 = str 3 + prof 2 + weapon-magic 2",
+    "slots": "4/4 3/3",
+    "spells": ["cleric 4/6 up to 2","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "acts/domain-spells-3#0": null,
+    "acts/destroy-undead-cr-1-2-or-below#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "resources/channel-divinity": "1/1 short",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+5 radiant; con 13; area 30ft; stats 2d10+5, 13",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["cleric 4/7 up to 3","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "acts/channel-divinity-2-rest#0": null,
+    "acts/light-improved-flare#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/domain-spells-3#0": "passive",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+6 radiant; con 13; area 30ft; stats 2d10+6, 13",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["cleric 4/8 up to 3","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "acts/domain-spells-4#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "resources/light-warding-flare": "2/2 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "acts/destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 13",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+7 radiant; con 13; area 30ft; stats 2d10+7, 13",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["cleric 4/9 up to 4","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "acts/destroy-undead-cr-1-or-below#0": null,
+    "acts/light-potent-spellcasting#0": null
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 14; area 30ft; for 1min; stats 14; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 14",
+    "acts/domain-spells-4#0": "passive",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+8 radiant; con 14; area 30ft; stats 2d10+8, 14",
+    "attacks/mace/hit": "8 = str 3 + prof 3 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["cleric 4/11 up to 4","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "acts/domain-spells-5#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+9 radiant; con 15; area 30ft; stats 2d10+9, 15",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["cleric 4/12 up to 5","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "resources/act:divine-intervention": null,
+    "acts/divine-intervention#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/destroy-undead-cr-1-or-below#0": "passive; stats 1; says 1",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 10; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+10 radiant; con 15; area 30ft; stats 2d10+10, 15",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["cleric 5/13 up to 5","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "acts/destroy-undead-cr-2-or-below#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "resources/light-warding-flare": "3/3 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+11 radiant; con 15; area 30ft; stats 2d10+11, 15",
+    "acts/light-potent-spellcasting#0": "passive; stats +3",
+    "spells": ["cleric 5/14 up to 6","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0"],
+    "resources/feat:telepathic:detect-thoughts": null,
+    "acts/feat:telepathic#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 12; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+12 radiant; con 16; area 30ft; stats 2d10+12, 16",
+    "attacks/mace/hit": "9 = str 3 + prof 4 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["cleric 5/16 up to 6","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 13; says 7day",
+    "acts/destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+13 radiant; con 17; area 30ft; stats 2d10+13, 17",
+    "spells": ["cleric 5/17 up to 7","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/destroy-undead-cr-3-or-below#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 14; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+14 radiant; con 17; area 30ft; stats 2d10+14, 17",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["cleric 5/18 up to 7","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "15": {
+    "hitDice": "15d8",
+    "resources/light-warding-flare": "4/4 long",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 17; area 30ft; for 1min; stats 17; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 17",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 15; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+15 radiant; con 17; area 30ft; stats 2d10+15, 17",
+    "acts/light-potent-spellcasting#0": "passive; stats +4",
+    "spells": ["cleric 5/19 up to 8","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 18; area 30ft; for 1min; stats 18; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 18",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 16; says 7day",
+    "acts/destroy-undead-cr-3-or-below#0": "passive; stats 3; says 3",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+16 radiant; con 18; area 30ft; stats 2d10+16, 18",
+    "attacks/mace/hit": "10 = str 3 + prof 5 + weapon-magic 2",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/21 up to 8","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/destroy-undead-cr-4-or-below#0": null,
+    "acts/light-corona-of-light#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "resources/channel-divinity": "2/2 short",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 19",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 17; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+17 radiant; con 19; area 30ft; stats 2d10+17, 19",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/22 up to 9","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/channel-divinity-3-rest#0": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 18; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+18 radiant; con 19; area 30ft; stats 2d10+18, 19",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/23 up to 9","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/feat:tough#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 19; says 7day",
+    "acts/light-channel-divinity-radiance-of-the-dawn#0": "action; channel-divinity 1; damage 2d10+19 radiant; con 19; area 30ft; stats 2d10+19, 19",
+    "acts/feat:tough#0": "passive; stats +38; says 2",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/24 up to 9","owner:light-bonus-cantrip 0/0 up to 0","owner:feat:telekinetic 0/0 up to 0","owner:feat:telepathic 0/0 up to 0"],
+    "acts/divine-intervention-improvement#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "light-warding-flare#0": ["row 30ft 1","card 30ft 1","card 1 30ft 5/5 63","used.light-warding-flare +1, turn.reaction"],
+    "feat:telekinetic#1": ["row 30ft","turn.bonus"],
+    "mace": ["row +2 20 +11 1d6+5 5ft 1d6+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +11 26 +3 +6","1d6+5 bludgeoning","card +2 5 6 +5 10 1d6+5 1d6 1d6 +3"],
+    "light-channel-divinity-radiance-of-the-dawn#0": ["row 2d10+20 19 30ft 1","2d10+20 radiant note 30ft 19; used.channel-divinity +1, turn.action","card 8 10 +20 36 2d10+20 30ft 19 2d10 2d10 16 20"],
+    "light-corona-of-light#0": ["row 60ft 1min","turn.action; notice 60ft"]
+   },
+   "intervention answered": { "screen": ["no turn.action"] },
+   "wounded, next turn": { "screen": ["row 70 177 70/177"] },
+   "critical hit": {
+    "mace": ["row +2 20 +11 1d6+5 5ft 1d6+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 20 +11 31 +3 +6","2d6+5 bludgeoning crit","card +2 6 +5 17 2d6+5 2d6 2d6 2 12 +3 5"]
+   },
+   "last hit points": {
+    "hits": ["card 177","card 0","hp.current +175","card 177 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 177 2 0 3","hp.current +3","card 177 2 5","hp.temp +3, vitals.tempSeconds +180","card 177 0 3 2","card 2 0","hp.current -3","card 177 174 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16"] }
+  }
+ }
+}

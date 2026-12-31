@@ -5,11 +5,12 @@ import type { Character, InvItem } from "../../rules/character";
 import { derive, itemBase } from "../../rules/derive";
 import { add, dice, flat, formatDice, formatMod, parseDice, type DiceExpr } from "../../rules/dice";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
-import { burning, formatWeight, setEquipped, wandId, wandLeft } from "../../rules/itemGear";
-import { healingPotions } from "../../rules/itemActions";
+import { formatWeight, setEquipped, wandId, wandLeft } from "../../rules/itemGear";
+import { itemRules } from "@garizs/dnd-core/skills/items";
 import type { Equipment } from "../../rules/types";
 import { endMageArmor } from "../../rules/vitals";
-import { weaponEffects, type EffectPart, type Fact, type Price } from "../library/Mechanics";
+import { weaponEffects } from "../../rules/weaponDamage";
+import type { EffectPart, Fact, Price } from "@garizs/dnd-ui/Mechanics";
 
 export function equipGear(c: Character, uid: string, equipped: boolean) {
   setEquipped(c, uid, equipped);
@@ -95,7 +96,8 @@ export function itemView(c: Character, item: InvItem, base: Equipment | null): I
   const weapon = base?.weapon;
   const id = item.magicId ?? "";
   const s = item.stats;
-  const potion = healingPotions[id];
+  const healing = itemRules[id]?.potion;
+  const potion = healing && healing[0] + "к4 + " + healing[1];
   if (base?.id.startsWith("barding-")) return { detail: ["Для животного"] };
   if (Object.hasOwn(gearLabels, id)) return variantView(gearLabels[id]);
   if (potion) return { effects: potionEffects(potion), price: { kind: "action", text: "Действие" } };
@@ -104,7 +106,6 @@ export function itemView(c: Character, item: InvItem, base: Equipment | null): I
     if (!weapon.dice) return { detail: ["Особая атака"] };
     const type = id === "sun-blade" && !s?.damageType ? "radiant" : weapon.type;
     const extra = [...(s?.extraDamage ?? [])];
-    if (burning(c, item)) extra.push({ dice: "2d6", type: "fire" });
     if (id === "frost-brand" && item.equipped && item.attuned) extra.push({ dice: "1d6", type: "cold" });
     const expr = parseDice(weapon.dice);
     const bonus = s?.damageBonus ?? weaponBonus(item);

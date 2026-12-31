@@ -46,3 +46,10 @@
   .level-up .game-row .game-row-main { gap: 7px; }
   .level-up .game-row-control { flex-basis: auto; }
 }
+.level-up .pick-line { padding-block: 7px; }
+.up-reason { margin: 0; color: var(--text-2); font-size: .8125rem; line-height: 1.35; text-align: center; }
+/* On a card turned on its side every step has its buttons in the same place, and the name of a class stays whole. */
+@media (orientation: landscape) and (max-height: 33rem) {
+  dialog[data-surface="play"]:has(.level-up) .sheet-footer > button { flex-basis: 100%; }
+  dialog[data-surface="play"]:has(.level-up) .sheet-title h2 { hyphens: manual; }
+}

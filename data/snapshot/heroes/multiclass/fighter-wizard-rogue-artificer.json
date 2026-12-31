@@ -1,0 +1,1986 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "multiclass-fighter-wizard-rogue-artificer-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "backgroundId": "criminal",
+   "base": { "str": 15, "dex": 14, "con": 15, "int": 14, "wis": 13, "cha": 13 },
+   "classes": [{"classId":"fighter","level":3,"subclassId":"eldritch-knight","hpRolls":[]},{"classId":"wizard","level":2,"subclassId":"abjuration","hpRolls":[]}],
+   "skills": ["perception","acrobatics"],
+   "choices": { "fighter-fighting-style": ["fighter-fighting-style-archery"], "criminal#0": ["dice-set"] },
+   "spells": {
+    "wizard": ["frostbite","green-flame-blade","gust","alarm","charm-person","chromatic-orb","color-spray","-comprehend-languages","-disguise-self","-earth-tremor","-expeditious-retreat"],
+    "fighter": ["infestation","lightning-lure","false-life","feather-fall","find-familiar"]
+   },
+   "inventory": [{"uid":"lance","baseId":"lance","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-2"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green","equipped":true,"attuned":true}],
+   "hp": { "current": 45, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": { "str": "+2 · 15", "dex": "+2 · 14", "con": "+3 · 17 = base 15 + genasi 2", "int": "+2 · 14", "wis": "+1 · 13", "cha": "+1 · 13" },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 6 = con 3 + prof 3" },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 2 + prof 3",
+    "deception": "prof · 4 = cha 1 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "stealth": "prof · 5 = dex 2 + prof 3"
+   },
+   "passive": "perception 14, insight 11, investigation 12",
+   "ac": "17 = dragon-scale-mail-green 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "45 = fighter-3d10 22 + wizard-2d6 8 + con×5 15",
+   "hp": "45/45",
+   "hitDice": "3d10, 2d6",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 154/225",
+   "features": ["fighter-fighting-style","fighter-fighting-style-archery","second-wind","action-surge-1-use","martial-archetype","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","spellcasting-wizard","arcane-recovery","arcane-tradition","abjuration-abjuration-savant","abjuration-arcane-ward"],
+   "profs": ["all-armor","dice-set","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-deception","skill-perception","skill-stealth","thieves-tools"],
+   "languages": ["common","primordial"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "second-wind": "1/1 short", "action-surge": "1/1 short", "arcane-recovery": "1/1 long", "abjuration-arcane-ward": "0/6 long" },
+   "attacks": {
+    "lance": { "hit": "5 = str 2 + prof 3", "damage": "1d12+2 piercing = 1d12 lance, +2 str", "crit": "20: 2d12+2", "at": "reach 10, str" },
+    "longbow": {
+     "hit": "9 = dex 2 + prof 3 + style-archery 2 + ammunition-2 2",
+     "damage": "1d8+4 piercing = 1d8 longbow, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d8+4",
+     "at": "range 150/600, dex, magical, arrow 20 +2"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-archery#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "eldritch-knight-spellcasting#0": "passive; stats 13, +5",
+    "eldritch-knight-weapon-bond#0": "bonus",
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 1; says 6; when short",
+    "abjuration-abjuration-savant#0": "passive",
+    "abjuration-arcane-ward#0": "none; stats 6; says 1 2hp 0; when spell"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "13 = base 8 + prof 3 + int 2",
+      "attack": "5 = prof 3 + int 2",
+      "limits": "cantrips 3, prepared 4 = int 2 + class-level 2, up to 1"
+     },
+     "fighter": { "ability": "int", "dc": "13 = base 8 + prof 3 + int 2", "attack": "5 = prof 3 + int 2", "limits": "list wizard, cantrips 2, known 3, up to 1" }
+    },
+    "slots": "4/4 2/2",
+    "spells": {
+     "wizard": {
+      "frostbite": "0; save con none; 2d6 cold",
+      "green-flame-blade": "0; attack; 1d8 fire + 1d8+2 fire = 1d8, +2 int",
+      "gust": "0; save str none",
+      "alarm": "1 ritual",
+      "charm-person": "1; save wis none",
+      "chromatic-orb": "1; attack; 3d8 fire; slot 2: attack; 4d8 fire",
+      "color-spray": "1; pool 6d10; slot 2: pool 8d10",
+      "comprehend-languages": "1 unprepared ritual",
+      "disguise-self": "1 unprepared",
+      "earth-tremor": "1 unprepared; save dex none; 1d6 bludgeoning; slot 2: save dex none; 2d6 bludgeoning",
+      "expeditious-retreat": "1 unprepared concentration"
+     },
+     "fighter": {
+      "infestation": "0; save con none; 2d6 poison",
+      "lightning-lure": "0; save str none; 2d8 lightning",
+      "false-life": "1; temp 1d4+4; slot 2: temp 1d4+9",
+      "feather-fall": "1",
+      "find-familiar": "1 ritual"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "45/45+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 14,
+    "size": "medium",
+    "slots": "4/4 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "14",
+    "attacks": ["lance base lance","lance ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": ["wizard:green-flame-blade ability int","wizard:comprehend-languages ritualOnly true","wizard:chromatic-orb ability int","wizard:earth-tremor absent","wizard:disguise-self absent","wizard:expeditious-retreat absent"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, abjuration-arcane-ward +6, slot-1 +4, slot-2 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/45 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/3 d10, 1/2 d6",
+    "hitDie": "d10 = 10 heals 13",
+    "slots": "1/4 0/2",
+    "left": { "arcane-recovery": "0/1", "abjuration-arcane-ward": "0/6" },
+    "ended": ["probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "45/45",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/3 d10, 1/2 d6",
+    "slots": "4/4 2/2",
+    "left": { "abjuration-arcane-ward": "0/6" },
+    "ended": ["probe","temp"]
+   }
+  },
+  "states": {
+   "action surge": { "attacks/lance/payment": "surge-attack", "attacks/longbow/payment": "surge-attack" },
+   "arcane ward": { "resources/abjuration-arcane-ward": "6/6 long" },
+   "cast highest": {
+    "effects": ["feather-fall slot 1 other 60s"],
+    "attacks/lance/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/slots": "3/4 2/2",
+    "magic/blocked/reaction-spent": ["fighter:feather-fall"],
+    "table/slots": "3/4 2/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:alarm","fighter:find-familiar"]
+   },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": { "speed": "0 = genasi 30 + grappled -30", "conditions": ["grappled"], "table/travel": "walk 30, grappled", "table/effects": ["grappled"] },
+   "incapacitated": {
+    "conditions": ["incapacitated"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "table/effects": ["incapacitated"]
+   },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = genasi 30 + paralyzed -30",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, paralyzed",
+    "table/effects": ["paralyzed"]
+   },
+   "petrified": {
+    "speed": "0 = genasi 30 + petrified -30",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, petrified",
+    "table/effects": ["petrified"]
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = genasi 30 + restrained -30",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 30, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = genasi 30 + stunned -30",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, stunned",
+    "table/effects": ["stunned"]
+   },
+   "unconscious": {
+    "speed": "0 = genasi 30 + unconscious -30",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, unconscious",
+    "table/effects": ["unconscious"]
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 30, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "15 = genasi 30 + exhaustion -15",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "15 = genasi 30 + exhaustion -15",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "15 = genasi 30 + exhaustion -15",
+    "hpMax": "22 = fighter-3d10 22 + wizard-2d6 8 + con×5 15 + exhaustion-4 -23",
+    "hp": "22/22, before exhaustion 45",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "22/22+0",
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = genasi 30 + exhaustion -30",
+    "hpMax": "22 = fighter-3d10 22 + wizard-2d6 8 + con×5 15 + exhaustion-4 -23",
+    "hp": "22/22, before exhaustion 45",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "22/22+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "speed": "0 = genasi 30 + exhaustion -30",
+    "hpMax": "22 = fighter-3d10 22 + wizard-2d6 8 + con×5 15 + exhaustion-4 -23",
+    "hp": "0/22, before exhaustion 45",
+    "exhaustion": 6,
+    "blocked/dead": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","base:opportunity-attack#0"],
+    "magic/blocked/dead": "all",
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/22+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"]
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "19 = dragon-scale-mail-green 14 + dex 2 + armor-magic 1 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": {
+    "ac": "22 = dragon-scale-mail-green 14 + dex 2 + armor-magic 1 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "haste": {
+    "ac": "19 = dragon-scale-mail-green 14 + dex 2 + armor-magic 1 + haste 2",
+    "speed": "60 = genasi 30 + haste 30",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/lance/payment": "haste",
+    "attacks/longbow/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/lance/extra": ["1d6 piercing hunters-mark"],
+    "attacks/longbow/extra": ["1d6 piercing hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:alarm","fighter:find-familiar"]
+   },
+   "bonus spent": { "blocked/bonus-spent": ["second-wind#0","eldritch-knight-weapon-bond#0"] },
+   "reaction spent": {
+    "attacks/lance/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/blocked/reaction-spent": ["fighter:feather-fall"]
+   },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "not-my-turn",
+    "attacks/longbow/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0"],
+    "magic/blocked/not-my-turn": ["every action","wizard:alarm","fighter:find-familiar"]
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "22/45", "table/hp": "22/45+0" },
+   "zero hit points": {
+    "speed": "0 = genasi 30 + zero-hp -30",
+    "hp": "0/45",
+    "conditions": ["prone"],
+    "blocked/zero-hp": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","base:opportunity-attack#0"],
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/45+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"]
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+7 · 25 = base 15 + belt-of-giant-strength-hill 6 + hammer-of-thunderbolts 4",
+    "saves/str": "prof · 10 = str 7 + prof 3",
+    "gear": "attuned 4, weight 164/375",
+    "warnings": ["attunement-over","noisy-armor"],
+    "attacks/lance/hit": "10 = str 7 + prof 3",
+    "attacks/lance/damage": "1d12+7 piercing = 1d12 lance, +7 str",
+    "attacks/lance/crit": "20: 2d12+7",
+    "attacks/extra-hammer-of-thunderbolts/hit": "11 = str 7 + prof 3 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+8 bludgeoning = 2d6 maul, +7 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 4d6+8",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical",
+    "attacks/unarmed/hit": "10 = str 7 + prof 3",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "table/attacks": ["lance base lance","lance ability str","longbow base longbow","longbow ability dex","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+2 · 15 = base 13 + signet-ring 2",
+    "scores/cha": "+3 · 17 = base 13 + signet-ring 4",
+    "skills/deception": "prof · 6 = cha 3 + prof 3",
+    "skills/perception": "prof · 5 = wis 2 + prof 3",
+    "passive": "perception 15, insight 12, investigation 12",
+    "ac": "20 = dragon-scale-mail-green 15 + dex 2 + armor-magic 1 + dragon-scale-mail-green 1 + signet-ring 1",
+    "gear": "attuned 1, weight 159/225",
+    "attacks/lance/hit": "8 = cha 3 + prof 3 + weapon-bonus 2",
+    "attacks/lance/damage": "2d4+6 force = 2d4 lance, +3 cha, +3 weapon-bonus",
+    "attacks/lance/crit": "20: 4d4+6 + 2d4",
+    "attacks/lance/at": "reach 10, cha, effect 1d12",
+    "attacks/lance/always": ["1d4 acid"],
+    "attacks/lance/extra": ["1d4 acid"],
+    "table/ac": 20,
+    "table/passivePerception": 15,
+    "table/attacks": ["lance base lance","lance ability cha","longbow base longbow","longbow ability dex","unarmed ability str"]
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "45/99", "table/hp": "45/99+0" },
+   "all abilities 1": {
+    "scores/str": "-5 · 1",
+    "scores/dex": "-5 · 1",
+    "scores/con": "-4 · 3 = base 1 + genasi 2",
+    "scores/int": "-5 · 1",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-5 · 1",
+    "saves/str": "prof · -2 = str -5 + prof 3",
+    "saves/con": "prof · -1 = con -4 + prof 3",
+    "skills/acrobatics": "prof · -2 = dex -5 + prof 3",
+    "skills/deception": "prof · -2 = cha -5 + prof 3",
+    "skills/perception": "prof · -2 = wis -5 + prof 3",
+    "skills/stealth": "prof · -2 = dex -5 + prof 3",
+    "passive": "perception 8, insight 5, investigation 5",
+    "ac": "10 = dragon-scale-mail-green 14 + dex -5 + armor-magic 1",
+    "initiative": "-5 = dex -5",
+    "hpMax": "10 = fighter-3d10 12 + wizard-2d6 2 + con×5 -20 + minimum 16",
+    "hp": "45/10",
+    "gear": "attuned 1, weight 154/15",
+    "warnings": ["noisy-armor","overloaded","prepared:4/1"],
+    "resources/abjuration-arcane-ward": "0/0 long",
+    "attacks/lance/hit": "-2 = str -5 + prof 3",
+    "attacks/lance/damage": "1d12-5 piercing = 1d12 lance, -5 str",
+    "attacks/lance/crit": "20: 2d12-5",
+    "attacks/longbow/hit": "2 = dex -5 + prof 3 + style-archery 2 + ammunition-2 2",
+    "attacks/longbow/damage": "1d8-3 piercing = 1d8 longbow, -5 dex, +2 ammunition-2",
+    "attacks/longbow/crit": "20: 2d8-3",
+    "attacks/unarmed/hit": "-2 = str -5 + prof 3",
+    "attacks/unarmed/damage": "-4 bludgeoning = 1 unarmed, -5 str",
+    "attacks/unarmed/crit": "20: -4",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 6, 2",
+    "acts/abjuration-arcane-ward#0": "none; stats -1; says 1 2hp 0; when spell",
+    "magic/casting/wizard/dc": "6 = base 8 + prof 3 + int -5",
+    "magic/casting/wizard/attack": "-2 = prof 3 + int -5",
+    "magic/casting/wizard/limits": "cantrips 3, prepared 1 = int -5 + class-level 2 + minimum 4, up to 1",
+    "magic/casting/fighter/dc": "6 = base 8 + prof 3 + int -5",
+    "magic/casting/fighter/attack": "-2 = prof 3 + int -5",
+    "magic/spells/wizard/green-flame-blade": "0; attack; 1d8 fire + 1d8-5 fire = 1d8, -5 int",
+    "table/hp": "10/10+0",
+    "table/ac": 10,
+    "table/initiative": -5,
+    "table/passivePerception": 8,
+    "table/other intelligence": "1"
+   },
+   "shield without armor": { "ac": "14 = unarmored 10 + dex 2 + shield 2", "gear": "attuned 1, weight 160/225", "table/ac": 14, "warnings": null, "rolls": null },
+   "no armor": { "ac": "12 = unarmored 10 + dex 2", "table/ac": 12, "warnings": null, "rolls": null },
+   "plate and shield": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "gear": "attuned 1, weight 225/225",
+    "rolls/disadvantage/plate-armor": ["stealth"],
+    "table/ac": 20,
+    "rolls/disadvantage/scale-mail": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "lance": ["row 20 +5 1d12+2 10ft 1d12+2","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +2 +3","1d12+2 piercing","card 9 12 +2 11 1d12+2 1d12 1d12 2"],
+    "longbow": ["row 20 +9 1d8+4 150/600ft +2 1d8+4","d20+9; inventory.ammunition-2.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +2 +3","1d8+4 piercing","card 6 8 +4 10 1d8+4 1d8 1d8 +2 4"],
+    "action-surge-1-use": ["row 1/1","card 1/1 +1day","used.action-surge +1, turn.once.action-surge-1-use +1, turn.extraActions +1"],
+    "second-wind#0": ["row 1d10+3 1/1","card 1/1 1d10+3 45 10 3 1d10+3","heal 1d10+3 says 45 45/45; used.second-wind +1, turn.bonus","card 8 10 +3 11 45 45/45 1d10+3 1d10 1d10 3"],
+    "eldritch-knight-weapon-bond#0": ["turn.bonus"],
+    "abjuration-arcane-ward#0": ["row 6","card 1 6 2hp 0 2 117 0hp"],
+    "spell:chromatic-orb": ["row 1 3d8 90ft 20 +5","card 1day 3d8 90ft 20 +5 50 +3 +2 3d8 13,5 3d8 10 3d8 1 1d8 287 3d8 3d8 3/4 4/4 2/2 choose-6","d20+5","card 15 20 +5 +3 +2","3d8 note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","card 1day 4d8 90ft 20 +5 50 +3 +2 4d8 18 4d8 10 3d8 1 1d8 287 4d8 4d8 1/2 4/4 2/2 choose-6","3d8 acid note 3d8","card 1day 4d8 90ft 20 +5 50 +3 +2 4d8 18 4d8 95% 17,1 10 3d8 1 1d8 287 4d8 4d8 1/2 4/4 2/2 choose-6","slotsUsed.0 +1, concentration chromatic-orb, turn.action, concentrationSlot +1","3d8 cold note 3d8","3d8 fire note 3d8","4d8 note 4d8","card 6 8 24 4d8 4d8 4d8 4d8","4d8 acid note 4d8","slotsUsed.1 +1, concentration chromatic-orb, turn.action, concentrationSlot +2","4d8 cold note 4d8"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "multiclass-fighter-wizard-rogue-artificer-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "air-genasi",
+   "backgroundId": "entertainer",
+   "base": { "str": 15, "dex": 14, "con": 15, "int": 14, "wis": 13, "cha": 13 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"eldritch-knight","hpRolls":[1,6,1,6,1]},{"classId":"wizard","level":3,"subclassId":"abjuration","hpRolls":[1,6,5]},{"classId":"rogue","level":3,"subclassId":"arcane-trickster","hpRolls":[1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "mage-slayer" }
+   },
+   "skills": ["perception","survival","sleight-of-hand"],
+   "expertise": ["acrobatics","survival"],
+   "choices": { "fighter-fighting-style": ["fighter-fighting-style-blind-fighting"], "rogue-expertise-1": ["acrobatics","survival"], "entertainer#0": ["lyre"] },
+   "spells": {
+    "wizard": ["mage-hand","message","mind-sliver","arcanists-magic-aura","darkness","darkvision","detect-thoughts","dragons-breath","-dust-devil","-earthbind","-enlarge-reduce","-flaming-sphere","-gust-of-wind"],
+    "fighter": ["minor-illusion","mold-earth","floating-disk","fog-cloud","grease","hideous-laughter"],
+    "rogue": ["mage-hand","poison-spray","prestidigitation","ice-knife","identify","illusory-script"]
+   },
+   "inventory": [{"uid":"maul","baseId":"maul","magicId":"weapon-1","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","magicId":"armor-3"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white","equipped":true,"attuned":true}],
+   "hp": { "current": 79, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+2 · 15 = base 14 + air-genasi 1",
+    "con": "+3 · 17 = base 15 + genasi 2",
+    "int": "+2 · 14",
+    "wis": "+1 · 13",
+    "cha": "+1 · 13"
+   },
+   "saves": { "str": "prof · 6 = str 2 + prof 4", "con": "prof · 7 = con 3 + prof 4" },
+   "skills": {
+    "acrobatics": "expert · 10 = dex 2 + expertise 8",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "performance": "prof · 5 = cha 1 + prof 4",
+    "sleight-of-hand": "prof · 6 = dex 2 + prof 4",
+    "survival": "expert · 9 = wis 1 + expertise 8"
+   },
+   "passive": "perception 15, insight 11, investigation 12",
+   "ac": "17 = dragon-scale-mail-white 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "hpMax": "79 = fighter-5d10 24 + wizard-3d6 12 + rogue-3d8 10 + con×11 33",
+   "hp": "79/79",
+   "hitDice": "5d10, 3d8, 3d6",
+   "senses": "blindsight 10",
+   "fight": "attacks 2, sneak 2d6",
+   "gear": "attuned 1, weight 166.4/225",
+   "features": ["fighter-fighting-style","fighter-fighting-style-blind-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","spellcasting-wizard","arcane-recovery","arcane-tradition","abjuration-abjuration-savant","abjuration-arcane-ward","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain"],
+   "traits": ["unending-breath","mingle-with-the-wind"],
+   "feats": ["mage-slayer"],
+   "profs": ["all-armor","disguise-kit","light-armor","lyre","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-perception","skill-performance","skill-sleight-of-hand","skill-survival","thieves-tools"],
+   "expertise": ["acrobatics","survival"],
+   "languages": ["common","primordial"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "arcane-recovery": "1/1 long",
+    "mingle-with-the-wind:levitate": "1/1 long",
+    "abjuration-arcane-ward": "0/8 long"
+   },
+   "attacks": {
+    "maul": {
+     "hit": "7 = str 2 + prof 4 + weapon-magic 1",
+     "damage": "2d6+3 bludgeoning = 2d6 maul, +2 str, +1 weapon-magic",
+     "crit": "20: 4d6+3",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "blowgun": {
+     "hit": "9 = dex 2 + prof 4 + ammunition-3 3",
+     "damage": "6 piercing = 1 blowgun, +2 dex, +3 ammunition-3",
+     "crit": "20: 6",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3",
+     "payment": "attack-1-of-2",
+     "riders": { "sneak-attack#0": "+ 2d6 piercing" }
+    },
+    "unarmed": { "hit": "6 = str 2 + prof 4", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "eldritch-knight-spellcasting#0": "passive; stats 14, +6",
+    "eldritch-knight-weapon-bond#0": "bonus",
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 2; says 6; when short",
+    "abjuration-abjuration-savant#0": "passive",
+    "abjuration-arcane-ward#0": "none; stats 8; says 1 2hp 0; when spell",
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 2d6; stats 2d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "arcane-trickster-spellcasting#0": "passive; stats 14, +6",
+    "arcane-trickster-mage-hand-legerdemain#0": "bonus",
+    "trait:unending-breath#0": "passive",
+    "trait:mingle-with-the-wind#0": "passive",
+    "feat:mage-slayer#0": "reaction",
+    "feat:mage-slayer#1": "passive; says 5ft"
+   },
+   "blocked": { "needs-mage-hand": ["arcane-trickster-mage-hand-legerdemain#0"] },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "14 = base 8 + prof 4 + int 2",
+      "attack": "6 = prof 4 + int 2",
+      "limits": "cantrips 3, prepared 5 = int 2 + class-level 3, up to 2"
+     },
+     "fighter": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "list wizard, cantrips 2, known 4, up to 1" },
+     "rogue": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "list wizard, cantrips 3, known 3, up to 1" },
+     "owner:mingle-with-the-wind": { "ability": "con", "dc": "15 = base 8 + prof 4 + con 3", "attack": "7 = prof 4 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "wizard": {
+      "mage-hand": "0",
+      "message": "0",
+      "mind-sliver": "0; save int none; 3d6 psychic",
+      "arcanists-magic-aura": "2",
+      "darkness": "2 concentration",
+      "darkvision": "2",
+      "detect-thoughts": "2 concentration; save wis other",
+      "dragons-breath": "2 concentration; save dex half; later 3d6; slot 3: save dex half; later 4d6",
+      "dust-devil": "2 unprepared concentration; save str half; 1d8 bludgeoning; slot 3: save str half; 2d8 bludgeoning",
+      "earthbind": "2 unprepared concentration; save str none",
+      "enlarge-reduce": "2 unprepared concentration; save con none; rider 1d4 + later rider -1d4",
+      "flaming-sphere": "2 unprepared concentration; save dex half; 2d6 fire; slot 3: save dex half; 3d6 fire",
+      "gust-of-wind": "2 unprepared concentration; save str none"
+     },
+     "rogue": {
+      "mage-hand": "0",
+      "poison-spray": "0; save con none; 3d12 poison",
+      "prestidigitation": "0",
+      "ice-knife": "1; attack; save dex none; 1d10 piercing + 2d6 cold; slot 3: attack; save dex none; 1d10 piercing + 4d6 cold",
+      "identify": "1 ritual",
+      "illusory-script": "1 ritual"
+     },
+     "fighter": {
+      "minor-illusion": "0",
+      "mold-earth": "0",
+      "floating-disk": "1 ritual",
+      "fog-cloud": "1 concentration",
+      "grease": "1; save dex none",
+      "hideous-laughter": "1 concentration; save wis none"
+     },
+     "owner:mingle-with-the-wind": { "levitate (own use)": "2 always concentration; uses mingle-with-the-wind:levitate; save con none" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "79/79+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 15,
+    "size": "medium",
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "14",
+    "attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": ["rogue:ice-knife ability int","wizard:gust-of-wind absent","wizard:flaming-sphere absent","wizard:dust-devil absent","wizard:enlarge-reduce absent","wizard:earthbind absent"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, mingle-with-the-wind:levitate +1, abjuration-arcane-ward +8, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/79 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10, 1/3 d8, 1/3 d6",
+    "hitDie": "d10 = 10 heals 13",
+    "slots": "0/4 1/3 0/2",
+    "left": { "arcane-recovery": "0/1", "mingle-with-the-wind:levitate": "0/1", "abjuration-arcane-ward": "0/8" },
+    "ended": ["fog-cloud","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "79/79",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10, 1/3 d8, 1/3 d6",
+    "slots": "4/4 3/3 2/2",
+    "left": { "abjuration-arcane-ward": "0/8" },
+    "ended": ["fog-cloud","probe","temp"]
+   }
+  },
+  "states": {
+   "action surge": { "attacks/maul/payment": "surge-attack-1-of-2", "attacks/blowgun/payment": "surge-attack-1-of-2" },
+   "arcane ward": { "resources/abjuration-arcane-ward": "8/8 long" },
+   "cast concentration": {
+    "effects": ["fog-cloud slot 1 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/maul/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/action-spent": ["every action","rogue:identify","rogue:illusory-script"],
+    "magic/blocked/one-spell-per-turn": ["wizard:dragons-breath"],
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "fog-cloud 1",
+    "table/effects": ["concentration fog-cloud power 1 600 rounds"],
+    "attacks/maul/payment": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "cast highest": {
+    "effects": ["darkvision slot 2 other 28800s"],
+    "limits/attacks": "0 left",
+    "attacks/maul/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action","rogue:identify","rogue:illusory-script"],
+    "magic/blocked/one-spell-per-turn": ["wizard:dragons-breath"],
+    "table/slots": "4/4 2/3 2/2",
+    "attacks/maul/payment": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/maul/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","rogue:identify","rogue:illusory-script"]
+   },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": { "speed": "0 = genasi 30 + grappled -30", "conditions": ["grappled"], "table/travel": "walk 30, grappled", "table/effects": ["grappled"] },
+   "incapacitated": {
+    "conditions": ["incapacitated"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","feat:mage-slayer#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "table/effects": ["incapacitated"]
+   },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = genasi 30 + paralyzed -30",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","feat:mage-slayer#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, paralyzed",
+    "table/effects": ["paralyzed"]
+   },
+   "petrified": {
+    "speed": "0 = genasi 30 + petrified -30",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","feat:mage-slayer#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, petrified",
+    "table/effects": ["petrified"]
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = genasi 30 + restrained -30",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 30, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = genasi 30 + stunned -30",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","feat:mage-slayer#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, stunned",
+    "table/effects": ["stunned"]
+   },
+   "unconscious": {
+    "speed": "0 = genasi 30 + unconscious -30",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","feat:mage-slayer#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, unconscious",
+    "table/effects": ["unconscious"]
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 30, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "15 = genasi 30 + exhaustion -15",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "15 = genasi 30 + exhaustion -15",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "15 = genasi 30 + exhaustion -15",
+    "hpMax": "39 = fighter-5d10 24 + wizard-3d6 12 + rogue-3d8 10 + con×11 33 + exhaustion-4 -40",
+    "hp": "39/39, before exhaustion 79",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "39/39+0",
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = genasi 30 + exhaustion -30",
+    "hpMax": "39 = fighter-5d10 24 + wizard-3d6 12 + rogue-3d8 10 + con×11 33 + exhaustion-4 -40",
+    "hp": "39/39, before exhaustion 79",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "39/39+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "speed": "0 = genasi 30 + exhaustion -30",
+    "hpMax": "39 = fighter-5d10 24 + wizard-3d6 12 + rogue-3d8 10 + con×11 33 + exhaustion-4 -40",
+    "hp": "0/39, before exhaustion 79",
+    "exhaustion": 6,
+    "blocked/dead": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","feat:mage-slayer#0","base:opportunity-attack#0"],
+    "magic/blocked/dead": "all",
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/39+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"]
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "19 = dragon-scale-mail-white 14 + dex 2 + armor-magic 1 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": {
+    "ac": "22 = dragon-scale-mail-white 14 + dex 2 + armor-magic 1 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "haste": {
+    "ac": "19 = dragon-scale-mail-white 14 + dex 2 + armor-magic 1 + haste 2",
+    "speed": "60 = genasi 30 + haste 30",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/maul/payment": "haste",
+    "attacks/blowgun/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/maul/extra": ["1d6 bludgeoning hunters-mark"],
+    "attacks/blowgun/extra": ["1d6 piercing hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/maul/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","rogue:identify","rogue:illusory-script"],
+    "attacks/maul/payment": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "bonus spent": {
+    "blocked/bonus-spent": ["second-wind#0","eldritch-knight-weapon-bond#0","cunning-action#0"],
+    "magic/blocked/bonus-spent": ["wizard:dragons-breath"]
+   },
+   "reaction spent": { "attacks/maul/ways": ["none"], "blocked/reaction-spent": ["feat:mage-slayer#0","base:opportunity-attack#0"] },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/maul/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","cunning-action#0"],
+    "magic/blocked/not-my-turn": "all",
+    "attacks/maul/payment": null,
+    "attacks/blowgun/payment": null,
+    "attacks/blowgun/riders": null
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "39/79", "table/hp": "39/79+0" },
+   "zero hit points": {
+    "speed": "0 = genasi 30 + zero-hp -30",
+    "hp": "0/79",
+    "conditions": ["prone"],
+    "blocked/zero-hp": ["every action","second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","feat:mage-slayer#0","base:opportunity-attack#0"],
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/79+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"]
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+7 · 25 = base 15 + belt-of-giant-strength-hill 6 + hammer-of-thunderbolts 4",
+    "saves/str": "prof · 11 = str 7 + prof 4",
+    "gear": "attuned 4, weight 176.4/375",
+    "warnings": ["attunement-over","noisy-armor"],
+    "attacks/maul/hit": "12 = str 7 + prof 4 + weapon-magic 1",
+    "attacks/maul/damage": "2d6+8 bludgeoning = 2d6 maul, +7 str, +1 weapon-magic",
+    "attacks/maul/crit": "20: 4d6+8",
+    "attacks/extra-hammer-of-thunderbolts/hit": "12 = str 7 + prof 4 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+8 bludgeoning = 2d6 maul, +7 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 4d6+8",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical",
+    "attacks/unarmed/hit": "11 = str 7 + prof 4",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "table/attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability str","blowgun base blowgun","blowgun ability dex","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+2 · 15 = base 13 + signet-ring 2",
+    "scores/cha": "+3 · 17 = base 13 + signet-ring 4",
+    "skills/perception": "prof · 6 = wis 2 + prof 4",
+    "skills/performance": "prof · 7 = cha 3 + prof 4",
+    "skills/survival": "expert · 10 = wis 2 + expertise 8",
+    "passive": "perception 16, insight 12, investigation 12",
+    "ac": "20 = dragon-scale-mail-white 15 + dex 2 + armor-magic 1 + dragon-scale-mail-white 1 + signet-ring 1",
+    "gear": "attuned 1, weight 171.4/225",
+    "attacks/maul/hit": "9 = cha 3 + prof 4 + weapon-magic 2",
+    "attacks/maul/damage": "2d4+6 force = 2d4 weapon-1, +3 cha, +3 weapon-magic",
+    "attacks/maul/crit": "20: 4d4+6 + 2d4",
+    "attacks/maul/at": "reach 5, cha, magical, effect 1d12",
+    "attacks/maul/always": ["1d4 acid"],
+    "attacks/maul/extra": ["1d4 acid"],
+    "table/ac": 20,
+    "table/passivePerception": 16,
+    "table/attacks": ["maul marks [\"enhanced\"]","maul base maul","maul ability cha","blowgun base blowgun","blowgun ability dex","unarmed ability str"]
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "79/99", "table/hp": "79/99+0" },
+   "all abilities 1": {
+    "scores/str": "-5 · 1",
+    "scores/dex": "-4 · 2 = base 1 + air-genasi 1",
+    "scores/con": "-4 · 3 = base 1 + genasi 2",
+    "scores/int": "-5 · 1",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-5 · 1",
+    "saves/str": "prof · -1 = str -5 + prof 4",
+    "saves/con": "prof · 0 = con -4 + prof 4",
+    "skills/acrobatics": "expert · 4 = dex -4 + expertise 8",
+    "skills/perception": "prof · -1 = wis -5 + prof 4",
+    "skills/performance": "prof · -1 = cha -5 + prof 4",
+    "skills/sleight-of-hand": "prof · 0 = dex -4 + prof 4",
+    "skills/survival": "expert · 3 = wis -5 + expertise 8",
+    "passive": "perception 9, insight 5, investigation 5",
+    "ac": "11 = dragon-scale-mail-white 14 + dex -4 + armor-magic 1",
+    "initiative": "-4 = dex -4",
+    "hpMax": "16 = fighter-5d10 14 + wizard-3d6 3 + rogue-3d8 3 + con×11 -44 + minimum 40",
+    "hp": "79/16",
+    "gear": "attuned 1, weight 166.4/15",
+    "warnings": ["noisy-armor","overloaded","prepared:5/1"],
+    "resources/abjuration-arcane-ward": "0/1 long",
+    "attacks/maul/hit": "0 = str -5 + prof 4 + weapon-magic 1",
+    "attacks/maul/damage": "2d6-4 bludgeoning = 2d6 maul, -5 str, +1 weapon-magic",
+    "attacks/maul/crit": "20: 4d6-4",
+    "attacks/blowgun/hit": "3 = dex -4 + prof 4 + ammunition-3 3",
+    "attacks/blowgun/damage": "0 piercing = 1 blowgun, -4 dex, +3 ammunition-3",
+    "attacks/blowgun/crit": "20: 0",
+    "attacks/unarmed/hit": "-1 = str -5 + prof 4",
+    "attacks/unarmed/damage": "-4 bludgeoning = 1 unarmed, -5 str",
+    "attacks/unarmed/crit": "20: -4",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 7, 1",
+    "acts/abjuration-arcane-ward#0": "none; stats 1; says 1 2hp 0; when spell",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 7, 1",
+    "magic/casting/wizard/dc": "7 = base 8 + prof 4 + int -5",
+    "magic/casting/wizard/attack": "-1 = prof 4 + int -5",
+    "magic/casting/wizard/limits": "cantrips 3, prepared 1 = int -5 + class-level 3 + minimum 3, up to 2",
+    "magic/casting/fighter/dc": "7 = base 8 + prof 4 + int -5",
+    "magic/casting/fighter/attack": "-1 = prof 4 + int -5",
+    "magic/casting/rogue/dc": "7 = base 8 + prof 4 + int -5",
+    "magic/casting/rogue/attack": "-1 = prof 4 + int -5",
+    "magic/casting/owner:mingle-with-the-wind/dc": "8 = base 8 + prof 4 + con -4",
+    "magic/casting/owner:mingle-with-the-wind/attack": "0 = prof 4 + con -4",
+    "table/hp": "16/16+0",
+    "table/ac": 11,
+    "table/initiative": -4,
+    "table/passivePerception": 9,
+    "table/other intelligence": "1"
+   },
+   "shield without armor": { "ac": "14 = unarmored 10 + dex 2 + shield 2", "gear": "attuned 1, weight 172.4/225", "table/ac": 14, "warnings": null, "rolls": null },
+   "no armor": { "ac": "12 = unarmored 10 + dex 2", "table/ac": 12, "warnings": null, "rolls": null },
+   "plate and shield": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "gear": "attuned 1, weight 237.4/225",
+    "warnings": ["noisy-armor","overloaded"],
+    "rolls/disadvantage/plate-armor": ["stealth"],
+    "table/ac": 20,
+    "rolls/disadvantage/scale-mail": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "maul": ["row +1 20 +7 2d6+3 5ft 2d6+3","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +7 22 +2 +4 1 2","2d6+3 bludgeoning","card +1 5 6 +3 13 2d6+3 2d6 2d6 10 +2 3"],
+    "blowgun": ["row 20 +9 6 25/100ft +3","d20+9; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +2 +4 +3 1 2 2d6","6 piercing","card 6 +2 +3","6 piercing + 2d6 piercing note +2 6; turn.once.sneak-attack +1","card 5 6 +6 16 10 2d6 +2 2d6","6 piercing + 2d6 piercing note +2 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"],
+    "action-surge-1-use": ["row 1/1","card 1/1 +1day","used.action-surge +1, turn.once.action-surge-1-use +1, turn.extraActions +1"],
+    "second-wind#0": ["row 1d10+5 1/1","card 1/1 1d10+5 79 10 5 1d10+5","heal 1d10+5 says 79 79/79; used.second-wind +1, turn.bonus","card 8 10 +5 13 79 79/79 1d10+5 1d10 1d10 5"],
+    "eldritch-knight-weapon-bond#0": ["turn.bonus"],
+    "cunning-action#0": ["card 20 +2","turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","d20+2; turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","card 15 20 +2 17 2"],
+    "arcane-trickster-mage-hand-legerdemain#0": ["card 3 98"],
+    "feat:mage-slayer#0": ["turn.reaction"],
+    "abjuration-arcane-ward#0": ["row 8","card 1 8 2hp 0 2 117 0hp"],
+    "spell:arcanists-magic-aura": ["row 2","card 1day 24h 30day 243 2/3 3/3 2/2","card 1day 24h 30day 243 1/2 3/3 2/2","slotsUsed.1 +1, turn.action, effects.arcanists-magic-aura.id arcanists-magic-aura, effects.arcanists-magic-aura.slot +2, effects.arcanists-magic-aura.remaining +86400, effects.arcanists-magic-aura.concentration false, effects.arcanists-magic-aura.target other","slotsUsed.1 +1, concentration arcanists-magic-aura, turn.action, concentrationSlot +2","slotsUsed.2 +1, turn.action, effects.arcanists-magic-aura.id arcanists-magic-aura, effects.arcanists-magic-aura.slot +3, effects.arcanists-magic-aura.remaining +86400, effects.arcanists-magic-aura.concentration false, effects.arcanists-magic-aura.target other","slotsUsed.2 +1, concentration arcanists-magic-aura, turn.action, concentrationSlot +3"]
+   },
+   "ward takes a hit": {
+    "hits": ["card 8 8/8 79","card 0","card 8/8 2","used.abjuration-arcane-ward +3","card 5 8 5/8 79 -3","hp.temp +3, vitals.tempSeconds +180","card 8 8/8 79 0 3","card 2 0"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "multiclass-fighter-wizard-rogue-artificer-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "earth-genasi",
+   "base": { "str": 15, "dex": 14, "con": 15, "int": 14, "wis": 13, "cha": 13 },
+   "classes": [{"classId":"fighter","level":7,"subclassId":"eldritch-knight","hpRolls":[]},{"classId":"wizard","level":4,"subclassId":"abjuration","hpRolls":[]},{"classId":"rogue","level":5,"subclassId":"arcane-trickster","hpRolls":[]},{"classId":"artificer","level":4,"subclassId":"armorer","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "magic-initiate" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "wizard:4": { "kind": "feat", "featId": "martial-adept" },
+    "rogue:4": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "artificer:4": { "kind": "feat", "featId": "medium-armor-master" }
+   },
+   "skills": ["perception","acrobatics","performance"],
+   "expertise": ["history","acrobatics"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "optional:wizard": ["wizard-cantrip-formulas"],
+    "optional:rogue": ["steady-aim"],
+    "fighter-fighting-style": ["fighter-fighting-style-defense"],
+    "rogue-expertise-1": ["history","acrobatics"],
+    "artificer-infuse-item": ["infusion-repeating-shot","infusion-replicate-cap-of-water-breathing","infusion-returning-weapon","infusion-replicate-goggles-of-night"]
+   },
+   "spells": {
+    "wizard": ["ray-of-frost","shape-water","shocking-grasp","sword-burst","invisibility","knock","levitate","magic-mouth","maximilians-earthen-grasp","mind-spike","-mirror-image","-misty-step","-phantasmal-force","-pyrotechnics","-ray-of-enfeeblement","-rope-trick"],
+    "artificer": ["thorn-whip","magic-stone","faerie-fire","jump","longstrider","sanctuary"],
+    "fighter": ["thunderclap","true-strike","scorching-ray","see-invisibility","shadow-blade","shatter","skywrite"],
+    "rogue": ["mage-hand","acid-splash","blade-ward","mage-armor","magic-missile","ray-of-sickness","shield"]
+   },
+   "inventory": [{"uid":"morningstar","baseId":"morningstar","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","equipped":true},{"uid":"8aac856b-b019-448d-87d0-c26b57a98d67","baseId":"crossbow-bolt","qty":19},{"uid":"half-plate-armor","baseId":"half-plate-armor","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"thieves-tools","baseId":"thieves-tools"},{"uid":"tinkers-tools","baseId":"tinkers-tools"},{"uid":"smiths-tools","baseId":"smiths-tools"},{"uid":"alchemists-supplies","baseId":"alchemists-supplies"},{"uid":"woodcarvers-tools","baseId":"woodcarvers-tools"},{"uid":"wand","baseId":"wand","equipped":true},{"uid":"staff","baseId":"staff"},{"uid":"crystal","baseId":"crystal"},{"uid":"signet-ring","baseId":"signet-ring"},{"uid":"robes","baseId":"robes"},{"uid":"backpack","baseId":"backpack"},{"uid":"pouch","baseId":"pouch"},{"uid":"clothes-common","baseId":"clothes-common"},{"uid":"vial","baseId":"vial","qty":4}],
+   "hp": { "current": 167, "temp": 0, "maxOverride": null },
+   "customBackground": { "name": "Probe", "description": "", "feature": "Probe", "skills": ["history","persuasion"], "tools": ["dice-set"], "languages": ["elvish"] },
+   "profiles": {
+    "artificer": {
+     "armor": "half-plate-armor",
+     "model": "infiltrator",
+     "infusions": [{"uid":"crossbow-hand","id":"infusion-repeating-shot","linked":true},{"uid":"crossbow-bolt","id":"infusion-replicate-cap-of-water-breathing"}]
+    }
+   },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + earth-genasi 1 + asi-6 2 + asi-4 2",
+    "dex": "+2 · 14",
+    "con": "+3 · 17 = base 15 + genasi 2",
+    "int": "+2 · 14",
+    "wis": "+1 · 13",
+    "cha": "+1 · 13"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 9 = con 3 + prof 6" },
+   "skills": {
+    "acrobatics": "expert · 14 = dex 2 + expertise 12",
+    "history": "expert · 14 = int 2 + expertise 12",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "performance": "prof · 7 = cha 1 + prof 6",
+    "persuasion": "prof · 7 = cha 1 + prof 6"
+   },
+   "passive": "perception 17, insight 11, investigation 12",
+   "ac": "20 = half-plate-armor 15 + dex 2 + style-defense 1 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "35 = genasi 30 + infiltrator 5",
+   "walk": 35,
+   "hpMax": "167 = fighter-7d10 46 + wizard-4d6 16 + rogue-5d8 25 + artificer-4d8 20 + con×20 60",
+   "hp": "167/167",
+   "hitDice": "7d10, 9d8, 4d6",
+   "fight": "attacks 2, sneak 3d6",
+   "gear": "attuned 1, weight 105.5/300",
+   "dcs": { "feat:martial-adept": 19 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-repeating-shot","infusion-replicate-cap-of-water-breathing","infusion-returning-weapon","infusion-replicate-goggles-of-night","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+   "traits": ["earth-walk","merge-with-stone"],
+   "feats": ["magic-initiate","martial-adept","medium-armor-master"],
+   "profs": ["all-armor","dice-set","heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-history","skill-perception","skill-performance","skill-persuasion","smiths-tools","thieves-tools","tinkers-tools"],
+   "expertise": ["acrobatics","history"],
+   "languages": ["common","elvish","primordial"],
+   "warnings": ["choose:feat:martial-adept:2"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h", "infusions": ["infusion-repeating-shot 0/0","infusion-replicate-cap-of-water-breathing 0/0"] },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "arcane-recovery": "1/1 long",
+    "merge-with-stone:pass-without-trace": "1/1 long",
+    "abjuration-arcane-ward": "0/10 long",
+    "defensive-field": "6/6 long",
+    "act:feat:martial-adept": "1/1 short"
+   },
+   "attacks": {
+    "armorer-lightning-launcher": {
+     "hit": "8 = prof 6 + int 2",
+     "damage": "1d6+2 lightning = 1d6, +2",
+     "crit": "20: 2d6+2",
+     "at": "range 90/300, int, magical",
+     "payment": "attack-1-of-2",
+     "strike": "1d6+2 lightning + 1d6 lightning; once armorer-lightning-launcher"
+    },
+    "morningstar": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d8+5 piercing = 1d8 morningstar, +5 str",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-hand": {
+     "hit": "9 = dex 2 + prof 6 + weapon-magic 1",
+     "damage": "1d6+3 piercing = 1d6 crossbow-hand, +2 dex, +1 weapon-magic",
+     "crit": "20: 2d6+3",
+     "at": "range 30/120, dex, magical, crossbow-bolt 1"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-defense#0": "passive; stats +1; says +1",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "eldritch-knight-spellcasting#0": "passive; stats 16, +8",
+    "eldritch-knight-weapon-bond#0": "bonus",
+    "eldritch-knight-war-magic#0": "bonus; +1 attacks",
+    "fighter-martial-versatility#0": "passive",
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 2; says 6; when short",
+    "abjuration-abjuration-savant#0": "passive",
+    "abjuration-arcane-ward#0": "none; stats 10; says 1 2hp 0; when spell",
+    "wizard-cantrip-formulas#0": "passive",
+    "rogue-expertise-1#0": "passive",
+    "sneak-attack#0": "none; 1/turn; hit-weapon; damage 3d6; stats 3d6; says 5ft; when hit",
+    "thieves-cant#0": "passive",
+    "cunning-action#0": "bonus",
+    "uncanny-dodge#0": "reaction",
+    "arcane-trickster-spellcasting#0": "passive; stats 16, +8",
+    "arcane-trickster-mage-hand-legerdemain#0": "bonus",
+    "steady-aim#0": "bonus; says 0",
+    "artificer-magical-tinkering#0": "action; range special; stats 2; says 5ft 5ft 6 10ft 10ft 25 2",
+    "artificer-spellcasting#0": "passive; stats 16, +8, 4; says 2",
+    "artificer-infuse-item#0": "passive; stats 4, 2",
+    "infusion-repeating-shot#0": "passive; stats +1; says +1",
+    "infusion-replicate-cap-of-water-breathing#0": "passive",
+    "infusion-returning-weapon#0": "passive; stats +1; says +1",
+    "infusion-replicate-goggles-of-night#0": "passive",
+    "artificer-the-right-tool-for-the-job#0": "passive; says 5ft",
+    "armorer-tool-proficiency#0": "passive",
+    "armorer-spells#0": "passive; says 3 5 9 13 17",
+    "armorer-arcane-armor#0": "action",
+    "armorer-armor-model#0": "passive; stats +8",
+    "armorer-armor-model#1": "none; stats 1d8+2; when hit",
+    "armorer-armor-model#2": "bonus; defensive-field 1; temp 4; stats 4",
+    "armorer-armor-model#3": "none; 1/turn; damage 1d6 lightning; range 90/300ft; stats 1d6+2, 1d6; says 1d6 +5ft; when hit",
+    "trait:earth-walk#0": "passive",
+    "trait:merge-with-stone#0": "passive",
+    "feat:magic-initiate#0": "passive; says 1",
+    "feat:martial-adept#0": "none; act:feat:martial-adept 1; stats 1d6, 8 6; says 6; when free",
+    "feat:medium-armor-master#0": "passive; stats +3; says 16 +3 +2"
+   },
+   "blocked": { "needs-cantrip": ["eldritch-knight-war-magic#0"], "needs-mage-hand": ["arcane-trickster-mage-hand-legerdemain#0"] },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "16 = base 8 + prof 6 + int 2",
+      "attack": "8 = prof 6 + int 2",
+      "limits": "cantrips 4, prepared 6 = int 2 + class-level 4, up to 2"
+     },
+     "artificer": {
+      "ability": "int",
+      "dc": "16 = base 8 + prof 6 + int 2",
+      "attack": "8 = prof 6 + int 2",
+      "limits": "cantrips 2, prepared 4 = int 2 + half-class-level 2, up to 1"
+     },
+     "fighter": { "ability": "int", "dc": "16 = base 8 + prof 6 + int 2", "attack": "8 = prof 6 + int 2", "limits": "list wizard, cantrips 2, known 5, up to 2" },
+     "rogue": { "ability": "int", "dc": "16 = base 8 + prof 6 + int 2", "attack": "8 = prof 6 + int 2", "limits": "list wizard, cantrips 3, known 4, up to 1" },
+     "owner:merge-with-stone": { "ability": "con", "dc": "17 = base 8 + prof 6 + con 3", "attack": "9 = prof 6 + con 3", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": {
+     "rogue": {
+      "acid-splash": "0; save dex none; 4d6 acid",
+      "blade-ward": "0",
+      "mage-hand": "0",
+      "mage-armor": "1",
+      "magic-missile": "1; 3× 1d4+1 force; slot 5: 7× 1d4+1 force",
+      "ray-of-sickness": "1; attack; save con other; 2d8 poison; slot 5: attack; save con other; 6d8 poison",
+      "shield": "1"
+     },
+     "artificer": {
+      "magic-stone": "0; attack; later 1d6+2 bludgeoning = 1d6, +2 int",
+      "thorn-whip": "0; attack; 4d6 piercing",
+      "faerie-fire": "1 concentration; save dex none",
+      "jump": "1",
+      "longstrider": "1",
+      "magic-missile": "1 always; 3× 1d4+1 force; slot 5: 7× 1d4+1 force",
+      "sanctuary": "1; save wis other",
+      "thunderwave": "1 always; save con half; 2d8 thunder; slot 5: save con half; 6d8 thunder"
+     },
+     "wizard": {
+      "ray-of-frost": "0; attack; 4d8 cold",
+      "shape-water": "0",
+      "shocking-grasp": "0; attack; 4d8 lightning",
+      "sword-burst": "0; save dex none; 4d6 force",
+      "invisibility": "2 concentration",
+      "knock": "2",
+      "levitate": "2 concentration; save con none",
+      "magic-mouth": "2 ritual",
+      "maximilians-earthen-grasp": "2 concentration; save str other; 2d6 bludgeoning",
+      "mind-spike": "2 concentration; save wis half; 3d8 psychic; slot 5: save wis half; 3d8+3d6 psychic",
+      "mirror-image": "2 unprepared",
+      "misty-step": "2 unprepared",
+      "phantasmal-force": "2 unprepared concentration; save int none; later 1d6 psychic",
+      "pyrotechnics": "2 unprepared; save con none",
+      "ray-of-enfeeblement": "2 unprepared concentration; attack; save con none",
+      "rope-trick": "2 unprepared"
+     },
+     "fighter": {
+      "thunderclap": "0; save con none; 4d6 thunder",
+      "true-strike": "0 concentration",
+      "scorching-ray": "2; attack; 3× 2d6 fire; slot 5: attack; 6× 2d6 fire",
+      "see-invisibility": "2",
+      "shadow-blade": "2 concentration; later 2d8 psychic; slot 5: later 4d8 psychic",
+      "shatter": "2; save con half; 3d8 thunder; slot 5: save con half; 6d8 thunder",
+      "skywrite": "2 concentration ritual"
+     },
+     "owner:merge-with-stone": { "pass-without-trace (own use)": "2 always concentration; uses merge-with-stone:pass-without-trace" }
+    }
+   },
+   "rolls": {
+    "advantage": { "infiltrator": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "167/167+0",
+    "ac": 20,
+    "speed": 35,
+    "initiative": 2,
+    "passivePerception": 17,
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "14",
+    "attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","crossbow-hand marks [\"enhanced\"]","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": ["artificer:magic-stone ability int","wizard:ray-of-frost ability int","artificer:thorn-whip ability int","wizard:shocking-grasp ability int","rogue:ray-of-sickness ability int","fighter:scorching-ray ability int","wizard:phantasmal-force absent","wizard:ray-of-enfeeblement absent","wizard:mirror-image absent","wizard:pyrotechnics absent","wizard:rope-trick absent","wizard:misty-step absent"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, merge-with-stone:pass-without-trace +1, abjuration-arcane-ward +10, defensive-field +6, act:feat:martial-adept +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/167 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/7 d10, 1/9 d8, 1/4 d6",
+    "hitDie": "d10 = 10 heals 13",
+    "slots": "0/4 1/3 0/3 0/3 0/1",
+    "left": { "arcane-recovery": "0/1", "merge-with-stone:pass-without-trace": "0/1", "abjuration-arcane-ward": "0/10", "defensive-field": "0/6" },
+    "ended": ["true-strike","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "167/167",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/7 d10, 1/9 d8, 1/4 d6",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "left": { "abjuration-arcane-ward": "0/10" },
+    "ended": ["true-strike","probe","temp"]
+   }
+  },
+  "states": {
+   "action surge": { "attacks/armorer-lightning-launcher/payment": "surge-attack-1-of-2", "attacks/morningstar/payment": "surge-attack-1-of-2" },
+   "war magic": {
+    "limits/attacks": "0 left",
+    "attacks/armorer-lightning-launcher/blocked": "action-spent",
+    "attacks/morningstar/ways": ["opportunity","ready","bonus"],
+    "attacks/morningstar/blocked": "action-spent",
+    "blocked/action-spent": ["armorer-arcane-armor#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "attacks/armorer-lightning-launcher/payment": null,
+    "attacks/armorer-lightning-launcher/strike": null,
+    "attacks/morningstar/payment": null,
+    "blocked/needs-cantrip": null
+   },
+   "steady aim": {
+    "speed": "0 = genasi 30 + infiltrator 5 + steady-aim -35",
+    "effects": ["steady-aim 0s"],
+    "attacks/armorer-lightning-launcher/advantage": "steady-aim",
+    "attacks/morningstar/advantage": "steady-aim",
+    "blocked/bonus-spent": ["second-wind#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","cunning-action#0","steady-aim#0"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "blocked/needs-cantrip": null
+   },
+   "arcane ward": { "resources/abjuration-arcane-ward": "10/10 long" },
+   "infusion-armor-of-magical-strength": {
+    "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-armor-of-magical-strength","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+    "warnings": ["choose:artificer-infuse-item:3","choose:feat:martial-adept:2"],
+    "limits/infusions": ["infusion-armor-of-magical-strength 6/6"],
+    "attacks/crossbow-hand/hit": "8 = dex 2 + prof 6",
+    "attacks/crossbow-hand/damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+    "attacks/crossbow-hand/crit": "20: 2d6+2",
+    "attacks/crossbow-hand/at": "range 30/120, dex, crossbow-bolt 1",
+    "acts/infusion-armor-of-magical-strength#0": "none; stats 6, +2; says 1d6; when free",
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "acts/infusion-repeating-shot#0": null,
+    "acts/infusion-replicate-cap-of-water-breathing#0": null,
+    "acts/infusion-returning-weapon#0": null,
+    "acts/infusion-replicate-goggles-of-night#0": null
+   },
+   "infusion-enhanced-arcane-focus": {
+    "fight": "attacks 2, sneak 3d6, spell attack items 1",
+    "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-enhanced-arcane-focus","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+    "warnings": ["choose:artificer-infuse-item:3","choose:feat:martial-adept:2"],
+    "limits/infusions": ["infusion-enhanced-arcane-focus 0/0"],
+    "attacks/crossbow-hand/hit": "8 = dex 2 + prof 6",
+    "attacks/crossbow-hand/damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+    "attacks/crossbow-hand/crit": "20: 2d6+2",
+    "attacks/crossbow-hand/at": "range 30/120, dex, crossbow-bolt 1",
+    "acts/infusion-enhanced-arcane-focus#0": "passive; stats +1",
+    "magic/casting/wizard/attack": "9 = prof 6 + int 2 + enhanced-arcane-focus 1",
+    "magic/casting/artificer/attack": "9 = prof 6 + int 2 + enhanced-arcane-focus 1",
+    "magic/casting/fighter/attack": "9 = prof 6 + int 2 + enhanced-arcane-focus 1",
+    "magic/casting/rogue/attack": "9 = prof 6 + int 2 + enhanced-arcane-focus 1",
+    "magic/casting/owner:merge-with-stone/attack": "10 = prof 6 + con 3 + enhanced-arcane-focus 1",
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "acts/infusion-repeating-shot#0": null,
+    "acts/infusion-replicate-cap-of-water-breathing#0": null,
+    "acts/infusion-returning-weapon#0": null,
+    "acts/infusion-replicate-goggles-of-night#0": null
+   },
+   "infusion-enhanced-defense": {
+    "ac": "21 = half-plate-armor 15 + dex 2 + style-defense 1 + shield 2 + infusion-enhanced-defense 1",
+    "gear": "attuned 0, weight 105.5/300",
+    "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-enhanced-defense","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+    "warnings": ["choose:artificer-infuse-item:3","choose:feat:martial-adept:2"],
+    "limits/infusions": ["infusion-enhanced-defense 0/0"],
+    "attacks/crossbow-hand/hit": "8 = dex 2 + prof 6",
+    "attacks/crossbow-hand/damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+    "attacks/crossbow-hand/crit": "20: 2d6+2",
+    "attacks/crossbow-hand/at": "range 30/120, dex, crossbow-bolt 1",
+    "acts/infusion-enhanced-defense#0": "passive; stats +1",
+    "table/ac": 21,
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "acts/infusion-repeating-shot#0": null,
+    "acts/infusion-replicate-cap-of-water-breathing#0": null,
+    "acts/infusion-returning-weapon#0": null,
+    "acts/infusion-replicate-goggles-of-night#0": null
+   },
+   "infusion-enhanced-weapon": {
+    "gear": "attuned 0, weight 105.5/300",
+    "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-enhanced-weapon","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+    "warnings": ["choose:artificer-infuse-item:3","choose:feat:martial-adept:2"],
+    "limits/infusions": ["infusion-enhanced-weapon 0/0"],
+    "attacks/morningstar/hit": "12 = str 5 + prof 6 + weapon-magic 1",
+    "attacks/morningstar/damage": "1d8+6 piercing = 1d8 morningstar, +5 str, +1 weapon-magic",
+    "attacks/morningstar/crit": "20: 2d8+6",
+    "attacks/morningstar/at": "reach 5, str, magical",
+    "attacks/crossbow-hand/hit": "8 = dex 2 + prof 6",
+    "attacks/crossbow-hand/damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+    "attacks/crossbow-hand/crit": "20: 2d6+2",
+    "attacks/crossbow-hand/at": "range 30/120, dex, crossbow-bolt 1",
+    "acts/infusion-enhanced-weapon#0": "passive; stats +1",
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "acts/infusion-repeating-shot#0": null,
+    "acts/infusion-replicate-cap-of-water-breathing#0": null,
+    "acts/infusion-returning-weapon#0": null,
+    "acts/infusion-replicate-goggles-of-night#0": null
+   },
+   "infusion-homunculus-servant": {
+    "gear": "attuned 0, weight 105.5/300",
+    "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-homunculus-servant","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+    "warnings": ["choose:artificer-infuse-item:3","choose:feat:martial-adept:2"],
+    "limits/infusions": ["infusion-homunculus-servant 0/0"],
+    "companions/infusion-homunculus-servant": "hp 7/7, ac 13",
+    "attacks/crossbow-hand/hit": "8 = dex 2 + prof 6",
+    "attacks/crossbow-hand/damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+    "attacks/crossbow-hand/crit": "20: 2d6+2",
+    "attacks/crossbow-hand/at": "range 30/120, dex, crossbow-bolt 1",
+    "acts/infusion-homunculus-servant#0": "bonus; stats 13, 7, 1d4+6; says 30ft",
+    "acts/infusion-homunculus-servant#1": "reaction; range 120ft",
+    "acts/infusion-homunculus-servant#2": "none; when free",
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "acts/infusion-repeating-shot#0": null,
+    "acts/infusion-replicate-cap-of-water-breathing#0": null,
+    "acts/infusion-returning-weapon#0": null,
+    "acts/infusion-replicate-goggles-of-night#0": null
+   },
+   "infusion-mind-sharpener": {
+    "gear": "attuned 0, weight 105.5/300",
+    "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-mind-sharpener","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+    "warnings": ["choose:artificer-infuse-item:3","choose:feat:martial-adept:2"],
+    "limits/infusions": ["infusion-mind-sharpener 4/4"],
+    "attacks/crossbow-hand/hit": "8 = dex 2 + prof 6",
+    "attacks/crossbow-hand/damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 dex",
+    "attacks/crossbow-hand/crit": "20: 2d6+2",
+    "attacks/crossbow-hand/at": "range 30/120, dex, crossbow-bolt 1",
+    "acts/infusion-mind-sharpener#0": "reaction; stats 4; says 1d4",
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "table/resources": ["infusion-mind-sharpener new {\"id\":\"infusion-mind-sharpener\",\"max\":4,\"used\":0,\"reset\":\"long\",\"unlimited\":false,\"copy\":\"half-plate-armor\"}"],
+    "table/abilities": ["action-surge-1-use#0 1/turn","infusion-mind-sharpener#0 cost {\"res\":\"infusion-mind-sharpener\",\"n\":1}"],
+    "acts/infusion-repeating-shot#0": null,
+    "acts/infusion-replicate-cap-of-water-breathing#0": null,
+    "acts/infusion-returning-weapon#0": null,
+    "acts/infusion-replicate-goggles-of-night#0": null
+   },
+   "infusion-repeating-shot": {
+    "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","eldritch-knight-spellcasting","eldritch-knight-weapon-bond","eldritch-knight-war-magic","fighter-martial-versatility","spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","abjuration-abjuration-savant","abjuration-arcane-ward","wizard-cantrip-formulas","rogue-expertise-1","sneak-attack","thieves-cant","cunning-action","roguish-archetype","rogue-ability-score-improvement-1","uncanny-dodge","arcane-trickster-spellcasting","arcane-trickster-mage-hand-legerdemain","steady-aim","artificer-magical-tinkering","artificer-spellcasting","artificer-infuse-item","infusion-repeating-shot","artificer-specialist","artificer-the-right-tool-for-the-job","ability-score-improvement-artificer-4","armorer-tool-proficiency","armorer-spells","armorer-arcane-armor","armorer-armor-model"],
+    "warnings": ["choose:artificer-infuse-item:3","choose:feat:martial-adept:2"],
+    "limits/infusions": ["infusion-repeating-shot 0/0"],
+    "acts/infusion-replicate-cap-of-water-breathing#0": null,
+    "acts/infusion-returning-weapon#0": null,
+    "acts/infusion-replicate-goggles-of-night#0": null
+   },
+   "infused item given away": {
+    "gear": "attuned 0, weight 102.5/300",
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","unarmed ability str"],
+    "attacks/crossbow-hand": null
+   },
+   "other armor model": {
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "attacks/crossbow-hand/payment": "attack-1-of-2",
+    "attacks/crossbow-hand/riders/sneak-attack#0": "+ 3d6 piercing",
+    "table/speed": 30,
+    "table/attacks": ["morningstar base morningstar","morningstar ability str","crossbow-hand marks [\"enhanced\"]","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "attacks/armorer-lightning-launcher": null,
+    "rolls": null
+   },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/armorer-lightning-launcher/blocked": "action-spent",
+    "attacks/morningstar/blocked": "action-spent",
+    "blocked/action-spent": ["armorer-arcane-armor#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/slots": "3/4 3/3 3/3 3/3 1/1",
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 1/1",
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"],
+    "attacks/armorer-lightning-launcher/payment": null,
+    "attacks/armorer-lightning-launcher/strike": null,
+    "attacks/morningstar/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/armorer-lightning-launcher/blocked": "action-spent",
+    "attacks/morningstar/blocked": "action-spent",
+    "blocked/action-spent": ["armorer-arcane-armor#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/slots": "4/4 2/3 3/3 3/3 1/1",
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 2/3 3/3 3/3 1/1",
+    "attacks/armorer-lightning-launcher/payment": null,
+    "attacks/armorer-lightning-launcher/strike": null,
+    "attacks/morningstar/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/armorer-lightning-launcher/payment": "attack-2-of-2",
+    "attacks/morningstar/payment": "attack-2-of-2",
+    "blocked/action-spent": ["armorer-arcane-armor#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/1 short",
+    "resources/arcane-recovery": "0/1 long",
+    "resources/merge-with-stone:pass-without-trace": "0/1 long",
+    "resources/defensive-field": "0/6 long",
+    "resources/act:feat:martial-adept": "0/1 short",
+    "blocked/empty": ["second-wind#0","action-surge-1-use#0","arcane-recovery#0","feat:martial-adept#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/1",
+    "magic/spells/rogue/mage-armor": "1; slot 5",
+    "magic/spells/rogue/magic-missile": "1; slot 5; 7× 1d4+1 force",
+    "magic/spells/rogue/ray-of-sickness": "1; slot 5; attack; save con other; 6d8 poison",
+    "magic/spells/rogue/shield": "1; slot 5",
+    "magic/spells/artificer/faerie-fire": "1 concentration; slot 5; save dex none",
+    "magic/spells/artificer/jump": "1; slot 5",
+    "magic/spells/artificer/longstrider": "1; slot 5",
+    "magic/spells/artificer/magic-missile": "1 always; slot 5; 7× 1d4+1 force",
+    "magic/spells/artificer/sanctuary": "1; slot 5; save wis other",
+    "magic/spells/artificer/thunderwave": "1 always; slot 5; save con half; 6d8 thunder",
+    "magic/spells/wizard/invisibility": "2 concentration; slot 5",
+    "magic/spells/wizard/knock": "2; slot 5",
+    "magic/spells/wizard/levitate": "2 concentration; slot 5; save con none",
+    "magic/spells/wizard/magic-mouth": "2 ritual; slot 5",
+    "magic/spells/wizard/maximilians-earthen-grasp": "2 concentration; slot 5; save str other; 2d6 bludgeoning",
+    "magic/spells/wizard/mind-spike": "2 concentration; slot 5; save wis half; 3d8+3d6 psychic",
+    "magic/spells/wizard/mirror-image": "2 unprepared; slot 5",
+    "magic/spells/wizard/misty-step": "2 unprepared; slot 5",
+    "magic/spells/wizard/phantasmal-force": "2 unprepared concentration; slot 5; save int none; later 1d6 psychic",
+    "magic/spells/wizard/pyrotechnics": "2 unprepared; slot 5; save con none",
+    "magic/spells/wizard/ray-of-enfeeblement": "2 unprepared concentration; slot 5; attack; save con none",
+    "magic/spells/wizard/rope-trick": "2 unprepared; slot 5",
+    "magic/spells/fighter/scorching-ray": "2; slot 5; attack; 6× 2d6 fire",
+    "magic/spells/fighter/see-invisibility": "2; slot 5",
+    "magic/spells/fighter/shadow-blade": "2 concentration; slot 5; later 4d8 psychic",
+    "magic/spells/fighter/shatter": "2; slot 5; save con half; 6d8 thunder",
+    "magic/spells/fighter/skywrite": "2 concentration ritual; slot 5",
+    "magic/blocked/empty": ["owner:merge-with-stone:pass-without-trace (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/1"
+   },
+   "wounded, next turn": { "hp": "66/167", "table/hp": "66/167+0" },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": {
+    "speed": "0 = genasi 30 + infiltrator 5 + grappled -35",
+    "conditions": ["grappled"],
+    "table/travel": "walk 35, grappled",
+    "table/effects": ["grappled"]
+   },
+   "incapacitated": {
+    "conditions": ["incapacitated"],
+    "blocked/incapacitated": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","uncanny-dodge#0","steady-aim#0","armorer-arcane-armor#0","armorer-armor-model#1","armorer-armor-model#3","feat:martial-adept#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "table/effects": ["incapacitated"],
+    "blocked/needs-cantrip": null
+   },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = genasi 30 + infiltrator 5 + paralyzed -35",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","uncanny-dodge#0","steady-aim#0","armorer-arcane-armor#0","armorer-armor-model#1","armorer-armor-model#3","feat:martial-adept#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 35, paralyzed",
+    "table/effects": ["paralyzed"],
+    "blocked/needs-cantrip": null
+   },
+   "petrified": {
+    "speed": "0 = genasi 30 + infiltrator 5 + petrified -35",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","uncanny-dodge#0","steady-aim#0","armorer-arcane-armor#0","armorer-armor-model#1","armorer-armor-model#3","feat:martial-adept#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 35, petrified",
+    "table/effects": ["petrified"],
+    "blocked/needs-cantrip": null
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = genasi 30 + infiltrator 5 + restrained -35",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 35, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = genasi 30 + infiltrator 5 + stunned -35",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","uncanny-dodge#0","steady-aim#0","armorer-arcane-armor#0","armorer-armor-model#1","armorer-armor-model#3","feat:martial-adept#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 35, stunned",
+    "table/effects": ["stunned"],
+    "blocked/needs-cantrip": null
+   },
+   "unconscious": {
+    "speed": "0 = genasi 30 + infiltrator 5 + unconscious -35",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","uncanny-dodge#0","steady-aim#0","armorer-arcane-armor#0","armorer-armor-model#1","armorer-armor-model#3","feat:martial-adept#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 35, unconscious",
+    "table/effects": ["unconscious"],
+    "blocked/needs-cantrip": null
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 35, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "17 = genasi 30 + exhaustion -15 + infiltrator 2",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 17,
+    "table/travel": "walk 35, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "17 = genasi 30 + exhaustion -15 + infiltrator 2",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 17,
+    "table/travel": "walk 35, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "17 = genasi 30 + exhaustion -15 + infiltrator 2",
+    "hpMax": "83 = fighter-7d10 46 + wizard-4d6 16 + rogue-5d8 25 + artificer-4d8 20 + con×20 60 + exhaustion-4 -84",
+    "hp": "83/83, before exhaustion 167",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "83/83+0",
+    "table/speed": 17,
+    "table/travel": "walk 35, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = genasi 30 + exhaustion -30",
+    "hpMax": "83 = fighter-7d10 46 + wizard-4d6 16 + rogue-5d8 25 + artificer-4d8 20 + con×20 60 + exhaustion-4 -84",
+    "hp": "83/83, before exhaustion 167",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "83/83+0",
+    "table/speed": 0,
+    "table/travel": "walk 35, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "speed": "0 = genasi 30 + exhaustion -30",
+    "hpMax": "83 = fighter-7d10 46 + wizard-4d6 16 + rogue-5d8 25 + artificer-4d8 20 + con×20 60 + exhaustion-4 -84",
+    "hp": "0/83, before exhaustion 167",
+    "exhaustion": 6,
+    "blocked/dead": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","uncanny-dodge#0","steady-aim#0","armorer-arcane-armor#0","armorer-armor-model#1","armorer-armor-model#3","feat:martial-adept#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0","base:opportunity-attack#0"],
+    "magic/blocked/dead": "all",
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/83+0",
+    "table/speed": 0,
+    "table/travel": "walk 35, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"],
+    "blocked/needs-cantrip": null
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "22 = half-plate-armor 15 + dex 2 + style-defense 1 + shield 2 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": {
+    "ac": "25 = half-plate-armor 15 + dex 2 + style-defense 1 + shield 2 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "haste": {
+    "ac": "22 = half-plate-armor 15 + dex 2 + style-defense 1 + shield 2 + haste 2",
+    "speed": "70 = genasi 30 + infiltrator 5 + haste 35",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/armorer-lightning-launcher/payment": "haste",
+    "attacks/morningstar/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/morningstar/extra": ["1d6 piercing hunters-mark"],
+    "attacks/crossbow-hand/extra": ["1d6 piercing hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/armorer-lightning-launcher/blocked": "action-spent",
+    "attacks/morningstar/blocked": "action-spent",
+    "blocked/action-spent": ["armorer-arcane-armor#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "attacks/armorer-lightning-launcher/payment": null,
+    "attacks/armorer-lightning-launcher/strike": null,
+    "attacks/morningstar/payment": null
+   },
+   "bonus spent": {
+    "blocked/bonus-spent": ["second-wind#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","cunning-action#0","steady-aim#0"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "blocked/needs-cantrip": null
+   },
+   "reaction spent": {
+    "attacks/morningstar/ways": ["none"],
+    "blocked/reaction-spent": ["uncanny-dodge#0","base:opportunity-attack#0"],
+    "magic/blocked/reaction-spent": ["rogue:shield"]
+   },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/armorer-lightning-launcher/blocked": "not-my-turn",
+    "attacks/morningstar/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","cunning-action#0","steady-aim#0","armorer-arcane-armor#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/not-my-turn": ["every action","every bonus","wizard:magic-mouth"],
+    "attacks/armorer-lightning-launcher/payment": null,
+    "attacks/armorer-lightning-launcher/strike": null,
+    "attacks/morningstar/payment": null,
+    "blocked/needs-cantrip": null
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "83/167", "table/hp": "83/167+0" },
+   "zero hit points": {
+    "speed": "0 = genasi 30 + infiltrator 5 + zero-hp -35",
+    "hp": "0/167",
+    "conditions": ["prone"],
+    "blocked/zero-hp": ["second-wind#0","action-surge-1-use#0","eldritch-knight-weapon-bond#0","eldritch-knight-war-magic#0","abjuration-arcane-ward#0","sneak-attack#0","cunning-action#0","uncanny-dodge#0","steady-aim#0","armorer-arcane-armor#0","armorer-armor-model#1","armorer-armor-model#3","feat:martial-adept#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0","base:opportunity-attack#0"],
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/167+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "blocked/needs-cantrip": null
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+7 · 25 = base 15 + earth-genasi 1 + asi-6 2 + asi-4 2 + belt-of-giant-strength-hill 1 + hammer-of-thunderbolts 4",
+    "saves/str": "prof · 13 = str 7 + prof 6",
+    "gear": "attuned 4, weight 115.5/375",
+    "dcs/feat:martial-adept": 21,
+    "attacks/morningstar/hit": "13 = str 7 + prof 6",
+    "attacks/morningstar/damage": "1d8+7 piercing = 1d8 morningstar, +7 str",
+    "attacks/morningstar/crit": "20: 2d8+7",
+    "attacks/extra-hammer-of-thunderbolts/hit": "14 = str 7 + prof 6 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+8 bludgeoning = 2d6 maul, +7 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 4d6+8",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical",
+    "attacks/unarmed/hit": "13 = str 7 + prof 6",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "table/attacks": ["armorer-lightning-launcher ability int","morningstar base morningstar","morningstar ability str","crossbow-hand marks [\"enhanced\"]","crossbow-hand base crossbow-hand","crossbow-hand ability dex","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+2 · 15 = base 13 + signet-ring 2",
+    "scores/cha": "+3 · 17 = base 13 + signet-ring 4",
+    "skills/perception": "prof · 8 = wis 2 + prof 6",
+    "skills/performance": "prof · 9 = cha 3 + prof 6",
+    "skills/persuasion": "prof · 9 = cha 3 + prof 6",
+    "passive": "perception 18, insight 12, investigation 12",
+    "ac": "22 = half-plate-armor 15 + dex 2 + style-defense 1 + shield 2 + half-plate-armor 1 + signet-ring 1",
+    "gear": "attuned 1, weight 110.5/300",
+    "table/ac": 22,
+    "table/passivePerception": 18
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "167/99", "table/hp": "99/99+0" },
+   "all abilities 1": {
+    "scores/str": "-2 · 6 = base 1 + earth-genasi 1 + asi-6 2 + asi-4 2",
+    "scores/dex": "-5 · 1",
+    "scores/con": "-4 · 3 = base 1 + genasi 2",
+    "scores/int": "-5 · 1",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-5 · 1",
+    "saves/str": "prof · 4 = str -2 + prof 6",
+    "saves/con": "prof · 2 = con -4 + prof 6",
+    "skills/acrobatics": "expert · 7 = dex -5 + expertise 12",
+    "skills/history": "expert · 7 = int -5 + expertise 12",
+    "skills/perception": "prof · 1 = wis -5 + prof 6",
+    "skills/performance": "prof · 1 = cha -5 + prof 6",
+    "skills/persuasion": "prof · 1 = cha -5 + prof 6",
+    "passive": "perception 11, insight 5, investigation 5",
+    "ac": "13 = half-plate-armor 15 + dex -5 + style-defense 1 + shield 2",
+    "initiative": "-5 = dex -5",
+    "hpMax": "25 = fighter-7d10 16 + wizard-4d6 4 + rogue-5d8 5 + artificer-4d8 4 + con×20 -80 + minimum 76",
+    "hp": "167/25",
+    "gear": "attuned 1, weight 105.5/90",
+    "dcs/feat:martial-adept": 12,
+    "warnings": ["choose:feat:martial-adept:2","overloaded","prepared:4/1","prepared:6/1"],
+    "resources/abjuration-arcane-ward": "0/3 long",
+    "attacks/armorer-lightning-launcher/hit": "1 = prof 6 + int -5",
+    "attacks/armorer-lightning-launcher/damage": "1d6-5 lightning = 1d6, -5",
+    "attacks/armorer-lightning-launcher/crit": "20: 2d6-5",
+    "attacks/armorer-lightning-launcher/strike": "1d6-5 lightning + 1d6 lightning; once armorer-lightning-launcher",
+    "attacks/morningstar/hit": "4 = str -2 + prof 6",
+    "attacks/morningstar/damage": "1d8-2 piercing = 1d8 morningstar, -2 str",
+    "attacks/morningstar/crit": "20: 2d8-2",
+    "attacks/crossbow-hand/hit": "2 = dex -5 + prof 6 + weapon-magic 1",
+    "attacks/crossbow-hand/damage": "1d6-4 piercing = 1d6 crossbow-hand, -5 dex, +1 weapon-magic",
+    "attacks/crossbow-hand/crit": "20: 2d6-4",
+    "attacks/unarmed/hit": "4 = str -2 + prof 6",
+    "attacks/unarmed/damage": "-1 bludgeoning = 1 unarmed, -2 str",
+    "attacks/unarmed/crit": "20: -1",
+    "acts/eldritch-knight-spellcasting#0": "passive; stats 9, +1",
+    "acts/abjuration-arcane-ward#0": "none; stats 3; says 1 2hp 0; when spell",
+    "acts/arcane-trickster-spellcasting#0": "passive; stats 9, +1",
+    "acts/artificer-magical-tinkering#0": "action; range special; stats 1; says 5ft 5ft 6 10ft 10ft 25 1",
+    "acts/artificer-spellcasting#0": "passive; stats 9, +1, 1; says 2",
+    "acts/armorer-armor-model#0": "passive; stats +1",
+    "acts/armorer-armor-model#1": "none; stats 1d8-5; when hit",
+    "acts/armorer-armor-model#3": "none; 1/turn; damage 1d6 lightning; range 90/300ft; stats 1d6-5, 1d6; says 1d6 +5ft; when hit",
+    "magic/casting/wizard/dc": "9 = base 8 + prof 6 + int -5",
+    "magic/casting/wizard/attack": "1 = prof 6 + int -5",
+    "magic/casting/wizard/limits": "cantrips 4, prepared 1 = int -5 + class-level 4 + minimum 2, up to 2",
+    "magic/casting/artificer/dc": "9 = base 8 + prof 6 + int -5",
+    "magic/casting/artificer/attack": "1 = prof 6 + int -5",
+    "magic/casting/artificer/limits": "cantrips 2, prepared 1 = int -5 + half-class-level 2 + minimum 4, up to 1",
+    "magic/casting/fighter/dc": "9 = base 8 + prof 6 + int -5",
+    "magic/casting/fighter/attack": "1 = prof 6 + int -5",
+    "magic/casting/rogue/dc": "9 = base 8 + prof 6 + int -5",
+    "magic/casting/rogue/attack": "1 = prof 6 + int -5",
+    "magic/casting/owner:merge-with-stone/dc": "10 = base 8 + prof 6 + con -4",
+    "magic/casting/owner:merge-with-stone/attack": "2 = prof 6 + con -4",
+    "magic/spells/artificer/magic-stone": "0; attack; later 1d6-5 bludgeoning = 1d6, -5 int",
+    "table/hp": "25/25+0",
+    "table/ac": 13,
+    "table/initiative": -5,
+    "table/passivePerception": 11,
+    "table/other intelligence": "1"
+   },
+   "shield without armor": {
+    "ac": "14 = unarmored 10 + dex 2 + shield 2",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "gear": "attuned 1, weight 111.5/300",
+    "attacks/crossbow-hand/payment": "attack-1-of-2",
+    "attacks/crossbow-hand/riders/sneak-attack#0": "+ 3d6 piercing",
+    "table/ac": 14,
+    "table/speed": 30,
+    "table/attacks": ["morningstar base morningstar","morningstar ability str","crossbow-hand marks [\"enhanced\"]","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "attacks/armorer-lightning-launcher": null,
+    "rolls": null
+   },
+   "no armor": {
+    "ac": "12 = unarmored 10 + dex 2",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "attacks/crossbow-hand/payment": "attack-1-of-2",
+    "attacks/crossbow-hand/riders/sneak-attack#0": "+ 3d6 piercing",
+    "table/ac": 12,
+    "table/speed": 30,
+    "table/attacks": ["morningstar base morningstar","morningstar ability str","crossbow-hand marks [\"enhanced\"]","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "attacks/armorer-lightning-launcher": null,
+    "rolls": null
+   },
+   "plate and shield": {
+    "ac": "21 = plate-armor 18 + style-defense 1 + shield 2",
+    "speed": "30 = genasi 30",
+    "walk": 30,
+    "gear": "attuned 1, weight 176.5/300",
+    "warnings": ["choose:feat:martial-adept:2","noisy-armor"],
+    "attacks/crossbow-hand/payment": "attack-1-of-2",
+    "attacks/crossbow-hand/riders/sneak-attack#0": "+ 3d6 piercing",
+    "rolls/disadvantage/plate-armor": ["stealth"],
+    "table/ac": 21,
+    "table/speed": 30,
+    "table/attacks": ["morningstar base morningstar","morningstar ability str","crossbow-hand marks [\"enhanced\"]","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "attacks/armorer-lightning-launcher": null,
+    "rolls/advantage": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "armorer-lightning-launcher": ["row 20 +8 1d6+2 90/300ft 1d6+2","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +6 +2 1 2","1d6+2 lightning + 1d6 lightning","card 5 6 +2 12 7 1d6+2 1d6 1d6+2 1d6"],
+    "morningstar": ["row 20 +11 1d8+5 5ft 1d8+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 2","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 5"],
+    "action-surge-1-use": ["row 1/1","card 1/1 +1day","used.action-surge +1, turn.once.action-surge-1-use +1, turn.extraActions +1"],
+    "second-wind#0": ["row 1d10+7 1/1","card 1/1 1d10+7 167 10 7 1d10+7","heal 1d10+7 says 167 167/167; used.second-wind +1, turn.bonus","card 8 10 +7 15 167 167/167 1d10+7 1d10 1d10 7"],
+    "eldritch-knight-weapon-bond#0": ["turn.bonus"],
+    "eldritch-knight-war-magic#0": ["card 7 75"],
+    "cunning-action#0": ["card 20 +2","turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","d20+2; turn.bonus, features.cunning-action.id cunning-action, features.cunning-action.remaining +0","card 15 20 +2 17 2"],
+    "arcane-trickster-mage-hand-legerdemain#0": ["card 3 98"],
+    "steady-aim#0": ["card 0ft","turn.bonus, turn.once.steady-aim +1, features.steady-aim.id steady-aim, features.steady-aim.remaining +0"],
+    "artificer-magical-tinkering#0": ["row 2","card 0/2 1 2 5ft 6 10ft 25 choose-20 choose-4","profiles.artificer.tinkering.morningstar.uid morningstar, profiles.artificer.tinkering.morningstar.mode light, turn.action"],
+    "armorer-arcane-armor#0": ["turn.action"],
+    "abjuration-arcane-ward#0": ["row 10","card 1 10 2hp 0 2 117 0hp"],
+    "feat:martial-adept#0": ["row 1d6 1","used.act:feat:martial-adept +1; notice -1"],
+    "spell:ray-of-sickness": ["row 1 2d8 60ft 20 +8 16","card 1day 2d8 60ft 20 +8 16 +6 +2 8 6 2 2d8 9 2d8 2d8 1 1d8 236 2d8 2d8 3/4 4/4 3/3 1/1","d20+8","card 15 20 +8 23 +6 +2","2d8 poison note 2d8","card 6 8 12 2d8 2d8 2d8 2d8","card 1day 3d8 60ft 20 +8 16 +6 +2 8 6 2 3d8 13,5 3d8 2d8 1 1d8 236 3d8 3d8 2/3 4/4 3/3 1/1","card 1day 4d8 60ft 20 +8 16 +6 +2 8 6 2 4d8 18 4d8 2d8 1 1d8 236 4d8 4d8 2/3 4/4 3/3 1/1","card 1day 5d8 60ft 20 +8 16 +6 +2 8 6 2 5d8 22,5 5d8 2d8 1 1d8 236 5d8 5d8 2/3 4/4 3/3 1/1","card 1day 6d8 60ft 20 +8 16 +6 +2 8 6 2 6d8 27 6d8 2d8 1 1d8 236 6d8 6d8 0/1 4/4 3/3 1/1","d20+8; slotsUsed.0 +1, turn.action","card 1day 3d8 60ft 20 +8 16 +6 +2 8 6 2 3d8 13,5 3d8 95% 12,8 2d8 1 1d8 236 3d8 3d8 2/3 4/4 3/3 1/1","card 1day 4d8 60ft 20 +8 16 +6 +2 8 6 2 4d8 18 4d8 95% 17,1 2d8 1 1d8 236 4d8 4d8 2/3 4/4 3/3 1/1","card 1day 5d8 60ft 20 +8 16 +6 +2 8 6 2 5d8 22,5 5d8 95% 21,4 2d8 1 1d8 236 5d8 5d8 2/3 4/4 3/3 1/1","card 1day 6d8 60ft 20 +8 16 +6 +2 8 6 2 6d8 27 6d8 95% 25,7 2d8 1 1d8 236 6d8 6d8 0/1 4/4 3/3 1/1","slotsUsed.0 +1, concentration ray-of-sickness, turn.action, concentrationSlot +1","2d8 poison","card 6 8 12 2d8 2d8 2d8","3d8 poison note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","d20+8; slotsUsed.1 +1, turn.action","3d8 poison","card 6 8 18 3d8 3d8 3d8","4d8 poison note 4d8","card 6 8 24 4d8 4d8 4d8 4d8"],
+    "spell:shield": ["row 1 +5","card 1 +5 1rnd 288 3/4 4/4 3/3 1/1","card 1 +5 1rnd 288 2/3 4/4 3/3 1/1","card 1 +5 1rnd 288 0/1 4/4 3/3 1/1","slotsUsed.0 +1, used.abjuration-arcane-ward +0, turn.reaction, resourceEffects.ward, effects.shield.id shield, effects.shield.slot +1, effects.shield.remaining +6, effects.shield.concentration false, effects.shield.target self","slotsUsed.1 +1, used.abjuration-arcane-ward +0, turn.reaction, resourceEffects.ward, effects.shield.id shield, effects.shield.slot +2, effects.shield.remaining +6, effects.shield.concentration false, effects.shield.target self","slotsUsed.2 +1, used.abjuration-arcane-ward +0, turn.reaction, resourceEffects.ward, effects.shield.id shield, effects.shield.slot +3, effects.shield.remaining +6, effects.shield.concentration false, effects.shield.target self","slotsUsed.3 +1, used.abjuration-arcane-ward +0, turn.reaction, resourceEffects.ward, effects.shield.id shield, effects.shield.slot +4, effects.shield.remaining +6, effects.shield.concentration false, effects.shield.target self","slotsUsed.4 +1, used.abjuration-arcane-ward +0, turn.reaction, resourceEffects.ward, effects.shield.id shield, effects.shield.slot +5, effects.shield.remaining +6, effects.shield.concentration false, effects.shield.target self"]
+   },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "war magic": {
+    "screen": ["no turn.action"],
+    "feature:armorer-armor-model": ["row 1d6+2 20 +8","d20+8; turn.bonus","card 15 20 +8 23 +6 +2","1d6+2 lightning + 1d6 lightning; turn.once.armorer-lightning-launcher +1","card 5 6 +2 12 7 1d6+2 1d6 1d6+2 1d6"],
+    "item:morningstar": ["row 1d8+5 20 +11","d20+11; turn.bonus","card 15 20 +11 26 +5 +6","1d8+5 piercing","card 6 8 +5 11 1d8+5 1d8 1d8 5"],
+    "item:crossbow-hand": ["row 1d6+3 20 +9","d20+9; turn.bonus","card 15 20 +9 24 +2 +6 +1 3d6","1d6+3 piercing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3","1d6+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1","card 5 6 +3 23 8 15 1d6+3 3d6 1d6+3 3d6","1d6+3 piercing + 3d6 piercing note +3 6; turn.once.sneak-attack +1, turn.once.sneak-target:A +1"]
+   },
+   "steady aim": { "screen": ["no turn.bonus","row 0","card 30 +5 -35 0"], "feature:steady-aim": ["row 0ft","card 0ft 0"] },
+   "other armor model": {
+    "feature:armorer-armor-model": ["row 4 6/6 1","card 1 4 6/6","hp.temp +4, used.defensive-field +1, profiles.artificer.field half-plate-armor, turn.bonus"],
+    "screen": ["row 30","card 30"]
+   },
+   "wounded, next turn": { "screen": ["row 66 167 66/167"] },
+   "critical hit": {
+    "morningstar": ["row 20 +11 1d8+5 5ft 1d8+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +11 31 +5 +6 1 2","2d8+5 piercing crit","card 8 +5 21 2d8+5 2d8 2d8 2 16 5"]
+   },
+   "homunculus strikes": {
+    "screen": ["companions.infusion-homunculus-servant.phase waiting, no companions.infusion-homunculus-servant.order, no turn.outsideTurn","turn.once.other-turn:A +1"],
+    "feature:infusion-homunculus-servant": ["row 13 4/7hp","card 13 4/7hp 20 +8 1d4+6 30ft 120ft","d20+8; companions.infusion-homunculus-servant.phase done, companions.infusion-homunculus-servant.action, companions.infusion-homunculus-servant.attacks +1","card 15 20 +8 23 +2 +6","companions.infusion-homunculus-servant.reaction","card 13 4/7hp 1d4+6 30ft 20 +8 120ft","1d4+6 force","card 3 4 +6 9 1d4+6 1d4 1d4 6"]
+   },
+   "ward takes a hit": {
+    "hits": ["card 10 10/10 167","card 0","card 10/10 2","used.abjuration-arcane-ward +3","card 7 10 7/10 167 -3","hp.temp +3, vitals.tempSeconds +180","card 10 10/10 167 0 3","card 2 0"]
+   },
+   "last hit points": {
+    "hits": ["card 167","card 0","hp.current +165","card 167 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 167 2 0 3","hp.current +3","card 167 2 5","hp.temp +3, vitals.tempSeconds +180","card 167 0 3 2","card 2 0","hp.current -3","card 167 164 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17","row 19","card 19"] }
+  }
+ }
+}

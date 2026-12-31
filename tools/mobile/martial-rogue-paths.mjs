@@ -52,7 +52,7 @@ await suite({
     await note(t,"Отмена отдыха оставила 4/6 к8 и расход восстановления.");
     for (const long of [false,true]) {
       await t.tap("Отдых");
-      if(long)await t.tap("Продолжительный",t.dialog);
+      if(long)await t.tap("Долгий",t.dialog);
       await t.shot("rest-"+long);
       await control(t).tap();
       if (await t.dialog.count())await t.tap("Готово",t.dialog);

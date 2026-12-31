@@ -1,0 +1,1252 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-forge-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "levistus-tiefling",
+   "backgroundId": "knight-of-the-order",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":1,"subclassId":"forge","hpRolls":[]}],
+   "skills": ["history","insight"],
+   "choices": { "knight-of-the-order#0": ["arcana"], "knight-of-the-order#1": ["playing-card-set"], "knight-of-the-order#2": ["abyssal"] },
+   "spells": { "cleric": ["guidance","resistance","sacred-flame","bless","ceremony","create-or-destroy-water"] },
+   "inventory": [{"uid":"javelin","baseId":"javelin","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"ring-mail","baseId":"ring-mail","equipped":true},{"uid":"shield","baseId":"shield","equipped":true}],
+   "hp": { "current": 10, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 10",
+    "con": "+2 · 14 = base 13 + levistus-tiefling 1",
+    "int": "-1 · 8",
+    "wis": "+2 · 15",
+    "cha": "+2 · 14 = base 12 + levistus-tiefling 2"
+   },
+   "saves": { "wis": "prof · 4 = wis 2 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "arcana": "prof · 1 = int -1 + prof 2",
+    "history": "prof · 1 = int -1 + prof 2",
+    "insight": "prof · 4 = wis 2 + prof 2",
+    "persuasion": "prof · 4 = cha 2 + prof 2"
+   },
+   "passive": "perception 12, insight 14, investigation 9",
+   "ac": "16 = ring-mail 14 + shield 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "10 = cleric-1d8 8 + con×1 2",
+   "hp": "10/10",
+   "hitDice": "1d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 54.5/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","forge-bonus-proficiencies","forge-blessing-of-the-forge"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-stygia"],
+   "profs": ["heavy-armor","light-armor","medium-armor","playing-card-set","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-arcana","skill-history","skill-insight","skill-persuasion","smiths-tools"],
+   "languages": ["abyssal","common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "forge-blessing-of-the-forge": "1/1 long" },
+   "attacks": {
+    "javelin": { "hit": "4 = str 2 + prof 2", "damage": "1d6+2 piercing = 1d6 javelin, +2 str", "crit": "20: 2d6+2", "at": "reach 5, range 30/120, str" },
+    "crossbow-light": {
+     "hit": "5 = dex 0 + prof 2 + ammunition-3 3",
+     "damage": "1d8+3 piercing = 1d8 crossbow-light, +3 ammunition-3",
+     "crit": "20: 2d8+3",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "4 = str 2 + prof 2", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "domain-spells-1#0": "passive",
+    "forge-bonus-proficiencies#0": "passive",
+    "forge-blessing-of-the-forge#0": "none; forge-blessing-of-the-forge 1; stats +1; says +1 +1; when long",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-stygia#0": "passive; says 3 2 5"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "12 = base 8 + prof 2 + wis 2",
+      "attack": "4 = prof 2 + wis 2",
+      "limits": "cantrips 3, prepared 3 = wis 2 + class-level 1, up to 1"
+     },
+     "owner:legacy-of-stygia": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "2/2",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 1d8 radiant",
+      "bless": "1 concentration",
+      "ceremony": "1 ritual",
+      "create-or-destroy-water": "1",
+      "identify": "1 always ritual",
+      "searing-smite": "1 always concentration; save con other; rider 1d6 fire + later 1d6 fire"
+     },
+     "owner:legacy-of-stygia": { "ray-of-frost": "0 always; attack; 1d8 cold" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "ring-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "10/10+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 12,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "attacks": ["javelin base javelin","javelin ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:legacy-of-stygia:ray-of-frost ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "forge-blessing-of-the-forge +1, slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/10 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/2",
+    "left": { "forge-blessing-of-the-forge": "0/1" },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "10/10",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "slots": "2/2",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "forge weapon": {
+    "attacks/javelin/hit": "5 = str 2 + prof 2 + weapon-magic 1",
+    "attacks/javelin/damage": "1d6+3 piercing = 1d6 javelin, +2 str, +1 weapon-magic",
+    "attacks/javelin/crit": "20: 2d6+3",
+    "attacks/javelin/at": "reach 5, range 30/120, str, magical",
+    "table/labels": ["-","5 1 6 3"],
+    "table/attacks": ["javelin toHit 4","javelin damage 1d6+2","javelin base javelin","javelin ability str","javelin magical false","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"]
+   },
+   "forge armor": { "ac": "17 = ring-mail 14 + shield 2 + ring-mail 1", "table/labels": ["-","1"] },
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": ["every action","cleric:ceremony","cleric:identify"],
+    "magic/blocked/one-spell-per-turn": ["cleric:searing-smite"],
+    "table/slots": "1/2",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "1/2",
+    "magic/blocked/action-spent": ["every action","cleric:ceremony","cleric:identify"],
+    "magic/blocked/one-spell-per-turn": ["cleric:searing-smite"],
+    "table/slots": "1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:ceremony","cleric:identify"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "javelin": ["row 20 +4 1d6+2 5ft 1d6+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 +2","1d6+2 piercing","card 5 6 +2 7 1d6+2 1d6 1d6 2"],
+    "spell:bless": ["row 1 30ft","card 1day 30ft 1min 3 1 2 4 212 1/2","slotsUsed.0 +1, concentration bless, concentrationSlot +1, turn.action, effects.bless.id bless, effects.bless.slot +1, effects.bless.remaining +60, effects.bless.concentration, effects.bless.target other","slotsUsed.0 +1, concentration bless, concentrationSlot +1, turn.action","slotsUsed.0 +1, concentration bless, concentrationSlot +1, turn.action, effects.bless.id bless, effects.bless.slot +1, effects.bless.remaining +60, effects.bless.concentration, effects.bless.target self"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-forge-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "mammon-tiefling",
+   "backgroundId": "mercenary-veteran",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":5,"subclassId":"forge","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "heavy-armor-master" }
+   },
+   "skills": ["medicine","religion"],
+   "choices": { "mercenary-veteran#0": ["dice-set"] },
+   "spells": {
+    "cleric": ["spare-the-dying","thaumaturgy","toll-the-dead","word-of-radiance","magic-circle","animate-dead","aura-of-vitality","beacon-of-hope","daylight","life-transference","meld-into-stone"]
+   },
+   "inventory": [{"uid":"light-hammer","baseId":"light-hammer","magicId":"weapon-1","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-2"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate","equipped":true}],
+   "hp": { "current": 35, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15 = base 14 + feat:heavy-armor-master 1",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 9 = base 8 + mammon-tiefling 1",
+    "wis": "+2 · 15",
+    "cha": "+2 · 14 = base 12 + mammon-tiefling 2"
+   },
+   "saves": { "wis": "prof · 5 = wis 2 + prof 3", "cha": "prof · 5 = cha 2 + prof 3" },
+   "skills": {
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "medicine": "prof · 5 = wis 2 + prof 3",
+    "persuasion": "prof · 5 = cha 2 + prof 3",
+    "religion": "prof · 2 = int -1 + prof 3"
+   },
+   "passive": "perception 12, insight 12, investigation 9",
+   "ac": "20 = dwarven-plate 18 + armor-magic 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "35 = cleric-5d8 30 + con×5 5",
+   "hp": "35/35",
+   "hitDice": "5d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 192.25/225",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","forge-bonus-proficiencies","forge-blessing-of-the-forge","forge-channel-divinity-artisans-blessing"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-minauros"],
+   "feats": ["heavy-armor-master"],
+   "profs": ["dice-set","heavy-armor","land-vehicles","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-medicine","skill-persuasion","skill-religion","smiths-tools"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "1/1 short",
+    "legacy-of-minauros:floating-disk": "1/1 long",
+    "legacy-of-minauros:arcane-lock": "1/1 long",
+    "forge-blessing-of-the-forge": "1/1 long"
+   },
+   "attacks": {
+    "light-hammer": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d4+3 bludgeoning = 1d4 light-hammer, +2 str, +1 weapon-magic",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "dart": { "hit": "3 = dex 0 + prof 3", "damage": "1d4 piercing", "crit": "20: 2d4", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "domain-spells-3#0": "passive",
+    "destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "forge-bonus-proficiencies#0": "passive",
+    "forge-blessing-of-the-forge#0": "none; forge-blessing-of-the-forge 1; stats +1; says +1 +1; when long",
+    "forge-channel-divinity-artisans-blessing#0": "none; channel-divinity 1; for 1h; stats 100; says 5ft; when free",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-minauros#0": "passive; says 3 5",
+    "feat:heavy-armor-master#0": "passive; stats 3; says +1 20 3"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "13 = base 8 + prof 3 + wis 2",
+      "attack": "5 = prof 3 + wis 2",
+      "limits": "cantrips 4, prepared 7 = wis 2 + class-level 5, up to 3"
+     },
+     "owner:legacy-of-minauros": { "ability": "cha", "dc": "13 = base 8 + prof 3 + cha 2", "attack": "5 = prof 3 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "owner:legacy-of-minauros": {
+      "mage-hand": "0 always",
+      "floating-disk (own use)": "1 always ritual; uses legacy-of-minauros:floating-disk",
+      "arcane-lock (own use)": "2 always; uses legacy-of-minauros:arcane-lock"
+     },
+     "cleric": {
+      "spare-the-dying": "0",
+      "thaumaturgy": "0",
+      "toll-the-dead": "0; save wis none; 2d8 necrotic",
+      "word-of-radiance": "0; save con none; 2d6 radiant",
+      "identify": "1 always ritual",
+      "searing-smite": "1 always concentration; save con other; rider 1d6 fire + later 1d6 fire; slot 3: save con other; rider 3d6 fire + later 1d6 fire",
+      "heat-metal": "2 always concentration; save con other; later 2d8 fire; slot 3: save con other; later 3d8 fire",
+      "magic-weapon": "2 always concentration; rider 1",
+      "animate-dead": "3",
+      "aura-of-vitality": "3 concentration; heal 2d6",
+      "beacon-of-hope": "3 concentration",
+      "daylight": "3",
+      "elemental-weapon": "3 always concentration; rider 1d4",
+      "life-transference": "3; 4d8 necrotic",
+      "magic-circle": "3; save cha other",
+      "meld-into-stone": "3 ritual",
+      "protection-from-energy": "3 always concentration"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "35/35+0",
+    "ac": 20,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 12,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "9",
+    "attacks": ["light-hammer marks [\"enhanced\"]","light-hammer base light-hammer","light-hammer ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +1, legacy-of-minauros:floating-disk +1, legacy-of-minauros:arcane-lock +1, forge-blessing-of-the-forge +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/35 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/2",
+    "left": { "legacy-of-minauros:floating-disk": "0/1", "legacy-of-minauros:arcane-lock": "0/1", "forge-blessing-of-the-forge": "0/1" },
+    "ended": ["searing-smite","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "35/35",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["searing-smite","probe","temp"]
+   }
+  },
+  "states": {
+   "forge weapon": {
+    "attacks/dart/hit": "4 = dex 0 + prof 3 + weapon-magic 1",
+    "attacks/dart/damage": "1d4+1 piercing = 1d4 dart, +1 weapon-magic",
+    "attacks/dart/crit": "20: 2d4+1",
+    "attacks/dart/at": "range 20/60, dex, magical",
+    "table/labels": ["-","4 1 4 1"],
+    "table/attacks": ["light-hammer marks [\"enhanced\"]","light-hammer base light-hammer","light-hammer ability str","dart toHit 3","dart damage 1d4","dart base dart","dart ability dex","dart magical false","unarmed ability str"]
+   },
+   "cast concentration": {
+    "effects": ["searing-smite slot 1 self 60s concentration"],
+    "magic/slots": "3/4 3/3 2/2",
+    "magic/blocked/bonus-spell-cast": ["owner:legacy-of-minauros:floating-disk (own use)","cleric:identify","owner:legacy-of-minauros:arcane-lock (own use)","cleric:heat-metal","cleric:animate-dead","cleric:aura-of-vitality","cleric:beacon-of-hope","cleric:daylight","cleric:elemental-weapon","cleric:life-transference","cleric:magic-circle","cleric:meld-into-stone","cleric:protection-from-energy"],
+    "magic/blocked/bonus-spent": ["cleric:searing-smite","cleric:magic-weapon"],
+    "table/slots": "3/4 3/3 2/2",
+    "table/concentration": "searing-smite 1",
+    "table/effects": ["searing-smite power 1 10 rounds","concentration searing-smite power 1 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["meld-into-stone slot 3 other 28800s"],
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["every action","cleric:identify","cleric:animate-dead","cleric:magic-circle"],
+    "magic/blocked/one-spell-per-turn": ["cleric:searing-smite","cleric:magic-weapon"],
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:identify","cleric:animate-dead","cleric:magic-circle"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "light-hammer": ["row +1 20 +6 1d4+3 5ft 1d4+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:light-hammer +1","card +1 15 20 +6 21 +2 +3","1d4+3 bludgeoning","card +1 3 4 +3 6 1d4+3 1d4 1d4 +2"],
+    "forge-channel-divinity-artisans-blessing#0": ["row 100 1h 1","used.channel-divinity +1"],
+    "spell:aura-of-vitality": ["row 3 2d6 30ft","card 1day 2d6 2 12 30ft 1min 2d6 7 2d6 2d6 211 2d6 2d6 1/2","heal 2d6 note 2d6","card 5 6 10 2d6 2d6 2d6 2d6","slotsUsed.2 +1, concentration aura-of-vitality, concentrationSlot +3, turn.action, effects.aura-of-vitality.id aura-of-vitality, effects.aura-of-vitality.slot +3, effects.aura-of-vitality.remaining +60, effects.aura-of-vitality.concentration, effects.aura-of-vitality.target other","slotsUsed.2 +1, concentration aura-of-vitality, concentrationSlot +3, turn.action","slotsUsed.2 +1, concentration aura-of-vitality, concentrationSlot +3, turn.action, effects.aura-of-vitality.id aura-of-vitality, effects.aura-of-vitality.slot +3, effects.aura-of-vitality.remaining +60, effects.aura-of-vitality.concentration, effects.aura-of-vitality.target self"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-forge-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "mephistopheles-tiefling",
+   "backgroundId": "noble",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":11,"subclassId":"forge","hpRolls":[]}],
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "medium-armor-master" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["insight","medicine"],
+   "choices": {
+    "optional:cleric": ["blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+    "noble#0": ["playing-card-set"],
+    "noble#1": ["celestial"]
+   },
+   "spells": {
+    "cleric": ["guidance","resistance","sacred-flame","spare-the-dying","thaumaturgy","harm","heal","planar-ally","sunbeam","word-of-recall","commune","contagion","dawn","dispel-evil-and-good","flame-strike","hallow","holy-weapon","insect-plague","summon-celestial"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-2","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"chain-mail","baseId":"chain-mail","magicId":"armor-3"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate","equipped":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true}],
+   "hp": { "current": 69, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+2 · 14",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 9 = base 8 + mephistopheles-tiefling 1",
+    "wis": "+3 · 17 = base 15 + asi-8 2",
+    "cha": "+2 · 14 = base 12 + mephistopheles-tiefling 2"
+   },
+   "saves": { "wis": "prof · 7 = wis 3 + prof 4", "cha": "prof · 6 = cha 2 + prof 4" },
+   "skills": {
+    "history": "prof · 3 = int -1 + prof 4",
+    "insight": "prof · 7 = wis 3 + prof 4",
+    "medicine": "prof · 7 = wis 3 + prof 4",
+    "persuasion": "prof · 6 = cha 2 + prof 4"
+   },
+   "passive": "perception 13, insight 17, investigation 9",
+   "ac": "20 = dwarven-plate 18 + armor-magic 2",
+   "initiative": "0 = dex 0",
+   "speed": "20 = tiefling 30 + armor-too-heavy -10",
+   "walk": 20,
+   "hpMax": "69 = cleric-11d8 58 + con×11 11",
+   "hp": "69/69",
+   "hitDice": "11d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 194/210",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","forge-bonus-proficiencies","forge-blessing-of-the-forge","forge-channel-divinity-artisans-blessing","forge-soul-of-the-forge","blessed-strikes","cleric-cantrip-versatility","cleric-harness-divine-power"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-cania"],
+   "feats": ["medium-armor-master"],
+   "profs": ["heavy-armor","light-armor","medium-armor","playing-card-set","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-history","skill-insight","skill-medicine","skill-persuasion","smiths-tools"],
+   "languages": ["celestial","common","infernal"],
+   "warnings": ["armor-too-heavy","noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "2/2 short",
+    "legacy-of-cania:burning-hands": "1/1 long",
+    "legacy-of-cania:flame-blade": "1/1 long",
+    "forge-blessing-of-the-forge": "1/1 long",
+    "cleric-harness-divine-power": "2/2 long",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "mace": {
+     "hit": "8 = str 2 + prof 4 + weapon-magic 2",
+     "damage": "1d6+4 bludgeoning = 1d6 mace, +2 str, +2 weapon-magic",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, str, magical",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "shortbow": {
+     "hit": "4 = dex 0 + prof 4",
+     "damage": "1d6 piercing",
+     "crit": "20: 2d6",
+     "at": "range 80/320, dex, arrow 20",
+     "riders": { "blessed-strikes#0": "+ 1d8 radiant" }
+    },
+    "oathbow": { "hit": "0 = dex 0", "damage": "1d8 piercing", "crit": "20: 2d8", "at": "range 150/600, dex, magical, unproficient" },
+    "unarmed": { "hit": "6 = str 2 + prof 4", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "forge-bonus-proficiencies#0": "passive",
+    "forge-blessing-of-the-forge#0": "none; forge-blessing-of-the-forge 1; stats +1; says +1 +1; when long",
+    "forge-channel-divinity-artisans-blessing#0": "none; channel-divinity 1; for 1h; stats 100; says 5ft; when free",
+    "forge-soul-of-the-forge#0": "passive; stats +1; says +1",
+    "blessed-strikes#0": "none; 1/turn; hit; damage 1d8 radiant; stats 1d8; when hit",
+    "cleric-cantrip-versatility#0": "passive",
+    "cleric-harness-divine-power#0": "bonus; cleric-harness-divine-power 1; stats 2; price bonus + channel-divinity 1 + cleric-harness-divine-power 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-cania#0": "passive; says 3 2 5",
+    "feat:medium-armor-master#0": "passive; stats +3; says 16 +3 +2"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "15 = base 8 + prof 4 + wis 3",
+      "attack": "7 = prof 4 + wis 3",
+      "limits": "cantrips 5, prepared 14 = wis 3 + class-level 11, up to 6"
+     },
+     "owner:legacy-of-cania": { "ability": "cha", "dc": "14 = base 8 + prof 4 + cha 2", "attack": "6 = prof 4 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 3d8 radiant",
+      "spare-the-dying": "0",
+      "thaumaturgy": "0",
+      "identify": "1 always ritual",
+      "searing-smite": "1 always concentration; save con other; rider 1d6 fire + later 1d6 fire; slot 6: save con other; rider 6d6 fire + later 1d6 fire",
+      "heat-metal": "2 always concentration; save con other; later 2d8 fire; slot 6: save con other; later 6d8 fire",
+      "magic-weapon": "2 always concentration; rider 1; slot 6: rider 3",
+      "elemental-weapon": "3 always concentration; rider 1d4; slot 6: rider 2d4",
+      "protection-from-energy": "3 always concentration",
+      "fabricate": "4 always",
+      "wall-of-fire": "4 always concentration; save dex half; 5d8 fire; slot 6: save dex half; 7d8 fire",
+      "animate-objects": "5 always concentration",
+      "commune": "5 ritual",
+      "contagion": "5; attack; save con other",
+      "creation": "5 always",
+      "dawn": "5 concentration; save con half; 4d10 radiant",
+      "dispel-evil-and-good": "5 concentration; save cha other",
+      "flame-strike": "5; save dex half; 4d6 fire + 4d6 radiant; slot 6: save dex half; 4d6 fire + 4d6 radiant + 1d6",
+      "hallow": "5; save cha none",
+      "holy-weapon": "5 concentration; save con half; rider 2d8 radiant + later 4d8 radiant",
+      "insect-plague": "5 concentration; save con half; 4d10 piercing; slot 6: save con half; 5d10 piercing",
+      "summon-celestial": "5 concentration",
+      "harm": "6; save con half; 14d6 necrotic",
+      "heal": "6; heal 70",
+      "planar-ally": "6",
+      "sunbeam": "6 concentration; save con half; later 6d8 radiant",
+      "word-of-recall": "6"
+     },
+     "owner:legacy-of-cania": {
+      "mage-hand": "0 always",
+      "burning-hands (own use)": "1 always; uses legacy-of-cania:burning-hands; save dex half; 3d6 fire",
+      "flame-blade (own use)": "2 always concentration; uses legacy-of-cania:flame-blade; attack; later 3d6 fire"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "69/69+0",
+    "ac": 20,
+    "speed": 20,
+    "initiative": 0,
+    "passivePerception": 13,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "9",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","shortbow base shortbow","shortbow ability dex","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["owner:legacy-of-cania:flame-blade ability cha","cleric:contagion ability wis","cleric:summon-celestial attack 7","cleric:dispel-evil-and-good attack 7"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +2, legacy-of-cania:burning-hands +1, legacy-of-cania:flame-blade +1, forge-blessing-of-the-forge +1, cleric-harness-divine-power +2, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/69 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "left": {
+     "legacy-of-cania:burning-hands": "0/1",
+     "legacy-of-cania:flame-blade": "0/1",
+     "forge-blessing-of-the-forge": "0/1",
+     "cleric-harness-divine-power": "0/2",
+     "act:divine-intervention": "0/1"
+    },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "69/69",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "forge weapon": {
+    "attacks/shortbow/hit": "5 = dex 0 + prof 4 + weapon-magic 1",
+    "attacks/shortbow/damage": "1d6+1 piercing = 1d6 shortbow, +1 weapon-magic",
+    "attacks/shortbow/crit": "20: 2d6+1",
+    "attacks/shortbow/at": "range 80/320, dex, magical, arrow 20",
+    "table/labels": ["-","5 1 6 1"],
+    "table/attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","shortbow toHit 4","shortbow damage 1d6","shortbow base shortbow","shortbow ability dex","shortbow magical false","oathbow base longbow","oathbow ability dex","unarmed ability str"]
+   },
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["every action","cleric:identify","cleric:fabricate","cleric:commune","cleric:creation","cleric:hallow","cleric:planar-ally"],
+    "attacks/mace/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "cast concentration": {
+    "effects": ["searing-smite slot 1 self 60s concentration"],
+    "blocked/bonus-spent": ["cleric-harness-divine-power#0"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/bonus-spell-cast": ["owner:legacy-of-cania:burning-hands (own use)","cleric:identify","cleric:heat-metal","cleric:elemental-weapon","cleric:protection-from-energy","cleric:fabricate","cleric:wall-of-fire","cleric:animate-objects","cleric:commune","cleric:contagion","cleric:creation","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:hallow","cleric:insect-plague","cleric:summon-celestial","cleric:harm","cleric:heal","cleric:planar-ally","cleric:sunbeam","cleric:word-of-recall"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "searing-smite 1",
+    "table/effects": ["searing-smite power 1 10 rounds","concentration searing-smite power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["cleric:guidance","owner:legacy-of-cania:mage-hand","cleric:resistance","cleric:sacred-flame","cleric:spare-the-dying","cleric:thaumaturgy","owner:legacy-of-cania:burning-hands (own use)","cleric:identify","cleric:heat-metal","cleric:elemental-weapon","cleric:protection-from-energy","cleric:fabricate","cleric:wall-of-fire","cleric:animate-objects","cleric:commune","cleric:contagion","cleric:creation","cleric:dawn","cleric:dispel-evil-and-good","cleric:flame-strike","cleric:hallow","cleric:insect-plague","cleric:summon-celestial"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "magic/blocked/no-slot": ["cleric:harm","cleric:heal","cleric:planar-ally","cleric:sunbeam","cleric:word-of-recall"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "attacks/mace/riders": null,
+    "attacks/shortbow/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","cleric:identify","cleric:fabricate","cleric:commune","cleric:creation","cleric:hallow","cleric:planar-ally"],
+    "attacks/mace/riders": null,
+    "attacks/shortbow/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "mace": ["row +2 20 +8 1d6+4 5ft 1d6+4","d20+8; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +8 23 +4 1d8","1d6+4 bludgeoning","card +2 5 6 +4 9 1d6+4 1d6 1d6 4","1d6+4 bludgeoning + 1d8 radiant note +1 8; turn.once.blessed-strikes +1","card +2 5 6 8 +4 15 9 1d6+4 1d8 +1 1d6+4 1d8"],
+    "forge-channel-divinity-artisans-blessing#0": ["row 100 1h 1","used.channel-divinity +1"],
+    "spell:contagion": ["row 5 20 +7","card 1day 20 +7 7day 15 +4 +3 8 4 3 226 1/2 2/2 1/1","d20+7","card 15 20 +7 22 +4 +3","card 1day 20 +7 7day 15 +4 +3 8 4 3 226 0/1 2/2 1/1","d20+7; slotsUsed.4 +1, turn.action, effects.contagion.id contagion, effects.contagion.slot +5, effects.contagion.remaining +604800, effects.contagion.concentration false, effects.contagion.target other","slotsUsed.4 +1, concentration contagion, turn.action, concentrationSlot +5","card 1day 20 +7 7day 15 +4 +3 8 4 3 226","d20+7; slotsUsed.5 +1, turn.action, effects.contagion.id contagion, effects.contagion.slot +6, effects.contagion.remaining +604800, effects.contagion.concentration false, effects.contagion.target other","slotsUsed.5 +1, concentration contagion, turn.action, concentrationSlot +6"]
+   },
+   "blessed cantrip": {
+    "spell:sacred-flame": ["row 3d8 60ft 15","card 1day 3d8 3 24 60ft 15 8 4 3d8 13,5 3d8 1d8 1d8 5 2d8 11 3d8 17 4d8 275 3d8 3d8 3d8","3d8 radiant note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","3d8 radiant note 15; turn.action","card 6 8 18 3d8 15 3d8 3d8 +1 1d8","concentration sacred-flame, turn.action, concentrationSlot +0","adds 6; turn.once.blessed-strikes +1","card 6 8 24 3d8+1 15 1d8 +6 3d8 1d8 3d8 18 1d8"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "cleric-forge-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-devils-tongue",
+   "backgroundId": "outlander",
+   "base": { "str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12 },
+   "classes": [{"classId":"cleric","level":20,"subclassId":"forge","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "cleric:4": { "kind": "feat", "featId": "metamagic-adept" },
+    "cleric:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:12": { "kind": "feat", "featId": "mobile" },
+    "cleric:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "cleric:19": { "kind": "feat", "featId": "moderately-armored" }
+   },
+   "skills": ["persuasion","history"],
+   "choices": { "outlander#0": ["drum"], "outlander#1": ["common"], "feat:moderately-armored#0": ["str"] },
+   "spells": {
+    "cleric": ["toll-the-dead","word-of-radiance","guidance","resistance","sacred-flame","gate","mass-heal","true-resurrection","control-weather","earthquake","holy-aura","sunburst","divine-word","fire-storm","plane-shift","temple-of-the-gods","aura-of-life","aura-of-purity","banishment","control-water","death-ward","guardian-of-faith","magic-circle","remove-curse","spirit-guardians","spirit-shroud","water-walk","augury","continual-flame"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-3","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-1","baseId":"sling-bullet","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","equipped":true},{"uid":"ring-of-protection","magicId":"ring-of-protection","equipped":true,"attuned":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"stone-of-good-luck-luckstone","magicId":"stone-of-good-luck-luckstone","equipped":true,"attuned":true}],
+   "hp": { "current": 117, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+2 · 15 = base 14 + feat:moderately-armored 1",
+    "dex": "+0 · 10",
+    "con": "+1 · 13",
+    "int": "-1 · 9 = base 8 + tiefling 1",
+    "wis": "+4 · 19 = base 15 + asi-8 2 + asi-16 2",
+    "cha": "+2 · 14 = base 12 + tiefling 2"
+   },
+   "saves": {
+    "str": "4 = str 2 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "dex": "2 = dex 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "con": "3 = con 1 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "int": "1 = int -1 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "wis": "prof · 12 = wis 4 + prof 6 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+    "cha": "prof · 10 = cha 2 + prof 6 + ring-of-protection 1 + stone-of-good-luck-luckstone 1"
+   },
+   "deathSave": "2 = base 0 + ring-of-protection 1 + stone-of-good-luck-luckstone 1",
+   "checks": {
+    "str": "3 = str 2 + stone-of-good-luck-luckstone 1",
+    "dex": "1 = dex 0 + stone-of-good-luck-luckstone 1",
+    "con": "2 = con 1 + stone-of-good-luck-luckstone 1",
+    "int": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "wis": "5 = wis 4 + stone-of-good-luck-luckstone 1",
+    "cha": "3 = cha 2 + stone-of-good-luck-luckstone 1"
+   },
+   "skills": {
+    "acrobatics": "1 = dex 0 + stone-of-good-luck-luckstone 1",
+    "animal-handling": "5 = wis 4 + stone-of-good-luck-luckstone 1",
+    "arcana": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "athletics": "prof · 9 = str 2 + prof 6 + stone-of-good-luck-luckstone 1",
+    "deception": "3 = cha 2 + stone-of-good-luck-luckstone 1",
+    "history": "prof · 6 = int -1 + prof 6 + stone-of-good-luck-luckstone 1",
+    "insight": "5 = wis 4 + stone-of-good-luck-luckstone 1",
+    "intimidation": "3 = cha 2 + stone-of-good-luck-luckstone 1",
+    "investigation": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "medicine": "5 = wis 4 + stone-of-good-luck-luckstone 1",
+    "nature": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "perception": "5 = wis 4 + stone-of-good-luck-luckstone 1",
+    "performance": "3 = cha 2 + stone-of-good-luck-luckstone 1",
+    "persuasion": "prof · 9 = cha 2 + prof 6 + stone-of-good-luck-luckstone 1",
+    "religion": "0 = int -1 + stone-of-good-luck-luckstone 1",
+    "sleight-of-hand": "1 = dex 0 + stone-of-good-luck-luckstone 1",
+    "stealth": "1 = dex 0 + stone-of-good-luck-luckstone 1",
+    "survival": "prof · 11 = wis 4 + prof 6 + stone-of-good-luck-luckstone 1"
+   },
+   "passive": "perception 15, insight 15, investigation 10",
+   "ac": "19 = plate-armor 18 + ring-of-protection 1",
+   "initiative": "1 = dex 0 + stone-of-good-luck-luckstone 1",
+   "speed": "40 = tiefling 30 + feat:mobile 10",
+   "walk": 40,
+   "hpMax": "117 = cleric-20d8 97 + con×20 20",
+   "hp": "117/117",
+   "hitDice": "20d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 73.5/225",
+   "features": ["spellcasting-cleric","divine-domain","domain-spells-1","channel-divinity-1-rest","channel-divinity-turn-undead","divine-domain-improvement-1","domain-spells-2","cleric-ability-score-improvement-1","domain-spells-3","destroy-undead-cr-1-2-or-below","channel-divinity-2-rest","divine-domain-improvement-2","domain-spells-4","cleric-ability-score-improvement-2","destroy-undead-cr-1-or-below","divine-domain-improvement-3","domain-spells-5","divine-intervention","destroy-undead-cr-2-or-below","cleric-ability-score-improvement-3","destroy-undead-cr-3-or-below","cleric-ability-score-improvement-4","destroy-undead-cr-4-or-below","divine-domain-improvement-4","channel-divinity-3-rest","cleric-ability-score-improvement-5","divine-intervention-improvement","forge-bonus-proficiencies","forge-blessing-of-the-forge","forge-channel-divinity-artisans-blessing","forge-soul-of-the-forge","forge-divine-strike","forge-divine-strike-improved","forge-saint-of-forge-and-fire"],
+   "traits": ["darkvision","hellish-resistance","devils-tongue"],
+   "feats": ["metamagic-adept","mobile","moderately-armored"],
+   "profs": ["drum","heavy-armor","light-armor","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-history","skill-persuasion","skill-survival","smiths-tools"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity": "3/3 short",
+    "devils-tongue:charm-person": "1/1 long",
+    "devils-tongue:enthrall": "1/1 long",
+    "forge-blessing-of-the-forge": "1/1 long",
+    "metamagic-adept-points": "2/2 long",
+    "act:divine-intervention": "1/1 long"
+   },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "11 = str 2 + prof 6 + weapon-magic 3",
+     "damage": "1d6+5 bludgeoning = 1d6 quarterstaff, +2 str, +3 weapon-magic",
+     "crit": "20: 2d6+5",
+     "at": "reach 5, str, magical",
+     "extra": ["1d8 fire forge-divine-strike","1d8 fire forge-divine-strike"],
+     "riders": { "forge-divine-strike#0": "+ 2d8 fire" }
+    },
+    "sling": {
+     "hit": "7 = dex 0 + prof 6 + ammunition-1 1",
+     "damage": "1d4+1 bludgeoning = 1d4 sling, +1 ammunition-1",
+     "crit": "20: 2d4+1",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +1",
+     "extra": ["1d8 fire forge-divine-strike","1d8 fire forge-divine-strike"],
+     "riders": { "forge-divine-strike#0": "+ 2d8 fire" }
+    },
+    "scimitar-of-speed": {
+     "hit": "4 = str 2 + weapon-magic 2",
+     "damage": "1d6+4 slashing = 1d6 scimitar, +2 str, +2 weapon-magic",
+     "crit": "20: 2d6+4",
+     "at": "reach 5, str, magical, unproficient",
+     "extra": ["1d8 fire forge-divine-strike","1d8 fire forge-divine-strike"]
+    },
+    "unarmed": { "hit": "8 = str 2 + prof 6", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 18; area 30ft; for 1min; stats 18; says 30ft; price action + channel-divinity 1",
+    "domain-spells-5#0": "passive",
+    "divine-intervention#0": "action; act:divine-intervention 1; stats 20; says 7day",
+    "destroy-undead-cr-4-or-below#0": "passive; stats 4; says 4",
+    "channel-divinity-3-rest#0": "passive; stats 3, 18",
+    "divine-intervention-improvement#0": "passive",
+    "forge-bonus-proficiencies#0": "passive",
+    "forge-blessing-of-the-forge#0": "none; forge-blessing-of-the-forge 1; stats +1; says +1 +1; when long",
+    "forge-channel-divinity-artisans-blessing#0": "none; channel-divinity 1; for 1h; stats 100; says 5ft; when free",
+    "forge-soul-of-the-forge#0": "passive; stats +1; says +1",
+    "forge-divine-strike#0": "none; 1/turn; hit-weapon; damage 2d8 fire; stats 2d8; when hit",
+    "forge-divine-strike-improved#0": "passive; stats 2d8; says 2d8",
+    "forge-saint-of-forge-and-fire#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:devils-tongue#0": "passive; says 3 2 5",
+    "feat:metamagic-adept#0": "none; metamagic-adept-points 1; when spell",
+    "feat:mobile#0": "passive; stats +10ft",
+    "feat:moderately-armored#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "cleric": {
+      "ability": "wis",
+      "dc": "18 = base 8 + prof 6 + wis 4",
+      "attack": "10 = prof 6 + wis 4",
+      "limits": "cantrips 5, prepared 24 = wis 4 + class-level 20, up to 9"
+     },
+     "owner:devils-tongue": { "ability": "cha", "dc": "16 = base 8 + prof 6 + cha 2", "attack": "8 = prof 6 + cha 2", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "cleric": {
+      "guidance": "0 concentration",
+      "resistance": "0 concentration",
+      "sacred-flame": "0; save dex none; 4d8 radiant",
+      "toll-the-dead": "0; save wis none; 4d8 necrotic",
+      "word-of-radiance": "0; save con none; 4d6 radiant",
+      "identify": "1 always ritual",
+      "searing-smite": "1 always concentration; save con other; rider 1d6 fire + later 1d6 fire; slot 9: save con other; rider 9d6 fire + later 1d6 fire",
+      "augury": "2 ritual",
+      "continual-flame": "2",
+      "heat-metal": "2 always concentration; save con other; later 2d8 fire; slot 9: save con other; later 9d8 fire",
+      "magic-weapon": "2 always concentration; rider 1; slot 9: rider 3",
+      "elemental-weapon": "3 always concentration; rider 1d4; slot 9: rider 3d4",
+      "magic-circle": "3; save cha other",
+      "protection-from-energy": "3 always concentration",
+      "remove-curse": "3",
+      "spirit-guardians": "3 concentration; save wis half; 3d8; slot 9: save wis half; 9d8",
+      "spirit-shroud": "3 concentration; rider 1d8 radiant + rider 1d8 necrotic + rider 1d8 cold; slot 9: rider 4d8 radiant + rider 4d8 necrotic + rider 4d8 cold",
+      "water-walk": "3 ritual",
+      "aura-of-life": "4 concentration; heal 1",
+      "aura-of-purity": "4 concentration",
+      "banishment": "4 concentration; save cha none",
+      "control-water": "4 concentration; save str half; later 2d8 bludgeoning",
+      "death-ward": "4",
+      "fabricate": "4 always",
+      "guardian-of-faith": "4; save dex half; 20 radiant",
+      "wall-of-fire": "4 always concentration; save dex half; 5d8 fire; slot 9: save dex half; 10d8 fire",
+      "animate-objects": "5 always concentration",
+      "creation": "5 always",
+      "divine-word": "7; save cha none",
+      "fire-storm": "7; save dex half; 7d10 fire",
+      "plane-shift": "7; attack; save cha none",
+      "temple-of-the-gods": "7; save cha other",
+      "control-weather": "8 concentration",
+      "earthquake": "8 concentration; save con other",
+      "holy-aura": "8 concentration; save con other",
+      "sunburst": "8; save con half; 12d6 radiant",
+      "gate": "9 concentration",
+      "mass-heal": "9; heal 700",
+      "true-resurrection": "9"
+     },
+     "owner:devils-tongue": {
+      "vicious-mockery": "0 always; save wis none; 4d4 psychic",
+      "charm-person (own use)": "1 always; uses devils-tongue:charm-person; save wis none",
+      "enthrall (own use)": "2 always; uses devils-tongue:enthrall; save wis none"
+     }
+    },
+    "blocked": { "needs-shares": ["cleric:mass-heal"] }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "117/117+0",
+    "ac": 19,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 15,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "9",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","sling base sling","sling ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["cleric:plane-shift ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity +3, devils-tongue:charm-person +1, devils-tongue:enthrall +1, forge-blessing-of-the-forge +1, metamagic-adept-points +2, act:divine-intervention +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/117 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "left": {
+     "devils-tongue:charm-person": "0/1",
+     "devils-tongue:enthrall": "0/1",
+     "forge-blessing-of-the-forge": "0/1",
+     "metamagic-adept-points": "0/2",
+     "act:divine-intervention": "0/1"
+    },
+    "ended": ["guidance","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "117/117",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["guidance","probe","temp"]
+   }
+  },
+  "states": {
+   "forge weapon": {
+    "attacks/sling/hit": "8 = dex 0 + prof 6 + weapon-magic 1 + ammunition-1 1",
+    "attacks/sling/damage": "1d4+2 bludgeoning = 1d4 sling, +1 weapon-magic, +1 ammunition-1",
+    "attacks/sling/crit": "20: 2d4+2",
+    "table/labels": ["-","8 1 4 2"],
+    "table/attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","sling toHit 7","sling damage 1d4+1","sling base sling","sling ability dex","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability str","unarmed ability str"]
+   },
+   "forge armor": { "ac": "20 = plate-armor 18 + ring-of-protection 1 + plate-armor 1", "table/labels": ["-","1"] },
+   "intervention answered": {
+    "limits/attacks": "0 left",
+    "resources/act:divine-intervention": "0/1 long",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["channel-divinity-turn-undead#0","base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "blocked/empty": ["divine-intervention#0"],
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:resistance","cleric:sacred-flame","cleric:toll-the-dead","owner:devils-tongue:vicious-mockery","cleric:word-of-radiance","owner:devils-tongue:charm-person (own use)","cleric:identify","cleric:augury","cleric:continual-flame","owner:devils-tongue:enthrall (own use)","cleric:heat-metal","cleric:elemental-weapon","cleric:magic-circle","cleric:protection-from-energy","cleric:remove-curse","cleric:spirit-guardians","cleric:water-walk","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:control-water","cleric:death-ward","cleric:fabricate","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:animate-objects","cleric:creation","cleric:fire-storm","cleric:plane-shift","cleric:temple-of-the-gods","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:true-resurrection"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "cast concentration": {
+    "effects": ["searing-smite slot 1 self 60s concentration"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/bonus-spell-cast": ["owner:devils-tongue:charm-person (own use)","cleric:identify","cleric:augury","cleric:continual-flame","owner:devils-tongue:enthrall (own use)","cleric:heat-metal","cleric:elemental-weapon","cleric:magic-circle","cleric:protection-from-energy","cleric:remove-curse","cleric:spirit-guardians","cleric:water-walk","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:control-water","cleric:death-ward","cleric:fabricate","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:animate-objects","cleric:creation","cleric:fire-storm","cleric:plane-shift","cleric:temple-of-the-gods","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:true-resurrection"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "searing-smite 1",
+    "table/effects": ["searing-smite power 1 10 rounds","concentration searing-smite power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "magic/spells/cleric/control-weather": "8 concentration; slot 9",
+    "magic/spells/cleric/earthquake": "8 concentration; slot 9; save con other",
+    "magic/spells/cleric/holy-aura": "8 concentration; slot 9; save con other",
+    "magic/spells/cleric/sunburst": "8; slot 9; save con half; 12d6 radiant",
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:resistance","cleric:sacred-flame","cleric:toll-the-dead","owner:devils-tongue:vicious-mockery","cleric:word-of-radiance","owner:devils-tongue:charm-person (own use)","cleric:identify","cleric:augury","cleric:continual-flame","owner:devils-tongue:enthrall (own use)","cleric:heat-metal","cleric:elemental-weapon","cleric:magic-circle","cleric:protection-from-energy","cleric:remove-curse","cleric:spirit-guardians","cleric:water-walk","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:control-water","cleric:death-ward","cleric:fabricate","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:animate-objects","cleric:creation","cleric:fire-storm","cleric:plane-shift","cleric:temple-of-the-gods","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:true-resurrection"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["cleric:guidance","cleric:resistance","cleric:sacred-flame","cleric:toll-the-dead","owner:devils-tongue:vicious-mockery","cleric:word-of-radiance","owner:devils-tongue:charm-person (own use)","cleric:identify","cleric:augury","cleric:continual-flame","owner:devils-tongue:enthrall (own use)","cleric:heat-metal","cleric:elemental-weapon","cleric:magic-circle","cleric:protection-from-energy","cleric:remove-curse","cleric:spirit-guardians","cleric:water-walk","cleric:aura-of-life","cleric:aura-of-purity","cleric:banishment","cleric:control-water","cleric:death-ward","cleric:fabricate","cleric:guardian-of-faith","cleric:wall-of-fire","cleric:animate-objects","cleric:creation","cleric:fire-storm","cleric:plane-shift","cleric:temple-of-the-gods","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:true-resurrection"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "everything spent": {
+    "resources/channel-divinity": "0/3 short",
+    "resources/devils-tongue:charm-person": "0/1 long",
+    "resources/devils-tongue:enthrall": "0/1 long",
+    "resources/forge-blessing-of-the-forge": "0/1 long",
+    "resources/metamagic-adept-points": "0/2 long",
+    "resources/act:divine-intervention": "0/1 long",
+    "blocked/empty": ["channel-divinity-turn-undead#0","divine-intervention#0","forge-blessing-of-the-forge#0","forge-channel-divinity-artisans-blessing#0","feat:metamagic-adept#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/cleric/identify": "1 always ritual; slot 5",
+    "magic/spells/cleric/searing-smite": "1 always concentration; slot 5; save con other; rider 5d6 fire + later 1d6 fire; slot 9: save con other; rider 9d6 fire + later 1d6 fire",
+    "magic/spells/cleric/augury": "2 ritual; slot 5",
+    "magic/spells/cleric/continual-flame": "2; slot 5",
+    "magic/spells/cleric/heat-metal": "2 always concentration; slot 5; save con other; later 5d8 fire; slot 9: save con other; later 9d8 fire",
+    "magic/spells/cleric/magic-weapon": "2 always concentration; slot 5; rider 2; slot 9: rider 3",
+    "magic/spells/cleric/elemental-weapon": "3 always concentration; slot 5; rider 2d4; slot 9: rider 3d4",
+    "magic/spells/cleric/magic-circle": "3; slot 5; save cha other",
+    "magic/spells/cleric/protection-from-energy": "3 always concentration; slot 5",
+    "magic/spells/cleric/remove-curse": "3; slot 5",
+    "magic/spells/cleric/spirit-guardians": "3 concentration; slot 5; save wis half; 5d8; slot 9: save wis half; 9d8",
+    "magic/spells/cleric/spirit-shroud": "3 concentration; slot 5; rider 2d8 radiant + rider 2d8 necrotic + rider 2d8 cold; slot 9: rider 4d8 radiant + rider 4d8 necrotic + rider 4d8 cold",
+    "magic/spells/cleric/water-walk": "3 ritual; slot 5",
+    "magic/spells/cleric/aura-of-life": "4 concentration; slot 5; heal 1",
+    "magic/spells/cleric/aura-of-purity": "4 concentration; slot 5",
+    "magic/spells/cleric/banishment": "4 concentration; slot 5; save cha none",
+    "magic/spells/cleric/control-water": "4 concentration; slot 5; save str half; later 2d8 bludgeoning",
+    "magic/spells/cleric/death-ward": "4; slot 5",
+    "magic/spells/cleric/fabricate": "4 always; slot 5",
+    "magic/spells/cleric/guardian-of-faith": "4; slot 5; save dex half; 20 radiant",
+    "magic/spells/cleric/wall-of-fire": "4 always concentration; slot 5; save dex half; 6d8 fire; slot 9: save dex half; 10d8 fire",
+    "magic/blocked/empty": ["owner:devils-tongue:charm-person (own use)","owner:devils-tongue:enthrall (own use)"],
+    "magic/blocked/no-slot": ["cleric:divine-word","cleric:fire-storm","cleric:plane-shift","cleric:temple-of-the-gods","cleric:control-weather","cleric:earthquake","cleric:holy-aura","cleric:sunburst","cleric:gate","cleric:true-resurrection"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "46/117", "table/hp": "46/117+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["cleric 3/3 up to 1","owner:devils-tongue 0/0 up to 0"],
+    "resources/channel-divinity": null,
+    "acts/channel-divinity-1-rest#0": null,
+    "acts/channel-divinity-turn-undead#0": null,
+    "acts/forge-channel-divinity-artisans-blessing#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/domain-spells-1#0": "passive",
+    "slots": "3/3",
+    "spells": ["cleric 3/4 up to 1","owner:devils-tongue 0/0 up to 0"],
+    "resources/devils-tongue:charm-person": null,
+    "acts/domain-spells-2#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "slots": "4/4 2/2",
+    "spells": ["cleric 3/5 up to 2","owner:devils-tongue 0/0 up to 0"],
+    "resources/metamagic-adept-points": null,
+    "acts/feat:metamagic-adept#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 12",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 12; area 30ft; for 1min; stats 12; says 30ft; price action + channel-divinity 1",
+    "acts/domain-spells-2#0": "passive",
+    "attacks/quarterstaff/hit": "7 = str 2 + prof 2 + weapon-magic 3",
+    "slots": "4/4 3/3",
+    "spells": ["cleric 4/6 up to 2","owner:devils-tongue 0/0 up to 0"],
+    "resources/devils-tongue:enthrall": null,
+    "acts/domain-spells-3#0": null,
+    "acts/destroy-undead-cr-1-2-or-below#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "resources/channel-divinity": "1/1 short",
+    "acts/channel-divinity-1-rest#0": "passive; stats 1, 13",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["cleric 4/7 up to 3","owner:devils-tongue 0/0 up to 0"],
+    "acts/channel-divinity-2-rest#0": null,
+    "acts/forge-soul-of-the-forge#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/domain-spells-3#0": "passive",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["cleric 4/8 up to 3","owner:devils-tongue 0/0 up to 0"],
+    "acts/domain-spells-4#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 13; area 30ft; for 1min; stats 13; says 30ft; price action + channel-divinity 1",
+    "acts/destroy-undead-cr-1-2-or-below#0": "passive; stats 1/2; says 1/2",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 13",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["cleric 4/9 up to 4","owner:devils-tongue 0/0 up to 0"],
+    "acts/destroy-undead-cr-1-or-below#0": null,
+    "acts/forge-divine-strike#0": null,
+    "attacks/quarterstaff/extra": null,
+    "attacks/quarterstaff/riders": null
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 14; area 30ft; for 1min; stats 14; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 14",
+    "acts/domain-spells-4#0": "passive",
+    "attacks/quarterstaff/hit": "8 = str 2 + prof 3 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["cleric 4/11 up to 4","owner:devils-tongue 0/0 up to 0"],
+    "acts/domain-spells-5#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["cleric 4/12 up to 5","owner:devils-tongue 0/0 up to 0"],
+    "resources/act:divine-intervention": null,
+    "acts/divine-intervention#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/destroy-undead-cr-1-or-below#0": "passive; stats 1; says 1",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 10; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["cleric 5/13 up to 5","owner:devils-tongue 0/0 up to 0"],
+    "acts/destroy-undead-cr-2-or-below#0": null
+   },
+   "11": {
+    "walk": 20,
+    "hitDice": "11d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 11; says 7day",
+    "spells": ["cleric 5/14 up to 6","owner:devils-tongue 0/0 up to 0"],
+    "acts/feat:mobile#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 15; area 30ft; for 1min; stats 15; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 15",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 12; says 7day",
+    "attacks/quarterstaff/hit": "9 = str 2 + prof 4 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["cleric 5/15 up to 6","owner:devils-tongue 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 13; says 7day",
+    "acts/destroy-undead-cr-2-or-below#0": "passive; stats 2; says 2",
+    "acts/forge-divine-strike#0": "none; 1/turn; hit-weapon; damage 1d8 fire; stats 1d8; when hit",
+    "attacks/quarterstaff/extra": ["1d8 fire forge-divine-strike"],
+    "attacks/quarterstaff/riders/forge-divine-strike#0": "+ 1d8 fire",
+    "spells": ["cleric 5/16 up to 7","owner:devils-tongue 0/0 up to 0"],
+    "acts/destroy-undead-cr-3-or-below#0": null,
+    "acts/forge-divine-strike-improved#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 14; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["cleric 5/17 up to 7","owner:devils-tongue 0/0 up to 0"]
+   },
+   "15": {
+    "hitDice": "15d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 16; area 30ft; for 1min; stats 16; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 16",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 15; says 7day",
+    "spells": ["cleric 5/18 up to 8","owner:devils-tongue 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/channel-divinity-turn-undead#0": "action; channel-divinity 1; wis 17; area 30ft; for 1min; stats 17; says 30ft; price action + channel-divinity 1",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 17",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 16; says 7day",
+    "acts/destroy-undead-cr-3-or-below#0": "passive; stats 3; says 3",
+    "attacks/quarterstaff/hit": "10 = str 2 + prof 5 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/20 up to 8","owner:devils-tongue 0/0 up to 0"],
+    "acts/destroy-undead-cr-4-or-below#0": null,
+    "acts/forge-saint-of-forge-and-fire#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "resources/channel-divinity": "2/2 short",
+    "acts/channel-divinity-2-rest#0": "passive; stats 2, 18",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 17; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/21 up to 9","owner:devils-tongue 0/0 up to 0"],
+    "acts/channel-divinity-3-rest#0": null
+   },
+   "18": {
+    "walk": 30,
+    "hitDice": "18d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 18; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["cleric 5/22 up to 9","owner:devils-tongue 0/0 up to 0"],
+    "acts/feat:moderately-armored#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/divine-intervention#0": "action; act:divine-intervention 1; stats 19; says 7day",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["cleric 5/23 up to 9","owner:devils-tongue 0/0 up to 0"],
+    "acts/divine-intervention-improvement#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "quarterstaff": ["row +3 20 +11 1d6+5 5ft 1d6+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +11 26 +2 +6 2d8","1d6+5 bludgeoning","card +3 5 6 +5 10 1d6+5 1d6 1d6 +2","1d6+5 bludgeoning + 2d8 fire note +2 8; turn.once.forge-divine-strike +1","card +3 5 6 8 +5 22 10 12 1d6+5 2d8 +2 1d6+5 2d8"],
+    "feat:metamagic-adept#0": ["row 1","used.metamagic-adept-points +1"],
+    "forge-channel-divinity-artisans-blessing#0": ["row 100 1h 1","used.channel-divinity +1"],
+    "spell:gate": ["row 9 60ft","card 1day 60ft 1min 5 000 20ft 218 0/1","slotsUsed.8 +1, concentration gate, concentrationSlot +9, turn.action"],
+    "spell:aura-of-life": ["row 4 1 30ft","card 1day 1 30ft 10min 0hp 1hp 211 2/3 3/3 2/2 1/1","heal 1 note 1","card 1","card 1day 1 30ft 10min 0hp 1hp 211 1/2 3/3 2/2 1/1","card 1day 1 30ft 10min 0hp 1hp 211 0/1 3/3 2/2 1/1","slotsUsed.3 +1, concentration aura-of-life, concentrationSlot +4, turn.action, effects.aura-of-life.id aura-of-life, effects.aura-of-life.slot +4, effects.aura-of-life.remaining +600, effects.aura-of-life.concentration, effects.aura-of-life.target other","slotsUsed.3 +1, concentration aura-of-life, concentrationSlot +4, turn.action","slotsUsed.4 +1, concentration aura-of-life, concentrationSlot +5, turn.action, effects.aura-of-life.id aura-of-life, effects.aura-of-life.slot +5, effects.aura-of-life.remaining +600, effects.aura-of-life.concentration, effects.aura-of-life.target other","slotsUsed.5 +1, concentration aura-of-life, concentrationSlot +6, turn.action, effects.aura-of-life.id aura-of-life, effects.aura-of-life.slot +6, effects.aura-of-life.remaining +600, effects.aura-of-life.concentration, effects.aura-of-life.target other"],
+    "spell:aura-of-purity": ["row 4 30ft","card 1day 30ft 10min 211 2/3 3/3 2/2 1/1","card 1day 30ft 10min 211 1/2 3/3 2/2 1/1","card 1day 30ft 10min 211 0/1 3/3 2/2 1/1","slotsUsed.3 +1, concentration aura-of-purity, concentrationSlot +4, turn.action, effects.aura-of-purity.id aura-of-purity, effects.aura-of-purity.slot +4, effects.aura-of-purity.remaining +600, effects.aura-of-purity.concentration, effects.aura-of-purity.target other","slotsUsed.3 +1, concentration aura-of-purity, concentrationSlot +4, turn.action","slotsUsed.4 +1, concentration aura-of-purity, concentrationSlot +5, turn.action, effects.aura-of-purity.id aura-of-purity, effects.aura-of-purity.slot +5, effects.aura-of-purity.remaining +600, effects.aura-of-purity.concentration, effects.aura-of-purity.target other","slotsUsed.5 +1, concentration aura-of-purity, concentrationSlot +6, turn.action, effects.aura-of-purity.id aura-of-purity, effects.aura-of-purity.slot +6, effects.aura-of-purity.remaining +600, effects.aura-of-purity.concentration, effects.aura-of-purity.target other","slotsUsed.6 +1, concentration aura-of-purity, concentrationSlot +7, turn.action, effects.aura-of-purity.id aura-of-purity, effects.aura-of-purity.slot +7, effects.aura-of-purity.remaining +600, effects.aura-of-purity.concentration, effects.aura-of-purity.target other"],
+    "spell:banishment": ["row 4 60ft","card 1day 60ft 1min 18 8 6 4 5 229 2/3 3/3 2/2 1/1","card 1day 60ft 1min 18 8 6 4 5 229 1/2 3/3 2/2 1/1","card 1day 60ft 1min 18 8 6 4 5 229 0/1 3/3 2/2 1/1","slotsUsed.3 +1, concentration banishment, concentrationSlot +4, turn.action, effects.banishment.id banishment, effects.banishment.slot +4, effects.banishment.remaining +60, effects.banishment.concentration, effects.banishment.target other","slotsUsed.3 +1, concentration banishment, concentrationSlot +4, turn.action","slotsUsed.4 +1, concentration banishment, concentrationSlot +5, turn.action, effects.banishment.id banishment, effects.banishment.slot +5, effects.banishment.remaining +60, effects.banishment.concentration, effects.banishment.target other","slotsUsed.5 +1, concentration banishment, concentrationSlot +6, turn.action, effects.banishment.id banishment, effects.banishment.slot +6, effects.banishment.remaining +60, effects.banishment.concentration, effects.banishment.target other","slotsUsed.6 +1, concentration banishment, concentrationSlot +7, turn.action, effects.banishment.id banishment, effects.banishment.slot +7, effects.banishment.remaining +60, effects.banishment.concentration, effects.banishment.target other"],
+    "spell:control-water": ["row 4 2d8 300ft 18","card 1day 2d8 2 16 100ft 300ft 10min 18 8 6 4 2d8 9 2d8 20ft 25 50ft 25ft 5ft 10ft 2d8 2d8 214 2d8 2d8 2/3 3/3 2/2 1/1","2d8 bludgeoning note 2d8","card 6 8 12 2d8 2d8 2d8 2d8","card 1day 2d8 2 16 100ft 300ft 10min 18 8 6 4 2d8 9 2d8 20ft 25 50ft 25ft 5ft 10ft 2d8 2d8 214 2d8 2d8 1/2 3/3 2/2 1/1","card 1day 2d8 2 16 100ft 300ft 10min 18 8 6 4 2d8 9 2d8 20ft 25 50ft 25ft 5ft 10ft 2d8 2d8 214 2d8 2d8 0/1 3/3 2/2 1/1","slotsUsed.3 +1, concentration control-water, concentrationSlot +4, turn.action, effects.control-water.id control-water, effects.control-water.slot +4, effects.control-water.remaining +600, effects.control-water.concentration, effects.control-water.target other","slotsUsed.3 +1, concentration control-water, concentrationSlot +4, turn.action","slotsUsed.4 +1, concentration control-water, concentrationSlot +5, turn.action, effects.control-water.id control-water, effects.control-water.slot +5, effects.control-water.remaining +600, effects.control-water.concentration, effects.control-water.target other","slotsUsed.5 +1, concentration control-water, concentrationSlot +6, turn.action, effects.control-water.id control-water, effects.control-water.slot +6, effects.control-water.remaining +600, effects.control-water.concentration, effects.control-water.target other"]
+   },
+   "forge armor": { "screen": ["row 20","card 20 18 +1 1"] },
+   "intervention answered": { "screen": ["no turn.action"] },
+   "wounded, next turn": { "screen": ["row 46 117 46/117"] },
+   "critical hit": {
+    "quarterstaff": ["row +3 20 +11 1d6+5 5ft 1d6+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 20 +11 31 +2 +6 4d8","2d6+5 bludgeoning crit","card +3 6 +5 17 2d6+5 2d6 2d6 2 12 +2 5","2d6+5 bludgeoning + 4d8 fire crit note +4 8 2; turn.once.forge-divine-strike +1","card +3 6 8 +5 49 17 32 2d6+5 4d8 +4 2 2d6+5 4d8"]
+   },
+   "last hit points": {
+    "hits": ["card 117","card 0","hp.current +115","card 117 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 117 2 0 3","hp.current +3","card 117 2 5","hp.temp +3, vitals.tempSeconds +180","card 117 0 3 2","card 2 0","hp.current -3","card 117 114 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16 +0"] }
+  }
+ }
+}

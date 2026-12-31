@@ -1,10 +1,10 @@
-import { SearchField, SelectField } from "../ui/library/Fields";
+import { SearchField, SelectField } from "@garizs/dnd-ui/Fields";
 import { useState } from "react";
 import { catalog } from "../data/catalog";
 import beasts from "../data/beasts.json";
 import art from "../data/mobile-art.json";
-import { fileForArt } from "../data/art";
-import { MechanicCard, MechanicRow } from "../ui/library/Mechanics";
+import { fileForArt } from "@garizs/dnd-ui/drawings";
+import { MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 
 const groups = [
   ["gear","Снаряжение"], ["travel","Транспорт"], ["magic","Магические вещи"], ["form","Облики друида"],

@@ -1,0 +1,963 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-zealot-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "goblin",
+   "backgroundId": "folk-hero",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":5,"subclassId":"zealot","hpRolls":[1,6,11,4,9]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "telekinetic" }
+   },
+   "skills": ["perception","athletics"],
+   "choices": { "folk-hero#0": ["tinkers-tools"], "feat:telekinetic#0": ["cha"] },
+   "inventory": [{"uid":"handaxe","baseId":"handaxe","magicId":"berserker-axe","equipped":true,"attuned":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"half-plate-armor","baseId":"half-plate-armor"},{"uid":"light-hammer","baseId":"light-hammer","equipped":true,"offHand":true},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold","equipped":true,"attuned":true}],
+   "hp": { "current": 52, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+2 · 15 = base 13 + goblin 2",
+    "con": "+2 · 15 = base 14 + goblin 1",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+0 · 11 = base 10 + feat:telekinetic 1"
+   },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "animal-handling": "prof · 4 = wis 1 + prof 3",
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "survival": "prof · 4 = wis 1 + prof 3"
+   },
+   "passive": "perception 14, insight 11, investigation 9",
+   "ac": "17 = dragon-scale-mail-gold 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "40 = goblin 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "52 = barbarian-5d12 42 + con×5 10",
+   "hp": "52/52",
+   "hitDice": "5d12",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 140.5/225",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","zealot-divine-fury","zealot-warrior-of-the-gods"],
+   "traits": ["darkvision","fury-of-the-small","nimble-escape"],
+   "feats": ["telekinetic"],
+   "profs": ["land-vehicles","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-perception","skill-survival","tinkers-tools"],
+   "languages": ["common","goblin"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"handaxe\",\"light-hammer\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "3/3 long", "fury-of-the-small": "1/1 short" },
+   "attacks": {
+    "handaxe": {
+     "hit": "6 = str 2 + prof 3 + weapon-magic 1",
+     "damage": "1d6+3 slashing = 1d6 handaxe, +2 str, +1 weapon-magic",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, range 20/60, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:fury-of-the-small#0": "+ 5" }
+    },
+    "crossbow-light": {
+     "hit": "5 = dex 2 + prof 3",
+     "damage": "1d8+2 piercing = 1d8 crossbow-light, +2 dex",
+     "crit": "20: 2d8+2",
+     "at": "range 80/320, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:fury-of-the-small#0": "+ 5" }
+    },
+    "light-hammer": { "hit": "5 = str 2 + prof 3", "damage": "1d4 bludgeoning", "crit": "20: 2d4", "at": "reach 5, range 20/60, str, off-hand" },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "zealot-divine-fury#0": "none; damage 1d6+2 radiant; stats 1d6+2; when hit",
+    "zealot-warrior-of-the-gods#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fury-of-the-small#0": "none; fury-of-the-small 1; hit; damage 5; stats 5; when hit",
+    "trait:nimble-escape#0": "bonus",
+    "feat:telekinetic#0": "passive; says +1 20 +30ft",
+    "feat:telekinetic#1": "bonus; range 30ft; says 8 5ft"
+   },
+   "magic": {
+    "casting": {
+     "owner:feat:telekinetic": { "ability": "cha", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:feat:telekinetic": { "mage-hand": "0 always" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "52/52+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 14,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"handaxe\",\"light-hammer\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":2},\"type\":\"radiant\"}}",
+    "attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","light-hammer base light-hammer","light-hammer ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +3, fury-of-the-small +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/52 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/3" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "52/52", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, rage +2",
+    "attacks/handaxe/damage": "1d6+5 slashing = 1d6 handaxe, +2 str, +1 weapon-magic, +2 rage",
+    "attacks/handaxe/crit": "20: 2d6+5",
+    "attacks/handaxe/thrown": "1d6+3 slashing",
+    "attacks/handaxe/strike": "1d6+5 slashing + 1d6+2 radiant; once zealot-divine-fury",
+    "attacks/crossbow-light/strike": "1d8+2 piercing + 1d6+2 radiant; once zealot-divine-fury",
+    "attacks/light-hammer/damage": "1d4+2 bludgeoning = 1d4 light-hammer, +2 rage",
+    "attacks/light-hammer/crit": "20: 2d4+2",
+    "attacks/light-hammer/thrown": "1d4 bludgeoning",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +2 str, +2 rage",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:feat:telekinetic:mage-hand"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["handaxe damage 1d6+3","handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","light-hammer damage 1d4","light-hammer base light-hammer","light-hammer ability str","unarmed damage 3","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2",
+    "limits/attacks": "0 left",
+    "attacks/handaxe/damage": "1d6+3 slashing = 1d6 handaxe, +2 str, +1 weapon-magic",
+    "attacks/handaxe/crit": "20: 2d6+3",
+    "attacks/handaxe/blocked": "not-my-turn",
+    "attacks/crossbow-light/blocked": "not-my-turn",
+    "attacks/light-hammer/damage": "1d4 bludgeoning",
+    "attacks/light-hammer/crit": "20: 2d4",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/not-my-turn": ["every action","every bonus"],
+    "magic/blocked/not-my-turn": ["owner:feat:telekinetic:mage-hand"],
+    "table/attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","light-hammer base light-hammer","light-hammer ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/handaxe/thrown": null,
+    "attacks/handaxe/payment": null,
+    "attacks/handaxe/strike": null,
+    "attacks/handaxe/riders": null,
+    "attacks/crossbow-light/payment": null,
+    "attacks/crossbow-light/strike": null,
+    "attacks/crossbow-light/riders": null,
+    "attacks/light-hammer/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = goblin 30",
+    "walk": 30,
+    "fight": "attacks 2",
+    "gear": "attuned 2, weight 205.5/225",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"handaxe\",\"light-hammer\",\"unarmed\"],\"bear\":false}",
+    "attacks/handaxe/damage": "1d6+3 slashing = 1d6 handaxe, +2 str, +1 weapon-magic",
+    "attacks/handaxe/crit": "20: 2d6+3",
+    "attacks/handaxe/strike": "1d6+3 slashing + 1d6+2 radiant; once zealot-divine-fury",
+    "attacks/light-hammer/damage": "1d4 bludgeoning",
+    "attacks/light-hammer/crit": "20: 2d4",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"handaxe\",\"light-hammer\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":2},\"type\":\"radiant\"}}",
+    "table/attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","light-hammer base light-hammer","light-hammer ability str","unarmed ability str"],
+    "table/spells": ["owner:feat:telekinetic:mage-hand absent"],
+    "guard": null,
+    "attacks/handaxe/thrown": null,
+    "attacks/light-hammer/thrown": null,
+    "rolls/advantage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/handaxe/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = goblin 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/52",
+    "fight": "attacks 2",
+    "conditions": ["prone"],
+    "attacks/handaxe/damage": "1d6+3 slashing = 1d6 handaxe, +2 str, +1 weapon-magic",
+    "attacks/handaxe/crit": "20: 2d6+3",
+    "attacks/light-hammer/damage": "1d4 bludgeoning",
+    "attacks/light-hammer/crit": "20: 2d4",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:feat:telekinetic:mage-hand"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/52+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["handaxe marks [\"enhanced\"]","handaxe base handaxe","handaxe ability str","crossbow-light base crossbow-light","crossbow-light ability dex","light-hammer base light-hammer","light-hammer ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/handaxe/thrown": null,
+    "attacks/handaxe/strike": null,
+    "attacks/crossbow-light/strike": null,
+    "attacks/light-hammer/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage": null
+   },
+   "rage necrotic": {
+    "attacks/handaxe/strike": "1d6+5 slashing + 1d6+2 necrotic; once zealot-divine-fury",
+    "attacks/crossbow-light/strike": "1d8+2 piercing + 1d6+2 necrotic; once zealot-divine-fury",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+2 necrotic; stats 1d6+2; when hit",
+    "table/other rage": "{\"bonus\":2,\"attacks\":[\"handaxe\",\"light-hammer\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":2},\"type\":\"necrotic\"}}"
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/handaxe/payment": "attack-2-of-2",
+    "attacks/crossbow-light/payment": "attack-2-of-2",
+    "attacks/other hand": ["light-hammer 1d4"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:telekinetic:mage-hand"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "trait:nimble-escape#0": ["turn.bonus"],
+    "feat:telekinetic#1": ["row 30ft","turn.bonus"],
+    "handaxe": ["row 20 +6 1d6+3 5ft 1d6+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +6 21 +2 +3 +1 1 2 5","1d6+3 slashing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3","1d6+3 slashing + 5 note +5; used.fury-of-the-small +1","card 5 6 +8 13 8 1d6+3 +5 1d6+3"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "handaxe": ["row 20 +6 1d6+5 5ft 1d6+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +6 21 +2 +3 +1 1 2 5","1d6+5 slashing + 1d6+2 radiant note +1 6 2; turn.once.zealot-divine-fury +1","card 5 6 +7 17 10 7 1d6+5 1d6+2 +1 2 1d6+5 1d6+2","1d6+5 slashing + 5 + 1d6+2 radiant note +5 +1 6 2; used.fury-of-the-small +1, turn.once.zealot-divine-fury +1","card 5 6 +12 22 10 7 1d6+5 1d6+2 +5 +1 2 1d6+5 1d6+2"],
+    "light-hammer": ["row 20 +5 1d4+2 5ft 1d4+2","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:light-hammer +1","card 15 20 +5 +2 +3 1 2 5","1d4+2 bludgeoning + 1d6+2 radiant note +1 6 2; turn.once.zealot-divine-fury +1","card 3 4 5 6 +4 12 7 1d4+2 1d6+2 +1 2 1d4+2 1d6+2","1d4+2 bludgeoning + 5 + 1d6+2 radiant note +5 +1 6 2; used.fury-of-the-small +1, turn.once.zealot-divine-fury +1","card 3 4 5 6 +9 17 7 1d4+2 1d6+2 +5 +1 2 1d4+2 1d6+2"],
+    "unarmed": ["row 20 +5 5 5ft","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +5 +2 +3 1 2 5","5 bludgeoning + 1d6+2 radiant note +1 6 2; turn.once.zealot-divine-fury +1","card 5 6 +7 12 7 1d6+2 +1 2 1d6+2","5 bludgeoning + 5 + 1d6+2 radiant note +5 +1 6 2; used.fury-of-the-small +1, turn.once.zealot-divine-fury +1","card 5 6 +12 17 7 1d6+2 +5 +1 2 1d6+2"]
+   },
+   "rage necrotic": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "handaxe": ["row 20 +6 1d6+5 5ft 1d6+5","d20+6; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:handaxe +1","card 15 20 +6 21 +2 +3 +1 1 2 5","1d6+5 slashing + 1d6+2 necrotic note +1 6 2; turn.once.zealot-divine-fury +1","card 5 6 +7 17 10 7 1d6+5 1d6+2 +1 2 1d6+5 1d6+2","1d6+5 slashing + 5 + 1d6+2 necrotic note +5 +1 6 2; used.fury-of-the-small +1, turn.once.zealot-divine-fury +1","card 5 6 +12 22 10 7 1d6+5 1d6+2 +5 +1 2 1d6+5 1d6+2"],
+    "light-hammer": ["row 20 +5 1d4+2 5ft 1d4+2","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:light-hammer +1","card 15 20 +5 +2 +3 1 2 5","1d4+2 bludgeoning + 1d6+2 necrotic note +1 6 2; turn.once.zealot-divine-fury +1","card 3 4 5 6 +4 12 7 1d4+2 1d6+2 +1 2 1d4+2 1d6+2","1d4+2 bludgeoning + 5 + 1d6+2 necrotic note +5 +1 6 2; used.fury-of-the-small +1, turn.once.zealot-divine-fury +1","card 3 4 5 6 +9 17 7 1d4+2 1d6+2 +5 +1 2 1d4+2 1d6+2"],
+    "unarmed": ["row 20 +5 5 5ft","d20+5; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +5 +2 +3 1 2 5","5 bludgeoning + 1d6+2 necrotic note +1 6 2; turn.once.zealot-divine-fury +1","card 5 6 +7 12 7 1d6+2 +1 2 1d6+2","5 bludgeoning + 5 + 1d6+2 necrotic note +5 +1 6 2; used.fury-of-the-small +1, turn.once.zealot-divine-fury +1","card 5 6 +12 17 7 1d6+2 +5 +1 2 1d6+2"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-zealot-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "goliath",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"zealot","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "telepathic" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["survival","animal-handling"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "primal-knowledge#0": ["intimidation"],
+    "primal-knowledge-improvement#0": ["nature"],
+    "guild-artisan#0": ["calligraphers-supplies"],
+    "guild-artisan#1": ["giant"],
+    "feat:telepathic#0": ["int"]
+   },
+   "inventory": [{"uid":"javelin","baseId":"javelin","magicId":"weapon-3","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"hide-armor","baseId":"hide-armor","magicId":"armor-1"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver","equipped":true,"attuned":true}],
+   "hp": { "current": 104, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 19 = base 15 + goliath 2 + asi-8 2",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + goliath 1",
+    "int": "-1 · 9 = base 8 + feat:telepathic 1",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 8 = str 4 + prof 4", "con": "prof · 6 = con 2 + prof 4" },
+   "skills": {
+    "animal-handling": "prof · 5 = wis 1 + prof 4",
+    "athletics": "prof · 8 = str 4 + prof 4",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "intimidation": "prof · 4 = cha 0 + prof 4",
+    "nature": "prof · 3 = int -1 + prof 4",
+    "persuasion": "prof · 4 = cha 0 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 11, insight 15, investigation 9",
+   "ac": "18 = dragon-scale-mail-silver 14 + dex 1 + armor-magic 1 + shield 2",
+   "initiative": "1 = dex 1",
+   "speed": "40 = goliath 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "104 = barbarian-11d12 82 + con×11 22",
+   "hp": "104/104",
+   "hitDice": "11d12",
+   "guard": { "resist": ["cold"] },
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 1, weight 155.25/285",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","zealot-divine-fury","zealot-warrior-of-the-gods","zealot-fanatical-focus","zealot-zealous-presence","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["natural-athlete","stones-endurance","powerful-build","mountain-born"],
+   "feats": ["telepathic"],
+   "profs": ["calligraphers-supplies","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-insight","skill-intimidation","skill-nature","skill-persuasion","skill-survival"],
+   "languages": ["common","giant"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"javelin\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "4/4 long", "feat:telepathic:detect-thoughts": "1/1 long", "zealot-zealous-presence": "1/1 long", "stones-endurance": "1/1 d12 short" },
+   "attacks": {
+    "javelin": {
+     "hit": "11 = str 4 + prof 4 + weapon-magic 3",
+     "damage": "1d6+7 piercing = 1d6 javelin, +4 str, +3 weapon-magic",
+     "crit": "20: 3d6+7",
+     "at": "reach 5, range 30/120, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "dart": {
+     "hit": "5 = dex 1 + prof 4",
+     "damage": "1d4+1 piercing = 1d4 dart, +1 dex",
+     "crit": "20: 2d4+1",
+     "at": "range 20/60, dex",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 13; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "zealot-divine-fury#0": "none; damage 1d6+5 radiant; stats 1d6+5; when hit",
+    "zealot-warrior-of-the-gods#0": "passive",
+    "zealot-fanatical-focus#0": "none; when save",
+    "zealot-zealous-presence#0": "bonus; zealot-zealous-presence 1; range 60ft; for special; stats 10",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:natural-athlete#0": "passive",
+    "trait:stones-endurance#0": "reaction; stones-endurance 1; reduce 1d12+2; stats 1d12+2; shows other 1d12+2",
+    "trait:powerful-build#0": "passive",
+    "trait:mountain-born#0": "passive; says 20 000ft",
+    "feat:telepathic#0": "passive; range 60ft; says +1 20 2"
+   },
+   "blocked": { "needs-rage": ["zealot-fanatical-focus#0"] },
+   "magic": {
+    "casting": {
+     "owner:feat:telepathic": { "ability": "int", "dc": "11 = base 8 + prof 4 + int -1", "attack": "3 = prof 4 + int -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:feat:telepathic": { "detect-thoughts (own use)": "2 always concentration; uses feat:telepathic:detect-thoughts; save wis other" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "104/104+0",
+    "ac": 18,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 11,
+    "resistances": ["cold"],
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"javelin\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":5},\"type\":\"radiant\"}}",
+    "attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4, feat:telepathic:detect-thoughts +1, zealot-zealous-presence +1, stones-endurance +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/104 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/4", "feat:telepathic:detect-thoughts": "0/1", "zealot-zealous-presence": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "104/104", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","cold","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "attacks/javelin/damage": "1d6+10 piercing = 1d6 javelin, +4 str, +3 weapon-magic, +3 rage",
+    "attacks/javelin/crit": "20: 3d6+10",
+    "attacks/javelin/thrown": "1d6+7 piercing",
+    "attacks/javelin/strike": "1d6+10 piercing + 1d6+5 radiant; once zealot-divine-fury",
+    "attacks/dart/strike": "1d4+1 piercing + 1d6+5 radiant; once zealot-divine-fury",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +4 str, +3 rage",
+    "attacks/unarmed/crit": "20: 8",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:feat:telepathic:detect-thoughts (own use)"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["javelin damage 1d6+7","javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","dart base dart","dart ability dex","unarmed damage 5","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "guard/resist": ["cold"],
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/javelin/damage": "1d6+7 piercing = 1d6 javelin, +4 str, +3 weapon-magic",
+    "attacks/javelin/crit": "20: 3d6+7",
+    "attacks/javelin/blocked": "not-my-turn",
+    "attacks/dart/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +4 str",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/not-my-turn": ["every action","rage#0","zealot-zealous-presence#0"],
+    "blocked/needs-rage": ["zealot-fanatical-focus#0"],
+    "magic/blocked/not-my-turn": ["owner:feat:telepathic:detect-thoughts (own use)"],
+    "table/attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "attacks/javelin/thrown": null,
+    "attacks/javelin/payment": null,
+    "attacks/javelin/strike": null,
+    "attacks/dart/payment": null,
+    "attacks/dart/strike": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "speed": "30 = goliath 30",
+    "walk": 30,
+    "guard/resist": ["cold"],
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 1, weight 220.25/285",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"javelin\",\"unarmed\"],\"bear\":false}",
+    "attacks/javelin/damage": "1d6+7 piercing = 1d6 javelin, +4 str, +3 weapon-magic",
+    "attacks/javelin/crit": "20: 3d6+7",
+    "attacks/javelin/strike": "1d6+7 piercing + 1d6+5 radiant; once zealot-divine-fury",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +4 str",
+    "attacks/unarmed/crit": "20: 5",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 20,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"javelin\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":5},\"type\":\"radiant\"}}",
+    "table/attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "table/spells": ["owner:feat:telepathic:detect-thoughts absent"],
+    "attacks/javelin/thrown": null,
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/javelin/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = goliath 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/104",
+    "guard/resist": ["cold"],
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/javelin/damage": "1d6+7 piercing = 1d6 javelin, +4 str, +3 weapon-magic",
+    "attacks/javelin/crit": "20: 3d6+7",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +4 str",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/zero-hp": ["every action","rage#0","reckless-attack#0","relentless-rage#0","zealot-divine-fury#0","zealot-zealous-presence#0","instinctive-pounce#0","trait:stones-endurance#0","base:opportunity-attack#0"],
+    "blocked/needs-rage": ["zealot-fanatical-focus#0"],
+    "magic/blocked/zero-hp": ["owner:feat:telepathic:detect-thoughts (own use)"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/104+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "attacks/javelin/thrown": null,
+    "attacks/javelin/strike": null,
+    "attacks/dart/strike": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage necrotic": {
+    "attacks/javelin/strike": "1d6+10 piercing + 1d6+5 necrotic; once zealot-divine-fury",
+    "attacks/dart/strike": "1d4+1 piercing + 1d6+5 necrotic; once zealot-divine-fury",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+5 necrotic; stats 1d6+5; when hit",
+    "table/other rage": "{\"bonus\":3,\"attacks\":[\"javelin\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":5},\"type\":\"necrotic\"}}"
+   },
+   "cast concentration": {
+    "effects": ["detect-thoughts slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:telepathic:detect-thoughts": "0/1 long",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/empty": ["owner:feat:telepathic:detect-thoughts (own use)"],
+    "table/concentration": "detect-thoughts 2",
+    "table/effects": ["detect-thoughts power 2 10 rounds","concentration detect-thoughts power 2 10 rounds"],
+    "attacks/javelin/payment": null,
+    "attacks/dart/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/javelin/payment": "attack-2-of-2",
+    "attacks/dart/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:feat:telepathic:detect-thoughts (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "zealot-zealous-presence#0": ["row 10 60ft 1","used.zealot-zealous-presence +1, turn.bonus; notice 1/1 0/1"],
+    "javelin": ["row +3 20 +11 1d6+7 5ft 1d6+7","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +3 15 20 +11 26 +4 1 2","1d6+7 piercing","card +3 5 6 +7 12 1d6+7 1d6 1d6 +4 7"],
+    "trait:stones-endurance#0": ["row 1d12+2 1","other 1d12+2; used.stones-endurance +1, turn.reaction; notice 1/1 0/1","card 9 12 +2 11 1d12+2 1d12 1d12 2"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "javelin": ["row +3 20 +11 1d6+10 5ft 1d6+10","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +11 26 +4 1 2","1d6+10 piercing + 1d6+5 radiant note +1 6 5; turn.once.zealot-divine-fury +1","card +3 5 6 +15 25 15 10 1d6+10 1d6+5 +1 1d6+10 1d6+5"],
+    "unarmed": ["row 20 +8 8 5ft","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +8 23 +4 1 2","8 bludgeoning + 1d6+5 radiant note +1 6 5; turn.once.zealot-divine-fury +1","card 5 6 +13 18 8 10 1d6+5 +1 1d6+5"]
+   },
+   "rage necrotic": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "javelin": ["row +3 20 +11 1d6+10 5ft 1d6+10","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +11 26 +4 1 2","1d6+10 piercing + 1d6+5 necrotic note +1 6 5; turn.once.zealot-divine-fury +1","card +3 5 6 +15 25 15 10 1d6+10 1d6+5 +1 1d6+10 1d6+5"],
+    "unarmed": ["row 20 +8 8 5ft","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +8 23 +4 1 2","8 bludgeoning + 1d6+5 necrotic note +1 6 5; turn.once.zealot-divine-fury +1","card 5 6 +13 18 8 10 1d6+5 +1 1d6+5"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-zealot-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "backgroundId": "hermit",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "raceBonusChoice": ["str","con"],
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"zealot","hpRolls":[1,6,11,4,9,2,7,12,5,10,3,8,1,6,11,4,9,2,7,12]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "prodigy" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "tough" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "weapon-master" }
+   },
+   "skills": ["perception","survival"],
+   "languages": ["gnomish"],
+   "choices": {
+    "skill-versatility": ["skill-acrobatics","skill-animal-handling"],
+    "hermit#0": ["goblin"],
+    "feat:prodigy#0": ["insight"],
+    "feat:prodigy#1": ["disguise-kit"],
+    "feat:prodigy#2": ["halfling"],
+    "feat:prodigy#3": ["animal-handling"],
+    "feat:weapon-master#0": ["dex"]
+   },
+   "inventory": [{"uid":"lance","baseId":"lance","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-1","baseId":"arrow","magicId":"ammunition-1","qty":20},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white"},{"uid":"elven-chain","baseId":"chain-shirt","magicId":"elven-chain","equipped":true},{"uid":"gauntlets-of-ogre-power","magicId":"gauntlets-of-ogre-power","equipped":true,"attuned":true}],
+   "hp": { "current": 281, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + half-elf-choice 1 + primal-champion 4",
+    "dex": "+3 · 17 = base 13 + asi-8 1 + asi-16 2 + feat:weapon-master 1",
+    "con": "+5 · 20 = base 14 + half-elf-choice 1 + asi-8 1 + primal-champion 4",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+1 · 12 = base 10 + half-elf 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 9 = dex 3 + prof 6",
+    "animal-handling": "expert · 13 = wis 1 + expertise 12",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "medicine": "prof · 7 = wis 1 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "religion": "prof · 5 = int -1 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 17, investigation 9",
+   "ac": "16 = elven-chain 13 + dex 2 + armor-magic 1",
+   "initiative": "3 = dex 3",
+   "speed": "40 = half-elf 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "281 = barbarian-20d12 141 + con×20 100 + feat:tough 40",
+   "hp": "281/281",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 1, weight 74/300",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","zealot-divine-fury","zealot-warrior-of-the-gods","zealot-fanatical-focus","zealot-zealous-presence","zealot-rage-beyond-death"],
+   "traits": ["darkvision","fey-ancestry","skill-versatility"],
+   "feats": ["prodigy","tough","weapon-master"],
+   "profs": ["disguise-kit","herbalism-kit","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-insight","skill-medicine","skill-perception","skill-religion","skill-survival"],
+   "expertise": ["animal-handling"],
+   "languages": ["common","elvish","gnomish","goblin","halfling"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "unlimited long", "zealot-zealous-presence": "1/1 long" },
+   "attacks": {
+    "lance": {
+     "hit": "11 = str 5 + prof 6",
+     "damage": "1d12+5 piercing = 1d12 lance, +5 str",
+     "crit": "20: 5d12+5",
+     "at": "reach 10, str",
+     "payment": "attack-1-of-2"
+    },
+    "longbow": {
+     "hit": "10 = dex 3 + prof 6 + ammunition-1 1",
+     "damage": "1d8+4 piercing = 1d8 longbow, +3 dex, +1 ammunition-1",
+     "crit": "20: 2d8+4",
+     "at": "range 150/600, dex, magical, arrow 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 18; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 20",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "zealot-divine-fury#0": "none; damage 1d6+10 radiant; stats 1d6+10; when hit",
+    "zealot-warrior-of-the-gods#0": "passive",
+    "zealot-fanatical-focus#0": "none; when save",
+    "zealot-zealous-presence#0": "bonus; zealot-zealous-presence 1; range 60ft; for special; stats 10",
+    "zealot-rage-beyond-death#0": "passive; says 0hp 0hp 0hp",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:skill-versatility#0": "passive",
+    "feat:prodigy#0": "passive",
+    "feat:tough#0": "passive; stats +40; says 2",
+    "feat:weapon-master#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-rage": ["zealot-fanatical-focus#0"] },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "281/281+0",
+    "ac": 16,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 60,
+    "deathless": "rage",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":10},\"type\":\"radiant\"}}",
+    "attacks": ["lance base lance","lance ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "="
+   }
+  },
+  "rests": {
+   "spent": "zealot-zealous-presence +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/281 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "left": { "zealot-zealous-presence": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "281/281", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/lance/damage": "1d12+9 piercing = 1d12 lance, +5 str, +4 rage",
+    "attacks/lance/crit": "20: 5d12+9",
+    "attacks/lance/strike": "1d12+9 piercing + 1d6+10 radiant; once zealot-divine-fury",
+    "attacks/longbow/strike": "1d8+4 piercing + 1d6+10 radiant; once zealot-divine-fury",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/already-raging": ["rage#0"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["lance damage 1d12+5","lance base lance","lance ability str","longbow base longbow","longbow ability dex","unarmed damage 6","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "not-my-turn",
+    "attacks/longbow/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0","zealot-zealous-presence#0"],
+    "attacks/lance/payment": null,
+    "attacks/lance/strike": null,
+    "attacks/longbow/payment": null,
+    "attacks/longbow/strike": null,
+    "blocked/already-raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = half-elf 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 1, weight 139/300",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false}",
+    "attacks/lance/damage": "1d12+5 piercing = 1d12 lance, +5 str",
+    "attacks/lance/crit": "20: 5d12+5",
+    "attacks/lance/strike": "1d12+5 piercing + 1d6+10 radiant; once zealot-divine-fury",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":10},\"type\":\"radiant\"}}",
+    "table/attacks": ["lance base lance","lance ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "guard": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/lance/advantage": "reckless-attack" },
+   "rage at zero hit points": { "hp": "0/281", "table/hp": "0/281+0", "table/deathSaves": "0/0" },
+   "rage necrotic": {
+    "attacks/lance/strike": "1d12+9 piercing + 1d6+10 necrotic; once zealot-divine-fury",
+    "attacks/longbow/strike": "1d8+4 piercing + 1d6+10 necrotic; once zealot-divine-fury",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+10 necrotic; stats 1d6+10; when hit",
+    "table/other rage": "{\"bonus\":4,\"attacks\":[\"lance\",\"unarmed\"],\"bear\":false,\"fury\":{\"dice\":{\"n\":1,\"d\":6,\"plus\":10},\"type\":\"necrotic\"}}"
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/lance/payment": "attack-2-of-2",
+    "attacks/longbow/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"]
+   },
+   "everything spent": { "resources/zealot-zealous-presence": "0/1 long", "blocked/empty": ["zealot-zealous-presence#0"] },
+   "wounded, next turn": { "hp": "112/281", "table/hp": "112/281+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d12", "acts/reckless-attack#0": null, "acts/danger-sense#0": null },
+   "2": { "hitDice": "2d12", "resources/rage": "2/2 long", "acts/zealot-divine-fury#0": null, "acts/zealot-warrior-of-the-gods#0": null },
+   "3": { "hitDice": "3d12", "acts/zealot-divine-fury#0": "none; damage 1d6+1 radiant; stats 1d6+1; when hit", "acts/feat:prodigy#0": null },
+   "4": {
+    "fight": "attacks 1",
+    "walk": 30,
+    "hitDice": "4d12",
+    "limits/attacks": "1 left",
+    "attacks/lance/hit": "6 = str 4 + prof 2",
+    "acts/barbarian-extra-attack#0": null,
+    "acts/fast-movement#0": null,
+    "attacks/lance/payment": null
+   },
+   "5": {
+    "hitDice": "5d12",
+    "resources/rage": "3/3 long",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+2 radiant; stats 1d6+2; when hit",
+    "acts/zealot-fanatical-focus#0": null
+   },
+   "6": { "hitDice": "6d12", "acts/feral-instinct#0": null },
+   "7": {
+    "hitDice": "7d12",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 13; says 10",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+3 radiant; stats 1d6+3; when hit"
+   },
+   "8": {
+    "fight": "attacks 2",
+    "hitDice": "8d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +2",
+    "attacks/lance/hit": "7 = str 4 + prof 3",
+    "attacks/lance/crit": "20: 2d12+4",
+    "acts/brutal-critical-1-die#0": null
+   },
+   "9": {
+    "hitDice": "9d12",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+4 radiant; stats 1d6+4; when hit",
+    "resources/zealot-zealous-presence": null,
+    "acts/zealot-zealous-presence#0": null
+   },
+   "10": { "hitDice": "10d12", "acts/relentless-rage#0": null },
+   "11": {
+    "hitDice": "11d12",
+    "resources/rage": "4/4 long",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+5 radiant; stats 1d6+5; when hit",
+    "acts/feat:tough#0": null
+   },
+   "12": {
+    "fight": "attacks 2, brutal 1",
+    "hitDice": "12d12",
+    "acts/brutal-critical-1-die#0": "passive; stats +1",
+    "acts/feat:tough#0": "passive; stats +24; says 2",
+    "attacks/lance/hit": "8 = str 4 + prof 4",
+    "attacks/lance/crit": "20: 3d12+4",
+    "acts/brutal-critical-2-dice#0": null
+   },
+   "13": {
+    "hitDice": "13d12",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+6 radiant; stats 1d6+6; when hit",
+    "acts/feat:tough#0": "passive; stats +26; says 2",
+    "acts/zealot-rage-beyond-death#0": null
+   },
+   "14": { "hitDice": "14d12", "acts/feat:tough#0": "passive; stats +28; says 2", "acts/persistent-rage#0": null },
+   "15": {
+    "hitDice": "15d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +3",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 15; says 10",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+7 radiant; stats 1d6+7; when hit",
+    "acts/feat:tough#0": "passive; stats +30; says 2"
+   },
+   "16": {
+    "fight": "attacks 2, brutal 2",
+    "hitDice": "16d12",
+    "resources/rage": "5/5 long",
+    "acts/brutal-critical-2-dice#0": "passive; stats +2",
+    "acts/feat:tough#0": "passive; stats +32; says 2",
+    "attacks/lance/hit": "9 = str 4 + prof 5",
+    "attacks/lance/crit": "20: 4d12+4",
+    "acts/brutal-critical-3-dice#0": null
+   },
+   "17": {
+    "hitDice": "17d12",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+8 radiant; stats 1d6+8; when hit",
+    "acts/feat:tough#0": "passive; stats +34; says 2",
+    "acts/indomitable-might#0": null
+   },
+   "18": { "hitDice": "18d12", "acts/feat:tough#0": "passive; stats +36; says 2", "acts/feat:weapon-master#0": null },
+   "19": {
+    "hitDice": "19d12",
+    "resources/rage": "6/6 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 16; says 10",
+    "acts/indomitable-might#0": "passive; stats 19",
+    "acts/zealot-divine-fury#0": "none; damage 1d6+9 radiant; stats 1d6+9; when hit",
+    "acts/feat:tough#0": "passive; stats +38; says 2",
+    "attacks/lance/hit": "10 = str 4 + prof 6",
+    "attacks/lance/damage": "1d12+4 piercing = 1d12 lance, +4 str",
+    "attacks/lance/crit": "20: 5d12+4",
+    "acts/primal-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "zealot-zealous-presence#0": ["row 10 60ft 1","used.zealot-zealous-presence +1, turn.bonus; notice 1/1 0/1"],
+    "lance": ["row 20 +11 1d12+5 10ft 1d12+5","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +11 26 +5 +6 1 2","1d12+5 piercing","card 9 12 +5 14 1d12+5 1d12 1d12 5"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "lance": ["row 20 +11 1d12+9 10ft 1d12+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 2","1d12+9 piercing + 1d6+10 radiant note +1 6 10; turn.once.zealot-divine-fury +1","card 9 12 5 6 +19 33 18 15 1d12+9 1d6+10 +1 10 1d12+9 1d6+10"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +5 +6 1 2","10 bludgeoning + 1d6+10 radiant note +1 6 10; turn.once.zealot-divine-fury +1","card 5 6 +20 25 10 15 1d6+10 +1 1d6+10"]
+   },
+   "rage, next turn": {
+    "feature:rage": ["row 9rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"]
+   },
+   "rage without an attack": {
+    "screen": ["vitals.rageSeconds -6, no turn.outsideTurn","turn.once.other-turn:A +1"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage in plate": {
+    "screen": ["row 18","card 18 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 30","card 30"],
+    "feature:rage": ["row 10rnd","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage reckless": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "reckless-attack": ["profiles.warrior.reckless false"]
+   },
+   "rage at zero hit points": {
+    "screen": ["row 0 281 0/281","row 1","deathSaves.ok +1, deathSaves.stable false","row 2","deathSaves.ok +2, deathSaves.stable false","row 3","deathSaves.stable","deathSaves.fail +1, deathSaves.stable false","deathSaves.fail +2, deathSaves.stable false","deathSaves.fail +3, deathSaves.stable false","conditions:prone, toggles.rage false, vitals.manual:prone, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "die:D20": ["row 20","d20+0; deathSaves.ok +1, vitals.deathRolled","card 15 20 +0 10 1 1hp","profiles.warrior.zeal"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage necrotic": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "lance": ["row 20 +11 1d12+9 10ft 1d12+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +11 26 +5 +6 1 2","1d12+9 piercing + 1d6+10 necrotic note +1 6 10; turn.once.zealot-divine-fury +1","card 9 12 5 6 +19 33 18 15 1d12+9 1d6+10 +1 10 1d12+9 1d6+10"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +5 +6 1 2","10 bludgeoning + 1d6+10 necrotic note +1 6 10; turn.once.zealot-divine-fury +1","card 5 6 +20 25 10 15 1d6+10 +1 1d6+10"]
+   },
+   "wounded, next turn": { "screen": ["row 112 281 112/281"] },
+   "critical hit": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "lance": ["row 20 +11 1d12+9 10ft 1d12+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +11 31 +5 +6 1 2","5d12+9 piercing + 2d6+10 radiant crit note +3 12 +2 6 10; turn.once.zealot-divine-fury +1","card 12 6 +19 91 69 22 5d12+9 2d6+10 +3 +2 10 5d12+9 2d6+10"],
+    "unarmed": ["row 20 +11 10 5ft","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 20 +11 31 +5 +6 1 2","10 bludgeoning + 2d6+10 radiant crit note +2 6 10; turn.once.zealot-divine-fury +1","card 6 +20 32 10 22 2d6+10 +2 2d6+10"]
+   },
+   "last hit points": {
+    "hits": ["card 281","card 0","hp.current +279","card 281 2","hp.current -2, conditions:prone, toggles.rage false, profiles.warrior.damaged, vitals.manual:prone","card 281 2 0 3","hp.current +3","card 281 2 5","hp.temp +3, vitals.tempSeconds +180","card 281 0 3 2","card 2 0","hp.current -3, profiles.warrior.damaged","card 281 278 3 2"]
+   },
+   "raging, last hit points": {
+    "hits": ["card 281","card 0","hp.current +279","card 281 2","card 2 0 3 10","hp.current +3","card 281 2 5","hp.temp +3, vitals.tempSeconds +180","card 281 0 3 2","card 2 0","d20+11 says 1hp; hp.current -1, vitals.relentlessDC +15, profiles.warrior.damaged","card 10 15 20 +11 26 1hp +5 +6","hp.current -2, profiles.warrior.damaged","card 281 2 0 3","card 281 2 1 3","hp.current +281","deathSaves.fail +2","card 281 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +3","d20+3; fight","card 15 20 +3 18 3"] }
+  }
+ }
+}

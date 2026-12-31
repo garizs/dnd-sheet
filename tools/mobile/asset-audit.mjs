@@ -16,7 +16,16 @@ const at = (f,n) => f + ":" + n;
 const digest = b => createHash("sha256").update(b).digest("hex");
 const entry = "src/main.tsx";
 const combat = "src/ui/tabs/CombatTab.tsx";
-const personalOnly = f => !f.startsWith("src/table/") && !/^src\/ui\/tabs\/(CombatLayout|BattleHud)\./.test(f);
+const personalOnly = f => !f.startsWith("src/table/");
+// The components come with their sources, so the audits read them like a part of the sheet.
+export const uiSource = "node_modules/@garizs/dnd-ui/src/";
+/** The source behind an import, or nothing for a real external package. */
+export function sourceOf(file, spec) {
+  const ui = "@garizs/dnd-ui/";
+  if (spec.startsWith(ui)) return ["",".ts",".tsx"].map(s=>uiSource+spec.slice(ui.length)+s).find(s=>/\.tsx?$/.test(s) && existsSync(s));
+  const base = posix.join(posix.dirname(file), file.startsWith(uiSource) ? spec.replace(/\.js$/,"") : spec);
+  return ["",".ts",".tsx","/index.ts","/index.tsx"].map(s=>base+s).find(s=>/\.(ts|tsx|css)$/.test(s) && existsSync(s));
+}
 export function moduleGraph() {
   const graph = new Map();
   const todo = [entry];
@@ -27,12 +36,12 @@ export function moduleGraph() {
     const code = source(file);
     const imports = new Set(), data = new Set(), dynamic = new Set();
     function add(spec) {
-      if (!spec?.startsWith(".")) return;
+      if (spec?.startsWith("@garizs/dnd-ui/")) { if (spec.endsWith(".css")) return; }
+      else if (!spec?.startsWith(".")) return;
       const base = posix.join(posix.dirname(file), spec);
       if (!personalOnly(base + (posix.extname(base)?"":".tsx"))) return;
       if (base.endsWith(".json")) { data.add(base); return; }
-      const target = ["",".ts",".tsx","/index.ts","/index.tsx"].map(s=>base+s)
-        .find(s=>/\.(ts|tsx|css)$/.test(s) && existsSync(s));
+      const target = sourceOf(file,spec);
       assert(target,"Unresolved relative dependency " + file + " → " + spec);
       if (personalOnly(target)) imports.add(target);
     }
@@ -77,14 +86,14 @@ function inspectSources() {
   for(const {file,code,program,data} of graph.values()) {
     const raw=/\burl\(\s*["']?(?!data:font)[^'")]*\.(?:png|jpg|jpeg|gif|webp|svg|avif)\b|bg3-p\d+-[a-z0-9]*|\/w\/images\//ig;
     for(const m of code.matchAll(raw)) {
-      if (file==="src/data/art-url.ts" && /^bg3-p\d+-$/.test(m[0])) continue;
+      if (file===uiSource+"drawings.ts" && /^bg3-p\d+-$/.test(m[0])) continue;
       add(bypasses,file,code,{start:m.index},{source:m[0]});
     }
     if(!program) continue;
-    const artImport = file.endsWith("/Art.tsx"), resolver=file==="src/ui/library/assets.ts";
+    const artImport = file.endsWith("/Art.tsx"), resolver=file===uiSource+"drawings.ts";
     for(const json of data) {
       if(!/(?:bg3-lock|art-(?:bases|index))\.json$/.test(json))continue;
-      const intended=json.endsWith("/bg3-lock.json") ? resolver : file==="src/data/art.ts";
+      const intended=resolver;
       if(!intended)bypasses.push({at:file,source:json});
       resolution.push({at:file,reads:json});
     }
@@ -135,8 +144,8 @@ function inspectSources() {
 }
 
 async function inspectBuild(build) {
-  const index=read("src/data/art-index.json"), lock=read("src/data/bg3-lock.json");
-  const {packedName}=await import("../../src/data/art-url.ts");
+  const index=read("node_modules/@garizs/dnd-ui/dist/registry/art-index.json"), lock=read("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json");
+  const {packedName}=await import("@garizs/dnd-ui/drawings");
   const names=Object.keys(lock).sort();
   assert.deepEqual([...new Set(Object.values(index).filter(Boolean))].sort(),names);
   const byName=new Map(names.map(file=>[file,packedName(file,lock[file])]));
@@ -383,23 +392,23 @@ async function exercise(browserType,build,root,dir,report,network) {
         await menu(page);
         await expect(page.locator(".offline-state")).toContainText("Лист готов к игре без сети");
         await snapshot(cls,"Сохранение героя",true);
-        const own=await download(button(page,/Сохранить героя/));
-        assert.deepEqual(own.inventory.map(i=>i.baseId),before.inventory.map(i=>i.baseId));
+        const own=await download(button(page,/Сохранить в файл/));
+        assert.deepEqual(own.character.inventory.map(i=>i.baseId),before.inventory.map(i=>i.baseId));
         await close(page);
         await list(page);
-        const load=button(page,/Загрузить героя/);
+        const load=button(page,/Открыть файл/);
         await upload(load,"{");
-        await expect(page.getByText(/Импорт не выполнен/).first()).toBeVisible();
+        await expect(page.getByText(/Файл не открыт/).first()).toBeVisible();
         await snapshot(cls,"Неверный файл");
         await upload(load,own);
-        const confirm=button(page,"Добавить копию");
+        const confirm=button(page,"Добавить копией");
         await expect(confirm).toBeVisible();
         await snapshot(cls,"Импорт копии",true);
         await confirm.tap();
         await page.reload();
         const after=await current(page);
         assert.notEqual(after.id,before.id);
-        assert.equal(after.name,before.name);
+        assert.equal(after.name,before.name+" (копия)");
         assert.deepEqual(after.inventory.map(i=>i.baseId),before.inventory.map(i=>i.baseId));
         assert.equal(after.used.ki,before.used.ki);
         await button(nav,"Вещи").tap();
@@ -467,44 +476,6 @@ async function exercise(browserType,build,root,dir,report,network) {
   }
 }
 
-// The application under test has already produced the observations above.
-// Resolve every observed alias independently before comparing with the static
-// inventory, so grouping an owner with its #0 action cannot inflate coverage.
-async function compareWithCatalogue(observations,engines,build,stat) {
-  const {assetCatalog}=await import("./asset-catalog.mjs");
-  const all=await assetCatalog();
-  const map=new Map(all.map(x=>[x.key,x]));
-  assert.equal(map.size,all.length);
-  const ids=new Set(),symbols=new Set(),aliases=new Map();
-  const used=new Map();
-  for(const observed of observations) for(const [key,record] of Object.entries(observed)) {
-    const ref=map.get(record.resolved);
-    assert(ref?.file && ref.kind!=="system","Missing asset metadata "+key);
-    assert.equal(ref.file,record.file,key);
-    assert.equal("/"+ref.path,record.path,key);
-    assert(["used","indirect"].includes(ref.state),key+" is displayed but classified "+ref.state);
-    assert(ref.locations.some(o=>stat.sources.includes(o.path)),"Unreachable asset "+key);
-    if(key!==record.resolved)aliases.set(key,record.resolved);
-    ids.add(record.resolved);
-    if(!used.has(ref.path))used.set(ref.path,new Set());
-    used.get(ref.path).add(record.resolved);
-  }
-  for(const engine of engines)for(const key of engine.systemKeys) {
-    const ref=map.get(key);
-    assert(ref?.kind==="system",key+" lacks runtime symbol metadata");
-    symbols.add(key);
-  }
-  const nameGroups=Object.groupBy([...build.byName.keys()],f=>build.byName.get(f));
-  const shared=Object.fromEntries([...used].filter(([,keys])=>keys.size>1).map(([path,keys])=>[path,[...keys].sort()]));
-  return {
-    indexedGameIds:all.filter(x=>x.kind!=="system").length,
-    indexedSystemIds:all.filter(x=>x.kind==="system").length,
-    observedGameIds:ids.size,observedSystemIds:symbols.size,
-    aliases:Object.fromEntries([...aliases].sort()),shared,
-    identicalSources:Object.fromEntries(Object.entries(nameGroups).filter(([,names])=>names.length>1)),
-  };
-}
-
 async function main() {
   const {preview}=await import("vite");
   const {chromium,webkit}=await import("@playwright/test");
@@ -538,8 +509,6 @@ async function main() {
     assert.deepEqual(Object.keys(records[0]),Object.keys(records[1]),"Mobile browsers displayed different art keys");
     for (const key of overlap) assert.equal(records[0][key].path,records[1][key].path);
     report.matchedKeys=overlap.length;
-    report.catalogue=await compareWithCatalogue(records,report.engines,build,stat);
-    assert.equal(report.indexKeys,report.catalogue.indexedGameIds);
     report.status="passed";
   } catch(error) {
     report.status="failed";

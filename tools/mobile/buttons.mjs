@@ -1,14 +1,15 @@
 // Run from the sheet project. Audit the rendered controls and sources separately.
 import { globSync, readFileSync } from "node:fs";
-import { posix, resolve } from "node:path";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "vite";
+import { sourceOf, uiSource } from "./asset-audit.mjs";
 
-export const buttonModule = "src/ui/library/Button.tsx";
+export const buttonModule = "node_modules/@garizs/dnd-ui/src/Button.tsx";
 export function files() {
-  return ["src/App.tsx", ...globSync(["src/ui/**/*.{ts,tsx}","src/library/**/*.{ts,tsx}"])
+  return ["src/App.tsx", ...globSync(["src/ui/**/*.{ts,tsx}","src/library/**/*.{ts,tsx}",uiSource+"*.{ts,tsx}"])
     .map(path=>path.replaceAll("\\","/")).filter(path=>!/\.(spec|test)\.tsx?$/.test(path)
-      && !/\/(CombatTab|BattleHud|CombatLayout)\.tsx$/.test(path) && !path.includes("/table/")).sort()];
+      && !/\/CombatTab\.tsx$/.test(path) && !path.includes("/table/")).sort()];
 }
 export async function sourceTree(path,source) {
   const {program,errors}=await parse(path,source);
@@ -40,8 +41,7 @@ async function audit() {
     for (const stmt of root.body) if (stmt.type==="ImportDeclaration") {
       for (const m of stmt.specifiers) {
         aliases.set(m.local.name,m.imported?.name??m.local.name);
-        const target=posix.join(posix.dirname(path),stmt.source.value);
-        modules.set(m.local.name,target.replace(/\.tsx$/,"")+".tsx");
+        modules.set(m.local.name,sourceOf(path,stmt.source.value));
       }
     }
     visit(root,n=>{
@@ -53,7 +53,7 @@ async function audit() {
         }
         if(components.includes(name)){
           count(name);
-          const expected=["ApplyButton","ConfirmButtons"].includes(name) ? "src/ui/library/Mechanics.tsx" : buttonModule;
+          const expected=["ApplyButton","ConfirmButtons"].includes(name) ? "node_modules/@garizs/dnd-ui/src/Mechanics.tsx" : buttonModule;
           if ((modules.get(tag(n)) ?? path) !== expected) issue(n,"Компонент "+name+" объявлен вне общего модуля.");
         }
         if(name==="input" && ["button","submit","image","reset"].includes(literal(attr(n,"type")?.value)))

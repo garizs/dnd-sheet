@@ -4,7 +4,7 @@
 
 Это указатель для реализации. Технические ключи, коды возврата и формулы в таблицах не выводить игроку. Сначала найти владельца, затем его конкретный запас. Цена ссылается на остаток этого же источника. Нельзя завести отдельный счётчик на каждый тратящий приём или вычислить ресурс по русскому названию.
 
-Короткий означает, что подходит и продолжительный отдых. В графе возврата показан базовый механизм каталога с явными исключениями. Условия профиля, эффекта и источника важнее кода reset. БМ — бонус мастерства персонажа, сокращения характеристик в формулах означают модификаторы. Условие в скобках добавляет единицу при выполнении. Уровень относится к классу владельца, если такой указан.
+Короткий означает, что подходит и долгий отдых. В графе возврата показан базовый механизм каталога с явными исключениями. Условия профиля, эффекта и источника важнее кода reset. БМ — бонус мастерства персонажа, сокращения характеристик в формулах означают модификаторы. Условие в скобках добавляет единицу при выполнении. Уровень относится к классу владельца, если такой указан.
 
 Изображение в строке действия берётся из [реестра умений](feature-icons.md). Значок **цены** задаёт [словарь](resources.md). Для собственного ограничения без специальной единицы уменьшенный рисунок владельца и число применений. В шапке запаса тот же знак, имя и остаток. Для отдельного права на магию — рисунок заклинания, источник и число применений. У ограничения по ходу — подпись момента и состояние, без выдуманных делений.
 
@@ -101,7 +101,7 @@
 | --- | --- | --- | --- | --- |
 | Кости превосходства `superiority-dice` | [Воин](classes/fighter.md) · Мастер боевых искусств `battle-master-combat-superiority` | 4 + (ур. класса >= 7) + (ур. класса >= 15) · 3 ур. к8, 10 ур. к10, 18 ур. к12 | короткий | 23 вариантов, см. [связи](#shared) |
 | Кость превосходства (Превосходная техника) `superior-technique-die` | [Воин](classes/fighter.md) `fighter-fighting-style-superior-technique` | 1 · к6 | короткий | — |
-| Кости псионической энергии `psi-warrior-psionic-dice` | [Воин](classes/fighter.md) · Пси-воин `psi-warrior-psionic-power` | 2 * БМ · 3 ур. к6, 5 ур. к8, 11 ур. к10, 17 ур. к12 | долгий, одно особое восстановление между отдыхами · бонусным действием можно вернуть одну кость (раз за короткий/продолжительный отдых) | `psi-warrior-psionic-power` ×1, `psi-warrior-psionic-power#1` ×1, `psi-warrior-guarded-mind` ×1 |
+| Кости псионической энергии `psi-warrior-psionic-dice` | [Воин](classes/fighter.md) · Пси-воин `psi-warrior-psionic-power` | 2 * БМ · 3 ур. к6, 5 ур. к8, 11 ур. к10, 17 ур. к12 | долгий, одно особое восстановление между отдыхами · бонусным действием можно вернуть одну кость (раз за короткий/долгий отдых) | `psi-warrior-psionic-power` ×1, `psi-warrior-psionic-power#1` ×1, `psi-warrior-guarded-mind` ×1 |
 | Мощь великана `rune-knight-giants-might` | [Воин](classes/fighter.md) · Рунный рыцарь `rune-knight-giants-might` | БМ | долгий | `rune-knight-giants-might` ×1 |
 | Рунический щит `rune-knight-runic-shield` | [Воин](classes/fighter.md) · Рунный рыцарь `rune-knight-runic-shield` | БМ | долгий | `rune-knight-runic-shield` ×1 |
 | Непоколебимая метка (особые атаки) `cavalier-unwavering-mark` | [Воин](classes/fighter.md) · Кавалерист `cavalier-unwavering-mark` | max(1, СИЛ) | долгий | `cavalier-unwavering-mark#1` ×1 |
@@ -155,7 +155,7 @@
 | Вор заклинаний `arcane-trickster-spell-thief` | [Плут](classes/rogue.md) · Мистический ловкач `arcane-trickster-spell-thief` | 1 | долгий | `arcane-trickster-spell-thief` ×1 |
 | Могильные вопли `phantom-wails-from-the-grave` | [Плут](classes/rogue.md) · Фантом `phantom-wails-from-the-grave` | БМ | долгий | `phantom-wails-from-the-grave` ×1 |
 | Призрачная походка `phantom-ghost-walk` | [Плут](classes/rogue.md) · Фантом `phantom-ghost-walk` | 1 | долгий · также можно восстановить, уничтожив безделушку | `phantom-ghost-walk` ×1 |
-| Кости псионической энергии `soulknife-psionic-dice` | [Плут](classes/rogue.md) · Клинок душ `soulknife-psionic-power` | 2 * БМ · 3 ур. к6, 5 ур. к8, 11 ур. к10, 17 ур. к12 | долгий, одно особое восстановление между отдыхами · бонусным действием можно вернуть одну кость (раз за короткий/продолжительный отдых) | `soulknife-psionic-power#1` ×1, `soulknife-psionic-power#2` ×1, `soulknife-soul-blades` ×1, `soulknife-soul-blades#1` ×1 |
+| Кости псионической энергии `soulknife-psionic-dice` | [Плут](classes/rogue.md) · Клинок душ `soulknife-psionic-power` | 2 * БМ · 3 ур. к6, 5 ур. к8, 11 ур. к10, 17 ур. к12 | долгий, одно особое восстановление между отдыхами · бонусным действием можно вернуть одну кость (раз за короткий/долгий отдых) | `soulknife-psionic-power#1` ×1, `soulknife-psionic-power#2` ×1, `soulknife-soul-blades` ×1, `soulknife-soul-blades#1` ×1 |
 | Психическая завеса `soulknife-psychic-veil` | [Плут](classes/rogue.md) · Клинок душ `soulknife-psychic-veil` | 1 | долгий · также можно восстановить, потратив кость псионической энергии | `soulknife-psychic-veil` ×1 |
 | Раздирание разума `soulknife-rend-mind` | [Плут](classes/rogue.md) · Клинок душ `soulknife-rend-mind` | 1 | долгий · также можно восстановить, потратив 3 кости псионической энергии | `soulknife-rend-mind` ×1 |
 | Мастер дуэлянт `swashbuckler-master-duelist` | [Плут](classes/rogue.md) · Дуэлянт `swashbuckler-master-duelist` | 1 | короткий | `swashbuckler-master-duelist` ×1 |
@@ -195,6 +195,7 @@
 | Гробница Левистуса `tomb-of-levistus` | [Колдун](classes/warlock.md) `tomb-of-levistus` | 1 | короткий | `tomb-of-levistus` ×1 |
 | Плащ мух `cloak-of-flies` | [Колдун](classes/warlock.md) `cloak-of-flies` | 1 | короткий | `cloak-of-flies` ×1 |
 | Призрачный взор `ghostly-gaze` | [Колдун](classes/warlock.md) `ghostly-gaze` | 1 | короткий | `ghostly-gaze` ×1 |
+| Побег обманщика `act:tricksters-escape` | [Колдун](classes/warlock.md) `tricksters-escape` | 1 | долгий | `tricksters-escape` ×1 |
 | Проклятие Ведьмовского клинка `hexblade-hexblades-curse` | [Колдун](classes/warlock.md) · Ведьмовской клинок `hexblade-hexblades-curse` | 1 | короткий | `hexblade-hexblades-curse` ×1 |
 | Проклятый спектр `hexblade-accursed-specter` | [Колдун](classes/warlock.md) · Ведьмовской клинок `hexblade-accursed-specter` | 1 | долгий | `hexblade-accursed-specter` ×1 |
 | Лечащий свет `celestial-healing-light` | [Колдун](classes/warlock.md) · Небожитель `celestial-healing-light` | 1 + ур. класса · к6 | долгий · за раз не больше кубов, чем модификатор ХАР (минимум 1) | `celestial-healing-light` ×1 |
@@ -215,7 +216,7 @@
 | Пробуждение разума (колдовство через разум) `scribes-manifest-mind` | [Волшебник](classes/wizard.md) · Орден писцов `scribes-manifest-mind` | БМ | долгий | `scribes-manifest-mind#1` ×1 |
 | Единство со словом `scribes-one-with-the-word` | [Волшебник](classes/wizard.md) · Орден писцов `scribes-one-with-the-word` | 1 | долгий | `scribes-one-with-the-word#1` ×1 |
 | Песнь клинка `bladesinging-bladesong` | [Волшебник](classes/wizard.md) · Песнь клинка `bladesinging-bladesong` | БМ | долгий | `bladesinging-bladesong` ×1 |
-| Всплески мощи `war-magic-power-surge` | [Волшебник](classes/wizard.md) · Военная магия `war-magic-power-surge` | max(1, ИНТ) | долгий → 1, короткий при нуле → 1 · после продолжительного отдыха остаётся 1, +1 за отмену заклинания, +1 после короткого отдыха при пустом запасе, доп. урон силовым полем = уровень волшебника / 2 | `war-magic-power-surge` ×1 |
+| Всплески мощи `war-magic-power-surge` | [Волшебник](classes/wizard.md) · Военная магия `war-magic-power-surge` | max(1, ИНТ) | долгий → 1, короткий при нуле → 1 · после долгого отдыха остаётся 1, +1 за отмену заклинания, +1 после короткого отдыха при пустом запасе, доп. урон силовым полем = уровень волшебника / 2 | `war-magic-power-surge` ×1 |
 
 ### Изобретатель · 10
 
@@ -223,7 +224,7 @@
 | --- | --- | --- | --- | --- |
 | Проблеск гениальности `flash-of-genius` | [Изобретатель](classes/artificer.md) `artificer-flash-of-genius` | max(1, ИНТ) | долгий | `artificer-flash-of-genius` ×1 |
 | Хранящий заклинания предмет `spell-storing-item` | [Изобретатель](classes/artificer.md) `artificer-spell-storing-item` | 2 * max(1, ИНТ) | до исчерпания или замены записи, отдых не заряжает · использований сохранённого заклинания | `artificer-spell-storing-item` ×1 |
-| Экспериментальные эликсиры `experimental-elixir` | [Изобретатель](classes/artificer.md) · Алхимик `alchemist-experimental-elixir` | 1 + (ур. класса >= 6) + (ур. класса >= 15) | долгий · создаются после продолжительного отдыха, дополнительные — за ячейку 1+ уровня | `alchemist-experimental-elixir` ×1 |
+| Экспериментальные эликсиры `experimental-elixir` | [Изобретатель](classes/artificer.md) · Алхимик `alchemist-experimental-elixir` | 1 + (ур. класса >= 6) + (ур. класса >= 15) | долгий · создаются после долгого отдыха, дополнительные — за ячейку 1+ уровня | `alchemist-experimental-elixir` ×1 |
 | Малое восстановление (реагенты) `restorative-reagents` | [Изобретатель](classes/artificer.md) · Алхимик `alchemist-restorative-reagents` | max(1, ИНТ) | долгий | `alchemist-restorative-reagents#1` ×1 |
 | Высшее восстановление (мастерство) `chemical-mastery-greater-restoration` | [Изобретатель](classes/artificer.md) · Алхимик `alchemist-chemical-mastery` | 1 | долгий | `alchemist-chemical-mastery#1` ×1 |
 | Полное исцеление (мастерство) `chemical-mastery-heal` | [Изобретатель](classes/artificer.md) · Алхимик `alchemist-chemical-mastery` | 1 | долгий | `alchemist-chemical-mastery#2` ×1 |
@@ -352,7 +353,7 @@
 
 ## Встроенная магия с отдельным расходом
 
-Открывается при наличии источника и достижении порога. Для черты или расового свойства брать уровень героя, для классового источника — уровень класса. Указано минимальное условие самой записи магии. Источник тоже должен быть получен. У каждого указанного права одна бесплатная активация до продолжительного отдыха. Ячейка при этом остаётся целой. Ритуалы, заговоры и источники с платой ячейками сюда не входят.
+Открывается при наличии источника и достижении порога. Для черты или расового свойства брать уровень героя, для классового источника — уровень класса. Указано минимальное условие самой записи магии. Источник тоже должен быть получен. У каждого указанного права одна бесплатная активация до долгого отдыха. Ячейка при этом остаётся целой. Ритуалы, заговоры и источники с платой ячейками сюда не входят.
 
 | Ключ | Источник | Ур. от | Заклинание |
 | --- | --- | --- | --- |
@@ -366,7 +367,6 @@
 | `fey-wanderer-fey-reinforcements:summon-fey` | [Следопыт](classes/ranger.md) · Странник фей · Подкрепление фей | 11 | Призыв духа феи |
 | `fathomless-grasping-tentacles:black-tentacles` | [Колдун](classes/warlock.md) · Бездонный · Опутывающие щупальца | 10 | Эвардовы чёрные щупальца |
 | `gift-of-the-depths:water-breathing` | [Колдун](classes/warlock.md) · Дар глубин | 5 | Подводное дыхание |
-| `tricksters-escape:freedom-of-movement` | [Колдун](classes/warlock.md) · Побег обманщика | 7 | Свобода перемещения |
 | `mingle-with-the-wind:levitate` | Раса · Общение с ветром | 1 | Левитация |
 | `merge-with-stone:pass-without-trace` | Раса · Слияние с камнем | 1 | Бесследное передвижение |
 | `reach-to-the-blaze:burning-hands` | Раса · Выброс пламени | 3 | Огненные ладони |
@@ -439,6 +439,7 @@
 | Лазутчик: метатель молний `armorer-armor-model#3` | [Изобретатель](classes/artificer.md) · Бронник | 1 | вы попали метателем молний |
 | Благословлённые удары `blessed-strikes` | [Жрец](classes/cleric.md) | 1 | ваш заговор или атака оружием нанесли урон существу |
 | Божественный удар `order-divine-strike` | [Жрец](classes/cleric.md) · Домен порядка | 1 | на своём ходу вы попали атакой оружием |
+| Сумеречное святилище: снять испуг или очарование `twilight-channel-divinity-twilight-sanctuary#1` | [Жрец](classes/cleric.md) · Домен сумерек | 1 | вы заканчиваете ход в сфере |
 | Божественный удар `twilight-divine-strike` | [Жрец](classes/cleric.md) · Домен сумерек | 1 | на своём ходу вы попали атакой оружием |
 | Псионическая сила: псионический удар `psi-warrior-psionic-power#1` | [Воин](classes/fighter.md) · Пси-воин | 1 | вы попали оружием и нанесли урон цели в 30 фт |
 | Предпочтительный противник: урон `favored-foe#1` | [Следопыт](classes/ranger.md) | 1 | вы попали по избранному врагу и нанесли урон |

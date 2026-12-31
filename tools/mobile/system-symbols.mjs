@@ -4,18 +4,21 @@ import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "no
 import { posix } from "node:path";
 import { gzipSync } from "node:zlib";
 import { build, parseSync } from "vite";
-import { systemSymbols, systemGlyphs, systemDrawings, systemFiles } from "../../src/ui/library/symbolRegistry.ts";
+import { sourceOf, uiSource } from "./asset-audit.mjs";
+import { systemSymbols, systemGlyphs, systemDrawings, systemFiles } from "./symbolRegistry.ts";
 
-const registry = "src/ui/library/symbolRegistry.ts";
-const renderer = "src/ui/library/SystemSymbol.tsx";
+const registry = "tools/mobile/symbolRegistry.ts";
+const renderer = uiSource+"SystemSymbol.tsx";
+const fontStyles = uiSource+"styles/fonts.css";
 const reportDir = "test-results/mobile/system-symbols";
 const read = file => readFileSync(file, "utf8");
 const digest = text => createHash("sha256").update(text).digest("hex");
 const slash = s => s.replaceAll("\\", "/");
-const paths = globSync("src/**/*.{ts,tsx,css}").map(slash).sort().filter(p =>
+const paths = globSync(["src/**/*.{ts,tsx,css}",uiSource+"*.{ts,tsx}",uiSource+"styles/*.css"]).map(slash).sort().filter(p =>
   !p.startsWith("src/table/") && !p.startsWith("src/library/") &&
-  !/(?:\.test|\.spec|\.d)\.tsx?$/.test(p) && !/^src\/ui\/tabs\/(?:CombatTab|BattleHud|CombatLayout)\./.test(p));
+  !/(?:\.test|\.spec|\.d)\.tsx?$/.test(p) && !/^src\/ui\/tabs\/CombatTab\./.test(p));
 const issues=[], imports=[], nodes=[], css=[], fonts=[], declarations=new Map(), references=new Map(), seen = new Map();
+const passed=[], suppliers=[];
 const record = (map, key, value) => {
   if (!map.has(key)) map.set(key, []);
   map.get(key).push(value);
@@ -35,9 +38,12 @@ const rawGraphics = /^(?:svg|img|image|canvas|object|picture|embed|symbol|use|fo
 const locators = {};
 const allowedSvg = new Map(Object.values(systemDrawings).map(x=>[x.component,x.source]));
 const fileLinks = new Map();
-const glyphOwners = new Set([registry, "src/ui/library/Economy.tsx"]);
+const glyphOwners = new Set([uiSource+"symbols.ts", uiSource+"Economy.tsx"]);
 const registered = new Map(Object.entries(systemSymbols).map(([id,value])=>[value.component,id]));
-const cssOwners = Object.fromEntries(Object.values(systemDrawings)
+// The sheet can style a sign of the library. Its selector then names sections of the
+// sheet, so these classes are free, and only this selector draws the sign.
+const restyled = x => !!x.css && x.css.startsWith("src/") !== x.source.startsWith("src/");
+const cssOwners = Object.fromEntries(Object.values(systemDrawings).filter(x=>!restyled(x))
   .flatMap(x=>[...x.selector.matchAll(/\.([a-z][\w-]+)/g)].map(m=>[m[1],x.source])));
 
 for (const file of paths) {
@@ -47,13 +53,13 @@ for (const file of paths) {
     const source = code.replace(/\/\*[\s\S]*?\*\//g, s=>s.replace(/[^\n]/g," "));
     for(const m of source.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/gi)) {
       const name = m[1];
-      if(!/^@fontsource-variable\/(inter|lora)\/files\/\1-(cyrillic|latin)-wght-normal\.woff2$/.test(name)
-        || file!=="src/mobile.css" || !existsSync("node_modules/"+name)) fail(at(m.index),"Источник CSS вне реестра: "+name);
+      if(!/^\.\/fonts\/(inter|lora)-(cyrillic|latin)-wght-normal\.woff2$/.test(name)
+        || file!==fontStyles || !existsSync(posix.join("node_modules/@garizs/dnd-ui/dist",name))) fail(at(m.index),"Источник CSS вне реестра: "+name);
       else fonts.push({at:at(m.index),file:name});
     }
     for(const m of source.matchAll(/(?:^|[;{])\s*content\s*:\s*([^;}\n]+)|(?:-webkit-)?image-set\s*\(|mask-image\s*:/gi)) {
       // U+00AD is the discretionary word break used by compactTitle.
-      if(file==="src/ui/library/FeatureTile.css" && m[1]?.trim()==='"\\00ad"' &&
+      if(file===uiSource+"styles/feature-tile.css" && m[1]?.trim()==='"\\00ad"' &&
         source.slice(0,m.index).trimEnd().endsWith(".aa-tile .compact-break::after"))continue;
       if(!/^(?:""|' '|''|normal|none)$/.test(m[1]?.trim()))fail(at(m.index),"Местный знак CSS: "+m[0]);
     }
@@ -61,7 +67,7 @@ for (const file of paths) {
       const selector=m[1].trim();
       css.push({at:at(m.index),selector});
       if(/(?:rotate\(|(?:^|;)\s*border(?:-radius|-inline-end|-right|-block-end|-bottom)?:)/i.test(m[2]) &&
-        !Object.values(systemDrawings).some(x=>x.css===file))fail(at(m.index),"Незарегистрированный знак CSS: "+selector);
+        !Object.values(systemDrawings).some(x=>x.css===file && (!restyled(x) || selector.replace("[open]","")===x.selector)))fail(at(m.index),"Незарегистрированный знак CSS: "+selector);
     }
     continue;
   }
@@ -115,7 +121,7 @@ for (const file of paths) {
       if(componentId.test(tag)) record(references,tag,at(n));
       if(rawGraphics.test(tag)) {
         const authorized = drawingTags[tag]?.includes(owner) &&
-          (tag==="svg" ? allowedSvg.get(owner)===file : file==="src/ui/"+owner+".tsx");
+          (tag==="svg" ? allowedSvg.get(owner)===file : file===(owner==="Art" ? uiSource : "src/ui/")+owner+".tsx");
         if(!authorized)fail(at(n),"Вне зарегистрированного компонента: "+tag);
         nodes.push({at:at(n),tag,component:owner});
       }
@@ -134,7 +140,7 @@ for (const file of paths) {
       n.type==="JSXText" || n.type==="Literal" && typeof n.value==="string" ? n.value : undefined;
     if(value && !glyphOwners.has(file)) {
       if(value.startsWith("system:") && value!=="system:" && Object.hasOwn({...systemSymbols,...systemGlyphs},value))
-        refs.push({id:value,at:at(n),component:owner});
+        refs.push({id:value,at:at(n),component:owner,field:parent?.type==="Property" ? parent.key.name : undefined});
       if(glyphs.test(value) || n.type==="JSXText" && (/^[+×−]$/.test(value) || /×$/.test(value)) &&
         /Button$/.test(parent.openingElement?.name.name)) fail(at(n),"Знак вне реестра: "+value.trim().slice(0,80));
       if(/data:image\/|<svg(?:\s|>)/i.test(value))fail(at(n),"Рисунок в строке");
@@ -153,10 +159,22 @@ for (const file of paths) {
     }
     // Indirect keys live in a literal table or a conditional, in the same source file.
     const candidates=refs.filter(ref=>!calls.some(c=>c.id===ref.id && ref.at===c.at));
-    if(!candidates.length) fail(use.at,"Нет источника для "+use.expression);
+    if(!candidates.length) {
+      if(file.startsWith(uiSource))passed.push({file,use});
+      else fail(use.at,"Нет источника для "+use.expression);
+    }
     for(const ref of candidates)record(seen,ref.id,{...use,declaredAt:ref.at});
   }
   if(calls.length)locators[file]=calls;
+  if(refs.length)suppliers.push({refs,modules:new Set(program.body.filter(n=>n.type==="ImportDeclaration").map(n=>sourceOf(file,n.source.value)))});
+}
+// The sheet passes the sign to the library in data, like the icon of a tab. Its source is
+// the same field in a file that uses this module of the library.
+for(const {file,use} of passed) {
+  const field=use.expression.slice(1,-1);
+  const sources=suppliers.filter(s=>s.modules.has(file)).flatMap(s=>s.refs.filter(ref=>ref.field===field));
+  if(!sources.length)fail(use.at,"Нет источника для "+use.expression);
+  for(const ref of sources)record(seen,ref.id,{...use,declaredAt:ref.at});
 }
 
 for(const [name] of registered)if(imports.filter(s=>s.name===name).length!==1)fail(renderer,"Нет единственного импорта "+name);
@@ -200,7 +218,7 @@ for(const [key,d] of Object.entries(systemFiles)) {
 for(const file of globSync("public/**/*.{svg,ico,png,gif,jpg,jpeg,avif,webp}").map(slash))
   if(!fileLinks.has(file))fail(file,"Незарегистрированный файл");
 if(new Set(assets.map(a=>a.key)).size!==assets.length)fail(registry,"Повтор ID");
-if(new Set(fonts.map(a=>a.file)).size!==4)fail("src/mobile.css","Проверить состав шрифтов");
+if(new Set(fonts.map(a=>a.file)).size!==4)fail(fontStyles,"Проверить состав шрифтов");
 
 const result=await build({configFile:false,logLevel:"silent",build:{write:false,minify:true,
   lib:{entry:renderer,formats:["es"]},rolldownOptions:{external:/^react(?:\/.*)?$/}}});

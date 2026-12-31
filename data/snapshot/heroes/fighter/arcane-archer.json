@@ -1,0 +1,1474 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-arcane-archer-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tabaxi",
+   "backgroundId": "folk-hero",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":5,"subclassId":"arcane-archer","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "telepathic" }
+   },
+   "skills": ["acrobatics","athletics"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-blind-fighting"],
+    "arcane-archer-arcane-archer-lore": ["prestidigitation"],
+    "arcane-archer-arcane-shot": ["arcane-shot-banishing-arrow","arcane-shot-beguiling-arrow"],
+    "arcane-archer-arcane-archer-lore#0": ["arcana"],
+    "tabaxi-language#0": ["goblin"],
+    "folk-hero#0": ["calligraphers-supplies"],
+    "feat:telepathic#0": ["wis"]
+   },
+   "inventory": [{"uid":"war-pick","baseId":"war-pick","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-3"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate","equipped":true}],
+   "hp": { "current": 34, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+2 · 15",
+    "dex": "+2 · 15 = base 13 + tabaxi 2",
+    "con": "+2 · 14",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + feat:telepathic 1",
+    "cha": "-1 · 9 = base 8 + tabaxi 1"
+   },
+   "saves": { "str": "prof · 5 = str 2 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 2 + prof 3",
+    "animal-handling": "prof · 3 = wis 0 + prof 3",
+    "arcana": "prof · 4 = int 1 + prof 3",
+    "athletics": "prof · 5 = str 2 + prof 3",
+    "perception": "prof · 3 = wis 0 + prof 3",
+    "stealth": "prof · 5 = dex 2 + prof 3",
+    "survival": "prof · 3 = wis 0 + prof 3"
+   },
+   "passive": "perception 13, insight 10, investigation 11",
+   "ac": "22 = dwarven-plate 18 + armor-magic 2 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = tabaxi 30",
+   "walk": 30,
+   "otherSpeeds": "climb 20",
+   "hpMax": "34 = fighter-5d10 24 + con×5 10",
+   "hp": "34/34",
+   "hitDice": "5d10",
+   "senses": "blindsight 10",
+   "fight": "attacks 2",
+   "gear": "attuned 0, weight 217.5/225",
+   "dcs": { "arcane-archer-arcane-shot": 12 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-blind-fighting","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","arcane-archer-arcane-archer-lore","arcane-archer-arcane-shot","arcane-shot-banishing-arrow","arcane-shot-beguiling-arrow","fighter-martial-versatility"],
+   "traits": ["darkvision","feline-agility","cats-claws","cats-talent","tabaxi-language"],
+   "feats": ["telepathic"],
+   "profs": ["all-armor","calligraphers-supplies","land-vehicles","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-arcana","skill-athletics","skill-perception","skill-stealth","skill-survival"],
+   "languages": ["common","goblin"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "feat:telepathic:detect-thoughts": "1/1 long",
+    "arcane-archer-arcane-shot": "2/2 short"
+   },
+   "attacks": {
+    "war-pick": {
+     "hit": "7 = str 2 + prof 3 + weapon-magic 2",
+     "damage": "1d8+4 piercing = 1d8 war-pick, +2 str, +2 weapon-magic",
+     "crit": "20: 2d8+4",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-heavy": {
+     "hit": "8 = dex 2 + prof 3 + ammunition-3 3",
+     "damage": "1d10+5 piercing = 1d10 crossbow-heavy, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d10+5",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "5 = str 2 + prof 3", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "extra-attack-1#0": "passive; stats 2",
+    "arcane-archer-arcane-archer-lore#0": "passive",
+    "arcane-archer-arcane-shot#0": "passive; stats 12, 2; says 18",
+    "arcane-shot-banishing-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; cha 12; stats 12; says 0 18 2d6; when hit",
+    "arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 12; stats 12, 2d6; says 30ft; when hit",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:feline-agility#0": "none; says 0ft; when free",
+    "trait:cats-claws#0": "passive; stats 20ft, 1d4+2",
+    "trait:cats-talent#0": "passive",
+    "trait:tabaxi-language#0": "passive",
+    "feat:telepathic#0": "passive; range 60ft; says +1 20 2"
+   },
+   "magic": {
+    "casting": {
+     "owner:arcane-archer-arcane-archer-lore": { "ability": "int", "dc": "12 = base 8 + prof 3 + int 1", "attack": "4 = prof 3 + int 1", "limits": "cantrips 0, up to 0" },
+     "owner:feat:telepathic": { "ability": "wis", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:arcane-archer-arcane-archer-lore": { "prestidigitation": "0 always" },
+     "owner:feat:telepathic": { "detect-thoughts (own use)": "2 always concentration; uses feat:telepathic:detect-thoughts; save wis other" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "34/34+0",
+    "ac": 22,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 13,
+    "travel": "walk 30, climb 20",
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "12",
+    "attacks": ["war-pick marks [\"enhanced\"]","war-pick base war-pick","war-pick ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, feat:telepathic:detect-thoughts +1, arcane-archer-arcane-shot +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/34 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "feat:telepathic:detect-thoughts": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "34/34", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/war-pick/payment": "surge-attack-1-of-2", "attacks/crossbow-heavy/payment": "surge-attack-1-of-2" },
+   "cast concentration": {
+    "effects": ["detect-thoughts slot 2 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:telepathic:detect-thoughts": "0/1 long",
+    "attacks/war-pick/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:arcane-archer-arcane-archer-lore:prestidigitation"],
+    "magic/blocked/empty": ["owner:feat:telepathic:detect-thoughts (own use)"],
+    "table/concentration": "detect-thoughts 2",
+    "table/effects": ["detect-thoughts power 2 10 rounds","concentration detect-thoughts power 2 10 rounds"],
+    "attacks/war-pick/payment": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/war-pick/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:arcane-archer-arcane-archer-lore:prestidigitation","owner:feat:telepathic:detect-thoughts (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "war-pick": ["row +2 20 +7 1d8+4 5ft 1d8+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +7 22 +3 1 2","1d8+4 piercing","card +2 6 8 +4 10 1d8+4 1d8 1d8 4"],
+    "crossbow-heavy": ["row 20 +8 1d10+5 100/400ft +3 1d10+5","d20+8; inventory.ammunition-3.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +8 23 +2 +3 1 2","1d10+5 piercing","card 8 10 +5 13 1d10+5 1d10 1d10 +2 +3 5"],
+    "feature:arcane-shot-banishing-arrow": ["row 1","card 1 12 2/2 0 18 2d6 3 20 2d6"],
+    "feature:arcane-shot-beguiling-arrow": ["row 2d6 1","card 1 2d6 12 2/2 30ft 3 20 2d6 18 4d6"],
+    "action-surge-1-use": ["row 1/1","card 1/1 +1day","used.action-surge +1, turn.once.action-surge-1-use +1, turn.extraActions +1"],
+    "second-wind#0": ["row 1d10+5 1/1","card 1/1 1d10+5 34 10 5 1d10+5","heal 1d10+5 says 34 34/34; used.second-wind +1, turn.bonus","card 8 10 +5 13 34 34/34 1d10+5 1d10 1d10 5"],
+    "trait:feline-agility#0": ["card 0ft 115"],
+    "feature:arcane-archer-arcane-shot": ["row 12","card 12"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-arcane-archer-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":11,"subclassId":"arcane-archer","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "flames-of-phlegethos" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "infernal-constitution" }
+   },
+   "skills": ["acrobatics","athletics"],
+   "choices": {
+    "fighter-fighting-style": ["fighter-fighting-style-defense"],
+    "arcane-archer-arcane-archer-lore": ["druidcraft"],
+    "arcane-archer-arcane-shot": ["arcane-shot-bursting-arrow","arcane-shot-enfeebling-arrow","arcane-shot-grasping-arrow","arcane-shot-piercing-arrow"],
+    "arcane-archer-arcane-archer-lore#0": ["nature"],
+    "guild-artisan#0": ["carpenters-tools"],
+    "guild-artisan#1": ["halfling"],
+    "feat:flames-of-phlegethos#0": ["int"]
+   },
+   "inventory": [{"uid":"whip","baseId":"whip","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"chain-mail","baseId":"chain-mail","equipped":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true}],
+   "hp": { "current": 114, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+8 · 27 = base 15 + asi-6 2 + belt-of-giant-strength-cloud 10",
+    "dex": "+1 · 13",
+    "con": "+4 · 19 = base 14 + feat:infernal-constitution 1 + amulet-of-health 4",
+    "int": "+2 · 14 = base 12 + tiefling 1 + feat:flames-of-phlegethos 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 10 = base 8 + tiefling 2"
+   },
+   "saves": { "str": "prof · 12 = str 8 + prof 4", "con": "prof · 8 = con 4 + prof 4" },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 1 + prof 4",
+    "athletics": "prof · 12 = str 8 + prof 4",
+    "insight": "prof · 4 = wis 0 + prof 4",
+    "nature": "prof · 6 = int 2 + prof 4",
+    "persuasion": "prof · 4 = cha 0 + prof 4"
+   },
+   "passive": "perception 10, insight 14, investigation 12",
+   "ac": "17 = chain-mail 16 + style-defense 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "114 = fighter-11d10 70 + con×11 44",
+   "hp": "114/114",
+   "hitDice": "11d10",
+   "guard": { "resist": ["cold","fire","poison"] },
+   "fight": "attacks 3",
+   "gear": "attuned 3, weight 59.4/405",
+   "dcs": { "arcane-archer-arcane-shot": 14 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-defense","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","arcane-archer-arcane-archer-lore","arcane-archer-arcane-shot","arcane-shot-bursting-arrow","arcane-shot-enfeebling-arrow","arcane-shot-grasping-arrow","arcane-shot-piercing-arrow","arcane-archer-magic-arrow","arcane-archer-curving-shot"],
+   "traits": ["darkvision","hellish-resistance","infernal-legacy"],
+   "feats": ["flames-of-phlegethos","infernal-constitution"],
+   "profs": ["all-armor","carpenters-tools","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-insight","skill-nature","skill-persuasion"],
+   "languages": ["common","halfling","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "3 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "1/1 short",
+    "indomitable": "1/1 long",
+    "infernal-hellish-rebuke": "1/1 long",
+    "infernal-darkness": "1/1 long",
+    "arcane-archer-arcane-shot": "2/2 short"
+   },
+   "attacks": {
+    "whip": {
+     "hit": "15 = str 8 + prof 4 + weapon-magic 3",
+     "damage": "1d4+11 slashing = 1d4 whip, +8 str, +3 weapon-magic",
+     "crit": "20: 2d4+11",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-3"
+    },
+    "blowgun": {
+     "hit": "5 = dex 1 + prof 4",
+     "damage": "2 piercing = 1 blowgun, +1 dex",
+     "crit": "20: 2",
+     "at": "range 25/100, dex, blowgun-needle 20",
+     "payment": "attack-1-of-3"
+    },
+    "unarmed": { "hit": "12 = str 8 + prof 4", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-defense#0": "passive; stats +1; says +1",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "indomitable-1-use#0": "none; indomitable 1; when save",
+    "extra-attack-2#0": "passive; stats 3",
+    "arcane-archer-arcane-archer-lore#0": "passive",
+    "arcane-archer-arcane-shot#0": "passive; stats 14, 4; says 18",
+    "arcane-shot-bursting-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 force; area 10ft; stats 2d6; when hit",
+    "arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 14; stats 14, 2d6; when hit",
+    "arcane-shot-grasping-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 poison; for 1min; stats 2d6, 14; says -10ft 1ft; when hit",
+    "arcane-shot-piercing-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 piercing; dex 14; for an attack; area 30 1ft; stats 14, 1d6; when free",
+    "arcane-archer-magic-arrow#0": "passive",
+    "arcane-archer-curving-shot#0": "bonus; says 60ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:infernal-legacy#0": "passive; says 3 2 5",
+    "feat:flames-of-phlegethos#0": "passive; says +1 20",
+    "feat:flames-of-phlegethos#1": "none; damage 1d4 fire; for special; stats 1d4; says 30ft 30ft 5ft; when spell",
+    "feat:infernal-constitution#0": "passive; says +1 20"
+   },
+   "blocked": { "after-ranged-miss": ["arcane-archer-curving-shot#0"] },
+   "magic": {
+    "casting": {
+     "owner:arcane-archer-arcane-archer-lore": { "ability": "int", "dc": "14 = base 8 + prof 4 + int 2", "attack": "6 = prof 4 + int 2", "limits": "cantrips 0, up to 0" },
+     "race": { "ability": "cha", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:arcane-archer-arcane-archer-lore": { "druidcraft": "0 always" },
+     "race": {
+      "thaumaturgy": "0 always",
+      "hellish-rebuke (own use)": "1 always; slot 2; uses infernal-hellish-rebuke; save dex half; 3d10 fire",
+      "darkness (own use)": "2 always concentration; uses infernal-darkness"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "chain-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "114/114+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 10,
+    "resistances": ["fire","cold","poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 3,
+    "other intelligence": "14",
+    "attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-1-use#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +1, indomitable +1, infernal-hellish-rebuke +1, infernal-darkness +1, arcane-archer-arcane-shot +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/114 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 14",
+    "left": { "indomitable": "0/1", "infernal-hellish-rebuke": "0/1", "infernal-darkness": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "114/114", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/whip/payment": "surge-attack-1-of-3", "attacks/blowgun/payment": "surge-attack-1-of-3" },
+   "cast concentration": {
+    "effects": ["darkness slot 2 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/infernal-darkness": "0/1 long",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:arcane-archer-arcane-archer-lore:druidcraft","race:thaumaturgy"],
+    "magic/blocked/empty": ["race:darkness (own use)"],
+    "table/concentration": "darkness 2",
+    "table/effects": ["concentration darkness power 2 100 rounds"],
+    "attacks/whip/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "cast highest": {
+    "resources/infernal-hellish-rebuke": "0/1 long",
+    "attacks/whip/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/blocked/empty": ["race:hellish-rebuke (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "2 left",
+    "attacks/whip/payment": "attack-2-of-3",
+    "attacks/blowgun/payment": "attack-2-of-3",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": { "speed": "0 = tiefling 30 + grappled -30", "conditions": ["grappled"], "table/travel": "walk 30, grappled", "table/effects": ["grappled"] },
+   "incapacitated": {
+    "conditions": ["incapacitated"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","arcane-shot-bursting-arrow#0","arcane-shot-enfeebling-arrow#0","arcane-shot-grasping-arrow#0","arcane-archer-curving-shot#0","feat:flames-of-phlegethos#1","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "table/effects": ["incapacitated"],
+    "blocked/after-ranged-miss": null
+   },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = tiefling 30 + paralyzed -30",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","arcane-shot-bursting-arrow#0","arcane-shot-enfeebling-arrow#0","arcane-shot-grasping-arrow#0","arcane-archer-curving-shot#0","feat:flames-of-phlegethos#1","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, paralyzed",
+    "table/effects": ["paralyzed"],
+    "blocked/after-ranged-miss": null
+   },
+   "petrified": {
+    "speed": "0 = tiefling 30 + petrified -30",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","arcane-shot-bursting-arrow#0","arcane-shot-enfeebling-arrow#0","arcane-shot-grasping-arrow#0","arcane-archer-curving-shot#0","feat:flames-of-phlegethos#1","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, petrified",
+    "table/effects": ["petrified"],
+    "blocked/after-ranged-miss": null
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = tiefling 30 + restrained -30",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 30, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = tiefling 30 + stunned -30",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","arcane-shot-bursting-arrow#0","arcane-shot-enfeebling-arrow#0","arcane-shot-grasping-arrow#0","arcane-archer-curving-shot#0","feat:flames-of-phlegethos#1","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, stunned",
+    "table/effects": ["stunned"],
+    "blocked/after-ranged-miss": null
+   },
+   "unconscious": {
+    "speed": "0 = tiefling 30 + unconscious -30",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": ["every action","second-wind#0","action-surge-1-use#0","arcane-shot-bursting-arrow#0","arcane-shot-enfeebling-arrow#0","arcane-shot-grasping-arrow#0","arcane-archer-curving-shot#0","feat:flames-of-phlegethos#1","base:opportunity-attack#0"],
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, unconscious",
+    "table/effects": ["unconscious"],
+    "blocked/after-ranged-miss": null
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 30, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "15 = tiefling 30 + exhaustion -15",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "15 = tiefling 30 + exhaustion -15",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "15 = tiefling 30 + exhaustion -15",
+    "hpMax": "57 = fighter-11d10 70 + con×11 44 + exhaustion-4 -57",
+    "hp": "57/57, before exhaustion 114",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "57/57+0",
+    "table/speed": 15,
+    "table/travel": "walk 30, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = tiefling 30 + exhaustion -30",
+    "hpMax": "57 = fighter-11d10 70 + con×11 44 + exhaustion-4 -57",
+    "hp": "57/57, before exhaustion 114",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "57/57+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "speed": "0 = tiefling 30 + exhaustion -30",
+    "hpMax": "57 = fighter-11d10 70 + con×11 44 + exhaustion-4 -57",
+    "hp": "0/57, before exhaustion 114",
+    "exhaustion": 6,
+    "blocked/dead": "all",
+    "magic/blocked/dead": "all",
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/57+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"],
+    "blocked/after-ranged-miss": null
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "19 = chain-mail 16 + style-defense 1 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": { "ac": "22 = chain-mail 16 + style-defense 1 + shield 5", "effects": ["shield slot 1 self 6s"], "table/effects": ["shield power 1 1 rounds"] },
+   "haste": {
+    "ac": "19 = chain-mail 16 + style-defense 1 + haste 2",
+    "speed": "60 = tiefling 30 + haste 30",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/whip/payment": "haste",
+    "attacks/blowgun/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/whip/extra": ["1d6 slashing hunters-mark"],
+    "attacks/blowgun/extra": ["1d6 piercing hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"],
+    "attacks/whip/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "bonus spent": { "blocked/bonus-spent": ["second-wind#0","arcane-archer-curving-shot#0"], "blocked/after-ranged-miss": null },
+   "reaction spent": {
+    "attacks/whip/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/blocked/reaction-spent": ["race:hellish-rebuke (own use)"]
+   },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/whip/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","second-wind#0","action-surge-1-use#0","arcane-archer-curving-shot#0"],
+    "magic/blocked/not-my-turn": ["every action"],
+    "attacks/whip/payment": null,
+    "attacks/blowgun/payment": null,
+    "blocked/after-ranged-miss": null
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "57/114", "table/hp": "57/114+0" },
+   "zero hit points": {
+    "speed": "0 = tiefling 30 + zero-hp -30",
+    "hp": "0/114",
+    "conditions": ["prone"],
+    "blocked/zero-hp": ["every action","second-wind#0","action-surge-1-use#0","arcane-shot-bursting-arrow#0","arcane-shot-enfeebling-arrow#0","arcane-shot-grasping-arrow#0","arcane-archer-curving-shot#0","feat:flames-of-phlegethos#1","base:opportunity-attack#0"],
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/114+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "blocked/after-ranged-miss": null
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+10 · 30 = base 15 + asi-6 2 + belt-of-giant-strength-cloud 10 + hammer-of-thunderbolts 3",
+    "saves/str": "prof · 14 = str 10 + prof 4",
+    "skills/athletics": "prof · 14 = str 10 + prof 4",
+    "gear": "attuned 6, weight 69.4/450",
+    "warnings": ["attunement-over","noisy-armor"],
+    "attacks/whip/hit": "17 = str 10 + prof 4 + weapon-magic 3",
+    "attacks/whip/damage": "1d4+13 slashing = 1d4 whip, +10 str, +3 weapon-magic",
+    "attacks/whip/crit": "20: 2d4+13",
+    "attacks/extra-hammer-of-thunderbolts/hit": "15 = str 10 + prof 4 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+11 bludgeoning = 2d6 maul, +10 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 4d6+11",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical",
+    "attacks/unarmed/hit": "14 = str 10 + prof 4",
+    "attacks/unarmed/damage": "11 bludgeoning = 1 unarmed, +10 str",
+    "attacks/unarmed/crit": "20: 11",
+    "table/attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","blowgun base blowgun","blowgun ability dex","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+1 · 12 = base 10 + signet-ring 2",
+    "scores/cha": "+2 · 14 = base 8 + tiefling 2 + signet-ring 4",
+    "skills/insight": "prof · 5 = wis 1 + prof 4",
+    "skills/persuasion": "prof · 6 = cha 2 + prof 4",
+    "passive": "perception 11, insight 15, investigation 12",
+    "ac": "18 = chain-mail 15 + style-defense 1 + chain-mail 1 + signet-ring 1",
+    "gear": "attuned 3, weight 64.4/405",
+    "attacks/whip/hit": "8 = cha 2 + prof 4 + weapon-magic 2",
+    "attacks/whip/damage": "2d4+5 force = 2d4 weapon-3, +2 cha, +3 weapon-magic",
+    "attacks/whip/crit": "20: 4d4+5 + 2d4",
+    "attacks/whip/at": "reach 10, cha, magical, effect 1d12",
+    "attacks/whip/always": ["1d4 acid"],
+    "attacks/whip/extra": ["1d4 acid"],
+    "magic/casting/race/dc": "14 = base 8 + prof 4 + cha 2",
+    "magic/casting/race/attack": "6 = prof 4 + cha 2",
+    "table/ac": 18,
+    "table/passivePerception": 11,
+    "table/attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability cha","blowgun base blowgun","blowgun ability dex","unarmed ability str"]
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "114/99", "table/hp": "99/99+0" },
+   "all abilities 1": {
+    "scores/str": "+8 · 27 = base 1 + asi-6 2 + belt-of-giant-strength-cloud 24",
+    "scores/dex": "-5 · 1",
+    "scores/con": "+4 · 19 = base 1 + feat:infernal-constitution 1 + amulet-of-health 17",
+    "scores/int": "-4 · 3 = base 1 + tiefling 1 + feat:flames-of-phlegethos 1",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-4 · 3 = base 1 + tiefling 2",
+    "skills/acrobatics": "prof · -1 = dex -5 + prof 4",
+    "skills/insight": "prof · -1 = wis -5 + prof 4",
+    "skills/nature": "prof · 0 = int -4 + prof 4",
+    "skills/persuasion": "prof · 0 = cha -4 + prof 4",
+    "passive": "perception 5, insight 9, investigation 6",
+    "initiative": "-5 = dex -5",
+    "hpMax": "64 = fighter-11d10 20 + con×11 44",
+    "hp": "114/64",
+    "dcs/arcane-archer-arcane-shot": 8,
+    "attacks/blowgun/hit": "-1 = dex -5 + prof 4",
+    "attacks/blowgun/damage": "-4 piercing = 1 blowgun, -5 dex",
+    "attacks/blowgun/crit": "20: -4",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 8, 4; says 18",
+    "acts/arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 8; stats 8, 2d6; when hit",
+    "acts/arcane-shot-grasping-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 poison; for 1min; stats 2d6, 8; says -10ft 1ft; when hit",
+    "acts/arcane-shot-piercing-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 piercing; dex 8; for an attack; area 30 1ft; stats 8, 1d6; when free",
+    "magic/casting/owner:arcane-archer-arcane-archer-lore/dc": "8 = base 8 + prof 4 + int -4",
+    "magic/casting/owner:arcane-archer-arcane-archer-lore/attack": "0 = prof 4 + int -4",
+    "magic/casting/race/dc": "8 = base 8 + prof 4 + cha -4",
+    "magic/casting/race/attack": "0 = prof 4 + cha -4",
+    "table/hp": "64/64+0",
+    "table/initiative": -5,
+    "table/passivePerception": 5,
+    "table/other intelligence": "3"
+   },
+   "shield without armor": { "ac": "13 = unarmored 10 + dex 1 + shield 2", "gear": "attuned 3, weight 65.4/405", "table/ac": 13, "warnings": null, "rolls": null },
+   "no armor": { "ac": "11 = unarmored 10 + dex 1", "table/ac": 11, "warnings": null, "rolls": null },
+   "plate and shield": {
+    "ac": "21 = plate-armor 18 + style-defense 1 + shield 2",
+    "gear": "attuned 3, weight 130.4/405",
+    "rolls/disadvantage/plate-armor": ["stealth"],
+    "table/ac": 21,
+    "rolls/disadvantage/chain-mail": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "whip": ["row +3 20 +15 1d4+11 10ft 1d4+11","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +15 30 +8 +4 1 3","1d4+11 slashing","card +3 3 4 +11 14 1d4+11 1d4 1d4 +8 11"],
+    "blowgun": ["row 20 +5 2 25/100ft","d20+5; inventory.blowgun-needle.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +1 +4 1 3","2 piercing","card 2 +1"],
+    "feature:arcane-shot-bursting-arrow": ["row 2d6 1","card 1 2d6 10ft 2/2 3 20 2d6 18 4d6"],
+    "feature:arcane-shot-enfeebling-arrow": ["row 2d6 1","card 1 2d6 14 2/2 3 20 2d6 18 4d6"],
+    "feature:arcane-shot-grasping-arrow": ["row 2d6 1","card 1 2d6 14 1min 2/2 -10ft 1ft 3 20 2d6 10ft 2d6 18 4d6"],
+    "feature:arcane-shot-piercing-arrow": ["row 1d6 1","card 1 1d6 14 30 1ft 2/2 3 20 30ft 1d6 18 2d6"],
+    "action-surge-1-use": ["row 1/1","card 1/1 +1day","used.action-surge +1, turn.once.action-surge-1-use +1, turn.extraActions +1"],
+    "second-wind#0": ["row 1d10+11 1/1","card 1/1 1d10+11 114 10 11 1d10+11","heal 1d10+11 says 114 114/114; used.second-wind +1, turn.bonus","card 8 10 +11 19 114 114/114 1d10+11 1d10 1d10 11"],
+    "arcane-archer-curving-shot#0": ["card 60ft 7 20"],
+    "feat:flames-of-phlegethos#1": ["row 1d4","1d4 fire","card 3 4 1d4 1d4 1d4"],
+    "arcane-shot-piercing-arrow#0": ["row 1d6 14 30 1ft 1","1d6 piercing note 30 1ft 14; used.arcane-archer-arcane-shot +1, turn.action, turn.attacks +1, turn.once.arcane-shot-piercing-arrow +1","card 5 6 1d6 30 1ft 14 1d6 1d6"],
+    "feature:arcane-archer-arcane-shot": ["row 14","card 14"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-arcane-archer-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "baalzebul-tiefling",
+   "backgroundId": "hermit",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"arcane-archer","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "tough" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "weapon-master" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "actor" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "alert" }
+   },
+   "skills": ["acrobatics","athletics"],
+   "choices": {
+    "optional:fighter": ["fighter-martial-versatility"],
+    "fighter-fighting-style": ["fighter-fighting-style-dueling"],
+    "arcane-archer-arcane-archer-lore": ["prestidigitation"],
+    "arcane-archer-arcane-shot": ["arcane-shot-seeking-arrow","arcane-shot-shadow-arrow","arcane-shot-banishing-arrow","arcane-shot-beguiling-arrow","arcane-shot-bursting-arrow","arcane-shot-enfeebling-arrow"],
+    "arcane-archer-arcane-archer-lore#0": ["arcana"],
+    "hermit#0": ["infernal"],
+    "feat:weapon-master#0": ["dex"]
+   },
+   "inventory": [{"uid":"flail","baseId":"flail","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true}],
+   "hp": { "current": 159, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+6 · 23 = base 15 + asi-6 2 + asi-12 2 + asi-16 1 + belt-of-giant-strength-frost 3",
+    "dex": "+2 · 14 = base 13 + feat:weapon-master 1",
+    "con": "+2 · 15 = base 14 + asi-16 1",
+    "int": "+1 · 13 = base 12 + baalzebul-tiefling 1",
+    "wis": "+0 · 10",
+    "cha": "+0 · 11 = base 8 + baalzebul-tiefling 2 + feat:actor 1"
+   },
+   "saves": { "str": "prof · 12 = str 6 + prof 6", "con": "prof · 8 = con 2 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 8 = dex 2 + prof 6",
+    "arcana": "prof · 7 = int 1 + prof 6",
+    "athletics": "prof · 12 = str 6 + prof 6",
+    "medicine": "prof · 6 = wis 0 + prof 6",
+    "religion": "prof · 7 = int 1 + prof 6"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "21 = armor-1 18 + armor-magic 1 + shield 2",
+   "initiative": "7 = dex 2 + feat:alert 5",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "hpMax": "159 = fighter-20d10 79 + con×20 40 + feat:tough 40",
+   "hp": "159/159",
+   "hitDice": "20d10",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 4",
+   "gear": "attuned 3, weight 77.5/345",
+   "dcs": { "arcane-archer-arcane-shot": 15 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-dueling","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","arcane-archer-arcane-archer-lore","arcane-archer-arcane-shot","arcane-shot-seeking-arrow","arcane-shot-shadow-arrow","arcane-shot-banishing-arrow","arcane-shot-beguiling-arrow","arcane-shot-bursting-arrow","arcane-shot-enfeebling-arrow","arcane-archer-magic-arrow","arcane-archer-curving-shot","arcane-archer-ever-ready-shot","fighter-martial-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-maladomini"],
+   "feats": ["tough","weapon-master","actor","alert"],
+   "profs": ["all-armor","herbalism-kit","martial-weapons","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-arcana","skill-athletics","skill-medicine","skill-religion"],
+   "languages": ["common","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "second-wind": "1/1 short",
+    "action-surge": "2/2 short",
+    "indomitable": "3/3 long",
+    "legacy-of-maladomini:ray-of-sickness": "1/1 long",
+    "legacy-of-maladomini:crown-of-madness": "1/1 long",
+    "arcane-archer-arcane-shot": "2/2 short"
+   },
+   "attacks": {
+    "flail": {
+     "hit": "12 = str 6 + prof 6",
+     "damage": "1d8+8 bludgeoning = 1d8 flail, +6 str, +2 style-dueling",
+     "crit": "20: 2d8+8",
+     "at": "reach 5, str",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-hand": {
+     "hit": "9 = dex 2 + prof 6 + ammunition-1 1",
+     "damage": "1d6+3 piercing = 1d6 crossbow-hand, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d6+3",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +1",
+     "payment": "attack-1-of-4"
+    },
+    "unarmed": { "hit": "12 = str 6 + prof 6", "damage": "7 bludgeoning = 1 unarmed, +6 str", "crit": "20: 7", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-dueling#0": "passive; stats +2; says +2",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "arcane-archer-arcane-archer-lore#0": "passive",
+    "arcane-archer-arcane-shot#0": "passive; stats 15, 6; says 18",
+    "arcane-shot-seeking-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 2d6 force; dex 15; for an attack; stats 15, 2d6; when free",
+    "arcane-shot-shadow-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 4d6 psychic; wis 15; stats 15, 4d6; says 5ft; when hit",
+    "arcane-shot-banishing-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; cha 15; stats 15; says 0 18 2d6; when hit",
+    "arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 4d6 psychic; wis 15; stats 15, 4d6; says 30ft; when hit",
+    "arcane-shot-bursting-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 4d6 force; area 10ft; stats 4d6; when hit",
+    "arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 4d6 necrotic; con 15; stats 15, 4d6; when hit",
+    "arcane-archer-magic-arrow#0": "passive",
+    "arcane-archer-curving-shot#0": "bonus; says 60ft",
+    "arcane-archer-ever-ready-shot#0": "passive",
+    "fighter-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-maladomini#0": "passive; says 3 2 5",
+    "feat:tough#0": "passive; stats +40; says 2",
+    "feat:weapon-master#0": "passive; says +1 20",
+    "feat:actor#0": "passive; says +1 20",
+    "feat:alert#0": "passive; stats +5"
+   },
+   "blocked": { "after-ranged-miss": ["arcane-archer-curving-shot#0"] },
+   "magic": {
+    "casting": {
+     "owner:arcane-archer-arcane-archer-lore": { "ability": "int", "dc": "15 = base 8 + prof 6 + int 1", "attack": "7 = prof 6 + int 1", "limits": "cantrips 0, up to 0" },
+     "owner:legacy-of-maladomini": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:arcane-archer-arcane-archer-lore": { "prestidigitation": "0 always" },
+     "owner:legacy-of-maladomini": {
+      "thaumaturgy": "0 always",
+      "ray-of-sickness (own use)": "1 always; uses legacy-of-maladomini:ray-of-sickness; attack; save con other; 2d8 poison",
+      "crown-of-madness (own use)": "2 always concentration; uses legacy-of-maladomini:crown-of-madness; save wis none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "159/159+0",
+    "ac": 21,
+    "speed": 30,
+    "initiative": 7,
+    "passivePerception": 10,
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "13",
+    "attacks": ["flail base flail","flail ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": ["owner:legacy-of-maladomini:ray-of-sickness ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, legacy-of-maladomini:ray-of-sickness +1, legacy-of-maladomini:crown-of-madness +1, arcane-archer-arcane-shot +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/159 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "left": { "indomitable": "0/3", "legacy-of-maladomini:ray-of-sickness": "0/1", "legacy-of-maladomini:crown-of-madness": "0/1" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "159/159", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/flail/payment": "surge-attack-1-of-4", "attacks/crossbow-hand/payment": "surge-attack-1-of-4" },
+   "cast concentration": {
+    "effects": ["crown-of-madness slot 2 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/legacy-of-maladomini:crown-of-madness": "0/1 long",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:arcane-archer-arcane-archer-lore:prestidigitation","owner:legacy-of-maladomini:thaumaturgy","owner:legacy-of-maladomini:ray-of-sickness (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-maladomini:crown-of-madness (own use)"],
+    "table/concentration": "crown-of-madness 2",
+    "table/effects": ["concentration crown-of-madness power 2 10 rounds"],
+    "attacks/flail/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/legacy-of-maladomini:ray-of-sickness": "0/1 long",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:arcane-archer-arcane-archer-lore:prestidigitation","owner:legacy-of-maladomini:thaumaturgy","owner:legacy-of-maladomini:crown-of-madness (own use)"],
+    "magic/blocked/empty": ["owner:legacy-of-maladomini:ray-of-sickness (own use)"],
+    "attacks/flail/payment": null,
+    "attacks/crossbow-hand/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/flail/payment": "attack-2-of-4",
+    "attacks/crossbow-hand/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/legacy-of-maladomini:ray-of-sickness": "0/1 long",
+    "resources/legacy-of-maladomini:crown-of-madness": "0/1 long",
+    "resources/arcane-archer-arcane-shot": "0/2 short",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","arcane-shot-seeking-arrow#0","arcane-shot-shadow-arrow#0","arcane-shot-banishing-arrow#0","arcane-shot-beguiling-arrow#0","arcane-shot-bursting-arrow#0","arcane-shot-enfeebling-arrow#0"],
+    "magic/blocked/empty": ["owner:legacy-of-maladomini:ray-of-sickness (own use)","owner:legacy-of-maladomini:crown-of-madness (own use)"]
+   },
+   "wounded, next turn": { "hp": "63/159", "table/hp": "63/159+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+1; stats 1d10+1; price second-wind",
+    "resources/action-surge": null,
+    "acts/action-surge-1-use#0": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+2; stats 1d10+2; price second-wind",
+    "spells": ["owner:legacy-of-maladomini 0/0 up to 0"],
+    "dcs": null,
+    "resources/legacy-of-maladomini:ray-of-sickness": null,
+    "resources/arcane-archer-arcane-shot": null,
+    "acts/arcane-archer-arcane-archer-lore#0": null,
+    "acts/arcane-archer-arcane-shot#0": null,
+    "acts/arcane-shot-seeking-arrow#0": null,
+    "acts/arcane-shot-shadow-arrow#0": null,
+    "acts/arcane-shot-banishing-arrow#0": null,
+    "acts/arcane-shot-beguiling-arrow#0": null,
+    "acts/arcane-shot-bursting-arrow#0": null,
+    "acts/arcane-shot-enfeebling-arrow#0": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+3; stats 1d10+3; price second-wind",
+    "acts/fighter-martial-versatility#0": null,
+    "acts/feat:tough#0": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "dcs/arcane-archer-arcane-shot": 11,
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+4; stats 1d10+4; price second-wind",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 11, 2; says 18",
+    "acts/arcane-shot-seeking-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 force; dex 11; for an attack; stats 11, 1d6; when free",
+    "acts/arcane-shot-shadow-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 11; stats 11, 2d6; says 5ft; when hit",
+    "acts/arcane-shot-banishing-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; cha 11; stats 11; says 0 18 2d6; when hit",
+    "acts/arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 11; stats 11, 2d6; says 30ft; when hit",
+    "acts/arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 11; stats 11, 2d6; when hit",
+    "acts/feat:tough#0": "passive; stats +8; says 2",
+    "attacks/flail/hit": "8 = str 6 + prof 2",
+    "resources/legacy-of-maladomini:crown-of-madness": null,
+    "acts/extra-attack-1#0": null,
+    "attacks/flail/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+5; stats 1d10+5; price second-wind",
+    "acts/feat:tough#0": "passive; stats +10; says 2"
+   },
+   "6": {
+    "hitDice": "6d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+6; stats 1d10+6; price second-wind",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 12, 2; says 18",
+    "acts/feat:tough#0": "passive; stats +12; says 2",
+    "acts/arcane-archer-magic-arrow#0": null,
+    "acts/arcane-archer-curving-shot#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+7; stats 1d10+7; price second-wind",
+    "acts/feat:tough#0": "passive; stats +14; says 2",
+    "acts/feat:weapon-master#0": null
+   },
+   "8": {
+    "dcs/arcane-archer-arcane-shot": 12,
+    "hitDice": "8d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+8; stats 1d10+8; price second-wind",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 12, 3; says 18",
+    "acts/arcane-shot-seeking-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 force; dex 12; for an attack; stats 12, 1d6; when free",
+    "acts/arcane-shot-shadow-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 12; stats 12, 2d6; says 5ft; when hit",
+    "acts/arcane-shot-banishing-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; cha 12; stats 12; says 0 18 2d6; when hit",
+    "acts/arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 12; stats 12, 2d6; says 30ft; when hit",
+    "acts/arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 12; stats 12, 2d6; when hit",
+    "acts/feat:tough#0": "passive; stats +16; says 2",
+    "attacks/flail/hit": "9 = str 6 + prof 3",
+    "resources/indomitable": null,
+    "acts/indomitable-1-use#0": null
+   },
+   "9": {
+    "hitDice": "9d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+9; stats 1d10+9; price second-wind",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 13, 3; says 18",
+    "acts/feat:tough#0": "passive; stats +18; says 2"
+   },
+   "10": {
+    "fight": "attacks 2",
+    "hitDice": "10d10",
+    "limits/attacks": "2 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+10; stats 1d10+10; price second-wind",
+    "acts/extra-attack-1#0": "passive; stats 2",
+    "acts/feat:tough#0": "passive; stats +20; says 2",
+    "attacks/flail/payment": "attack-1-of-2",
+    "acts/extra-attack-2#0": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+11; stats 1d10+11; price second-wind",
+    "acts/feat:tough#0": "passive; stats +22; says 2"
+   },
+   "12": {
+    "dcs/arcane-archer-arcane-shot": 13,
+    "hitDice": "12d10",
+    "resources/indomitable": "1/1 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+12; stats 1d10+12; price second-wind",
+    "acts/indomitable-1-use#0": "none; indomitable 1; when save",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 13, 4; says 18",
+    "acts/arcane-shot-seeking-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 force; dex 13; for an attack; stats 13, 1d6; when free",
+    "acts/arcane-shot-shadow-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 13; stats 13, 2d6; says 5ft; when hit",
+    "acts/arcane-shot-banishing-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; cha 13; stats 13; says 0 18 2d6; when hit",
+    "acts/arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 13; stats 13, 2d6; says 30ft; when hit",
+    "acts/arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 13; stats 13, 2d6; when hit",
+    "acts/feat:tough#0": "passive; stats +24; says 2",
+    "attacks/flail/hit": "10 = str 6 + prof 4",
+    "acts/indomitable-2-uses#0": null
+   },
+   "13": {
+    "hitDice": "13d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+13; stats 1d10+13; price second-wind",
+    "acts/feat:tough#0": "passive; stats +26; says 2",
+    "acts/feat:actor#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+14; stats 1d10+14; price second-wind",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 14, 4; says 18",
+    "acts/feat:tough#0": "passive; stats +28; says 2",
+    "acts/arcane-archer-ever-ready-shot#0": null
+   },
+   "15": {
+    "hitDice": "15d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+15; stats 1d10+15; price second-wind",
+    "acts/feat:tough#0": "passive; stats +30; says 2"
+   },
+   "16": {
+    "dcs/arcane-archer-arcane-shot": 14,
+    "hitDice": "16d10",
+    "resources/action-surge": "1/1 short",
+    "resources/indomitable": "2/2 long",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+16; stats 1d10+16; price second-wind",
+    "acts/action-surge-1-use#0": "none; action-surge 1; +action; when free",
+    "acts/indomitable-2-uses#0": "none; indomitable 1; when save",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 14, 5; says 18",
+    "acts/arcane-shot-seeking-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 force; dex 14; for an attack; stats 14, 1d6; when free",
+    "acts/arcane-shot-shadow-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 14; stats 14, 2d6; says 5ft; when hit",
+    "acts/arcane-shot-banishing-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; cha 14; stats 14; says 0 18 2d6; when hit",
+    "acts/arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 14; stats 14, 2d6; says 30ft; when hit",
+    "acts/arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 14; stats 14, 2d6; when hit",
+    "acts/feat:tough#0": "passive; stats +32; says 2",
+    "attacks/flail/hit": "11 = str 6 + prof 5",
+    "acts/action-surge-2-uses#0": null,
+    "acts/indomitable-3-uses#0": null
+   },
+   "17": {
+    "hitDice": "17d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+17; stats 1d10+17; price second-wind",
+    "acts/arcane-archer-arcane-shot#0": "passive; stats 15, 5; says 18",
+    "acts/arcane-shot-seeking-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 1d6 force; dex 15; for an attack; stats 15, 1d6; when free",
+    "acts/arcane-shot-shadow-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 15; stats 15, 2d6; says 5ft; when hit",
+    "acts/arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 psychic; wis 15; stats 15, 2d6; says 30ft; when hit",
+    "acts/arcane-shot-bursting-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 force; area 10ft; stats 2d6; when hit",
+    "acts/arcane-shot-enfeebling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 2d6 necrotic; con 15; stats 15, 2d6; when hit",
+    "acts/feat:tough#0": "passive; stats +34; says 2"
+   },
+   "18": {
+    "hitDice": "18d10",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+18; stats 1d10+18; price second-wind",
+    "acts/feat:tough#0": "passive; stats +36; says 2",
+    "acts/feat:alert#0": null
+   },
+   "19": {
+    "fight": "attacks 3",
+    "hitDice": "19d10",
+    "limits/attacks": "3 left",
+    "acts/second-wind#0": "bonus; second-wind 1; heal 1d10+19; stats 1d10+19; price second-wind",
+    "acts/extra-attack-2#0": "passive; stats 3",
+    "acts/feat:tough#0": "passive; stats +38; says 2",
+    "attacks/flail/payment": "attack-1-of-3",
+    "acts/extra-attack-3#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "flail": ["row 20 +12 1d8+8 5ft 1d8+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +6 1 4","1d8+8 bludgeoning","card 6 8 +8 14 1d8+8 1d8 1d8 +6 +2"],
+    "crossbow-hand": ["row 20 +9 1d6+3 30/120ft +1 1d6+3","d20+9; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +2 +6 +1 1 4","1d6+3 piercing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3"],
+    "feature:arcane-shot-seeking-arrow": ["row 2d6 1","card 1 2d6 15 2/2 3 20 1d6 18 2d6"],
+    "feature:arcane-shot-shadow-arrow": ["row 4d6 1","card 1 4d6 15 2/2 5ft 3 21 2d6 18 4d6"],
+    "feature:arcane-shot-banishing-arrow": ["row 1","card 1 15 2/2 0 18 2d6 3 20 2d6"],
+    "feature:arcane-shot-beguiling-arrow": ["row 4d6 1","card 1 4d6 15 2/2 30ft 3 20 2d6 18 4d6"],
+    "feature:arcane-shot-bursting-arrow": ["row 4d6 1","card 1 4d6 10ft 2/2 3 20 2d6 18 4d6"],
+    "feature:arcane-shot-enfeebling-arrow": ["row 4d6 1","card 1 4d6 15 2/2 3 20 2d6 18 4d6"],
+    "action-surge-2-uses": ["row 2/2","card 2/2 +1day","used.action-surge +1, turn.once.action-surge-2-uses +1, turn.extraActions +1"],
+    "second-wind#0": ["row 1d10+20 1/1","card 1/1 1d10+20 159 10 20 1d10+20","heal 1d10+20 says 159 159/159; used.second-wind +1, turn.bonus","card 8 10 +20 28 159 159/159 1d10+20 1d10 1d10 20"],
+    "arcane-archer-curving-shot#0": ["card 60ft 7 20"],
+    "base:opportunity-attack": ["row 20 +12","card 1d8+8 5ft 20 +12 7 choose-5","d20+12; turn.reaction","card 15 20 +12 27 +6","1d8+8 bludgeoning","7 bludgeoning","card 7 +6"],
+    "base:dash": ["turn.action"],
+    "base:disengage": ["turn.action"],
+    "base:dodge": ["turn.action"],
+    "base:help": ["turn.action"],
+    "base:hide": ["turn.action"],
+    "base:ready": ["card choose-3","turn.action, ready.trigger A, ready.response, ready.attackId flail","turn.action, ready.trigger A, ready.response, ready.attackId crossbow-hand","turn.action, ready.trigger A, ready.response, ready.attackId unarmed"],
+    "base:search": ["turn.action"],
+    "base:use-object": ["turn.action"],
+    "base:grapple": ["card 1 20 +12","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1; notice 1 4","card 15 20 +12 27 +6 1 4","turn.action, turn.attacks +1, turn.once.attack:attempt +1"],
+    "base:shove": ["card 5ft 1 20 +12 choose-2","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1; notice 1 4","card 15 20 +12 27 +6 1 4","turn.action, turn.attacks +1, turn.once.attack:attempt +1","turn.action, turn.attacks +1, turn.once.attack:attempt +1; notice 5ft"],
+    "arcane-shot-seeking-arrow#0": ["row 2d6 15 1","2d6 force note 15; used.arcane-archer-arcane-shot +1, turn.action, turn.attacks +1, turn.once.arcane-shot-seeking-arrow +1","card 5 6 10 2d6 15 2d6 2d6"],
+    "feature:arcane-archer-arcane-shot": ["row 15","card 15"]
+   },
+   "action surge": { "screen": ["row +1","no turn.action"] },
+   "wounded, next turn": { "screen": ["row 63 159 63/159"] },
+   "critical hit": {
+    "flail": ["row 20 +12 1d8+8 5ft 1d8+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +12 32 +6 1 4","2d8+8 bludgeoning crit","card 8 +8 24 2d8+8 2d8 2d8 2 16 +6 +2"]
+   },
+   "last hit points": {
+    "hits": ["card 159","card 0","hp.current +157","card 159 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 159 2 0 3","hp.current +3","card 159 2 5","hp.temp +3, vitals.tempSeconds +180","card 159 0 3 2","card 2 0","hp.current -3","card 159 156 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +7","d20+7; used.arcane-archer-arcane-shot -1, fight","card 15 20 +7 22 +2 +5"] },
+   "ally's inspiration": {
+    "flail": ["row 20 +12 1d8+8 5ft 1d8+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +6 1 4 12 1d12","card 15 20 +12 27 +6 1 4 12 10min 1d12","1d8+8 bludgeoning","card 6 8 +8 14 1d8+8 1d8 1d8 +6 +2","adds 9; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 15 20 +21 36 +6 12 +9 1 4 1d12","adds 3; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 15 20 +15 30 +6 12 +3 1 4 1d12","1d8+8 bludgeoning + 9 bludgeoning; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 6 8 +17 23 14 9 1d8+8 1d8+8","1d8+8 bludgeoning + 3 bludgeoning; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 6 8 +11 17 14 3 1d8+8 1d8+8"],
+    "crossbow-hand": ["row 20 +9 1d6+3 30/120ft +1 1d6+3","d20+9; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +2 +6 +1 1 4 12 1d12","card 15 20 +9 24 +2 +6 +1 1 4 12 10min 1d12","1d6+3 piercing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3","adds 9; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 15 20 +18 33 +2 +6 +1 12 +9 1 4 1d12","adds 3; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 15 20 +12 27 +2 +6 +1 12 +3 1 4 1d12","1d6+3 piercing + 9 piercing; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 5 6 +12 17 8 9 1d6+3 1d6+3","1d6+3 piercing + 3 piercing; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.valor","card 5 6 +6 11 8 3 1d6+3 1d6+3"]
+   },
+   "ally's mote": {
+    "die:D20": ["row 20 +7","d20+7; fight","card 15 20 +7 22 +2 +5 12","card 15 20 +7 22 +2 +5 12 10min","adds 9; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +16 31 +2 +5 12 +9","adds 3; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +10 25 +2 +5 12 +3"],
+    "flail": ["row 20 +12 1d8+8 5ft 1d8+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +6 1 4 12","card 15 20 +12 27 +6 1 4 12 10min 5ft","1d8+8 bludgeoning","card 6 8 +8 14 1d8+8 1d8 1d8 +6 +2","adds 9; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +21 36 +6 12 5ft 9 +9 1 4","adds 3; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +15 30 +6 12 5ft 3 +3 1 4"],
+    "crossbow-hand": ["row 20 +9 1d6+3 30/120ft +1 1d6+3","d20+9; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +2 +6 +1 1 4 12","card 15 20 +9 24 +2 +6 +1 1 4 12 10min 5ft","1d6+3 piercing","card 5 6 +3 8 1d6+3 1d6 1d6 +2 +1 3","adds 9; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +18 33 +2 +6 +1 12 5ft 9 +9 1 4","adds 3; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +12 27 +2 +6 +1 12 5ft 3 +3 1 4"],
+    "base:grapple": ["card 1 20 +12","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1; notice 1 4","card 15 20 +12 27 +6 1 4 12","turn.action, turn.attacks +1, turn.once.attack:attempt +1","card 15 20 +12 27 +6 1 4 12 10min","adds 9; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +21 36 +6 12 +9 1 4","adds 3; no resourceEffects.ally.source, no resourceEffects.ally.die, no resourceEffects.ally.expires, no resourceEffects.ally.mote.dc, no resourceEffects.ally.mote.charisma","card 15 20 +15 30 +6 12 +3 1 4"]
+   },
+   "stable": { "screen": ["row 0 159 0/159","row 0","card 30 -30 0"], "die:D4_Physical": ["row 1hp 4","d4; vitals.stableSeconds +10800","card 1hp 3 4"] },
+   "dying": {
+    "screen": ["row 0 159 0/159","deathSaves.stable","row 0","card 30 -30 0"],
+    "die:D20": ["row 20","d20+0; deathSaves.ok +1, vitals.deathRolled","card 15 20 +0 10 1 1hp 3/3","used.indomitable +1","card 15 20 +0 10 1 1hp"]
+   },
+   "any hit": { "hits": ["card 159","card 0","hp.current -3","card 159 156 3","hp.temp +3, vitals.tempSeconds +180","card 159 0 3","card 2 0"] },
+   "shelf": {
+    "item:scimitar": ["row 1d6 1d6"],
+    "item:longsword": ["row 1d8 2d6"],
+    "item:immovable-rod": ["row 8 000"],
+    "item:pipes-of-the-sewers": ["row 1 3"],
+    "item:gem-of-seeing": ["row 120ft 10min"],
+    "item:belt-of-dwarvenkind": ["row +2 20"],
+    "item:belt-of-giant-strength-hill": ["row 21"],
+    "item:belt-of-giant-strength-stone": ["row 23"],
+    "item:belt-of-giant-strength-frost": ["row 23"],
+    "item:belt-of-giant-strength-fire": ["row 25"],
+    "item:belt-of-giant-strength-cloud": ["row 27"],
+    "item:belt-of-giant-strength-storm": ["row 29"],
+    "item:dragon-scale-mail-black": ["row +1"],
+    "item:dragon-scale-mail-blue": ["row +1"],
+    "item:dragon-scale-mail-brass": ["row +1"],
+    "item:dragon-scale-mail-bronze": ["row +1"],
+    "item:dragon-scale-mail-copper": ["row +1"],
+    "item:dragon-scale-mail-gold": ["row +1"],
+    "item:dragon-scale-mail-green": ["row +1"],
+    "item:dragon-scale-mail-red": ["row +1"],
+    "item:dragon-scale-mail-silver": ["row +1"],
+    "item:dragon-scale-mail-white": ["row +1"],
+    "item:feather-token-anchor": ["row 24h"],
+    "item:feather-token-fan": ["row +5 8h"],
+    "item:feather-token-whip": ["row 1d6+5 20 +9"],
+    "item:horn-of-valhalla-silver": ["row 2d4+2"],
+    "item:horn-of-valhalla-brass": ["row 3d4+3"],
+    "item:horn-of-valhalla-bronze": ["row 4d4+4"],
+    "item:horn-of-valhalla-iron": ["row 5d4+5"],
+    "item:ioun-stone-of-agility": ["row +2 20"],
+    "item:ioun-stone-of-fortitude": ["row +2 20"],
+    "item:ioun-stone-of-insight": ["row +2 20"],
+    "item:ioun-stone-of-intellect": ["row +2 20"],
+    "item:ioun-stone-of-leadership": ["row +2 20"],
+    "item:ioun-stone-of-mastery": ["row +1"],
+    "item:ioun-stone-of-protection": ["row +1"],
+    "item:ioun-stone-of-regeneration": ["row 15 1hp"],
+    "item:ioun-stone-of-reserve": ["row 3"],
+    "item:ioun-stone-of-strength": ["row +2 20"],
+    "item:spell-scroll-cantrip": ["row 13 20 +5"],
+    "item:spell-scroll-1st": ["row 1 13 20 +5"],
+    "item:spell-scroll-2nd": ["row 2 13 20 +5"],
+    "item:spell-scroll-3rd": ["row 3 15 20 +7"],
+    "item:spell-scroll-4th": ["row 4 15 20 +7"],
+    "item:spell-scroll-5th": ["row 5 17 20 +9"],
+    "item:spell-scroll-6th": ["row 6 17 20 +9"],
+    "item:spell-scroll-7th": ["row 7 18 20 +10"],
+    "item:spell-scroll-8th": ["row 8 18 20 +10"],
+    "item:spell-scroll-9th": ["row 9 19 20 +11"],
+    "item:signet-ring": ["row +1 2d10"],
+    "item:armor-2": ["row +2 18"]
+   },
+   "bag": {
+    "item:wand-of-magic-missiles": ["row 4/7","card 4/7 3 1d4+1 1 7 20 1d6+1 1d6+1 155","card 1 3 1d4+1 4/7 3/7 2 4 5 6 7 choose-4","card 1d6+1","card 30","card 1","inventory.wand-of-magic-missiles.equipped false","1d4+1 force says 3 4 3 7; used.gear:charges:wand-of-magic-missiles +1, turn.action","card 3 4 +1 7 1d4+1 1d4 1d4 1","1d4+1 force says 4 4 2 7; used.gear:charges:wand-of-magic-missiles +2, turn.action","card 3 4 +1 2 7 1d4+1 1d4 1d4 1","1d4+1 force says 5 4 1 7; used.gear:charges:wand-of-magic-missiles +3, turn.action","card 3 4 +1 5 1 7 1d4+1 1d4 1d4","other 1d6+1 says +3 7 7; no used.gear:charges:wand-of-magic-missiles","card 5 6 +1 +3 7 1d6+1 1d6 1d6 1"],
+    "item:longsword": ["row 1d8","card 8 15 1d8+7 5ft 1d10 2d6 3 1 40ft 2d6 214","card 1/3 100ft 24h","card 2d6","card 8 15 1d8+7 +1 +2 +3 30 choose-13 choose-6","card 1","inventory.flame-tongue.equipped false","card 6 15 1d10+5 +1 +2 +3 30 choose-13 choose-6","inventory.flame-tongue.equipped false, no inventory.flame-tongue.offHand","card 6 15 1d10+5 5ft 1d10 2d6 3 1 40ft 2d6 214","card 1h 159/159 10 +2 20/20 6 8 12 1/3 1 choose-5","used.gear:fire:flame-tongue +1, turn.bonus","card 10 27 1d8+7 2d6 5ft 1d10 2d6 +2 6 3 15 1 40ft 2d6 214","card 1 +1 +2 +3 30 choose-13 choose-13 choose-6"],
+    "item:potion-of-healing-common": ["row 2d4+2","card 2d4+2 0,5 1 2d4+2 164","card 1 2d4+2 0","card 30","card 1","heal 2d4+2 says +0 159 0; turn.action, no inventory.potion-of-healing-common","card 3 4 +2 8 +0 159 0 2d4+2 2d4 2d4 6 2","heal 2d4+2 says +8 0; turn.action, no inventory.potion-of-healing-common","card 3 4 +2 8 +8 0 2d4+2 2d4 2d4 6 2","no inventory.potion-of-healing-common"],
+    "item:potion-of-healing-greater": ["row 4d4+4","card 4d4+4 0,5 1 4d4+4 164","card 1 4d4+4 0","card 30","card 1","heal 4d4+4 says +0 159 0; turn.action, no inventory.potion-of-healing-greater","card 3 4 +4 16 +0 159 0 4d4+4 4d4 4d4 12","heal 4d4+4 says +16 0; turn.action, no inventory.potion-of-healing-greater","card 3 4 +4 16 +16 0 4d4+4 4d4 4d4 12","no inventory.potion-of-healing-greater"],
+    "item:potion-of-healing-superior": ["row 8d4+8","card 8d4+8 0,5 1 8d4+8 164","card 1 8d4+8 0","card 30","card 1","heal 8d4+8 says +0 159 0; turn.action, no inventory.potion-of-healing-superior","card 3 4 +8 32 +0 159 0 8d4+8 8d4 8d4 24 8","heal 8d4+8 says +32 0; turn.action, no inventory.potion-of-healing-superior","card 3 4 +8 32 +32 0 8d4+8 8d4 8d4 24 8","no inventory.potion-of-healing-superior"],
+    "item:potion-of-healing-supreme": ["row 10d4+20","card 10d4+20 0,5 1 10d4+20 164","card 1 10d4+20 0","card 30","card 1","heal 10d4+20 says +0 159 0; turn.action, no inventory.potion-of-healing-supreme","card 3 4 +20 50 +0 159 0 10d4+20 10d4 10d4 30 20","heal 10d4+20 says +50 0; turn.action, no inventory.potion-of-healing-supreme","card 3 4 +20 50 +50 0 10d4+20 10d4 10d4 30 20","no inventory.potion-of-healing-supreme"],
+    "item:mace": ["row 1d6","card 6 11 1d6+5 5ft 3d6 3d6 4 5 1","other 3d6","card 5 6 15 3d6 3d6 3d6","card 6 11 1d6+5 +1 +2 +3 30 3d6 choose-13 choose-6","card 1","inventory.mace.equipped","card 1 +1 +2 +3 30 3d6 choose-13 choose-13 choose-6","card 7 12 1d6+6 +1 +2 +3 30 3d6 choose-13 choose-6","card 8 13 1d6+7 +1 +2 +3 30 3d6 choose-13 choose-6","card 9 14 1d6+8 +1 +2 +3 30 3d6 choose-13 choose-6","no inventory.mace"]
+   },
+   "short rest": {
+    "short rest": ["card 1h 1/159 10 +2 20/20 6 8 12 3/3 1 choose-5","card 8h 24 1 159 8","card 1h 10 1/159 +2 20/20 6 8 12 3/3 1 choose-5","card 1/159 10 +2 20/20","heal d10+2 note 10; hp.current +10, hitDiceUsed.10 +1","card 10 8 +2 2","card 1/159 11/159 10 +2 8 19/20","hp.current +158","card 1 159 10 20/20","inventory.belt-of-giant-strength-frost.attuned false","inventory.belt-of-giant-strength-hill.attuned false","inventory.belt-of-giant-strength-stone.attuned false","heal d10+2+d6 note 15; hp.current +15, hitDiceUsed.10 +1","card 10 8 5 6 +2 15 2","card 1/159 16/159 10 +2 6 15 8 5 19/20"]
+   }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "fighter-arcane-archer-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "dwarf",
+   "subraceId": "mountain-dwarf",
+   "backgroundId": "urban-bounty-hunter",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 12, "wis": 10, "cha": 8 },
+   "classes": [{"classId":"fighter","level":20,"subclassId":"arcane-archer","hpRolls":[]}],
+   "asi": {
+    "fighter:4": { "kind": "feat", "featId": "athlete" },
+    "fighter:6": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "fighter:8": { "kind": "feat", "featId": "charger" },
+    "fighter:12": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "fighter:14": { "kind": "feat", "featId": "chef" },
+    "fighter:16": {
+     "kind": "asi",
+     "abilities": { "con": 2 }
+    },
+    "fighter:19": { "kind": "feat", "featId": "crossbow-expert" }
+   },
+   "skills": ["survival","animal-handling"],
+   "choices": {
+    "tool-proficiency": ["smiths-tools"],
+    "fighter-fighting-style": ["fighter-fighting-style-interception"],
+    "arcane-archer-arcane-archer-lore": ["druidcraft"],
+    "arcane-archer-arcane-shot": ["arcane-shot-grasping-arrow","arcane-shot-piercing-arrow","arcane-shot-seeking-arrow","arcane-shot-shadow-arrow","arcane-shot-banishing-arrow","arcane-shot-beguiling-arrow"],
+    "arcane-archer-arcane-archer-lore#0": ["nature"],
+    "urban-bounty-hunter#0": ["stealth","persuasion"],
+    "urban-bounty-hunter#1": ["thieves-tools","horn"],
+    "feat:athlete#0": ["dex"],
+    "feat:chef#0": ["wis"]
+   },
+   "inventory": [{"uid":"lance","baseId":"lance","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-1"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dwarven-thrower","magicId":"dwarven-thrower","equipped":true,"attuned":true},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver","equipped":true,"attuned":true}],
+   "hp": { "current": 204, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + mountain-dwarf 2 + asi-6 2 + asi-12 1",
+    "dex": "+2 · 14 = base 13 + feat:athlete 1",
+    "con": "+4 · 19 = base 14 + dwarf 2 + asi-12 1 + asi-16 2",
+    "int": "+1 · 12",
+    "wis": "+0 · 11 = base 10 + feat:chef 1",
+    "cha": "-1 · 8"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 10 = con 4 + prof 6" },
+   "skills": {
+    "animal-handling": "prof · 6 = wis 0 + prof 6",
+    "nature": "prof · 7 = int 1 + prof 6",
+    "persuasion": "prof · 5 = cha -1 + prof 6",
+    "stealth": "prof · 8 = dex 2 + prof 6",
+    "survival": "prof · 6 = wis 0 + prof 6"
+   },
+   "passive": "perception 10, insight 10, investigation 11",
+   "ac": "19 = dragon-scale-mail-silver 14 + dex 2 + armor-magic 1 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = dwarf 25",
+   "walk": 25,
+   "hpMax": "204 = fighter-20d10 124 + con×20 80",
+   "hp": "204/204",
+   "hitDice": "20d10",
+   "guard": { "resist": ["poison"] },
+   "fight": "attacks 4",
+   "gear": "attuned 2, weight 183.5/300",
+   "dcs": { "arcane-archer-arcane-shot": 15 },
+   "features": ["fighter-fighting-style","fighter-fighting-style-interception","second-wind","action-surge-1-use","martial-archetype","fighter-ability-score-improvement-1","extra-attack-1","fighter-ability-score-improvement-2","martial-archetype-improvement-1","fighter-ability-score-improvement-3","indomitable-1-use","martial-archetype-improvement-2","extra-attack-2","fighter-ability-score-improvement-4","indomitable-2-uses","fighter-ability-score-improvement-5","martial-archetype-improvement-3","fighter-ability-score-improvement-6","action-surge-2-uses","indomitable-3-uses","martial-archetype-improvement-4","fighter-ability-score-improvement-7","extra-attack-3","arcane-archer-arcane-archer-lore","arcane-archer-arcane-shot","arcane-shot-grasping-arrow","arcane-shot-piercing-arrow","arcane-shot-seeking-arrow","arcane-shot-shadow-arrow","arcane-shot-banishing-arrow","arcane-shot-beguiling-arrow","arcane-archer-magic-arrow","arcane-archer-curving-shot","arcane-archer-ever-ready-shot"],
+   "traits": ["darkvision","dwarven-resilience","stonecunning","dwarven-combat-training","tool-proficiency","dwarven-armor-training"],
+   "feats": ["athlete","charger","chef","crossbow-expert"],
+   "profs": ["all-armor","battleaxes","cooks-utensils","handaxes","horn","light-armor","light-hammers","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-nature","skill-persuasion","skill-stealth","skill-survival","smiths-tools","thieves-tools","warhammers"],
+   "languages": ["common","dwarvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "4 left", "attune": 3, "sleep": "6h" },
+   "resources": { "second-wind": "1/1 short", "action-surge": "2/2 short", "indomitable": "3/3 long", "arcane-archer-arcane-shot": "2/2 short" },
+   "attacks": {
+    "lance": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d12+7 piercing = 1d12 lance, +5 str, +2 weapon-magic",
+     "crit": "20: 2d12+7",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-4"
+    },
+    "crossbow-heavy": {
+     "hit": "10 = dex 2 + prof 6 + ammunition-2 2",
+     "damage": "1d10+4 piercing = 1d10 crossbow-heavy, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d10+4",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-4"
+    },
+    "dwarven-thrower": {
+     "hit": "14 = str 5 + prof 6 + weapon-magic 3",
+     "damage": "1d8+8 bludgeoning = 1d8 warhammer, +5 str, +3 weapon-magic",
+     "crit": "20: 2d8+8",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fighter-fighting-style-interception#0": "reaction; reduce 1d10+6; stats 1d10+6; says 0; shows other 1d10+6",
+    "second-wind#0": "bonus; second-wind 1; heal 1d10+20; stats 1d10+20; price second-wind",
+    "action-surge-2-uses#0": "none; action-surge 1; +action; when free",
+    "indomitable-3-uses#0": "none; indomitable 1; when save",
+    "extra-attack-3#0": "passive; stats 4",
+    "arcane-archer-arcane-archer-lore#0": "passive",
+    "arcane-archer-arcane-shot#0": "passive; stats 15, 6; says 18",
+    "arcane-shot-grasping-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 4d6 poison; for 1min; stats 4d6, 15; says -10ft 1ft; when hit",
+    "arcane-shot-piercing-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 2d6 piercing; dex 15; for an attack; area 30 1ft; stats 15, 2d6; when free",
+    "arcane-shot-seeking-arrow#0": "action; arcane-archer-arcane-shot 1; 1/turn; damage 2d6 force; dex 15; for an attack; stats 15, 2d6; when free",
+    "arcane-shot-shadow-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 4d6 psychic; wis 15; stats 15, 4d6; says 5ft; when hit",
+    "arcane-shot-banishing-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; cha 15; stats 15; says 0 18 2d6; when hit",
+    "arcane-shot-beguiling-arrow#0": "none; arcane-archer-arcane-shot 1; 1/turn; hit-ranged-weapon; damage 4d6 psychic; wis 15; stats 15, 4d6; says 30ft; when hit",
+    "arcane-archer-magic-arrow#0": "passive",
+    "arcane-archer-curving-shot#0": "bonus; says 60ft",
+    "arcane-archer-ever-ready-shot#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:dwarven-resilience#0": "passive",
+    "trait:stonecunning#0": "passive; stats +13",
+    "trait:dwarven-combat-training#0": "passive",
+    "trait:tool-proficiency#0": "passive",
+    "trait:dwarven-armor-training#0": "passive",
+    "feat:athlete#0": "passive; says +1 20 5ft 5ft",
+    "feat:charger#0": "bonus; stats +5; says 10ft +5 10ft",
+    "feat:chef#0": "passive; stats 10, 6; says +1 20 1d8 8h",
+    "feat:chef#1": "bonus; temp 6; stats 6",
+    "feat:crossbow-expert#0": "passive; says 5ft",
+    "feat:crossbow-expert#1": "bonus"
+   },
+   "blocked": { "after-ranged-miss": ["arcane-archer-curving-shot#0"] },
+   "magic": {
+    "casting": {
+     "owner:arcane-archer-arcane-archer-lore": { "ability": "int", "dc": "15 = base 8 + prof 6 + int 1", "attack": "7 = prof 6 + int 1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:arcane-archer-arcane-archer-lore": { "druidcraft": "0 always" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "204/204+0",
+    "ac": 19,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 10,
+    "resistances": ["poison"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 4,
+    "other intelligence": "12",
+    "attacks": ["lance marks [\"enhanced\"]","lance base lance","lance ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","dwarven-thrower marks [\"enhanced\"]","dwarven-thrower base warhammer","dwarven-thrower ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": ["action-surge-2-uses#0 1/turn"],
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "second-wind +1, action-surge +2, indomitable +3, arcane-archer-arcane-shot +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/204 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 14",
+    "left": { "indomitable": "0/3" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "204/204", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d10", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "action surge": { "attacks/lance/payment": "surge-attack-1-of-4", "attacks/crossbow-heavy/payment": "surge-attack-1-of-4" },
+   "attacked": {
+    "limits/attacks": "3 left",
+    "attacks/lance/payment": "attack-2-of-4",
+    "attacks/crossbow-heavy/payment": "attack-2-of-4",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:arcane-archer-arcane-archer-lore:druidcraft"]
+   },
+   "everything spent": {
+    "resources/second-wind": "0/1 short",
+    "resources/action-surge": "0/2 short",
+    "resources/indomitable": "0/3 long",
+    "resources/arcane-archer-arcane-shot": "0/2 short",
+    "blocked/empty": ["second-wind#0","action-surge-2-uses#0","indomitable-3-uses#0","arcane-shot-grasping-arrow#0","arcane-shot-piercing-arrow#0","arcane-shot-seeking-arrow#0","arcane-shot-shadow-arrow#0","arcane-shot-banishing-arrow#0","arcane-shot-beguiling-arrow#0"]
+   },
+   "wounded, next turn": { "hp": "81/204", "table/hp": "81/204+0" }
+  },
+  "ui": {
+   "rested": {
+    "feature:arcane-shot-grasping-arrow": ["row 4d6 1","card 1 4d6 15 1min 2/2 -10ft 1ft 3 20 2d6 10ft 2d6 18 4d6"],
+    "feature:arcane-shot-piercing-arrow": ["row 2d6 1","card 1 2d6 15 30 1ft 2/2 3 20 30ft 1d6 18 2d6"],
+    "feature:arcane-shot-seeking-arrow": ["row 2d6 1","card 1 2d6 15 2/2 3 20 1d6 18 2d6"],
+    "feature:arcane-shot-shadow-arrow": ["row 4d6 1","card 1 4d6 15 2/2 5ft 3 21 2d6 18 4d6"],
+    "feature:arcane-shot-banishing-arrow": ["row 1","card 1 15 2/2 0 18 2d6 3 20 2d6"],
+    "feature:arcane-shot-beguiling-arrow": ["row 4d6 1","card 1 4d6 15 2/2 30ft 3 20 2d6 18 4d6"],
+    "action-surge-2-uses": ["row 2/2","card 2/2 +1day","used.action-surge +1, turn.once.action-surge-2-uses +1, turn.extraActions +1"],
+    "second-wind#0": ["row 1d10+20 1/1","card 1/1 1d10+20 204 10 20 1d10+20","heal 1d10+20 says 204 204/204; used.second-wind +1, turn.bonus","card 8 10 +20 28 204 204/204 1d10+20 1d10 1d10 20"],
+    "arcane-archer-curving-shot#0": ["card 60ft 7 20"],
+    "feat:charger#0": ["row +5","turn.bonus"],
+    "feat:chef#1": ["row 6","temp 6; turn.bonus","card 6 +0","hp.temp +6"],
+    "feat:crossbow-expert#1": ["turn.bonus"],
+    "fighter-fighting-style-interception#0": ["row 1d10+6","other 1d10+6; turn.reaction","card 8 10 +6 14 1d10+6 1d10 1d10 6"],
+    "arcane-shot-piercing-arrow#0": ["row 2d6 15 30 1ft 1","2d6 piercing note 30 1ft 15; used.arcane-archer-arcane-shot +1, turn.action, turn.attacks +1, turn.once.arcane-shot-piercing-arrow +1","card 5 6 10 2d6 30 1ft 15 2d6 2d6"],
+    "arcane-shot-seeking-arrow#0": ["row 2d6 15 1","2d6 force note 15; used.arcane-archer-arcane-shot +1, turn.action, turn.attacks +1, turn.once.arcane-shot-seeking-arrow +1","card 5 6 10 2d6 15 2d6 2d6"],
+    "feature:arcane-archer-arcane-shot": ["row 15","card 15"]
+   }
+  }
+ }
+}

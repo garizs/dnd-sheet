@@ -1,5 +1,4 @@
 import { incapacitates } from "@garizs/dnd-core/character";
-import { calc, type Sheet } from "@garizs/dnd-core/derive";
 import type { Character } from "../character";
 
 /** Named choices belong to this hero. The corresponding duration or concentration
@@ -45,29 +44,16 @@ export const capable = (c: Character) => conscious(c) && !c.conditions.some(inca
 export const active = (c: Character, id: string) => c.vitals?.features?.find(effect => effect.id === id);
 export const SACRED = "channel-divinity-sacred-weapon";
 export const VOW = "vengeance-vow-of-enmity";
-export const SENTINEL = "watchers-aura-of-the-sentinel";
 export const WRATH = "wrathful-smite";
 export const ROOTS = "ancients-natures-wrath";
 export const NIMBUS = "holy-nimbus";
-export const INSPIRE = "glory-channel-divinity-inspiring-smite";
-export const GUIDE = "conquest-channel-divinity#1";
-export const UNDYING = "ancients-undying-sentinel";
 export const CONQUEROR = "conquest-invincible-conqueror";
-export const SOUL = "vengeance-soul-of-vengeance";
-export const EMISSARY = "redemption-emissary-of-redemption";
-export const DEFENSE = "glory-glorious-defense";
 const gifts: Record<string,string> = {
   "ancients-elder-champion":"ancients","vengeance-avenging-angel":"vengeance","glory-living-legend":"glory",
   "watchers-mortal-bulwark":"watchers","treachery-icon":"treachery",[CONQUEROR]:"conquest",
   [NIMBUS]:"devotion","crown-exalted-champion":"crown",
 };
 
-export function paladinImmunity(c: Character,id:string):string | undefined {
-  const cls = paladin(c);
-  if (!cls || !conscious(c)) return;
-  if (id==="frightened" && cls.level>=10) return "Аура отваги";
-  if (id==="charmed" && cls.subclassId==="devotion" && cls.level>=7) return "Аура преданности";
-}
 export function conqueror(c: Character) {
   const cls=paladin(c);
   return cls?.level===20 && cls.subclassId==="conquest" && !!active(c,CONQUEROR);
@@ -80,17 +66,6 @@ export function note(c: Character, value: string) {
 }
 export function finish(c: Character, key: string) {
   if (c.vitals?.features?.some(f=>f.id===key)) c.vitals.features = c.vitals.features.filter(f => f.id !== key);
-}
-export function markExempt(c: Character,target: string) {
-  const name=target.trim();
-  const cls=paladin(c);
-  if (!name || name.length>80 || cls?.subclassId!=="redemption" || cls.level!==20) return false;
-  const afterRest=c.vitals?.lastLongRest ?? -1;
-  const prior=c.profiles?.paladin?.exempt;
-  const targets=prior?.afterRest===afterRest ? prior.targets : [];
-  if (targets.length>=100 || targets.some(t=>t.toLowerCase()===name.toLowerCase())) return false;
-  profile(c).exempt={afterRest,targets:[...targets,name]};
-  return true;
 }
 export function expirePaladin(c: Character) {
   const state = c.profiles?.paladin;
@@ -126,36 +101,10 @@ export function expirePaladin(c: Character) {
     delete state.wrathCast;
     delete state.wrathRoll;
     delete state.frightened;
+  } else {
+    // Старый лист отмечал срабатывание в профиле паладина.
+    const held = c.vitals?.effects?.find(e => e.id === WRATH);
+    if (held) held.target = "other";
   }
 }
 
-export function applyPaladin(sheet: Sheet, c: Character): Sheet {
-  const cls = paladin(c);
-  if (!cls) return sheet;
-  // The core already grants both bonuses using the book entries. Suppress each
-  // separately: being incapacitated is stricter than being unconscious.
-  if (cls.level >= 6 && !conscious(c)) {
-    for (const save of Object.values(sheet.saves)) {
-      save.calc = calc(save.calc.parts.filter(p => p.label !== "Аура защиты (сам паладин)"));
-    }
-  }
-  if (cls.subclassId === "watchers" && cls.level >= 7) {
-    sheet.initiative = calc(sheet.initiative.parts.flatMap(p => p.label !== "Аура стража" ? [p]
-      : capable(c) ? [{ ...p, label: "Аура стража · мастерство" }] : []));
-  }
-  if (cls.subclassId === "devotion" && cls.level >= 3 && conscious(c) && active(c,SACRED)) {
-    const weapon = c.profiles?.paladin?.weapon;
-    const attack = sheet.attacks.find(a => a.uid === weapon && a.uid !== "unarmed");
-    if (attack) {
-      attack.toHit = calc([...attack.toHit.parts, { label: "Священное оружие", value: Math.max(1, sheet.mods.cha) }]);
-      attack.magical = true;
-    }
-  }
-  if (conqueror(c)) {
-    sheet.attacksPerAction++;
-    for (const attack of sheet.attacks) {
-      if (attack.melee && attack.uid!=="unarmed") attack.critFrom=Math.min(19,attack.critFrom);
-    }
-  }
-  return sheet;
-}

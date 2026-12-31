@@ -8,4 +8,3 @@ export const itemStats = itemMechanics.extend({
   effect: z.string().max(2048).optional(),
   effectDice: itemDice.optional(),
 });
-export type ItemStats = z.infer<typeof itemStats>;

@@ -51,7 +51,7 @@ await suite({
     await next(t,1);await reaction(t);await addSneak(t,"Орк");await hit(t);await t.close();
     assert.equal(await row(t).count(),0);
     await t.shot("other-turn");await note(t,"На чужом ходу Вопли не предлагаются.");
-    await next(t,1);await t.tap("Отдых");await t.tap("Продолжительный",t.dialog);await button(t).tap();
+    await next(t,1);await t.tap("Отдых");await t.tap("Долгий",t.dialog);await button(t).tap();
     if(await t.dialog.count())await t.tap("Готово",t.dialog);
     await verify(t,"после-отдыха",c=>assert(!c.used[wails]));
   },

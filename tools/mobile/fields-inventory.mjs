@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { parseSync, Visitor } from "rolldown/utils";
 
 export const root=resolve(import.meta.dirname,"../..");
-export const definition="src/ui/library/Fields.tsx";
+export const definition="node_modules/@garizs/dnd-ui/src/Fields.tsx";
 export const names=["TextField","SearchField","NumericField","CheckboxField","RadioField","ChoiceField",
   "ColorField","FileField","SelectField","TextAreaField","FieldGroup","Counter"];
 const native=new Set(["input","select","textarea","fieldset"]);
@@ -22,11 +22,11 @@ const classify=(name,attr)=>{
 
 export function sources(){
   const files=["src/App.tsx"];
-  for(const prefix of ["src/ui","src/library"]){
+  for(const prefix of ["src/ui","src/library","node_modules/@garizs/dnd-ui/src"]){
     for(const f of readdirSync(resolve(root,prefix),{recursive:true})){
       const file=(prefix+"/"+f).replaceAll("\\","/");
       if(!/\.[jt]sx?$/.test(file)||/\.(?:spec|test)\./.test(file)||/(?:^|\/)(?:__tests__|table|tests)\//.test(file)
-        ||/^(?:CombatLayout|BattleHud|CombatTab)\.[jt]sx?$/.test(basename(file)))continue;
+        ||/^CombatTab\.[jt]sx?$/.test(basename(file)))continue;
       files.push(file);
     }
   }

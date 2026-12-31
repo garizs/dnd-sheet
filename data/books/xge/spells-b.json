@@ -4,7 +4,7 @@
    "id": "beast-bond",
    "name": "Звериные узы",
    "en": "Beast Bond",
-   "page": 152,
+   "page": 150,
    "level": 1,
    "school": "divination",
    "cast": "1 действие",
@@ -36,7 +36,7 @@
    "id": "chaos-bolt",
    "name": "Снаряд Хаоса",
    "en": "Chaos Bolt",
-   "page": 167,
+   "page": 165,
    "level": 1,
    "school": "evocation",
    "cast": "1 действие",
@@ -54,7 +54,24 @@
    ],
    "attack": "ranged",
    "save": null,
-   "dmg": null,
+   "dmg": [
+    {
+     "type": null,
+     "slot": {
+      "1": "2d8 + 1d6",
+      "2": "2d8 + 2d6",
+      "3": "2d8 + 3d6",
+      "4": "2d8 + 4d6",
+      "5": "2d8 + 5d6",
+      "6": "2d8 + 6d6",
+      "7": "2d8 + 7d6",
+      "8": "2d8 + 8d6",
+      "9": "2d8 + 9d6"
+     },
+     "char": null,
+     "note": "После попадания выберите одну из граней к8"
+    }
+   ],
    "heal": null,
    "aoe": null,
    "desc": [
@@ -69,7 +86,7 @@
    "id": "earth-tremor",
    "name": "Дрожь земли",
    "en": "Earth Tremor",
-   "page": 151,
+   "page": 149,
    "level": 1,
    "school": "evocation",
    "cast": "1 действие",
@@ -126,7 +143,7 @@
    "id": "ice-knife",
    "name": "Ледяной кинжал",
    "en": "Ice Knife",
-   "page": 156,
+   "page": 154,
    "level": 1,
    "school": "conjuration",
    "cast": "1 действие",
@@ -197,7 +214,7 @@
    "id": "snare",
    "name": "Силок",
    "en": "Snare",
-   "page": 166,
+   "page": 164,
    "level": 1,
    "school": "abjuration",
    "cast": "1 минута",
@@ -234,7 +251,7 @@
    "id": "zephyr-strike",
    "name": "Удар Зефира",
    "en": "Zephyr Strike",
-   "page": 170,
+   "page": 168,
    "level": 1,
    "school": "transmutation",
    "cast": "1 бонусное действие",
@@ -280,7 +297,7 @@
    "id": "aganazzars-scorcher",
    "name": "Пекло Аганаззара",
    "en": "Aganazzar's Scorcher",
-   "page": 160,
+   "page": 158,
    "level": 2,
    "school": "evocation",
    "cast": "1 действие",
@@ -335,7 +352,7 @@
    "id": "dragons-breath",
    "name": "Дыхание дракона",
    "en": "Dragon's Breath",
-   "page": 151,
+   "page": 149,
    "level": 2,
    "school": "transmutation",
    "cast": "1 бонусное действие",
@@ -358,7 +375,23 @@
     "ability": "dex",
     "success": "half"
    },
-   "dmg": null,
+   "dmg": [
+    {
+     "type": null,
+     "slot": {
+      "2": "3d6",
+      "3": "4d6",
+      "4": "5d6",
+      "5": "6d6",
+      "6": "7d6",
+      "7": "8d6",
+      "8": "9d6",
+      "9": "10d6"
+     },
+     "char": null,
+     "note": "Каждый выдох, вид на выбор"
+    }
+   ],
    "heal": null,
    "aoe": {
     "type": "cone",
@@ -375,7 +408,7 @@
    "id": "dust-devil",
    "name": "Пылевой вихрь",
    "en": "Dust Devil",
-   "page": 164,
+   "page": 162,
    "level": 2,
    "school": "conjuration",
    "cast": "1 действие",
@@ -432,7 +465,7 @@
    "id": "earthbind",
    "name": "Узы земли",
    "en": "Earthbind",
-   "page": 170,
+   "page": 168,
    "level": 2,
    "school": "transmutation",
    "cast": "1 действие",
@@ -467,7 +500,7 @@
    "id": "healing-spirit",
    "name": "Исцеляющий дух",
    "en": "Healing Spirit",
-   "page": 154,
+   "page": 152,
    "level": 2,
    "school": "conjuration",
    "cast": "1 бонусное действие",
@@ -513,7 +546,7 @@
    "id": "warding-wind",
    "name": "Защитный ветер",
    "en": "Warding Wind",
-   "page": 152,
+   "page": 150,
    "level": 2,
    "school": "evocation",
    "cast": "1 действие",
@@ -548,7 +581,7 @@
    "id": "maximilians-earthen-grasp",
    "name": "Земляная хватка Максимилиана",
    "en": "Maximilian's Earthen Grasp",
-   "page": 152,
+   "page": 150,
    "level": 2,
    "school": "transmutation",
    "cast": "1 действие",
@@ -599,7 +632,7 @@
    "id": "mind-spike",
    "name": "Пронзание разума",
    "en": "Mind Spike",
-   "page": 164,
+   "page": 162,
    "level": 2,
    "school": "divination",
    "cast": "1 действие",
@@ -626,13 +659,13 @@
      "type": "psychic",
      "slot": {
       "2": "3d8",
-      "3": "4d8",
-      "4": "5d8",
-      "5": "6d8",
-      "6": "7d8",
-      "7": "8d8",
-      "8": "9d8",
-      "9": "10d8"
+      "3": "3d8 + 1d6",
+      "4": "3d8 + 2d6",
+      "5": "3d8 + 3d6",
+      "6": "3d8 + 4d6",
+      "7": "3d8 + 5d6",
+      "8": "3d8 + 6d6",
+      "9": "3d8 + 7d6"
      },
      "char": null
     }
@@ -643,14 +676,14 @@
     "Вы проникаете в разум видимого существа в пределах дистанции. Цель делает спасбросок МДР; при провале получает 3к8 урона психической энергией, при успехе — половину. При провале вы также всегда знаете, где находится цель, пока заклинание активно и вы на одном плане с ней; она не может спрятаться от вас, а невидимость не даёт ей преимуществ против вас."
    ],
    "higher": [
-    "За каждый уровень ячейки выше 2 урон растёт на 1к8."
+    "За каждый уровень ячейки выше 2 урон растёт на 1к6."
    ]
   },
   {
    "id": "pyrotechnics",
    "name": "Пиротехника",
    "en": "Pyrotechnics",
-   "page": 160,
+   "page": 158,
    "level": 2,
    "school": "transmutation",
    "cast": "1 действие",
@@ -686,7 +719,7 @@
    "id": "shadow-blade",
    "name": "Теневой клинок",
    "en": "Shadow Blade",
-   "page": 169,
+   "page": 167,
    "level": 2,
    "school": "illusion",
    "cast": "1 бонусное действие",

@@ -1,0 +1,1385 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-ancients-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "backgroundId": "noble",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "raceBonusChoice": ["str","con"],
+   "classes": [{"classId":"paladin","level":5,"subclassId":"ancients","hpRolls":[1,6,1,6,1]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "inspiring-leader" }
+   },
+   "skills": ["intimidation","medicine"],
+   "languages": ["deep-speech"],
+   "choices": {
+    "optional:paladin": ["paladin-harness-divine-power","paladin-martial-versatility"],
+    "skill-versatility": ["skill-deception","skill-insight"],
+    "paladin-fighting-style": ["fighting-style-blessed-warrior"],
+    "noble#0": ["playing-card-set"],
+    "noble#1": ["common"],
+    "fighting-style-blessed-warrior": ["toll-the-dead","word-of-radiance"]
+   },
+   "spells": { "paladin": ["find-steed","divine-favor","searing-smite","thunderous-smite","wrathful-smite"] },
+   "inventory": [{"uid":"whip","baseId":"whip","magicId":"weapon-1","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"splint-armor","baseId":"splint-armor","magicId":"armor-2","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true}],
+   "hp": { "current": 34, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+3 · 16 = base 15 + half-elf-choice 1",
+    "dex": "+0 · 10",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+3 · 16 = base 14 + half-elf 2"
+   },
+   "saves": { "wis": "prof · 4 = wis 1 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "skills": {
+    "deception": "prof · 6 = cha 3 + prof 3",
+    "history": "prof · 2 = int -1 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "intimidation": "prof · 6 = cha 3 + prof 3",
+    "medicine": "prof · 4 = wis 1 + prof 3",
+    "persuasion": "prof · 6 = cha 3 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 9",
+   "ac": "21 = armor-2 17 + armor-magic 2 + shield 2",
+   "initiative": "0 = dex 0",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "34 = paladin-5d10 24 + con×5 10",
+   "hp": "34/34",
+   "hitDice": "5d10",
+   "fight": "attacks 2, spell attack items 3",
+   "gear": "attuned 2, weight 73.5/240",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-blessed-warrior","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","ancients-natures-wrath","ancients-turn-the-faithless","paladin-harness-divine-power","paladin-martial-versatility"],
+   "traits": ["darkvision","fey-ancestry","skill-versatility"],
+   "feats": ["inspiring-leader"],
+   "profs": ["all-armor","martial-weapons","playing-card-set","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-deception","skill-history","skill-insight","skill-intimidation","skill-medicine","skill-persuasion"],
+   "languages": ["common","deep-speech","elvish"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity-paladin": "1/1 short", "divine-sense": "4/4 long", "lay-on-hands": "25/25 long", "paladin-harness-divine-power": "1/1 long" },
+   "attacks": {
+    "whip": {
+     "hit": "7 = str 3 + prof 3 + weapon-magic 1",
+     "damage": "1d4+4 slashing = 1d4 whip, +3 str, +1 weapon-magic",
+     "crit": "20: 2d4+4",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "crossbow-hand": {
+     "hit": "5 = dex 0 + prof 3 + ammunition-2 2",
+     "damage": "1d6+2 piercing = 1d6 crossbow-hand, +2 ammunition-2",
+     "crit": "20: 2d6+2",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "6 = str 3 + prof 3", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 25; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-blessed-warrior#0": "passive",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 14",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 14; range 10ft; stats 14",
+    "ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 14; area 30ft; for 1min; stats 14; says 30ft",
+    "paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 2; says 2; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "paladin-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:skill-versatility#0": "passive",
+    "feat:inspiring-leader#0": "none; temp 8; range 30ft; stats 8, 6; says 10min; when free"
+   },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "14 = base 8 + prof 3 + cha 3",
+      "attack": "9 = prof 3 + cha 3 + wand-of-the-war-mage-1 1 + wand-of-the-war-mage-2 2",
+      "limits": "cantrips 0, prepared 5 = cha 3 + half-class-level 2, up to 2"
+     }
+    },
+    "slots": "4/4 2/2",
+    "spells": {
+     "paladin": {
+      "toll-the-dead": "0 always; save wis none; 2d8 necrotic",
+      "word-of-radiance": "0 always; save con none; 2d6 radiant",
+      "divine-favor": "1 concentration; rider 1d4 radiant",
+      "ensnaring-strike": "1 always concentration; save str none; later 1d6 piercing; slot 2: save str none; later 2d6 piercing",
+      "searing-smite": "1 concentration; save con other; rider 1d6 fire + later 1d6 fire; slot 2: save con other; rider 2d6 fire + later 1d6 fire",
+      "speak-with-animals": "1 always ritual",
+      "thunderous-smite": "1 concentration; save str none; rider 2d6 thunder",
+      "wrathful-smite": "1 concentration; save wis none; rider 1d6 psychic",
+      "find-steed": "2",
+      "misty-step": "2 always",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "splint-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "34/34+0",
+    "ac": 21,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 11,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +25, paladin-harness-divine-power +1, slot-1 +4, slot-2 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/34 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/2",
+    "left": { "divine-sense": "0/4", "lay-on-hands": "0/25", "paladin-harness-divine-power": "0/1" },
+    "ended": ["divine-favor","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "34/34",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d10",
+    "slots": "4/4 2/2",
+    "ended": ["divine-favor","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "natures wrath": { "effects": ["ancients-natures-wrath 60s"], "table/labels": ["1"] },
+   "cast concentration": {
+    "effects": ["divine-favor slot 1 self 60s concentration"],
+    "blocked/bonus-spent": ["paladin-harness-divine-power#0"],
+    "magic/slots": "3/4 2/2",
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["paladin:speak-with-animals","paladin:find-steed","paladin:moonbeam"],
+    "table/slots": "3/4 2/2",
+    "table/concentration": "divine-favor 1",
+    "table/effects": ["divine-favor power 1 10 rounds","concentration divine-favor power 1 10 rounds"]
+   },
+   "cast highest": {
+    "blocked/bonus-spent": ["paladin-harness-divine-power#0"],
+    "magic/slots": "4/4 1/2",
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["paladin:speak-with-animals","paladin:find-steed","paladin:moonbeam"],
+    "table/slots": "4/4 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/whip/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","paladin:find-steed"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "whip": ["row +1 20 +7 1d4+4 10ft 1d4+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +7 22 +3 1 2","card +1 15 20 +7 22 +3 1 2 4","1d4+4 slashing","card +1 3 4 +4 7 1d4+4 1d4 1d4 +3"],
+    "lay-on-hands#0": ["row 25/25","card 25/25 34 0hp choose-3","card 25/25 5hp 5 0 choose-3","card 25/25 0hp choose-3","used.lay-on-hands +3, turn.action; notice +3hp 22","used.lay-on-hands +10, turn.action; notice 15"],
+    "divine-sense#0": ["row 60ft 4/4","card 1 60ft 3 4","used.divine-sense +1, turn.action, features.divine-sense.id divine-sense, features.divine-sense.remaining +12; notice 60ft"],
+    "ancients-natures-wrath#0": ["row 14 10ft 1","card 1 14 0 choose-2","used.channel-divinity-paladin +1, turn.action, features.ancients-natures-wrath.id ancients-natures-wrath, features.ancients-natures-wrath.remaining +60, profiles.paladin.restrained A","used.channel-divinity-paladin +1, turn.action"],
+    "ancients-turn-the-faithless#0": ["row 14 30ft 1min 1","card 1 1min 30ft 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "paladin-harness-divine-power#0": ["row 2 1","card 1 2 1/1 4 3 53 7 15","turn.bonus"],
+    "feat:inspiring-leader#0": ["row 8 30ft","temp 8","card 8 +0","hp.temp +8"],
+    "spell:divine-favor": ["row 1 1d4","card 1 1d4 4 1min 1d4 2,5 1d4 1d4 212 1d4 1d4 4/4 2/2","1d4 radiant note 1d4","card 3 4 1d4 1d4 1d4 1d4","slotsUsed.0 +1, concentration divine-favor, concentrationSlot +1, turn.bonus, effects.divine-favor.id divine-favor, effects.divine-favor.slot +1, effects.divine-favor.remaining +60, effects.divine-favor.concentration, effects.divine-favor.target self","slotsUsed.1 +1, concentration divine-favor, concentrationSlot +2, turn.bonus, effects.divine-favor.id divine-favor, effects.divine-favor.slot +2, effects.divine-favor.remaining +60, effects.divine-favor.concentration, effects.divine-favor.target self"]
+   },
+   "wrathful smite": {
+    "whip": ["row +1 20 +7 1d4+4 10ft 1d4+4","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +7 22 +3 1 2","card +1 15 20 +7 22 +3 1 2 4","1d4+4 slashing + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card +1 3 4 5 6 +4 12 7 1d4+4 1d6 1d4+4 1d6 14","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 14","card +1 3 4 5 6 +4 12 7 1d4+4 1d6 1d4+4 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 14","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 14"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-ancients-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-aquatic",
+   "backgroundId": "outlander",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "raceBonusChoice": ["str","con"],
+   "classes": [{"classId":"paladin","level":11,"subclassId":"ancients","hpRolls":[]}],
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "inspiring-leader" },
+    "paladin:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["persuasion","intimidation"],
+   "languages": ["draconic"],
+   "choices": { "paladin-fighting-style": ["fighting-style-blind-fighting"], "outlander#0": ["lyre"], "outlander#1": ["dwarvish"] },
+   "spells": { "paladin": ["crusaders-mantle","blinding-smite","branding-smite","find-steed","magic-weapon","compelled-duel","divine-favor","searing-smite"] },
+   "inventory": [{"uid":"flail","baseId":"flail","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-3"},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true},{"uid":"glamoured-studded-leather-armor","baseId":"studded-leather-armor","magicId":"glamoured-studded-leather-armor","equipped":true},{"uid":"wand-of-the-war-mage-1","magicId":"wand-of-the-war-mage-1","equipped":true,"attuned":true}],
+   "hp": { "current": 92, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+4 · 18 = base 15 + half-elf-choice 1 + asi-8 2",
+    "dex": "+0 · 10",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+3 · 16 = base 14 + half-elf 2"
+   },
+   "saves": {
+    "str": "7 = str 4 + aura-of-protection 3",
+    "dex": "3 = dex 0 + aura-of-protection 3",
+    "con": "5 = con 2 + aura-of-protection 3",
+    "int": "2 = int -1 + aura-of-protection 3",
+    "wis": "prof · 8 = wis 1 + prof 4 + aura-of-protection 3",
+    "cha": "prof · 10 = cha 3 + prof 4 + aura-of-protection 3"
+   },
+   "skills": {
+    "athletics": "prof · 8 = str 4 + prof 4",
+    "intimidation": "prof · 7 = cha 3 + prof 4",
+    "persuasion": "prof · 7 = cha 3 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "13 = glamoured-studded-leather-armor 12 + armor-magic 1",
+   "initiative": "0 = dex 0",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "otherSpeeds": "swim 30",
+   "hpMax": "92 = paladin-11d10 70 + con×11 22",
+   "hp": "92/92",
+   "hitDice": "11d10",
+   "senses": "blindsight 10",
+   "fight": "attacks 2, spell attack items 4",
+   "gear": "attuned 2, weight 47.5/270",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-blind-fighting","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","aura-of-protection","sacred-oath-improvement-1","paladin-ability-score-improvement-2","aura-of-courage","improved-divine-smite","ancients-natures-wrath","ancients-turn-the-faithless","ancients-aura-of-warding"],
+   "traits": ["darkvision","fey-ancestry","half-elf-swim-speed"],
+   "feats": ["inspiring-leader"],
+   "profs": ["all-armor","lyre","martial-weapons","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-intimidation","skill-persuasion","skill-survival"],
+   "languages": ["common","draconic","dwarvish","elvish"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "channel-divinity-paladin": "1/1 short", "divine-sense": "4/4 long", "lay-on-hands": "55/55 long" },
+   "attacks": {
+    "flail": {
+     "hit": "10 = str 4 + prof 4 + weapon-magic 2",
+     "damage": "1d8+6 bludgeoning = 1d8 flail, +4 str, +2 weapon-magic",
+     "crit": "20: 2d8+6 + 2d8",
+     "at": "reach 5, str, magical",
+     "always": ["1d8 radiant"],
+     "extra": ["1d8 radiant every-hit"],
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "crossbow-heavy": {
+     "hit": "7 = dex 0 + prof 4 + ammunition-3 3",
+     "damage": "1d10+3 piercing = 1d10 crossbow-heavy, +3 ammunition-3",
+     "crit": "20: 2d10+3",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "8 = str 4 + prof 4", "damage": "5 bludgeoning = 1 unarmed, +4 str", "crit": "20: 5", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 55; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-blind-fighting#0": "passive; stats 10ft; says 10ft",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 15",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "aura-of-protection#0": "passive; area 10ft; stats +3; says +1",
+    "aura-of-courage#0": "passive; area 10ft",
+    "improved-divine-smite#0": "passive; stats 1d8; says 1d8",
+    "ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 15; range 10ft; stats 15",
+    "ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 15; area 30ft; for 1min; stats 15; says 30ft",
+    "ancients-aura-of-warding#0": "passive; area 10ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:half-elf-swim-speed#0": "passive; stats 30ft; says 30ft",
+    "feat:inspiring-leader#0": "none; temp 14; range 30ft; stats 14, 6; says 10min; when free"
+   },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "15 = base 8 + prof 4 + cha 3",
+      "attack": "11 = prof 4 + cha 3 + wand-of-the-war-mage-3 3 + wand-of-the-war-mage-1 1",
+      "limits": "cantrips 0, prepared 8 = cha 3 + half-class-level 5, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 3/3",
+    "spells": {
+     "paladin": {
+      "compelled-duel": "1 concentration; save wis none",
+      "divine-favor": "1 concentration; rider 1d4 radiant",
+      "ensnaring-strike": "1 always concentration; save str none; later 1d6 piercing; slot 3: save str none; later 3d6 piercing",
+      "searing-smite": "1 concentration; save con other; rider 1d6 fire + later 1d6 fire; slot 3: save con other; rider 3d6 fire + later 1d6 fire",
+      "speak-with-animals": "1 always ritual",
+      "branding-smite": "2 concentration; rider 2d6 radiant; slot 3: rider 3d6 radiant",
+      "find-steed": "2",
+      "magic-weapon": "2 concentration; rider 1",
+      "misty-step": "2 always",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant; slot 3: save con half; 3d10 radiant",
+      "blinding-smite": "3 concentration; save con none; rider 3d8 radiant",
+      "crusaders-mantle": "3 concentration; rider 1d4 radiant",
+      "plant-growth": "3 always",
+      "protection-from-energy": "3 always concentration"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "92/92+0",
+    "ac": 13,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 11,
+    "travel": "walk 30, swim 30",
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +55, slot-1 +4, slot-2 +3, slot-3 +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/92 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3 0/3",
+    "left": { "divine-sense": "0/4", "lay-on-hands": "0/55" },
+    "ended": ["compelled-duel","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "92/92",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d10",
+    "slots": "4/4 3/3 3/3",
+    "ended": ["compelled-duel","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "natures wrath": { "effects": ["ancients-natures-wrath 60s"], "table/labels": ["1"] },
+   "cast concentration": {
+    "effects": ["compelled-duel slot 1 other 60s concentration"],
+    "magic/slots": "3/4 3/3 3/3",
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["every action","paladin:find-steed"],
+    "table/slots": "3/4 3/3 3/3",
+    "table/concentration": "compelled-duel 1",
+    "table/effects": ["concentration compelled-duel power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 2/3",
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "magic/blocked/action-spent": ["every action","paladin:find-steed"],
+    "table/slots": "4/4 3/3 2/3",
+    "attacks/flail/payment": null,
+    "attacks/flail/riders": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/flail/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","paladin:find-steed"]
+   },
+   "blinded": { "conditions": ["blinded"], "rolls/disadvantage/blinded": ["all attacks"], "table/effects": ["blinded"] },
+   "charmed": { "conditions": ["charmed"], "table/effects": ["charmed"] },
+   "deafened": { "conditions": ["deafened"], "table/effects": ["deafened"] },
+   "frightened": { "conditions": ["frightened"], "table/effects": ["frightened"] },
+   "grappled": {
+    "speed": "0 = half-elf 30 + grappled -30",
+    "otherSpeeds": "swim 0",
+    "conditions": ["grappled"],
+    "table/travel": "walk 30, swim 30, grappled",
+    "table/effects": ["grappled"]
+   },
+   "incapacitated": { "conditions": ["incapacitated"], "blocked/incapacitated": "all", "magic/blocked/incapacitated": "all", "table/effects": ["incapacitated"] },
+   "invisible": { "conditions": ["invisible"], "rolls/advantage/invisible": ["all attacks"], "table/effects": ["invisible"] },
+   "paralyzed": {
+    "speed": "0 = half-elf 30 + paralyzed -30",
+    "otherSpeeds": "swim 0",
+    "conditions": ["paralyzed"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, swim 30, paralyzed",
+    "table/effects": ["paralyzed"]
+   },
+   "petrified": {
+    "speed": "0 = half-elf 30 + petrified -30",
+    "otherSpeeds": "swim 0",
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"],
+    "conditions": ["petrified"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, swim 30, petrified",
+    "table/effects": ["petrified"]
+   },
+   "poisoned": { "conditions": ["poisoned"], "rolls/disadvantage/poisoned": ["all checks","all attacks"], "table/effects": ["poisoned"] },
+   "prone": { "conditions": ["prone"], "rolls/disadvantage/prone": ["all attacks"], "table/effects": ["prone"] },
+   "restrained": {
+    "speed": "0 = half-elf 30 + restrained -30",
+    "otherSpeeds": "swim 0",
+    "conditions": ["restrained"],
+    "rolls/disadvantage/restrained": ["all attacks","save dex"],
+    "table/travel": "walk 30, swim 30, restrained",
+    "table/effects": ["restrained"]
+   },
+   "stunned": {
+    "speed": "0 = half-elf 30 + stunned -30",
+    "otherSpeeds": "swim 0",
+    "conditions": ["stunned"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, swim 30, stunned",
+    "table/effects": ["stunned"]
+   },
+   "unconscious": {
+    "saves/wis": "prof · 5 = wis 1 + prof 4",
+    "saves/cha": "prof · 7 = cha 3 + prof 4",
+    "speed": "0 = half-elf 30 + unconscious -30",
+    "otherSpeeds": "swim 0",
+    "conditions": ["unconscious"],
+    "blocked/incapacitated": "all",
+    "magic/blocked/incapacitated": "all",
+    "rolls/fails without a roll": ["save str","save dex"],
+    "table/travel": "walk 30, swim 30, unconscious",
+    "table/effects": ["unconscious"],
+    "table/saves": "str 7, dex 3, con 5, int 2, wis 8, cha 10",
+    "saves/str": null,
+    "saves/dex": null,
+    "saves/con": null,
+    "saves/int": null
+   },
+   "exhaustion 1": {
+    "exhaustion": 1,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/travel": "walk 30, swim 30, exhaustion 1",
+    "table/effects": ["exhaustion power 1"]
+   },
+   "exhaustion 2": {
+    "speed": "15 = half-elf 30 + exhaustion -15",
+    "exhaustion": 2,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, swim 30, exhaustion 2",
+    "table/effects": ["exhaustion power 2"]
+   },
+   "exhaustion 3": {
+    "speed": "15 = half-elf 30 + exhaustion -15",
+    "exhaustion": 3,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/speed": 15,
+    "table/travel": "walk 30, swim 30, exhaustion 3",
+    "table/effects": ["exhaustion power 3"]
+   },
+   "exhaustion 4": {
+    "speed": "15 = half-elf 30 + exhaustion -15",
+    "hpMax": "46 = paladin-11d10 70 + con×11 22 + exhaustion-4 -46",
+    "hp": "46/46, before exhaustion 92",
+    "exhaustion": 4,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "46/46+0",
+    "table/speed": 15,
+    "table/travel": "walk 30, swim 30, exhaustion 4",
+    "table/effects": ["exhaustion power 4"]
+   },
+   "exhaustion 5": {
+    "speed": "0 = half-elf 30 + exhaustion -30",
+    "otherSpeeds": "swim 0",
+    "hpMax": "46 = paladin-11d10 70 + con×11 22 + exhaustion-4 -46",
+    "hp": "46/46, before exhaustion 92",
+    "exhaustion": 5,
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "46/46+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, swim 30, exhaustion 5",
+    "table/effects": ["exhaustion power 5"]
+   },
+   "exhaustion 6": {
+    "saves/wis": "prof · 5 = wis 1 + prof 4",
+    "saves/cha": "prof · 7 = cha 3 + prof 4",
+    "speed": "0 = half-elf 30 + exhaustion -30",
+    "otherSpeeds": "swim 0",
+    "hpMax": "46 = paladin-11d10 70 + con×11 22 + exhaustion-4 -46",
+    "hp": "0/46, before exhaustion 92",
+    "exhaustion": 6,
+    "blocked/dead": "all",
+    "magic/blocked/dead": "all",
+    "rolls/disadvantage/exhaustion-1": ["all checks"],
+    "rolls/disadvantage/exhaustion-3": ["all saves","all attacks"],
+    "table/hp": "0/46+0",
+    "table/speed": 0,
+    "table/travel": "walk 30, swim 30, exhaustion 6",
+    "table/deathSaves": "0/3",
+    "table/effects": ["exhaustion power 6"],
+    "table/saves": "str 7, dex 3, con 5, int 2, wis 8, cha 10",
+    "saves/str": null,
+    "saves/dex": null,
+    "saves/con": null,
+    "saves/int": null
+   },
+   "bless": {
+    "effects": ["bless slot 1 self 60s concentration"],
+    "rolls/bless": ["all saves","all attacks"],
+    "table/concentration": "bless 1",
+    "table/effects": ["bless power 1 10 rounds","concentration bless power 1 10 rounds"]
+   },
+   "shield-of-faith": {
+    "ac": "15 = glamoured-studded-leather-armor 12 + armor-magic 1 + shield-of-faith 2",
+    "effects": ["shield-of-faith slot 1 self 600s concentration"],
+    "table/concentration": "shield-of-faith 1",
+    "table/effects": ["shield-of-faith power 1 100 rounds","concentration shield-of-faith power 1 100 rounds"]
+   },
+   "mage-armor": { "effects": ["mage-armor slot 1 self 28800s"], "table/effects": ["mage-armor power 1 4800 rounds"] },
+   "shield": {
+    "ac": "18 = glamoured-studded-leather-armor 12 + armor-magic 1 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "haste": {
+    "ac": "15 = glamoured-studded-leather-armor 12 + armor-magic 1 + haste 2",
+    "speed": "60 = half-elf 30 + haste 30",
+    "otherSpeeds": "swim 60",
+    "granted": ["haste: attack:1, dash, disengage, hide, use-object"],
+    "effects": ["haste slot 3 self 60s concentration"],
+    "attacks/flail/payment": "haste",
+    "attacks/crossbow-heavy/payment": "haste",
+    "rolls/advantage/haste": ["save dex"],
+    "table/concentration": "haste 3",
+    "table/effects": ["haste power 3 10 rounds","concentration haste power 3 10 rounds"]
+   },
+   "fly": {
+    "otherSpeeds": "fly 60, swim 30",
+    "effects": ["fly slot 3 self 600s concentration"],
+    "table/concentration": "fly 3",
+    "table/effects": ["fly power 3 100 rounds","concentration fly power 3 100 rounds"]
+   },
+   "greater-invisibility": {
+    "conditions": ["invisible"],
+    "effects": ["greater-invisibility slot 4 self 60s concentration invisible"],
+    "rolls/advantage/invisible": ["all attacks"],
+    "table/concentration": "greater-invisibility 4",
+    "table/effects": ["greater-invisibility power 4 10 rounds","concentration greater-invisibility power 4 10 rounds"]
+   },
+   "hunters-mark": {
+    "effects": ["hunters-mark slot 1 other 3600s concentration"],
+    "attacks/flail/extra": ["1d8 radiant every-hit","1d6 bludgeoning hunters-mark"],
+    "attacks/crossbow-heavy/extra": ["1d6 piercing hunters-mark"],
+    "table/concentration": "hunters-mark 1",
+    "table/effects": ["concentration hunters-mark power 1 600 rounds"]
+   },
+   "hex": { "effects": ["hex slot 1 other 3600s concentration"], "table/concentration": "hex 1", "table/effects": ["concentration hex power 1 600 rounds"] },
+   "feature concentration": {
+    "effects": ["feature:probe slot 0 self 60s concentration"],
+    "table/effects": ["feature:probe 10 rounds","concentration feature:probe 10 rounds"]
+   },
+   "bless ends after a minute": {},
+   "action spent": {
+    "limits/attacks": "0 left",
+    "attacks/flail/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","paladin:find-steed"],
+    "attacks/flail/payment": null,
+    "attacks/flail/riders": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "bonus spent": { "magic/blocked/bonus-spent": ["every bonus"] },
+   "reaction spent": { "attacks/flail/ways": ["none"], "blocked/reaction-spent": ["base:opportunity-attack#0"] },
+   "other creature's turn": {
+    "limits/attacks": "0 left",
+    "attacks/flail/blocked": "not-my-turn",
+    "attacks/crossbow-heavy/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action"],
+    "magic/blocked/not-my-turn": "all",
+    "attacks/flail/payment": null,
+    "attacks/flail/riders": null,
+    "attacks/crossbow-heavy/payment": null
+   },
+   "new turn after an attack": {},
+   "half hit points": { "hp": "46/92", "table/hp": "46/92+0" },
+   "zero hit points": {
+    "saves/wis": "prof · 5 = wis 1 + prof 4",
+    "saves/cha": "prof · 7 = cha 3 + prof 4",
+    "speed": "0 = half-elf 30 + zero-hp -30",
+    "otherSpeeds": "swim 0",
+    "hp": "0/92",
+    "conditions": ["prone"],
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/92+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/saves": "str 7, dex 3, con 5, int 2, wis 8, cha 10",
+    "saves/str": null,
+    "saves/dex": null,
+    "saves/con": null,
+    "saves/int": null
+   },
+   "hammer of thunderbolts": {
+    "scores/str": "+7 · 25 = base 15 + half-elf-choice 1 + asi-8 2 + belt-of-giant-strength-hill 3 + hammer-of-thunderbolts 4",
+    "saves/str": "10 = str 7 + aura-of-protection 3",
+    "skills/athletics": "prof · 11 = str 7 + prof 4",
+    "gear": "attuned 5, weight 57.5/375",
+    "warnings": ["attunement-over"],
+    "attacks/flail/hit": "13 = str 7 + prof 4 + weapon-magic 2",
+    "attacks/flail/damage": "1d8+9 bludgeoning = 1d8 flail, +7 str, +2 weapon-magic",
+    "attacks/flail/crit": "20: 2d8+9 + 2d8",
+    "attacks/extra-hammer-of-thunderbolts/hit": "12 = str 7 + prof 4 + hammer-of-thunderbolts 1",
+    "attacks/extra-hammer-of-thunderbolts/damage": "2d6+8 bludgeoning = 2d6 maul, +7 str, +1 hammer-of-thunderbolts",
+    "attacks/extra-hammer-of-thunderbolts/crit": "20: 4d6+8 + 2d8",
+    "attacks/extra-hammer-of-thunderbolts/at": "reach 5, str, magical",
+    "attacks/extra-hammer-of-thunderbolts/always": ["1d8 radiant"],
+    "attacks/extra-hammer-of-thunderbolts/extra": ["1d8 radiant every-hit"],
+    "attacks/unarmed/hit": "11 = str 7 + prof 4",
+    "attacks/unarmed/damage": "8 bludgeoning = 1 unarmed, +7 str",
+    "attacks/unarmed/crit": "20: 8",
+    "table/attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","extra-hammer-of-thunderbolts base maul","extra-hammer-of-thunderbolts ability str","unarmed ability str"]
+   },
+   "edited items": {
+    "scores/wis": "+2 · 14 = base 12 + signet-ring 2",
+    "scores/cha": "+5 · 20 = base 14 + half-elf 2 + signet-ring 4",
+    "saves/str": "9 = str 4 + aura-of-protection 5",
+    "saves/dex": "5 = dex 0 + aura-of-protection 5",
+    "saves/con": "7 = con 2 + aura-of-protection 5",
+    "saves/int": "4 = int -1 + aura-of-protection 5",
+    "saves/wis": "prof · 11 = wis 2 + prof 4 + aura-of-protection 5",
+    "saves/cha": "prof · 14 = cha 5 + prof 4 + aura-of-protection 5",
+    "skills/intimidation": "prof · 9 = cha 5 + prof 4",
+    "skills/persuasion": "prof · 9 = cha 5 + prof 4",
+    "skills/survival": "prof · 6 = wis 2 + prof 4",
+    "passive": "perception 12, insight 12, investigation 9",
+    "ac": "18 = glamoured-studded-leather-armor 15 + armor-magic 1 + glamoured-studded-leather-armor 1 + signet-ring 1",
+    "gear": "attuned 2, weight 52.5/270",
+    "resources/divine-sense": "6/6 long",
+    "attacks/flail/hit": "11 = cha 5 + prof 4 + weapon-magic 2",
+    "attacks/flail/damage": "2d4+8 force = 2d4 weapon-2, +5 cha, +3 weapon-magic",
+    "attacks/flail/crit": "20: 4d4+8 + 2d4 + 2d8",
+    "attacks/flail/at": "reach 5, cha, magical, effect 1d12",
+    "attacks/flail/always": ["1d4 acid","1d8 radiant"],
+    "attacks/flail/extra": ["1d4 acid","1d8 radiant every-hit"],
+    "acts/channel-divinity#0": "passive; stats 17",
+    "acts/aura-of-protection#0": "passive; area 10ft; stats +5; says +1",
+    "acts/ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 17; range 10ft; stats 17",
+    "acts/ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 17; area 30ft; for 1min; stats 17; says 30ft",
+    "acts/feat:inspiring-leader#0": "none; temp 16; range 30ft; stats 16, 6; says 10min; when free",
+    "magic/casting/paladin/dc": "17 = base 8 + prof 4 + cha 5",
+    "magic/casting/paladin/attack": "13 = prof 4 + cha 5 + wand-of-the-war-mage-3 3 + wand-of-the-war-mage-1 1",
+    "magic/casting/paladin/limits": "cantrips 0, prepared 10 = cha 5 + half-class-level 5, up to 3",
+    "table/ac": 18,
+    "table/passivePerception": 12,
+    "table/attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability cha","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"]
+   },
+   "manual maximum": { "hpMax": "99 = manual 99", "hp": "92/99", "table/hp": "92/99+0" },
+   "all abilities 1": {
+    "scores/str": "-3 · 4 = base 1 + half-elf-choice 1 + asi-8 2",
+    "scores/dex": "-5 · 1",
+    "scores/con": "-4 · 2 = base 1 + half-elf-choice 1",
+    "scores/int": "-5 · 1",
+    "scores/wis": "-5 · 1",
+    "scores/cha": "-4 · 3 = base 1 + half-elf 2",
+    "saves/str": "-2 = str -3 + aura-of-protection 1",
+    "saves/dex": "-4 = dex -5 + aura-of-protection 1",
+    "saves/con": "-3 = con -4 + aura-of-protection 1",
+    "saves/int": "-4 = int -5 + aura-of-protection 1",
+    "saves/wis": "prof · 0 = wis -5 + prof 4 + aura-of-protection 1",
+    "saves/cha": "prof · 1 = cha -4 + prof 4 + aura-of-protection 1",
+    "skills/athletics": "prof · 1 = str -3 + prof 4",
+    "skills/intimidation": "prof · 0 = cha -4 + prof 4",
+    "skills/persuasion": "prof · 0 = cha -4 + prof 4",
+    "skills/survival": "prof · -1 = wis -5 + prof 4",
+    "passive": "perception 5, insight 5, investigation 5",
+    "ac": "8 = glamoured-studded-leather-armor 12 + dex -5 + armor-magic 1",
+    "initiative": "-5 = dex -5",
+    "hpMax": "16 = paladin-11d10 20 + con×11 -44 + minimum 40",
+    "hp": "92/16",
+    "gear": "attuned 2, weight 47.5/60",
+    "warnings": ["prepared:8/1"],
+    "resources/divine-sense": "0/0 long charisma-too-low",
+    "attacks/flail/hit": "3 = str -3 + prof 4 + weapon-magic 2",
+    "attacks/flail/damage": "1d8-1 bludgeoning = 1d8 flail, -3 str, +2 weapon-magic",
+    "attacks/flail/crit": "20: 2d8-1 + 2d8",
+    "attacks/crossbow-heavy/hit": "2 = dex -5 + prof 4 + ammunition-3 3",
+    "attacks/crossbow-heavy/damage": "1d10-2 piercing = 1d10 crossbow-heavy, -5 dex, +3 ammunition-3",
+    "attacks/crossbow-heavy/crit": "20: 2d10-2",
+    "attacks/unarmed/hit": "1 = str -3 + prof 4",
+    "attacks/unarmed/damage": "-2 bludgeoning = 1 unarmed, -3 str",
+    "attacks/unarmed/crit": "20: -2",
+    "acts/divine-sense#0": "action; divine-sense 1; area 60ft; for special",
+    "acts/channel-divinity#0": "passive; stats 8",
+    "acts/aura-of-protection#0": "passive; area 10ft; stats +1; says +1",
+    "acts/ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 8; range 10ft; stats 8",
+    "acts/ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 8; area 30ft; for 1min; stats 8; says 30ft",
+    "acts/feat:inspiring-leader#0": "none; temp 7; range 30ft; stats 7, 6; says 10min; when free",
+    "blocked/charisma-too-low": ["divine-sense#0"],
+    "magic/casting/paladin/dc": "8 = base 8 + prof 4 + cha -4",
+    "magic/casting/paladin/attack": "4 = prof 4 + cha -4 + wand-of-the-war-mage-3 3 + wand-of-the-war-mage-1 1",
+    "magic/casting/paladin/limits": "cantrips 0, prepared 1 = cha -4 + half-class-level 5, up to 3",
+    "table/hp": "16/16+0",
+    "table/ac": 8,
+    "table/initiative": -5,
+    "table/passivePerception": 5,
+    "table/other intelligence": "1"
+   },
+   "shield without armor": { "ac": "12 = unarmored 10 + shield 2", "gear": "attuned 2, weight 53.5/270", "table/ac": 12 },
+   "no armor": { "ac": "10 = unarmored 10", "table/ac": 10 },
+   "plate and shield": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "gear": "attuned 2, weight 118.5/270",
+    "warnings": ["noisy-armor"],
+    "rolls/disadvantage/plate-armor": ["stealth"],
+    "table/ac": 20
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:aura-of-protection#0": ["row +3 10ft","card +3 10ft","card +3 10ft +1 6 85 18 30ft","card 10ft 10 85 18 30ft","card 10ft 7 87 18 30ft"],
+    "flail": ["row +2 20 +10 1d8+6 1d8 5ft 1d8+6 1d8","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +10 25 +4 1 2","card +2 15 20 +10 25 +4 1 2 4 3","1d8+6 bludgeoning + 1d8 radiant","card +2 6 8 +6 18 12 1d8+6 1d8 1d8+6 1d8"],
+    "lay-on-hands#0": ["row 55/55","card 55/55 92 0hp choose-3","card 55/55 5hp 5 0 choose-3","card 55/55 0hp choose-3","used.lay-on-hands +3, turn.action; notice +3hp 52","used.lay-on-hands +10, turn.action; notice 45"],
+    "divine-sense#0": ["row 60ft 4/4","card 1 60ft 3 4","used.divine-sense +1, turn.action, features.divine-sense.id divine-sense, features.divine-sense.remaining +12; notice 60ft"],
+    "ancients-natures-wrath#0": ["row 15 10ft 1","card 1 15 0 choose-2","used.channel-divinity-paladin +1, turn.action, features.ancients-natures-wrath.id ancients-natures-wrath, features.ancients-natures-wrath.remaining +60, profiles.paladin.restrained A","used.channel-divinity-paladin +1, turn.action"],
+    "ancients-turn-the-faithless#0": ["row 15 30ft 1min 1","card 1 1min 30ft 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "feat:inspiring-leader#0": ["row 14 30ft","temp 14","card 14 +0","hp.temp +14"],
+    "spell:crusaders-mantle": ["row 3 1d4","card 1day 1d4 1 4 30ft 1min 1d4 2,5 1d4 1d4 237 1d4 1d4","1d4 radiant note 1d4","card 3 4 1d4 1d4 1d4 1d4","slotsUsed.2 +1, concentration crusaders-mantle, concentrationSlot +3, turn.action, effects.crusaders-mantle.id crusaders-mantle, effects.crusaders-mantle.slot +3, effects.crusaders-mantle.remaining +60, effects.crusaders-mantle.concentration, effects.crusaders-mantle.target self","slotsUsed.2 +1, concentration crusaders-mantle, concentrationSlot +3, turn.action"],
+    "spell:blinding-smite": ["row 3 3d8","card 1 3d8 3 24 1min 15 8 4 3d8 13,5 3d8 3d8 250 3d8 3d8","3d8 radiant note 3d8","card 6 8 18 3d8 3d8 3d8 3d8","slotsUsed.2 +1, concentration blinding-smite, concentrationSlot +3, turn.bonus, effects.blinding-smite.id blinding-smite, effects.blinding-smite.slot +3, effects.blinding-smite.remaining +60, effects.blinding-smite.concentration, effects.blinding-smite.target self"],
+    "spell:compelled-duel": ["row 1 30ft","card 1 30ft 1min 15 8 4 3 218 4/4 3/3","slotsUsed.0 +1, concentration compelled-duel, concentrationSlot +1, turn.bonus, effects.compelled-duel.id compelled-duel, effects.compelled-duel.slot +1, effects.compelled-duel.remaining +60, effects.compelled-duel.concentration, effects.compelled-duel.target other","slotsUsed.1 +1, concentration compelled-duel, concentrationSlot +2, turn.bonus, effects.compelled-duel.id compelled-duel, effects.compelled-duel.slot +2, effects.compelled-duel.remaining +60, effects.compelled-duel.concentration, effects.compelled-duel.target other","slotsUsed.2 +1, concentration compelled-duel, concentrationSlot +3, turn.bonus, effects.compelled-duel.id compelled-duel, effects.compelled-duel.slot +3, effects.compelled-duel.remaining +60, effects.compelled-duel.concentration, effects.compelled-duel.target other"]
+   },
+   "wrathful smite": {
+    "flail": ["row +2 20 +10 1d8+6 1d8 5ft 1d8+6 1d8","d20+10; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +10 25 +4 1 2","card +2 15 20 +10 25 +4 1 2 4 3","1d8+6 bludgeoning + 1d8 radiant + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card +2 6 8 5 +6 23 12 1d8+6 1d8 1d6 1d8+6 1d8 1d6 15","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 15","card +2 6 8 5 +6 23 12 1d8+6 1d8 1d6 1d8+6 1d8 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 15","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 15"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "paladin-ancients-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-drow",
+   "backgroundId": "sage",
+   "base": { "str": 15, "dex": 10, "con": 13, "int": 8, "wis": 12, "cha": 14 },
+   "raceBonusChoice": ["str","con"],
+   "classes": [{"classId":"paladin","level":20,"subclassId":"ancients","hpRolls":[1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "paladin:4": { "kind": "feat", "featId": "metamagic-adept" },
+    "paladin:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "paladin:12": { "kind": "feat", "featId": "prodigy" },
+    "paladin:16": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    },
+    "paladin:19": { "kind": "feat", "featId": "spell-sniper" }
+   },
+   "skills": ["persuasion","intimidation"],
+   "languages": ["giant"],
+   "choices": {
+    "optional:paladin": ["paladin-harness-divine-power","paladin-martial-versatility"],
+    "paladin-fighting-style": ["fighting-style-defense"],
+    "sage#0": ["elvish","gnomish"],
+    "feat:prodigy#0": ["sleight-of-hand"],
+    "feat:prodigy#1": ["herbalism-kit"],
+    "feat:prodigy#2": ["goblin"],
+    "feat:prodigy#3": ["intimidation"]
+   },
+   "spells": {
+    "paladin": ["destructive-wave","find-greater-steed","staggering-smite","banishing-smite","circle-of-power","crusaders-mantle","thunderous-smite","wrathful-smite","blinding-smite","branding-smite","find-steed","magic-weapon","compelled-duel"]
+   },
+   "inventory": [{"uid":"glaive","baseId":"glaive","magicId":"weapon-3","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"blowgun-needle","baseId":"blowgun-needle","qty":20},{"uid":"breastplate","baseId":"breastplate"},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor","equipped":true,"attuned":true}],
+   "hp": { "current": 119, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + half-elf-choice 1 + asi-8 2 + asi-16 2",
+    "dex": "+0 · 10",
+    "con": "+2 · 14 = base 13 + half-elf-choice 1",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+3 · 16 = base 14 + half-elf 2"
+   },
+   "saves": {
+    "str": "8 = str 5 + aura-of-protection 3",
+    "dex": "3 = dex 0 + aura-of-protection 3",
+    "con": "5 = con 2 + aura-of-protection 3",
+    "int": "2 = int -1 + aura-of-protection 3",
+    "wis": "prof · 10 = wis 1 + prof 6 + aura-of-protection 3",
+    "cha": "prof · 12 = cha 3 + prof 6 + aura-of-protection 3"
+   },
+   "skills": {
+    "arcana": "prof · 5 = int -1 + prof 6",
+    "history": "prof · 5 = int -1 + prof 6",
+    "intimidation": "expert · 15 = cha 3 + expertise 12",
+    "persuasion": "prof · 9 = cha 3 + prof 6",
+    "sleight-of-hand": "prof · 6 = dex 0 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "20 = demon-armor 18 + armor-magic 1 + style-defense 1",
+   "initiative": "0 = dex 0",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "119 = paladin-20d10 79 + con×20 40",
+   "hp": "119/119",
+   "hitDice": "20d10",
+   "fight": "attacks 2, spell attack items 5",
+   "gear": "attuned 3, weight 92.4/300",
+   "features": ["divine-sense","lay-on-hands","paladin-fighting-style","fighting-style-defense","spellcasting-paladin","divine-smite","divine-health","sacred-oath","oath-spells","channel-divinity","paladin-ability-score-improvement-1","paladin-extra-attack","aura-of-protection","sacred-oath-improvement-1","paladin-ability-score-improvement-2","aura-of-courage","improved-divine-smite","paladin-ability-score-improvement-3","cleansing-touch","sacred-oath-improvement-2","paladin-ability-score-improvement-4","aura-improvements","paladin-ability-score-improvement-5","sacred-oath-improvement-3","ancients-natures-wrath","ancients-turn-the-faithless","ancients-aura-of-warding","ancients-undying-sentinel","ancients-elder-champion","paladin-harness-divine-power","paladin-martial-versatility"],
+   "traits": ["darkvision","fey-ancestry","drow-magic"],
+   "feats": ["metamagic-adept","prodigy","spell-sniper"],
+   "profs": ["all-armor","herbalism-kit","martial-weapons","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-arcana","skill-history","skill-intimidation","skill-persuasion","skill-sleight-of-hand"],
+   "expertise": ["intimidation"],
+   "languages": ["common","elvish","giant","gnomish","goblin"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "channel-divinity-paladin": "1/1 short",
+    "divine-sense": "4/4 long",
+    "lay-on-hands": "100/100 long",
+    "drow-magic:faerie-fire": "1/1 long",
+    "drow-magic:darkness": "1/1 long",
+    "ancients-undying-sentinel": "1/1 long",
+    "ancients-elder-champion": "1/1 long",
+    "paladin-harness-divine-power": "3/3 long",
+    "metamagic-adept-points": "2/2 long",
+    "act:cleansing-touch": "3/3 long"
+   },
+   "attacks": {
+    "glaive": {
+     "hit": "14 = str 5 + prof 6 + weapon-magic 3",
+     "damage": "1d10+8 slashing = 1d10 glaive, +5 str, +3 weapon-magic",
+     "crit": "20: 2d10+8 + 2d8",
+     "at": "reach 10, str, magical",
+     "always": ["1d8 radiant"],
+     "extra": ["1d8 radiant every-hit"],
+     "payment": "attack-1-of-2",
+     "riders": { "divine-smite#0": "+ 2d8 radiant" }
+    },
+    "blowgun": { "hit": "6 = dex 0 + prof 6", "damage": "1 piercing", "crit": "20: 1", "at": "range 25/100, dex, blowgun-needle 20", "payment": "attack-1-of-2" },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" },
+    "smite by slot": ["2d8, undead 3d8","3d8, undead 4d8","4d8, undead 5d8","5d8, undead 6d8","5d8, undead 6d8"]
+   },
+   "acts": {
+    "divine-sense#0": "action; divine-sense 1; area 60ft; for special; price divine-sense",
+    "lay-on-hands#0": "action; lay-on-hands 1; range special; stats 100; price lay-on-hands",
+    "lay-on-hands#1": "action; lay-on-hands 5; range special; says 5hp; price lay-on-hands",
+    "paladin-fighting-style#0": "passive",
+    "fighting-style-defense#0": "passive; stats +1; says +1",
+    "divine-smite#0": "none; slot 1+; hit-melee-weapon; damage 2d8 radiant; stats 2 5d8; says 2d8 1 1d8 5d8 1d8 6d8; when hit",
+    "divine-health#0": "passive",
+    "oath-spells#0": "passive",
+    "channel-divinity#0": "passive; stats 17",
+    "paladin-extra-attack#0": "passive; stats 2",
+    "aura-of-protection#0": "passive; area 30ft; stats +3; says +1",
+    "aura-of-courage#0": "passive; area 30ft",
+    "improved-divine-smite#0": "passive; stats 1d8; says 1d8",
+    "cleansing-touch#0": "action; act:cleansing-touch 1; range special; price act:cleansing-touch",
+    "aura-improvements#0": "passive; stats 30ft; says 30ft",
+    "ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 17; range 10ft; stats 17",
+    "ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 17; area 30ft; for 1min; stats 17; says 30ft",
+    "ancients-aura-of-warding#0": "passive; area 30ft",
+    "ancients-undying-sentinel#0": "none; ancients-undying-sentinel 1; says 1hp; when free",
+    "ancients-undying-sentinel#1": "passive",
+    "ancients-elder-champion#0": "action; ancients-elder-champion 1; for 1min; stats +10hp; says 1day 10ft",
+    "paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 3; says 3; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "paladin-martial-versatility#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:drow-magic#0": "passive; says 3 5",
+    "feat:metamagic-adept#0": "none; metamagic-adept-points 1; when spell",
+    "feat:prodigy#0": "passive",
+    "feat:spell-sniper#0": "passive"
+   },
+   "blocked": { "at-zero-hp": ["ancients-undying-sentinel#0"] },
+   "magic": {
+    "casting": {
+     "paladin": {
+      "ability": "cha",
+      "dc": "17 = base 8 + prof 6 + cha 3",
+      "attack": "14 = prof 6 + cha 3 + wand-of-the-war-mage-2 2 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 0, prepared 13 = cha 3 + half-class-level 10, up to 5"
+     },
+     "owner:drow-magic": {
+      "ability": "cha",
+      "dc": "17 = base 8 + prof 6 + cha 3",
+      "attack": "14 = prof 6 + cha 3 + wand-of-the-war-mage-2 2 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": {
+     "owner:drow-magic": {
+      "dancing-lights": "0 always concentration",
+      "faerie-fire (own use)": "1 always concentration; uses drow-magic:faerie-fire; save dex none",
+      "darkness (own use)": "2 always concentration; uses drow-magic:darkness"
+     },
+     "paladin": {
+      "compelled-duel": "1 concentration; save wis none",
+      "ensnaring-strike": "1 always concentration; save str none; later 1d6 piercing; slot 5: save str none; later 5d6 piercing",
+      "speak-with-animals": "1 always ritual",
+      "thunderous-smite": "1 concentration; save str none; rider 2d6 thunder",
+      "wrathful-smite": "1 concentration; save wis none; rider 1d6 psychic",
+      "branding-smite": "2 concentration; rider 2d6 radiant; slot 5: rider 5d6 radiant",
+      "find-steed": "2",
+      "magic-weapon": "2 concentration; rider 1; slot 5: rider 2",
+      "misty-step": "2 always",
+      "moonbeam": "2 always concentration; save con half; 2d10 radiant; slot 5: save con half; 5d10 radiant",
+      "blinding-smite": "3 concentration; save con none; rider 3d8 radiant",
+      "crusaders-mantle": "3 concentration; rider 1d4 radiant",
+      "plant-growth": "3 always",
+      "protection-from-energy": "3 always concentration",
+      "find-greater-steed": "4",
+      "ice-storm": "4 always; save dex half; 2d8 bludgeoning + 4d6 cold; slot 5: save dex half; 3d8 bludgeoning + 4d6 cold",
+      "staggering-smite": "4 concentration; save wis none; rider 4d6 psychic",
+      "stoneskin": "4 always concentration",
+      "banishing-smite": "5 concentration; rider 5d10 force",
+      "circle-of-power": "5 concentration",
+      "commune-with-nature": "5 always ritual",
+      "destructive-wave": "5; save con half; 5d6 thunder + 5d6",
+      "tree-stride": "5 always concentration"
+     }
+    },
+    "blocked": { "needs-choice": ["paladin:destructive-wave"] }
+   },
+   "rolls": {
+    "disadvantage": { "plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "119/119+0",
+    "ac": 20,
+    "speed": 30,
+    "initiative": 0,
+    "passivePerception": 11,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "attacks": ["glaive marks [\"enhanced\"]","glaive base glaive","glaive ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "channel-divinity-paladin +1, divine-sense +4, lay-on-hands +100, drow-magic:faerie-fire +1, drow-magic:darkness +1, ancients-undying-sentinel +1, ancients-elder-champion +1, paladin-harness-divine-power +3, metamagic-adept-points +2, act:cleansing-touch +3, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/119 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d10",
+    "hitDie": "d10 = 10 heals 12",
+    "slots": "0/4 0/3 0/3 0/3 0/2",
+    "left": {
+     "divine-sense": "0/4",
+     "lay-on-hands": "0/100",
+     "drow-magic:faerie-fire": "0/1",
+     "drow-magic:darkness": "0/1",
+     "ancients-undying-sentinel": "0/1",
+     "ancients-elder-champion": "0/1",
+     "paladin-harness-divine-power": "0/3",
+     "metamagic-adept-points": "0/2",
+     "act:cleansing-touch": "0/3"
+    },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "119/119",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "wrathful smite": {
+    "effects": ["wrathful-smite slot 1 self 60s concentration"],
+    "table/concentration": "wrathful-smite 1",
+    "table/effects": ["wrathful-smite power 1 10 rounds","concentration wrathful-smite power 1 10 rounds"]
+   },
+   "natures wrath": { "effects": ["ancients-natures-wrath 60s"], "table/labels": ["1"] },
+   "ancients-elder-champion": { "effects": ["ancients-elder-champion 60s"], "table/labels": ["1"] },
+   "cast concentration": {
+    "effects": ["compelled-duel slot 1 other 60s concentration"],
+    "blocked/bonus-spent": ["paladin-harness-divine-power#0"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2",
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/blocked/bonus-spell-cast": ["owner:drow-magic:faerie-fire (own use)","paladin:speak-with-animals","owner:drow-magic:darkness (own use)","paladin:find-steed","paladin:moonbeam","paladin:crusaders-mantle","paladin:plant-growth","paladin:protection-from-energy","paladin:find-greater-steed","paladin:ice-storm","paladin:stoneskin","paladin:circle-of-power","paladin:commune-with-nature","paladin:tree-stride"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2",
+    "table/concentration": "compelled-duel 1",
+    "table/effects": ["concentration compelled-duel power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/glaive/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2",
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","owner:drow-magic:faerie-fire (own use)","paladin:speak-with-animals","owner:drow-magic:darkness (own use)","paladin:find-steed","paladin:moonbeam","paladin:crusaders-mantle","paladin:plant-growth","paladin:protection-from-energy","paladin:find-greater-steed","paladin:ice-storm","paladin:stoneskin","paladin:circle-of-power","paladin:commune-with-nature","paladin:tree-stride"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/slots": "4/4 3/3 3/3 2/3 2/2",
+    "attacks/glaive/payment": null,
+    "attacks/glaive/riders": null,
+    "attacks/blowgun/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/glaive/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","owner:drow-magic:faerie-fire (own use)","paladin:speak-with-animals","owner:drow-magic:darkness (own use)","paladin:find-steed","paladin:moonbeam","paladin:crusaders-mantle","paladin:plant-growth","paladin:protection-from-energy","paladin:find-greater-steed","paladin:ice-storm","paladin:stoneskin","paladin:circle-of-power","paladin:commune-with-nature","paladin:tree-stride"]
+   },
+   "everything spent": {
+    "resources/channel-divinity-paladin": "0/1 short",
+    "resources/divine-sense": "0/4 long",
+    "resources/lay-on-hands": "0/100 long",
+    "resources/drow-magic:faerie-fire": "0/1 long",
+    "resources/drow-magic:darkness": "0/1 long",
+    "resources/ancients-undying-sentinel": "0/1 long",
+    "resources/ancients-elder-champion": "0/1 long",
+    "resources/paladin-harness-divine-power": "0/3 long",
+    "resources/metamagic-adept-points": "0/2 long",
+    "resources/act:cleansing-touch": "0/3 long",
+    "blocked/empty": ["divine-sense#0","lay-on-hands#0","lay-on-hands#1","cleansing-touch#0","ancients-natures-wrath#0","ancients-turn-the-faithless#0","ancients-elder-champion#0","paladin-harness-divine-power#0","feat:metamagic-adept#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/2",
+    "magic/spells/paladin/compelled-duel": "1 concentration; slot 5; save wis none",
+    "magic/spells/paladin/ensnaring-strike": "1 always concentration; slot 5; save str none; later 5d6 piercing",
+    "magic/spells/paladin/speak-with-animals": "1 always ritual; slot 5",
+    "magic/spells/paladin/thunderous-smite": "1 concentration; slot 5; save str none; rider 2d6 thunder",
+    "magic/spells/paladin/wrathful-smite": "1 concentration; slot 5; save wis none; rider 1d6 psychic",
+    "magic/spells/paladin/branding-smite": "2 concentration; slot 5; rider 5d6 radiant",
+    "magic/spells/paladin/find-steed": "2; slot 5",
+    "magic/spells/paladin/magic-weapon": "2 concentration; slot 5; rider 2",
+    "magic/spells/paladin/misty-step": "2 always; slot 5",
+    "magic/spells/paladin/moonbeam": "2 always concentration; slot 5; save con half; 5d10 radiant",
+    "magic/spells/paladin/blinding-smite": "3 concentration; slot 5; save con none; rider 3d8 radiant",
+    "magic/spells/paladin/crusaders-mantle": "3 concentration; slot 5; rider 1d4 radiant",
+    "magic/spells/paladin/plant-growth": "3 always; slot 5",
+    "magic/spells/paladin/protection-from-energy": "3 always concentration; slot 5",
+    "magic/spells/paladin/find-greater-steed": "4; slot 5",
+    "magic/spells/paladin/ice-storm": "4 always; slot 5; save dex half; 3d8 bludgeoning + 4d6 cold",
+    "magic/spells/paladin/staggering-smite": "4 concentration; slot 5; save wis none; rider 4d6 psychic",
+    "magic/spells/paladin/stoneskin": "4 always concentration; slot 5",
+    "magic/blocked/empty": ["owner:drow-magic:faerie-fire (own use)","owner:drow-magic:darkness (own use)"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/2"
+   },
+   "wounded, next turn": { "hp": "47/119", "table/hp": "47/119+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d10",
+    "resources/lay-on-hands": "5/5 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 5; price lay-on-hands",
+    "slots": "0/0",
+    "spells": ["owner:drow-magic 0/0 up to 0"],
+    "acts/paladin-fighting-style#0": null,
+    "acts/fighting-style-defense#0": null,
+    "acts/divine-smite#0": null,
+    "attacks/glaive/riders": null
+   },
+   "2": {
+    "hitDice": "2d10",
+    "resources/lay-on-hands": "10/10 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 10; price lay-on-hands",
+    "slots": "2/2",
+    "resources/channel-divinity-paladin": null,
+    "resources/drow-magic:faerie-fire": null,
+    "resources/paladin-harness-divine-power": null,
+    "acts/divine-health#0": null,
+    "acts/oath-spells#0": null,
+    "acts/channel-divinity#0": null,
+    "acts/ancients-natures-wrath#0": null,
+    "acts/ancients-turn-the-faithless#0": null,
+    "acts/paladin-harness-divine-power#0": null
+   },
+   "3": {
+    "hitDice": "3d10",
+    "resources/lay-on-hands": "15/15 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 15; price lay-on-hands",
+    "spells": ["paladin 0/4 up to 1","owner:drow-magic 0/0 up to 0"],
+    "resources/metamagic-adept-points": null,
+    "acts/paladin-martial-versatility#0": null,
+    "acts/feat:metamagic-adept#0": null
+   },
+   "4": {
+    "fight": "attacks 1, spell attack items 5",
+    "hitDice": "4d10",
+    "limits/attacks": "1 left",
+    "resources/lay-on-hands": "20/20 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 20; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 13",
+    "acts/ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 13; range 10ft; stats 13",
+    "acts/ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 13; area 30ft; for 1min; stats 13; says 30ft",
+    "acts/paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 1; says 1; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "attacks/glaive/hit": "8 = str 3 + prof 2 + weapon-magic 3",
+    "slots": "3/3",
+    "spells": ["paladin 0/5 up to 1","owner:drow-magic 0/0 up to 0"],
+    "resources/drow-magic:darkness": null,
+    "acts/paladin-extra-attack#0": null,
+    "attacks/glaive/payment": null
+   },
+   "5": {
+    "hitDice": "5d10",
+    "resources/lay-on-hands": "25/25 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 25; price lay-on-hands",
+    "spells": ["paladin 0/5 up to 2","owner:drow-magic 0/0 up to 0"],
+    "acts/aura-of-protection#0": null
+   },
+   "6": {
+    "hitDice": "6d10",
+    "resources/lay-on-hands": "30/30 long",
+    "resources/paladin-harness-divine-power": "1/1 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 30; price lay-on-hands",
+    "slots": "4/4 2/2",
+    "acts/ancients-aura-of-warding#0": null
+   },
+   "7": {
+    "hitDice": "7d10",
+    "resources/lay-on-hands": "35/35 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 35; price lay-on-hands",
+    "attacks/glaive/hit": "9 = str 3 + prof 3 + weapon-magic 3",
+    "attacks/glaive/damage": "1d10+6 slashing = 1d10 glaive, +3 str, +3 weapon-magic",
+    "attacks/glaive/crit": "20: 2d10+6",
+    "spells": ["paladin 0/6 up to 2","owner:drow-magic 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d10",
+    "resources/lay-on-hands": "40/40 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 40; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 14",
+    "acts/ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 14; range 10ft; stats 14",
+    "acts/ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 14; area 30ft; for 1min; stats 14; says 30ft",
+    "attacks/glaive/hit": "10 = str 4 + prof 3 + weapon-magic 3",
+    "slots": "4/4 3/3",
+    "spells": ["paladin 0/7 up to 2","owner:drow-magic 0/0 up to 0"]
+   },
+   "9": {
+    "hitDice": "9d10",
+    "resources/lay-on-hands": "45/45 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 45; price lay-on-hands",
+    "spells": ["paladin 0/7 up to 3","owner:drow-magic 0/0 up to 0"],
+    "acts/aura-of-courage#0": null
+   },
+   "10": {
+    "hitDice": "10d10",
+    "resources/lay-on-hands": "50/50 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 50; price lay-on-hands",
+    "attacks/glaive/crit": "20: 2d10+7",
+    "slots": "4/4 3/3 2/2",
+    "acts/improved-divine-smite#0": null,
+    "attacks/glaive/always": null,
+    "attacks/glaive/extra": null
+   },
+   "11": {
+    "hitDice": "11d10",
+    "resources/lay-on-hands": "55/55 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 55; price lay-on-hands",
+    "spells": ["paladin 0/8 up to 3","owner:drow-magic 0/0 up to 0"],
+    "acts/feat:prodigy#0": null
+   },
+   "12": {
+    "hitDice": "12d10",
+    "resources/lay-on-hands": "60/60 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 60; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 15",
+    "acts/ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 15; range 10ft; stats 15",
+    "acts/ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 15; area 30ft; for 1min; stats 15; says 30ft",
+    "acts/paladin-harness-divine-power#0": "bonus; paladin-harness-divine-power 1; stats 2; says 2; price channel-divinity-paladin 1 + paladin-harness-divine-power 1",
+    "attacks/glaive/hit": "11 = str 4 + prof 4 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["paladin 0/9 up to 3","owner:drow-magic 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d10",
+    "resources/lay-on-hands": "65/65 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 65; price lay-on-hands",
+    "spells": ["paladin 0/9 up to 4","owner:drow-magic 0/0 up to 0"],
+    "resources/act:cleansing-touch": null,
+    "acts/cleansing-touch#0": null
+   },
+   "14": {
+    "hitDice": "14d10",
+    "resources/lay-on-hands": "70/70 long",
+    "resources/paladin-harness-divine-power": "2/2 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 70; price lay-on-hands",
+    "slots": "4/4 3/3 3/3 1/1",
+    "resources/ancients-undying-sentinel": null,
+    "acts/ancients-undying-sentinel#0": null,
+    "acts/ancients-undying-sentinel#1": null
+   },
+   "15": {
+    "hitDice": "15d10",
+    "resources/lay-on-hands": "75/75 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 75; price lay-on-hands",
+    "attacks/glaive/hit": "12 = str 4 + prof 5 + weapon-magic 3",
+    "attacks/glaive/damage": "1d10+7 slashing = 1d10 glaive, +4 str, +3 weapon-magic",
+    "attacks/glaive/crit": "20: 2d10+7 + 2d8",
+    "spells": ["paladin 0/10 up to 4","owner:drow-magic 0/0 up to 0"]
+   },
+   "16": {
+    "hitDice": "16d10",
+    "resources/lay-on-hands": "80/80 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 80; price lay-on-hands",
+    "acts/channel-divinity#0": "passive; stats 16",
+    "acts/ancients-natures-wrath#0": "action; channel-divinity-paladin 1; str 16; range 10ft; stats 16",
+    "acts/ancients-turn-the-faithless#0": "action; channel-divinity-paladin 1; wis 16; area 30ft; for 1min; stats 16; says 30ft",
+    "attacks/glaive/hit": "13 = str 5 + prof 5 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["paladin 0/11 up to 4","owner:drow-magic 0/0 up to 0"]
+   },
+   "17": {
+    "hitDice": "17d10",
+    "resources/lay-on-hands": "85/85 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 85; price lay-on-hands",
+    "acts/aura-of-protection#0": "passive; area 10ft; stats +3; says +1",
+    "acts/aura-of-courage#0": "passive; area 10ft",
+    "acts/ancients-aura-of-warding#0": "passive; area 10ft",
+    "spells": ["paladin 0/11 up to 5","owner:drow-magic 0/0 up to 0"],
+    "acts/aura-improvements#0": null
+   },
+   "18": {
+    "hitDice": "18d10",
+    "resources/lay-on-hands": "90/90 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 90; price lay-on-hands",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "acts/feat:spell-sniper#0": null
+   },
+   "19": {
+    "hitDice": "19d10",
+    "resources/lay-on-hands": "95/95 long",
+    "acts/lay-on-hands#0": "action; lay-on-hands 1; range special; stats 95; price lay-on-hands",
+    "spells": ["paladin 0/12 up to 5","owner:drow-magic 0/0 up to 0"],
+    "resources/ancients-elder-champion": null,
+    "acts/ancients-elder-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feature:aura-of-protection#0": ["row +3 30ft","card +3 30ft","card +3 30ft +1 6 85 10ft 18","card 30ft 10 85 10ft 18","card 30ft 7 87 10ft 18"],
+    "glaive": ["row +3 20 +14 1d10+8 1d8 10ft 1d10+8 1d8","d20+14; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +14 29 +5 +6 1 2","card +3 15 20 +14 29 +5 +6 1 2 4 3","1d10+8 slashing + 1d8 radiant","card +3 8 10 6 +8 22 16 1d10+8 1d8 1d10+8 1d8"],
+    "lay-on-hands#0": ["row 100/100","card 100/100 119 0hp choose-3","card 100/100 5hp 5 0 choose-3","card 100/100 0hp choose-3","used.lay-on-hands +3, turn.action; notice +3hp 97","used.lay-on-hands +10, turn.action; notice 90"],
+    "divine-sense#0": ["row 60ft 4/4","card 1 60ft 3 4","used.divine-sense +1, turn.action, features.divine-sense.id divine-sense, features.divine-sense.remaining +12; notice 60ft"],
+    "cleansing-touch#0": ["row 3/3","card 1 2 3 choose-0","used.act:cleansing-touch +1, turn.action"],
+    "ancients-natures-wrath#0": ["row 17 10ft 1","card 1 17 0 choose-2","used.channel-divinity-paladin +1, turn.action, features.ancients-natures-wrath.id ancients-natures-wrath, features.ancients-natures-wrath.remaining +60, profiles.paladin.restrained A","used.channel-divinity-paladin +1, turn.action"],
+    "ancients-turn-the-faithless#0": ["row 17 30ft 1min 1","card 1 1min 30ft 0","used.channel-divinity-paladin +1, turn.action; notice 1min"],
+    "ancients-elder-champion#0": ["row +10hp 1min 1","card 1 1min 1day 10ft 10 0","used.ancients-elder-champion +1, turn.action, features.ancients-elder-champion.id ancients-elder-champion, features.ancients-elder-champion.remaining +60; notice +10hp"],
+    "paladin-harness-divine-power#0": ["row 3 1","card 1 3 3/3 4 53 7 15","turn.bonus"],
+    "feat:metamagic-adept#0": ["row 1","used.metamagic-adept-points +1"],
+    "spell:destructive-wave": ["row 5 5d6 5d6 30ft 17","card 1day 5d6 5 30 5d6 30ft 17 8 6 3 5d6 17,5 5d6 5d6 5d6 5d6 5d6 272 5d6 5d6 5d6 5d6 1/2 5d6+5 choose-2","5d6 thunder note 5d6","card 5 6 25 5d6 5d6 5d6 5d6","5d6 note 5d6","5d6 radiant note 5d6","slotsUsed.4 +1, concentration destructive-wave, turn.action, concentrationSlot +5","5d6 necrotic note 5d6"],
+    "spell:staggering-smite": ["row 4 4d6","card 1 4d6 4 24 1min 17 8 6 3 4d6 14 4d6 4d6 246 4d6 4d6 2/3 3/3 2/2","4d6 psychic note 4d6","card 5 6 20 4d6 4d6 4d6 4d6","card 1 4d6 4 24 1min 17 8 6 3 4d6 14 4d6 4d6 246 4d6 4d6 1/2 3/3 2/2","slotsUsed.3 +1, concentration staggering-smite, concentrationSlot +4, turn.bonus, effects.staggering-smite.id staggering-smite, effects.staggering-smite.slot +4, effects.staggering-smite.remaining +60, effects.staggering-smite.concentration, effects.staggering-smite.target self","slotsUsed.4 +1, concentration staggering-smite, concentrationSlot +5, turn.bonus, effects.staggering-smite.id staggering-smite, effects.staggering-smite.slot +5, effects.staggering-smite.remaining +60, effects.staggering-smite.concentration, effects.staggering-smite.target self"],
+    "spell:banishing-smite": ["row 5 5d10","card 1 5d10 5 50 1min 5d10 5d10 27,5 5d10 5d10 50hp 229 5d10 5d10 1/2","5d10 force note 5d10","card 8 10 40 5d10 5d10 5d10 5d10","slotsUsed.4 +1, concentration banishing-smite, concentrationSlot +5, turn.bonus, effects.banishing-smite.id banishing-smite, effects.banishing-smite.slot +5, effects.banishing-smite.remaining +60, effects.banishing-smite.concentration, effects.banishing-smite.target self"],
+    "spell:circle-of-power": ["row 5 30ft","card 1day 30ft 10min 233 1/2","slotsUsed.4 +1, concentration circle-of-power, concentrationSlot +5, turn.action, effects.circle-of-power.id circle-of-power, effects.circle-of-power.slot +5, effects.circle-of-power.remaining +600, effects.circle-of-power.concentration, effects.circle-of-power.target other","slotsUsed.4 +1, concentration circle-of-power, concentrationSlot +5, turn.action"]
+   },
+   "wrathful smite": {
+    "glaive": ["row +3 20 +14 1d10+8 1d8 10ft 1d10+8 1d8","d20+14; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +14 29 +5 +6 1 2","card +3 15 20 +14 29 +5 +6 1 2 4 3","1d10+8 slashing + 1d8 radiant + 1d6 psychic; effects.wrathful-smite.target other, profiles.paladin.wrathCast +1, profiles.paladin.wrathRoll 00000000-0000-4000-8000-000000000002","card +3 8 10 6 5 +8 27 16 1d10+8 1d8 1d6 1d10+8 1d8 1d6 17","profiles.paladin.frightened, no profiles.paladin.wrathRoll; notice 17","card +3 8 10 6 5 +8 27 16 1d10+8 1d8 1d6 1d10+8 1d8 1d6","no concentration, no concentrationSlot, no vitals.effects.wrathful-smite, no profiles.paladin.wrathCast, no profiles.paladin.wrathRoll; notice 17","profiles.paladin.frightened A, no profiles.paladin.wrathRoll; notice 17"]
+   },
+   "natures wrath": {
+    "feature:ancients-natures-wrath": ["row 1min","card 10ft"],
+    "screen": ["no vitals.features.ancients-natures-wrath, no profiles.paladin.restrained"]
+   },
+   "ancients-elder-champion": { "feature:ancients-elder-champion": ["row 1min","card 1min 10hp 1day 10ft"] },
+   "wounded, next turn": { "screen": ["row 47 119 47/119"] },
+   "critical hit": {
+    "glaive": ["row +3 20 +14 1d10+8 1d8 10ft 1d10+8 1d8","d20+14; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 20 +14 34 +5 +6 1 2","card +3 20 +14 34 +5 +6 1 2 4 3","2d10+8 slashing + 2d8 radiant crit","card +3 10 8 +8 44 28 16 2d10+8 2d8 2d10+8 2d8"]
+   },
+   "last hit points": {
+    "hits": ["card 119","card 0","hp.current +117","card 119 2","card 2 0 3 1hp 1","hp.current +3","card 119 2 5","hp.temp +3, vitals.tempSeconds +180","card 119 0 3 2","card 2 0","hp.current -1, used.ancients-undying-sentinel +1","card 119 2 1 3","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 119 2 0 3","hp.current +118","card 119 1 3 2","hp.current -1, conditions:prone, toggles.rage false, vitals.manual:prone","card 119 1 0 3 2","card 119 1 4 3 2","card 119 0 3 1 2","hp.current +119"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +0","d20+0; fight","card 15 20 +0"] }
+  }
+ }
+}

@@ -5,7 +5,7 @@ import { resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const rel=file=>relative(process.cwd(),file).split(sep).join("/");
-export const excluded=["src/ui/tabs/CombatTab.tsx","src/ui/tabs/CombatLayout.tsx","src/ui/tabs/BattleHud.tsx"];
+export const excluded=["src/ui/tabs/CombatTab.tsx"];
 export async function personalUI(){
   const files=(await readdir("src/ui",{recursive:true})).map(f=>rel(resolve("src/ui",f)))
     .filter(f=>f.endsWith(".tsx")&&!f.endsWith(".test.tsx")&&!excluded.includes(f));
@@ -42,7 +42,7 @@ export async function inventory(){
       }
       if(n.type==="CallExpression"&&["usePress","useExplain","useHelp","useDisclosure"].includes(n.callee.name)){
         record(n,"hooks",n.callee.name,brief(text(n)));
-        if(n.callee.name==="usePress"&&!["src/ui/Sheet.tsx","src/ui/library/Button.tsx"].includes(file))record(n,"rawHold",n.callee.name,brief(text(n)));
+        if(n.callee.name==="usePress"&&!["node_modules/@garizs/dnd-ui/src/Sheet.tsx","node_modules/@garizs/dnd-ui/src/Button.tsx"].includes(file))record(n,"rawHold",n.callee.name,brief(text(n)));
         return;
       }
       if(n.type!=="JSXElement")return;
@@ -94,7 +94,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   console.log({files:report.files,views:report.views},report.counts);
   if(process.argv.includes("--check")){
     const missing=report.items.filter(r=>r.kind.startsWith("raw"));
-    const files=await Promise.all(["Button","Fields"].map(n=>readFile("src/ui/library/"+n+".tsx","utf8")));
+    const files=await Promise.all(["Button","Fields"].map(n=>readFile("node_modules/@garizs/dnd-ui/src/"+n+".tsx","utf8")));
     for(const file of files)if(!/["']aria-description["']:[^\n]*props\.title/.test(file))missing.push("Подпись title не связана с доступным описанием");
     for(const [kind,min] of Object.entries({disclosure:81,summary:82,navigation:5,trigger:6})){
       if(!(report.counts[kind]>=min))missing.push(kind+" < "+min);

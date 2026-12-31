@@ -1,0 +1,874 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-conjuration-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "genasi",
+   "subraceId": "water-genasi",
+   "backgroundId": "folk-hero",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":5,"subclassId":"conjuration","hpRolls":[1,6,5,4,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "savage-attacker" }
+   },
+   "skills": ["medicine","insight"],
+   "choices": { "optional:wizard": ["wizard-cantrip-formulas"], "folk-hero#0": ["woodcarvers-tools"] },
+   "spells": {
+    "wizard": ["mold-earth","ray-of-frost","shape-water","shocking-grasp","dragons-breath","dust-devil","enlarge-reduce","flaming-sphere","knock","levitate","magic-mouth","-maximilians-earthen-grasp","-pyrotechnics","-rope-trick","-see-invisibility","-skywrite","-snilloccs-snowball-swarm","-tashas-mind-whip"]
+   },
+   "inventory": [{"uid":"dagger","baseId":"dagger","magicId":"weapon-1","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true}],
+   "hp": { "current": 34, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 14",
+    "con": "+2 · 15 = base 13 + genasi 2",
+    "int": "+2 · 15",
+    "wis": "+1 · 13 = base 12 + water-genasi 1",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 5 = int 2 + prof 3", "wis": "prof · 4 = wis 1 + prof 3" },
+   "skills": {
+    "animal-handling": "prof · 4 = wis 1 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "medicine": "prof · 4 = wis 1 + prof 3",
+    "survival": "prof · 4 = wis 1 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 12",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = genasi 30",
+   "walk": 30,
+   "otherSpeeds": "swim 30",
+   "hpMax": "34 = wizard-5d6 24 + con×5 10",
+   "hp": "34/34",
+   "hitDice": "5d6",
+   "guard": { "resist": ["acid"] },
+   "fight": "attacks 1, spell attack items 5",
+   "gear": "attuned 2, weight 1.25/120",
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","conjuration-conjuration-savant","conjuration-minor-conjuration","wizard-cantrip-formulas"],
+   "traits": ["acid-resistance-genasi","amphibious","genasi-swimmer","call-to-the-wave"],
+   "feats": ["savage-attacker"],
+   "profs": ["crossbows-light","daggers","darts","land-vehicles","quarterstaffs","saving-throw-int","saving-throw-wis","skill-animal-handling","skill-insight","skill-medicine","skill-survival","slings","woodcarvers-tools"],
+   "languages": ["common","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long", "call-to-the-wave:create-or-destroy-water": "1/1 long" },
+   "attacks": {
+    "dagger": {
+     "hit": "6 = dex 2 + prof 3 + weapon-magic 1",
+     "damage": "1d4+3 piercing = 1d4 dagger, +2 dex, +1 weapon-magic",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, range 20/60, dex, magical",
+     "riders": { "feat:savage-attacker#0": "card" }
+    },
+    "dart": { "hit": "5 = dex 2 + prof 3", "damage": "1d4+2 piercing = 1d4 dart, +2 dex", "crit": "20: 2d4+2", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "conjuration-conjuration-savant#0": "passive",
+    "conjuration-minor-conjuration#0": "action; range 10ft; for 1h; says 1ft 10",
+    "wizard-cantrip-formulas#0": "passive",
+    "trait:acid-resistance-genasi#0": "passive",
+    "trait:amphibious#0": "passive",
+    "trait:genasi-swimmer#0": "passive; stats 30ft; says 30ft",
+    "trait:call-to-the-wave#0": "passive; says 3 2",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "13 = base 8 + prof 3 + int 2",
+      "attack": "10 = prof 3 + int 2 + wand-of-the-war-mage-2 2 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 4, prepared 7 = int 2 + class-level 5, up to 3"
+     },
+     "owner:call-to-the-wave": {
+      "ability": "con",
+      "dc": "13 = base 8 + prof 3 + con 2",
+      "attack": "10 = prof 3 + con 2 + wand-of-the-war-mage-2 2 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "wizard": {
+      "mold-earth": "0",
+      "ray-of-frost": "0; attack; 2d8 cold",
+      "shape-water": "0",
+      "shocking-grasp": "0; attack; 2d8 lightning",
+      "dragons-breath": "2 concentration; save dex half; later 3d6; slot 3: save dex half; later 4d6",
+      "dust-devil": "2 concentration; save str half; 1d8 bludgeoning; slot 3: save str half; 2d8 bludgeoning",
+      "enlarge-reduce": "2 concentration; save con none; rider 1d4 + later rider -1d4",
+      "flaming-sphere": "2 concentration; save dex half; 2d6 fire; slot 3: save dex half; 3d6 fire",
+      "knock": "2",
+      "levitate": "2 concentration; save con none",
+      "magic-mouth": "2 ritual",
+      "maximilians-earthen-grasp": "2 unprepared concentration; save str other; 2d6 bludgeoning",
+      "pyrotechnics": "2 unprepared; save con none",
+      "rope-trick": "2 unprepared",
+      "see-invisibility": "2 unprepared",
+      "skywrite": "2 unprepared concentration ritual",
+      "snilloccs-snowball-swarm": "2 unprepared; save dex half; 3d6 cold; slot 3: save dex half; 4d6 cold",
+      "tashas-mind-whip": "2 unprepared; save int half; 3d6 psychic"
+     },
+     "owner:call-to-the-wave": { "shape-water": "0 always", "create-or-destroy-water (own use)": "1 always; uses call-to-the-wave:create-or-destroy-water" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "34/34+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "travel": "walk 30, swim 30",
+    "resistances": ["acid"],
+    "size": "medium",
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "15",
+    "attacks": ["dagger marks [\"enhanced\"]","dagger base dagger","dagger ability dex","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:ray-of-frost ability int","wizard:shocking-grasp ability int","wizard:skywrite ritualOnly true","wizard:see-invisibility absent","wizard:maximilians-earthen-grasp absent","wizard:pyrotechnics absent","wizard:tashas-mind-whip absent","wizard:snilloccs-snowball-swarm absent","wizard:rope-trick absent"]
+   }
+  },
+  "rests": {
+   "spent": "call-to-the-wave:create-or-destroy-water +1, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/34 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d6",
+    "hitDie": "d6 = 6 heals 8",
+    "slots": "0/4 0/3 1/2",
+    "left": { "arcane-recovery": "0/1", "call-to-the-wave:create-or-destroy-water": "0/1" },
+    "ended": ["dragons-breath","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "34/34",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d6",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["dragons-breath","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["dragons-breath slot 2 other 60s concentration"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/bonus-spell-cast": ["owner:call-to-the-wave:create-or-destroy-water (own use)","wizard:dust-devil","wizard:enlarge-reduce","wizard:flaming-sphere","wizard:knock","wizard:levitate","wizard:magic-mouth"],
+    "magic/blocked/bonus-spent": ["wizard:dragons-breath"],
+    "table/slots": "4/4 2/3 2/2",
+    "table/concentration": "dragons-breath 2",
+    "table/effects": ["concentration dragons-breath power 2 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "magic/blocked/one-spell-per-turn": ["wizard:dragons-breath"],
+    "table/slots": "4/4 2/3 2/2",
+    "attacks/dagger/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/dagger/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:magic-mouth"],
+    "attacks/dagger/riders": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "dagger": ["row +1 20 +6 1d4+3 5ft 1d4+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger +1","card +1 15 20 +6 21 +2 +3","1d4+3 piercing","card +1 3 4 +3 6 1d4+3 1d4 1d4 +2","1d4+3 piercing; turn.once.feat:savage-attacker +1"],
+    "conjuration-minor-conjuration#0": ["row 10ft 1h","turn.action"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-conjuration-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":11,"subclassId":"conjuration","hpRolls":[]}],
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "sentinel" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    }
+   },
+   "skills": ["medicine","history"],
+   "choices": { "guild-artisan#0": ["alchemists-supplies"], "guild-artisan#1": ["elvish"] },
+   "spells": {
+    "wizard": ["acid-splash","control-flames","dancing-lights","fire-bolt","gust","instant-summons","magic-jar","tensers-transformation","wall-of-ice","modify-memory","passwall","seeming","skill-empowerment","telepathic-bond","transmute-rock","wall-of-force","wall-of-stone","black-tentacles","confusion","-conjure-minor-elementals","-divination","-fabricate","-faithful-hound","-greater-invisibility","-ice-storm","-polymorph","-private-sanctum","-resilient-sphere","-secret-chest","-storm-sphere","-summon-construct"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","magicId":"weapon-2","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-3","baseId":"sling-bullet","magicId":"ammunition-3","qty":20},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true}],
+   "hp": { "current": 90, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+8 · 27 = base 8 + belt-of-giant-strength-cloud 19",
+    "dex": "+2 · 14",
+    "con": "+4 · 19 = base 13 + amulet-of-health 6",
+    "int": "+4 · 18 = base 15 + gith 1 + asi-8 2",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 8 = int 4 + prof 4", "wis": "prof · 5 = wis 1 + prof 4" },
+   "skills": {
+    "history": "prof · 8 = int 4 + prof 4",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "medicine": "prof · 5 = wis 1 + prof 4",
+    "persuasion": "prof · 4 = cha 0 + prof 4"
+   },
+   "passive": "perception 11, insight 15, investigation 14",
+   "ac": "12 = unarmored 10 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "90 = wizard-11d6 46 + con×11 44",
+   "hp": "90/90",
+   "hitDice": "11d6",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 5.5/405",
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","conjuration-conjuration-savant","conjuration-minor-conjuration","conjuration-benign-transposition","conjuration-focused-conjuration"],
+   "traits": ["gith-language"],
+   "feats": ["sentinel"],
+   "profs": ["alchemists-supplies","crossbows-light","daggers","darts","quarterstaffs","saving-throw-int","saving-throw-wis","skill-history","skill-insight","skill-medicine","skill-persuasion","slings"],
+   "languages": ["common","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "arcane-recovery": "1/1 long", "conjuration-benign-transposition": "1/1 long" },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "14 = str 8 + prof 4 + weapon-magic 2",
+     "damage": "1d6+10 bludgeoning = 1d6 quarterstaff, +8 str, +2 weapon-magic",
+     "crit": "20: 2d6+10",
+     "at": "reach 5, str, magical"
+    },
+    "sling": {
+     "hit": "9 = dex 2 + prof 4 + ammunition-3 3",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +3"
+    },
+    "unarmed": { "hit": "12 = str 8 + prof 4", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "conjuration-conjuration-savant#0": "passive",
+    "conjuration-minor-conjuration#0": "action; range 10ft; for 1h; says 1ft 10",
+    "conjuration-benign-transposition#0": "action; conjuration-benign-transposition 1; range 30ft; says 1",
+    "conjuration-focused-conjuration#0": "passive",
+    "trait:gith-language#0": "passive",
+    "feat:sentinel#0": "passive; says 0",
+    "feat:sentinel#1": "reaction"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "16 = base 8 + prof 4 + int 4",
+      "attack": "8 = prof 4 + int 4",
+      "limits": "cantrips 5, prepared 15 = int 4 + class-level 11, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "wizard": {
+      "acid-splash": "0; save dex none; 3d6 acid",
+      "control-flames": "0",
+      "dancing-lights": "0 concentration",
+      "fire-bolt": "0; attack; 3d10 fire",
+      "gust": "0; save str none",
+      "black-tentacles": "4 concentration; save dex none; 3d6 bludgeoning",
+      "confusion": "4 concentration; save wis none",
+      "conjure-minor-elementals": "4 unprepared concentration",
+      "divination": "4 unprepared ritual",
+      "fabricate": "4 unprepared",
+      "faithful-hound": "4 unprepared; attack; 4d8 piercing",
+      "greater-invisibility": "4 unprepared concentration",
+      "ice-storm": "4 unprepared; save dex half; 2d8 bludgeoning + 4d6 cold; slot 6: save dex half; 4d8 bludgeoning + 4d6 cold",
+      "polymorph": "4 unprepared concentration; save wis none",
+      "private-sanctum": "4 unprepared",
+      "resilient-sphere": "4 unprepared concentration; save dex none",
+      "secret-chest": "4 unprepared",
+      "storm-sphere": "4 unprepared concentration; attack; save str none; 2d6 bludgeoning + 4d6 lightning; slot 6: attack; save str none; 4d6 bludgeoning + 6d6 lightning",
+      "summon-construct": "4 unprepared concentration",
+      "modify-memory": "5 concentration; save wis none",
+      "passwall": "5",
+      "seeming": "5; save cha other",
+      "skill-empowerment": "5 concentration",
+      "telepathic-bond": "5 ritual",
+      "transmute-rock": "5; save dex half; later 4d8 bludgeoning",
+      "wall-of-force": "5 concentration",
+      "wall-of-stone": "5 concentration; save dex other",
+      "instant-summons": "6 ritual",
+      "magic-jar": "6; save cha other",
+      "tensers-transformation": "6 concentration; temp 50 + rider 2d12 force",
+      "wall-of-ice": "6 concentration; save dex half; 10d6 cold"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "90/90+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "18",
+    "attacks": ["quarterstaff marks [\"enhanced\"]","quarterstaff base quarterstaff","quarterstaff ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:fire-bolt ability int","wizard:divination ritualOnly true","wizard:faithful-hound absent","wizard:greater-invisibility absent","wizard:ice-storm absent","wizard:fabricate absent","wizard:private-sanctum absent","wizard:secret-chest absent","wizard:resilient-sphere absent","wizard:polymorph absent","wizard:summon-construct absent","wizard:conjure-minor-elementals absent","wizard:storm-sphere absent"]
+   }
+  },
+  "rests": {
+   "spent": "conjuration-benign-transposition +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/90 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d6",
+    "hitDie": "d6 = 6 heals 10",
+    "slots": "1/4 0/3 0/3 0/3 1/2 0/1",
+    "left": { "arcane-recovery": "0/1", "conjuration-benign-transposition": "0/1" },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "90/90",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["black-tentacles slot 4 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "table/concentration": "black-tentacles 4",
+    "table/effects": ["concentration black-tentacles power 4 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 1/2 1/1",
+    "magic/blocked/action-spent": "all",
+    "table/slots": "4/4 3/3 3/3 3/3 1/2 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:sentinel#1": ["turn.reaction"],
+    "quarterstaff": ["row +2 20 +14 1d6+10 5ft 1d6+10","d20+14; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +14 29 +8 +4","1d6+10 bludgeoning","card +2 5 6 +10 15 1d6+10 1d6 1d6 +8 10"],
+    "conjuration-minor-conjuration#0": ["row 10ft 1h","turn.action"],
+    "conjuration-benign-transposition#0": ["row 30ft 1","card 1 30ft","card 1 30ft 1/1 6 116","used.conjuration-benign-transposition +1, turn.action, features.conjuration-benign-transposition.id conjuration-benign-transposition, features.conjuration-benign-transposition.remaining +0"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "wizard-conjuration-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gith",
+   "subraceId": "githyanki",
+   "backgroundId": "hermit",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"wizard","level":20,"subclassId":"conjuration","hpRolls":[1,6,5,4,3,2,1,6,5,4,3,2,1,6,5,4,3,2,1,6]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "wizard:4": { "kind": "feat", "featId": "medium-armor-master" },
+    "wizard:8": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:12": { "kind": "feat", "featId": "shadow-touched" },
+    "wizard:16": {
+     "kind": "asi",
+     "abilities": { "int": 2 }
+    },
+    "wizard:19": { "kind": "feat", "featId": "sharpshooter" }
+   },
+   "skills": ["insight","investigation"],
+   "choices": {
+    "optional:wizard": ["wizard-cantrip-formulas"],
+    "decadent-mastery#0": ["giant"],
+    "hermit#0": ["gnomish"],
+    "spell-mastery#1": ["catapult"],
+    "spell-mastery#2": ["warding-wind"],
+    "signature-spell": ["fireball","haste"],
+    "feat:shadow-touched#0": ["wis"]
+   },
+   "spells": {
+    "wizard": ["-catapult","-warding-wind","-fireball","-haste","infestation","lightning-lure","mage-hand","message","mind-sliver","invulnerability","illusory-dragon","maze","mighty-fortress","telepathy","sequester","simulacrum","clone","magnificent-mansion","project-image","vitriolic-sphere","watery-sphere","web","chromatic-orb","color-spray","disguise-self","earth-tremor","feather-fall","find-familiar","floating-disk","grease","ice-knife","identify","-magic-missile","-silent-image","-sleep","-tashas-caustic-brew","-thunderwave","-blade-of-disaster","-foresight","-imprisonment","-mass-polymorph","-meteor-swarm","-power-word-kill","-prismatic-wall","-psychic-scream","-shapechange","-time-stop","-true-polymorph","-weird"]
+   },
+   "inventory": [{"uid":"greatsword","baseId":"greatsword","magicId":"vorpal-sword","equipped":true,"attuned":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"chain-shirt","baseId":"chain-shirt","magicId":"armor-1"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold","equipped":true,"attuned":true}],
+   "hp": { "current": 95, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+0 · 10 = base 8 + githyanki 2",
+    "dex": "+2 · 14",
+    "con": "+1 · 13",
+    "int": "+5 · 20 = base 15 + gith 1 + asi-8 2 + asi-16 2",
+    "wis": "+1 · 13 = base 12 + feat:shadow-touched 1",
+    "cha": "+0 · 10"
+   },
+   "saves": { "int": "prof · 11 = int 5 + prof 6", "wis": "prof · 7 = wis 1 + prof 6" },
+   "skills": {
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "investigation": "prof · 11 = int 5 + prof 6",
+    "medicine": "prof · 7 = wis 1 + prof 6",
+    "religion": "prof · 11 = int 5 + prof 6"
+   },
+   "passive": "perception 11, insight 17, investigation 21",
+   "ac": "17 = dragon-scale-mail-gold 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = gith 30",
+   "walk": 30,
+   "hpMax": "95 = wizard-20d6 75 + con×20 20",
+   "hp": "95/95",
+   "hitDice": "20d6",
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 161.25/150",
+   "features": ["spellcasting-wizard","arcane-recovery","arcane-tradition","wizard-ability-score-improvement-1","arcane-tradition-improvement-1","wizard-ability-score-improvement-2","arcane-tradition-improvement-2","wizard-ability-score-improvement-3","arcane-tradition-improvement-3","wizard-ability-score-improvement-4","spell-mastery","wizard-ability-score-improvement-5","signature-spell","conjuration-conjuration-savant","conjuration-minor-conjuration","conjuration-benign-transposition","conjuration-focused-conjuration","conjuration-durable-summons","wizard-cantrip-formulas"],
+   "traits": ["gith-language","decadent-mastery","martial-prodigy","githyanki-psionics"],
+   "feats": ["medium-armor-master","shadow-touched","sharpshooter"],
+   "profs": ["crossbows-light","daggers","darts","greatswords","herbalism-kit","light-armor","longswords","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","shortswords","skill-insight","skill-investigation","skill-medicine","skill-religion","slings"],
+   "languages": ["common","giant","gnomish"],
+   "warnings": ["choose:feat:shadow-touched:1","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "arcane-recovery": "1/1 long",
+    "githyanki-psionics:jump": "1/1 long",
+    "githyanki-psionics:misty-step": "1/1 long",
+    "feat:shadow-touched:invisibility": "1/1 long",
+    "signature-spell:fireball": "1/1 short",
+    "signature-spell:haste": "1/1 short",
+    "conjuration-benign-transposition": "1/1 long"
+   },
+   "attacks": {
+    "greatsword": {
+     "hit": "9 = str 0 + prof 6 + weapon-magic 3",
+     "damage": "2d6+3 slashing = 2d6 greatsword, +3 weapon-magic",
+     "crit": "20: 4d6+3",
+     "at": "reach 5, str, magical"
+    },
+    "dart": { "hit": "8 = dex 2 + prof 6", "damage": "1d4+2 piercing = 1d4 dart, +2 dex", "crit": "20: 2d4+2", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "6 = str 0 + prof 6", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "arcane-recovery#0": "none; arcane-recovery 1; stats 10; says 6; when short",
+    "spell-mastery#0": "passive; says 1 2 8h",
+    "signature-spell#0": "passive; says 3 3",
+    "conjuration-conjuration-savant#0": "passive",
+    "conjuration-minor-conjuration#0": "action; range 10ft; for 1h; says 1ft 10",
+    "conjuration-benign-transposition#0": "action; conjuration-benign-transposition 1; range 30ft; says 1",
+    "conjuration-focused-conjuration#0": "passive",
+    "conjuration-durable-summons#0": "passive; stats 30",
+    "wizard-cantrip-formulas#0": "passive",
+    "trait:gith-language#0": "passive",
+    "trait:decadent-mastery#0": "passive",
+    "trait:martial-prodigy#0": "passive",
+    "trait:githyanki-psionics#0": "passive; says 3 5",
+    "feat:medium-armor-master#0": "passive; stats +3; says 16 +3 +2",
+    "feat:shadow-touched#0": "passive; says +1 20 1",
+    "feat:sharpshooter#0": "passive",
+    "feat:sharpshooter#1": "none; stats -5, +10; says -5 10; when attack"
+   },
+   "magic": {
+    "casting": {
+     "wizard": {
+      "ability": "int",
+      "dc": "19 = base 8 + prof 6 + int 5",
+      "attack": "11 = prof 6 + int 5",
+      "limits": "cantrips 5, prepared 25 = int 5 + class-level 20, up to 9"
+     },
+     "owner:githyanki-psionics": { "ability": "int", "dc": "19 = base 8 + prof 6 + int 5", "attack": "11 = prof 6 + int 5", "limits": "cantrips 0, up to 0" },
+     "owner:feat:shadow-touched": { "ability": "wis", "dc": "15 = base 8 + prof 6 + wis 1", "attack": "7 = prof 6 + wis 1", "limits": "cantrips 0, up to 0" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "wizard": {
+      "infestation": "0; save con none; 4d6 poison",
+      "lightning-lure": "0; save str none; 4d8 lightning",
+      "mage-hand": "0",
+      "message": "0",
+      "mind-sliver": "0; save int none; 4d6 psychic",
+      "catapult": "1 unprepared; save dex none; 3d8 bludgeoning; slot 9: save dex none; 11d8 bludgeoning",
+      "chromatic-orb": "1; attack; 3d8 fire; slot 9: attack; 11d8 fire",
+      "color-spray": "1; pool 6d10; slot 9: pool 22d10",
+      "disguise-self": "1",
+      "earth-tremor": "1; save dex none; 1d6 bludgeoning; slot 9: save dex none; 9d6 bludgeoning",
+      "feather-fall": "1",
+      "find-familiar": "1 ritual",
+      "floating-disk": "1 ritual",
+      "grease": "1; save dex none",
+      "ice-knife": "1; attack; save dex none; 1d10 piercing + 2d6 cold; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold",
+      "identify": "1 ritual",
+      "magic-missile": "1 unprepared; 3× 1d4+1 force; slot 9: 11× 1d4+1 force",
+      "silent-image": "1 unprepared concentration",
+      "sleep": "1 unprepared; pool 5d8; slot 9: pool 21d8",
+      "tashas-caustic-brew": "1 unprepared concentration; save dex none; later 2d4 acid; slot 9: save dex none; later 18d4 acid",
+      "thunderwave": "1 unprepared; save con half; 2d8 thunder; slot 9: save con half; 10d8 thunder",
+      "warding-wind": "2 unprepared concentration",
+      "web": "2 concentration; save dex other",
+      "fireball": "3 always; save dex half; 8d6 fire; slot 9: save dex half; 14d6 fire",
+      "haste": "3 always concentration",
+      "vitriolic-sphere": "4; save dex half; 10d4 acid + later 5d4 acid; slot 9: save dex half; 20d4 acid + later 5d4 acid",
+      "watery-sphere": "4 concentration; save str none",
+      "magnificent-mansion": "7",
+      "project-image": "7 concentration",
+      "sequester": "7",
+      "simulacrum": "7",
+      "clone": "8",
+      "illusory-dragon": "8 concentration; save int half; 7d6",
+      "maze": "8 concentration",
+      "mighty-fortress": "8",
+      "telepathy": "8",
+      "blade-of-disaster": "9 unprepared concentration; attack; 4d12 force",
+      "foresight": "9 unprepared",
+      "imprisonment": "9 unprepared; save wis none",
+      "invulnerability": "9 concentration",
+      "mass-polymorph": "9 unprepared concentration; save wis none",
+      "meteor-swarm": "9 unprepared; save dex half; 20d6 fire + 20d6 bludgeoning",
+      "power-word-kill": "9 unprepared",
+      "prismatic-wall": "9 unprepared; save dex half; 10d6 fire + 10d6 acid + 10d6 lightning + 10d6 poison + 10d6 cold",
+      "psychic-scream": "9 unprepared; save int half; 14d6 psychic",
+      "shapechange": "9 unprepared concentration",
+      "time-stop": "9 unprepared",
+      "true-polymorph": "9 unprepared concentration; save wis other",
+      "weird": "9 unprepared concentration; save wis other; later 4d10 psychic"
+     },
+     "owner:githyanki-psionics": {
+      "mage-hand": "0 always",
+      "jump (own use)": "1 always; uses githyanki-psionics:jump",
+      "misty-step (own use)": "2 always; uses githyanki-psionics:misty-step"
+     },
+     "owner:feat:shadow-touched": { "invisibility (own use)": "2 always concentration; uses feat:shadow-touched:invisibility", "invisibility": "2 always concentration" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "95/95+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "medium",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "20",
+    "attacks": ["greatsword marks [\"enhanced\"]","greatsword base greatsword","greatsword ability str","dart marks [\"sharp\"]","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["wizard:ice-knife ability int","wizard:chromatic-orb ability int","wizard:fireball feature signature","wizard:haste feature signature","wizard:silent-image absent","wizard:thunderwave absent","wizard:magic-missile absent","wizard:tashas-caustic-brew absent","wizard:catapult absent","wizard:sleep absent","wizard:warding-wind absent","wizard:imprisonment absent","wizard:true-polymorph absent","wizard:blade-of-disaster absent","wizard:meteor-swarm absent","wizard:mass-polymorph absent","wizard:time-stop absent","wizard:shapechange absent","wizard:foresight absent","wizard:psychic-scream absent","wizard:prismatic-wall absent","wizard:power-word-kill absent","wizard:weird absent"]
+   }
+  },
+  "rests": {
+   "spent": "feat:shadow-touched:invisibility +1, githyanki-psionics:jump +1, githyanki-psionics:misty-step +1, signature-spell:fireball +1, signature-spell:haste +1, conjuration-benign-transposition +1, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/95 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d6",
+    "hitDie": "d6 = 6 heals 7",
+    "slots": "0/4 0/3 0/3 0/3 2/3 0/2 0/2 0/1 0/1",
+    "left": {
+     "arcane-recovery": "0/1",
+     "githyanki-psionics:jump": "0/1",
+     "githyanki-psionics:misty-step": "0/1",
+     "feat:shadow-touched:invisibility": "0/1",
+     "conjuration-benign-transposition": "0/1"
+    },
+    "ended": ["invisibility","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "95/95",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["invisibility","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["invisibility slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "attacks/greatsword/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["wizard:infestation","wizard:lightning-lure","wizard:mage-hand","owner:githyanki-psionics:mage-hand","wizard:message","wizard:mind-sliver","wizard:chromatic-orb","wizard:color-spray","wizard:disguise-self","wizard:earth-tremor","wizard:find-familiar","wizard:floating-disk","wizard:grease","wizard:ice-knife","wizard:identify","owner:githyanki-psionics:jump (own use)","owner:feat:shadow-touched:invisibility","wizard:web","wizard:fireball","wizard:haste","wizard:vitriolic-sphere","wizard:watery-sphere","wizard:magnificent-mansion","wizard:project-image","wizard:sequester","wizard:simulacrum","wizard:clone","wizard:illusory-dragon","wizard:maze","wizard:mighty-fortress","wizard:telepathy","wizard:invulnerability"],
+    "magic/blocked/empty": ["owner:feat:shadow-touched:invisibility (own use)"],
+    "magic/blocked/one-spell-per-turn": ["owner:githyanki-psionics:misty-step (own use)"],
+    "table/concentration": "invisibility 2",
+    "table/effects": ["concentration invisibility power 2 600 rounds"]
+   },
+   "cast highest": {
+    "effects": ["telepathy slot 8 other 86400s"],
+    "limits/attacks": "0 left",
+    "attacks/greatsword/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "magic/spells/wizard/clone": "8; slot 9",
+    "magic/spells/wizard/illusory-dragon": "8 concentration; slot 9; save int half; 7d6",
+    "magic/spells/wizard/maze": "8 concentration; slot 9",
+    "magic/spells/wizard/mighty-fortress": "8; slot 9",
+    "magic/spells/wizard/telepathy": "8; slot 9",
+    "magic/blocked/action-spent": ["every action","wizard:find-familiar","wizard:identify","wizard:magnificent-mansion","wizard:simulacrum","wizard:clone","wizard:mighty-fortress"],
+    "magic/blocked/one-spell-per-turn": ["owner:githyanki-psionics:misty-step (own use)"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatsword/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","wizard:find-familiar","wizard:identify","wizard:magnificent-mansion","wizard:simulacrum","wizard:clone","wizard:mighty-fortress"]
+   },
+   "everything spent": {
+    "resources/arcane-recovery": "0/1 long",
+    "resources/githyanki-psionics:jump": "0/1 long",
+    "resources/githyanki-psionics:misty-step": "0/1 long",
+    "resources/feat:shadow-touched:invisibility": "0/1 long",
+    "resources/signature-spell:fireball": "0/1 short",
+    "resources/signature-spell:haste": "0/1 short",
+    "resources/conjuration-benign-transposition": "0/1 long",
+    "blocked/empty": ["arcane-recovery#0","conjuration-benign-transposition#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/wizard/catapult": "1 unprepared; slot 5; save dex none; 7d8 bludgeoning; slot 9: save dex none; 11d8 bludgeoning",
+    "magic/spells/wizard/chromatic-orb": "1; slot 5; attack; 7d8 fire; slot 9: attack; 11d8 fire",
+    "magic/spells/wizard/color-spray": "1; slot 5; pool 14d10; slot 9: pool 22d10",
+    "magic/spells/wizard/disguise-self": "1; slot 5",
+    "magic/spells/wizard/earth-tremor": "1; slot 5; save dex none; 5d6 bludgeoning; slot 9: save dex none; 9d6 bludgeoning",
+    "magic/spells/wizard/feather-fall": "1; slot 5",
+    "magic/spells/wizard/find-familiar": "1 ritual; slot 5",
+    "magic/spells/wizard/floating-disk": "1 ritual; slot 5",
+    "magic/spells/wizard/grease": "1; slot 5; save dex none",
+    "magic/spells/wizard/ice-knife": "1; slot 5; attack; save dex none; 1d10 piercing + 6d6 cold; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold",
+    "magic/spells/wizard/identify": "1 ritual; slot 5",
+    "magic/spells/wizard/magic-missile": "1 unprepared; slot 5; 7× 1d4+1 force; slot 9: 11× 1d4+1 force",
+    "magic/spells/wizard/silent-image": "1 unprepared concentration; slot 5",
+    "magic/spells/wizard/sleep": "1 unprepared; slot 5; pool 13d8; slot 9: pool 21d8",
+    "magic/spells/wizard/tashas-caustic-brew": "1 unprepared concentration; slot 5; save dex none; later 10d4 acid; slot 9: save dex none; later 18d4 acid",
+    "magic/spells/wizard/thunderwave": "1 unprepared; slot 5; save con half; 6d8 thunder; slot 9: save con half; 10d8 thunder",
+    "magic/spells/wizard/warding-wind": "2 unprepared concentration; slot 5",
+    "magic/spells/wizard/web": "2 concentration; slot 5; save dex other",
+    "magic/spells/wizard/fireball": "3 always; slot 5; save dex half; 10d6 fire; slot 9: save dex half; 14d6 fire",
+    "magic/spells/wizard/haste": "3 always concentration; slot 5",
+    "magic/spells/wizard/vitriolic-sphere": "4; slot 5; save dex half; 12d4 acid + later 5d4 acid; slot 9: save dex half; 20d4 acid + later 5d4 acid",
+    "magic/spells/wizard/watery-sphere": "4 concentration; slot 5; save str none",
+    "magic/spells/owner:feat:shadow-touched/invisibility": "2 always concentration; slot 5",
+    "magic/blocked/empty": ["owner:githyanki-psionics:jump (own use)","owner:feat:shadow-touched:invisibility (own use)","owner:githyanki-psionics:misty-step (own use)"],
+    "magic/blocked/no-slot": ["wizard:magnificent-mansion","wizard:project-image","wizard:sequester","wizard:simulacrum","wizard:clone","wizard:illusory-dragon","wizard:maze","wizard:mighty-fortress","wizard:telepathy","wizard:invulnerability"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "38/95", "table/hp": "38/95+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d6",
+    "slots": "2/2",
+    "spells": ["wizard 3/4 up to 1","owner:githyanki-psionics 0/0 up to 0"],
+    "acts/conjuration-conjuration-savant#0": null,
+    "acts/conjuration-minor-conjuration#0": null
+   },
+   "2": {
+    "hitDice": "2d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 1; says 6; when short",
+    "slots": "3/3",
+    "spells": ["wizard 3/5 up to 1","owner:githyanki-psionics 0/0 up to 0"],
+    "resources/githyanki-psionics:jump": null,
+    "acts/wizard-cantrip-formulas#0": null
+   },
+   "3": {
+    "hitDice": "3d6",
+    "slots": "4/4 2/2",
+    "spells": ["wizard 3/6 up to 2","owner:githyanki-psionics 0/0 up to 0"],
+    "acts/feat:medium-armor-master#0": null
+   },
+   "4": {
+    "hitDice": "4d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 2; says 6; when short",
+    "attacks/greatsword/hit": "5 = str 0 + prof 2 + weapon-magic 3",
+    "slots": "4/4 3/3",
+    "spells": ["wizard 4/7 up to 2","owner:githyanki-psionics 0/0 up to 0"],
+    "resources/githyanki-psionics:misty-step": null
+   },
+   "5": {
+    "hitDice": "5d6",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["wizard 4/8 up to 3","owner:githyanki-psionics 0/0 up to 0"],
+    "resources/conjuration-benign-transposition": null,
+    "acts/conjuration-benign-transposition#0": null
+   },
+   "6": {
+    "hitDice": "6d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 3; says 6; when short",
+    "slots": "4/4 3/3 3/3",
+    "spells": ["wizard 4/9 up to 3","owner:githyanki-psionics 0/0 up to 0"]
+   },
+   "7": { "hitDice": "7d6", "slots": "4/4 3/3 3/3 1/1", "spells": ["wizard 4/10 up to 4","owner:githyanki-psionics 0/0 up to 0"] },
+   "8": {
+    "hitDice": "8d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 4; says 6; when short",
+    "attacks/greatsword/hit": "6 = str 0 + prof 3 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["wizard 4/12 up to 4","owner:githyanki-psionics 0/0 up to 0"]
+   },
+   "9": {
+    "hitDice": "9d6",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["wizard 4/13 up to 5","owner:githyanki-psionics 0/0 up to 0"],
+    "acts/conjuration-focused-conjuration#0": null
+   },
+   "10": {
+    "hitDice": "10d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 5; says 6; when short",
+    "slots": "4/4 3/3 3/3 3/3 2/2",
+    "spells": ["wizard 5/14 up to 5","owner:githyanki-psionics 0/0 up to 0"]
+   },
+   "11": {
+    "hitDice": "11d6",
+    "spells": ["wizard 5/15 up to 6","owner:githyanki-psionics 0/0 up to 0"],
+    "resources/feat:shadow-touched:invisibility": null,
+    "acts/feat:shadow-touched#0": null
+   },
+   "12": {
+    "hitDice": "12d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 6; says 6; when short",
+    "attacks/greatsword/hit": "7 = str 0 + prof 4 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["wizard 5/16 up to 6","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"]
+   },
+   "13": {
+    "hitDice": "13d6",
+    "spells": ["wizard 5/17 up to 7","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"],
+    "acts/conjuration-durable-summons#0": null
+   },
+   "14": {
+    "hitDice": "14d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 7; says 6; when short",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["wizard 5/18 up to 7","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"]
+   },
+   "15": { "hitDice": "15d6", "spells": ["wizard 5/19 up to 8","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"] },
+   "16": {
+    "hitDice": "16d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 8; says 6; when short",
+    "attacks/greatsword/hit": "8 = str 0 + prof 5 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/21 up to 8","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"]
+   },
+   "17": {
+    "hitDice": "17d6",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/22 up to 9","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"],
+    "acts/spell-mastery#0": null
+   },
+   "18": {
+    "hitDice": "18d6",
+    "acts/arcane-recovery#0": "none; arcane-recovery 1; stats 9; says 6; when short",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["wizard 5/23 up to 9","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"],
+    "acts/feat:sharpshooter#0": null,
+    "acts/feat:sharpshooter#1": null
+   },
+   "19": {
+    "hitDice": "19d6",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["wizard 5/24 up to 9","owner:githyanki-psionics 0/0 up to 0","owner:feat:shadow-touched 0/0 up to 0"],
+    "resources/signature-spell:fireball": null,
+    "resources/signature-spell:haste": null,
+    "acts/signature-spell#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "greatsword": ["row 20 +9 2d6+3 5ft 2d6+3","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +9 24 +0 +6 +3","2d6+3 slashing","card 5 6 +3 13 2d6+3 2d6 2d6 10 3"],
+    "conjuration-minor-conjuration#0": ["row 10ft 1h","turn.action"],
+    "conjuration-benign-transposition#0": ["row 30ft 1","card 1 30ft","card 1 30ft 1/1 6 116","used.conjuration-benign-transposition +1, turn.action, features.conjuration-benign-transposition.id conjuration-benign-transposition, features.conjuration-benign-transposition.remaining +0"],
+    "feat:sharpshooter#1": ["row -5 +10","card -5 +10 10 169"]
+   },
+   "wounded, next turn": { "screen": ["row 38 95 38/95"] },
+   "critical hit": {
+    "greatsword": ["row 20 +9 2d6+3 5ft 2d6+3","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +9 29 +0 +6 +3","4d6+3 slashing crit","card 6 +3 27 4d6+3 4d6 4d6 2 24 3"]
+   },
+   "last hit points": {
+    "hits": ["card 95","card 0","hp.current +93","card 95 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 95 2 0 3","hp.current +3","card 95 2 5","hp.temp +3, vitals.tempSeconds +180","card 95 0 3 2","card 2 0","hp.current -3","card 95 92 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"] }
+  }
+ }
+}

@@ -1,10 +1,11 @@
+import { resourcePrice } from "../rules/resourceView";
 // UI examples use fixed values from the mobile acceptance runs. They never
 // edit a hero. Cost, art, choice, focus and outcome components are the app's.
 import classes from "../data/gen/classes.json";
 import subclasses from "../data/gen/subclasses.json";
 import features from "../data/gen/features.json";
 import type { RollResult } from "../state/store";
-import type { EffectPart, Price } from "../ui/library/model";
+import type { EffectPart, Price } from "@garizs/dnd-ui/model";
 import { blankCharacter } from "../rules/character";
 import { derive } from "../rules/derive";
 
@@ -124,7 +125,7 @@ function owner(classId:string,level:number) {
 export const monk=owner("monk",5);
 export const elder=owner("monk",20);
 export const sorcerer=owner("sorcerer",6);
-export const point:Price={kind:"resource",id:"ki",...monk};
+export const point:Price=resourcePrice({id:"ki",...monk});
 export const third:Price={kind:"slot",level:3,source:"ordinary"};
 export const damageKinds = ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
 const attack = (face:number):RollResult => ({

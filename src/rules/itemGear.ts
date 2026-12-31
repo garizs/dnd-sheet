@@ -1,12 +1,12 @@
-import { deriveCharacter, inventoryName, itemBase, type AttackInfo, type Rules, type Sheet } from "@garizs/dnd-core/derive";
+import { ammoType } from "@garizs/dnd-core/engine/gear";
+import { inventoryName, itemBase, type Sheet } from "@garizs/dnd-core/derive";
 import { catalogFor } from "../data/personal";
 import type { Catalog } from "../data/catalog";
+import { formatDice } from "./dice";
 import { newId, type Character, type InvItem } from "./character";
 import { ITEM_BASE_WEAPON } from "./itemEffects";
-import { attuneLimit, checkHammerGear, hasHammerGear, isolateCopy } from "./attune";
-import { add, flat, formatMod } from "./dice";
-import { adjustArtificer, artificerRules, clearField, holder, infusedWith, repeating } from "./profiles/artificer";
-import { adjustRanger } from "./profiles/ranger";
+import { attuneLimit, checkHammerGear, linkedItems } from "./attune";
+import { clearField, holder, infusedWith, ownLinks, repeating } from "./profiles/artificer";
 
 export function gearItem(baseId: string | null, magicId: string | null = null, qty = 1): InvItem {
   return { uid: newId(), baseId, magicId, qty, custom: null, equipped: false, attuned: false };
@@ -14,10 +14,6 @@ export function gearItem(baseId: string | null, magicId: string | null = null, q
 
 const packSize: Record<string, number> = { arrow: 20, "blowgun-needle": 50, "crossbow-bolt": 20, "sling-bullet": 20 };
 export const packageSize = (id: string) => packSize[id] ?? 1;
-const ammoType: Record<string, string> = {
-  longbow: "arrow", shortbow: "arrow", blowgun: "blowgun-needle", sling: "sling-bullet",
-  "crossbow-light": "crossbow-bolt", "crossbow-heavy": "crossbow-bolt", "crossbow-hand": "crossbow-bolt",
-};
 
 function baseWeight(id: string, cat: Catalog, seen: string[]): number | null {
   const base = cat.equipment[id];
@@ -59,13 +55,13 @@ export function replacing(c: Character, item: InvItem) {
 export function canUseBoth(c: Character, uid: string): string | undefined {
   const cat = catalogFor(c);
   const it = c.inventory.find(i => i.uid === uid);
-  if (!it || !itemBase(it, cat, ITEM_BASE_WEAPON)?.weapon?.twoHanded) return "У оружия нет универсального хвата.";
-  if (c.inventory.some(i => i.equipped && armorSlot(i, cat) === "shield")) return "Рука занята щитом. Сначала снимите щит.";
+  if (!it || !itemBase(it, cat, ITEM_BASE_WEAPON)?.weapon?.twoHanded) return "Только одной рукой";
+  if (c.inventory.some(i => i.equipped && armorSlot(i, cat) === "shield")) return "Рука занята щитом";
 }
 
 export function setGrip(c: Character, uid: string, twoHanded: boolean): string | undefined {
   const it = c.inventory.find(i => i.uid === uid);
-  if (!it) return "Оружия больше нет.";
+  if (!it) return "Оружия больше нет";
   const reason = canUseBoth(c, uid);
   if (reason && twoHanded) return reason;
   it.twoHanded = twoHanded;
@@ -78,9 +74,9 @@ export function offHandReason(c: Character, uid: string) {
     const w = itemBase(i, cat, ITEM_BASE_WEAPON)?.weapon;
     return i.equipped && w?.range === "melee" && w.props.includes("light") && !i.twoHanded;
   };
-  if (c.inventory.some(i => i.equipped && armorSlot(i, cat) === "shield")) return "Рука занята щитом.";
+  if (c.inventory.some(i => i.equipped && armorSlot(i, cat) === "shield")) return "Рука занята щитом";
   if (!c.inventory.some(i => i.uid === uid && light(i)) || !c.inventory.some(i => i.uid !== uid && light(i)))
-    return "Возьмите два лёгких рукопашных оружия в разные руки.";
+    return "Нужны два лёгких оружия";
 }
 
 export function setOffHand(c: Character, uid: string, selected: boolean): string | undefined {
@@ -168,22 +164,13 @@ export function selectAmmo(c: Character, uid: string, ammoUid: string) {
   c.toggles[`gear:ammo:${uid}:${ammoUid}`] = true;
 }
 
-export function spendAmmo(c: Character, uid: string): string | undefined {
-  const ammo = ammoFor(c, uid);
-  if (!ammo) return;
-  const it = ammo.selected;
-  if (it?.uid === "repeating:" + uid && infusedWith(c,uid,repeating)) return;
-  if (!it) return `Нужен боеприпас «${ammo.name}». Пополните запас в вещах.`;
-  if (ammo.id === "arrow" && !it.magicId && !it.stats?.magical) {
-    c.used["gear:shot:arrow"] = (c.used["gear:shot:arrow"] ?? 0) + 1;
-  }
-  if (it.qty === 1) removeGear(c, it.uid);
-  else it.qty--;
-}
+export const shotArrows = "gear:shot:arrow";
+/** Обычные стрелы при себе. Магическая после попадания пропадает: DMG 151. */
+export const arrows = (c: Character) => c.inventory.reduce((n, i) => n + (i.baseId === "arrow" && !i.magicId && !i.stats?.magical ? i.qty : 0), 0);
 
 export function recoverArrows(c: Character) {
-  const count = Math.floor((c.used["gear:shot:arrow"] ?? 0) / 2);
-  delete c.used["gear:shot:arrow"];
+  const count = Math.floor((c.used[shotArrows] ?? 0) / 2);
+  delete c.used[shotArrows];
   if (count > 0) {
     const stack = c.inventory.find(i => i.baseId === "arrow" && !i.magicId && !i.stats && !i.notes);
     if (stack) stack.qty += count;
@@ -201,89 +188,24 @@ export function gearCounter(c: Character, id: string) {
 }
 
 export const wandLeft = (c: Character, uid: string) => Math.max(0, 7 - (c.used[`gear:charges:${uid}`] ?? 0));
-export function spendWand(c: Character, uid: string, cost: number, lastD20?: number) {
-  const item = c.inventory.find(i => i.uid === uid && i.magicId === wandId && i.equipped);
-  const left = wandLeft(c, uid);
-  if (!item || !Number.isInteger(cost) || cost < 1 || cost > left) return "Проверьте, в руке ли палочка и хватает ли зарядов.";
-  if (cost === left && (!Number.isInteger(lastD20) || lastD20! < 1 || lastD20! > 20)) return "На последнем заряде нужен бросок к20.";
-  isolateCopy(c, item);
-  if (cost === left && lastD20 === 1) removeGear(c, item.uid);
-  else c.used[`gear:charges:${uid}`] = 7 - left + cost;
-}
-
-export function rechargeWand(c: Character, uid: string, amount: number) {
-  if (!c.inventory.some(i => i.uid === uid && i.magicId === wandId) || !Number.isInteger(amount) || amount < 2 || amount > 7) return;
-  const before = wandLeft(c, uid);
-  const after = Math.min(7, before + amount);
-  if (after === 7) delete c.used[`gear:charges:${uid}`];
-  else c.used[`gear:charges:${uid}`] = 7 - after;
-  return after - before;
-}
-
-export function burning(c: Character, it: InvItem) {
-  return it.magicId === "flame-tongue" && it.equipped && it.attuned && c.used[`gear:fire:${it.uid}`] === 1;
-}
-
-export function toggleFire(c: Character, it: InvItem) {
-  if (it.magicId !== "flame-tongue" || !it.equipped || !it.attuned) return;
-  if (burning(c, it)) delete c.used[`gear:fire:${it.uid}`];
-  else c.used[`gear:fire:${it.uid}`] = 1;
-}
-
-function bonusDamage(atk: AttackInfo, name: string, hit: number, damage: number): AttackInfo {
-  return {
-    ...atk,
-    magical: true,
-    toHit: { value: atk.toHit.value + hit, parts: [...atk.toHit.parts, { label: name, value: hit }] },
-    damage: add(atk.damage, flat(damage)),
-    damageParts: [...atk.damageParts, `${formatMod(damage)} (${name})`],
-  };
-}
-
-/** A hammer's special STR change is applied after the belt sets STR, with a single source in the breakdown. */
-export function gearRules(c: Character, rules: Rules): Rules {
-  rules = artificerRules(c, rules);
-  const hammer = "hammer-of-thunderbolts";
-  if (!c.inventory.some(i => i.magicId === hammer && i.equipped && i.attuned) || !hasHammerGear(c)) return rules;
-  const str = deriveCharacter(c, rules).scores.str.value;
-  return { ...rules, itemEffects: { ...rules.itemEffects, [hammer]: {
-    mods: [{ k: "abilitySet", ability: "str", v: Math.min(str + 4, 30) }],
-  } } };
-}
-
 export function applyGearRules(c: Character, sheet: Sheet, cat: Catalog): Sheet {
   const total = c.inventory.reduce((n, it) => n + (holder(c,it.uid)||c.profiles?.divine?.ground?.includes(it.uid) ? 0 : (unitWeight(it, cat) ?? 0) * it.qty), 0);
   const capacity = sheet.weight.capacity;
   const max = attuneLimit(c);
+  // TCE, с. 20. Инфузия с настройкой занимает место наравне с вещью.
+  sheet.attuned = linkedItems(c).length + ownLinks(c).length;
   const warnings = sheet.warnings.filter(w => !w.text.startsWith("Вес снаряжения ") && !w.text.startsWith("Настроено "));
   if (sheet.attuned > max) warnings.push({ level: "warn", text: `Настроено ${sheet.attuned} предметов, предел героя — ${max}.` });
   if (total > capacity) warnings.push({ level: "warn", text: `Вес снаряжения ${formatWeight(total)} фнт больше грузоподъёмности ${capacity} фнт.` });
-  const attacks = sheet.attacks.map(atk => {
-    const it = c.inventory.find(i => i.uid === atk.uid);
-    if (!it) return atk;
-    if (it.magicId === "hammer-of-thunderbolts") {
-      return bonusDamage(atk, "Молот грома", it.stats?.attackBonus == null || !it.attuned ? 1 : 0, it.stats?.damageBonus == null || !it.attuned ? 1 : 0);
-    }
-    if (burning(c, it)) {
-      return { ...atk,
-        extraDamage: [...(atk.extraDamage ?? []), { dice: "2d6", type: "fire" as const }],
-        extra: atk.extra.map(p => p.when === "пока клинок пылает" ? { type: p.type, dice: p.dice } : p),
-      };
-    }
-    if (it.magicId === "frost-brand" && it.attuned) return {
-      ...atk,
-      extraDamage: [...(atk.extraDamage ?? []), { dice: "1d6", type: "cold" as const }],
-      extra: [...atk.extra, { dice: "1к6", type: "cold" }],
-    };
-    const rider = it.magicId === "dragon-slayer" ? { dice: "3к6", type: atk.damageType ?? "", when: "по дракону" }
-      : it.magicId === "giant-slayer" ? { dice: "2к6", type: atk.damageType ?? "", when: "по великану" }
-      : it.attuned && it.magicId === "mace-of-disruption" ? { dice: "2к6", type: "radiant", when: "по исчадию или нежити" }
-      : it.attuned && it.magicId === "sun-blade" ? { dice: "1к8", type: "radiant", when: "по нежити" }
-      : undefined;
-    if (rider) return { ...atk, extra: [...atk.extra, rider] };
-    const ammo = ammoFor(c, it.uid);
-    if (ammo?.bonus) return bonusDamage(atk, ammo.name, ammo.bonus, ammo.bonus);
-    return atk;
-  });
-  return adjustRanger(c, adjustArtificer(c, { ...sheet, attacks, warnings, weight: { total, capacity } }));
+  sheet.warnings = warnings;
+  sheet.weight = { total, capacity };
+  // Выбранный магический боеприпас прибавляет и к попаданию, и к урону: DMG, с. 151.
+  for (const attack of sheet.attacks) {
+    const ammo = ammoFor(c, attack.uid);
+    if (!ammo?.bonus) continue;
+    attack.toHit = { value: attack.toHit.value + ammo.bonus, parts: [...attack.toHit.parts, { label: ammo.name, value: ammo.bonus }] };
+    attack.damage = { ...attack.damage, flat: attack.damage.flat + ammo.bonus };
+    attack.damageParts = [formatDice(attack.damage)];
+  }
+  return sheet;
 }

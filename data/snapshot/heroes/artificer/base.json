@@ -1,0 +1,148 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "artificer-base-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aarakocra",
+   "backgroundId": "acolyte",
+   "base": { "str": 10, "dex": 13, "con": 14, "int": 15, "wis": 12, "cha": 8 },
+   "classes": [{"classId":"artificer","level":1,"subclassId":null,"hpRolls":[]}],
+   "skills": ["arcana","history"],
+   "languages": ["abyssal","celestial"],
+   "choices": { "artificer-starting-tools#0": ["alchemists-supplies"] },
+   "spells": { "artificer": ["acid-splash","booming-blade","absorb-elements","alarm"] },
+   "inventory": [{"uid":"club","baseId":"club","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"breastplate","baseId":"breastplate","equipped":true},{"uid":"thieves-tools","baseId":"thieves-tools"},{"uid":"tinkers-tools","baseId":"tinkers-tools"},{"uid":"smiths-tools","baseId":"smiths-tools"},{"uid":"alchemists-supplies","baseId":"alchemists-supplies"},{"uid":"woodcarvers-tools","baseId":"woodcarvers-tools"},{"uid":"wand","baseId":"wand","equipped":true},{"uid":"staff","baseId":"staff"},{"uid":"crystal","baseId":"crystal"},{"uid":"signet-ring","baseId":"signet-ring"},{"uid":"shield","baseId":"shield"},{"uid":"robes","baseId":"robes"},{"uid":"backpack","baseId":"backpack"},{"uid":"pouch","baseId":"pouch"},{"uid":"clothes-common","baseId":"clothes-common"},{"uid":"vial","baseId":"vial","qty":4}],
+   "hp": { "current": 10, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "+0 · 10",
+    "dex": "+2 · 15 = base 13 + aarakocra 2",
+    "con": "+2 · 14",
+    "int": "+2 · 15",
+    "wis": "+1 · 13 = base 12 + aarakocra 1",
+    "cha": "-1 · 8"
+   },
+   "saves": { "con": "prof · 4 = con 2 + prof 2", "int": "prof · 4 = int 2 + prof 2" },
+   "skills": {
+    "arcana": "prof · 4 = int 2 + prof 2",
+    "history": "prof · 4 = int 2 + prof 2",
+    "insight": "prof · 3 = wis 1 + prof 2",
+    "religion": "prof · 4 = int 2 + prof 2"
+   },
+   "passive": "perception 11, insight 13, investigation 12",
+   "ac": "16 = breastplate 14 + dex 2",
+   "initiative": "2 = dex 2",
+   "speed": "25 = aarakocra 25",
+   "walk": 25,
+   "hpMax": "10 = artificer-1d8 8 + con×1 2",
+   "hp": "10/10",
+   "hitDice": "1d8",
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 85.5/150",
+   "features": ["artificer-starting-tools","artificer-magical-tinkering","artificer-spellcasting"],
+   "traits": ["aarakocra-flight","aarakocra-talons","aarakocra-languages"],
+   "profs": ["alchemists-supplies","light-armor","medium-armor","saving-throw-con","saving-throw-int","shields","simple-weapons","skill-arcana","skill-history","skill-insight","skill-religion","thieves-tools","tinkers-tools"],
+   "languages": ["abyssal","celestial","common"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "attacks": {
+    "club": { "hit": "2 = str 0 + prof 2", "damage": "1d4 bludgeoning", "crit": "20: 2d4", "at": "reach 5, str" },
+    "crossbow-light": {
+     "hit": "5 = dex 2 + prof 2 + ammunition-1 1",
+     "damage": "1d8+3 piercing = 1d8 crossbow-light, +2 dex, +1 ammunition-1",
+     "crit": "20: 2d8+3",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1"
+    },
+    "unarmed": { "hit": "2 = str 0 + prof 2", "damage": "1 bludgeoning = 1 unarmed, +0 str", "crit": "20: 1", "at": "reach 5, str" }
+   },
+   "acts": {
+    "artificer-starting-tools#0": "passive",
+    "artificer-magical-tinkering#0": "action; range special; stats 2; says 5ft 5ft 6 10ft 10ft 25 2",
+    "artificer-spellcasting#0": "passive; stats 12, +4, 2; says 2",
+    "trait:aarakocra-flight#0": "passive; stats 50ft",
+    "trait:aarakocra-talons#0": "passive; stats 1d4; says 1d4",
+    "trait:aarakocra-languages#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "artificer": { "ability": "int", "dc": "12 = base 8 + prof 2 + int 2", "attack": "4 = prof 2 + int 2", "limits": "cantrips 2, prepared 2 = int 2, up to 1" }
+    },
+    "slots": "2/2",
+    "spells": {
+     "artificer": {
+      "acid-splash": "0; save dex none; 1d6 acid",
+      "booming-blade": "0; attack; 1d8 thunder",
+      "absorb-elements": "1; later rider 1d6",
+      "alarm": "1 ritual"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "10/10+0",
+    "ac": 16,
+    "speed": 25,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "medium",
+    "slots": "2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "15",
+    "attacks": ["club base club","club ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["artificer:booming-blade ability int"]
+   }
+  },
+  "rests": {
+   "spent": "slot-1 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/10 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/2",
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "10/10", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d8", "slots": "2/2", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast highest": {
+    "effects": ["absorb-elements slot 1 self 6s"],
+    "attacks/club/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/slots": "1/2",
+    "magic/blocked/reaction-spent": ["artificer:absorb-elements"],
+    "table/slots": "1/2",
+    "table/effects": ["absorb-elements power 1 1 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/club/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["base:dash#0","base:disengage#0","base:dodge#0","base:help#0","base:hide#0","base:ready#0","base:search#0","base:use-object#0","base:grapple#0","base:shove#0"],
+    "magic/blocked/action-spent": ["artificer:acid-splash","artificer:booming-blade","artificer:alarm"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "club": ["row 20 +2 1d4 5ft 1d4","d20+2; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:club +1","card 15 20 +2 17 +0","1d4 bludgeoning","card 3 4 1d4 1d4 1d4"],
+    "crossbow-light": ["row 20 +5 1d8+3 80/320ft +1 1d8+3","d20+5; inventory.ammunition-1.qty -1, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 +2 +1","1d8+3 piercing","card 6 8 +3 9 1d8+3 1d8 1d8 +2 +1 3"],
+    "artificer-magical-tinkering#0": ["row 2","card 0/2 +1 5ft 6 10ft 25 choose-19 choose-4","profiles.artificer.tinkering.club.uid club, profiles.artificer.tinkering.club.mode light, turn.action","profiles.artificer.tinkering.crossbow-light.uid crossbow-light, profiles.artificer.tinkering.crossbow-light.mode record, turn.action"],
+    "spell:absorb-elements": ["row 1 1d6","card 1 1d6 1rnd 1d6 3,5 1d6 1d6 1d6 159 1d6 1d6","1d6 note 1d6","card 5 6 1d6 1d6 1d6 1d6","slotsUsed.0 +1, turn.reaction, effects.absorb-elements.id absorb-elements, effects.absorb-elements.slot +1, effects.absorb-elements.remaining +6, effects.absorb-elements.concentration false, effects.absorb-elements.target self"]
+   }
+  }
+ }
+}

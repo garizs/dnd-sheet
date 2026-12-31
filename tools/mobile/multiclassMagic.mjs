@@ -194,14 +194,14 @@ export const magic = {
     if (await button("Скрыть").isVisible()) await tap("Скрыть");
     await tap("Меню");
     const file = page.waitForEvent("download");
-    await tap(/Сохранить героя/);
+    await tap(/Сохранить в файл/);
     const filePath = await (await file).path();
     await close();
     await tap(/К списку/);
     const upload = page.waitForEvent("filechooser");
-    await tap(/Загрузить героя/);
+    await tap(/Открыть файл/);
     await (await upload).setFiles({ name: "Кир.json", mimeType: "application/json", buffer: await readFile(filePath) });
-    await tap("Добавить копию", dialog);
+    await tap("Добавить копией", dialog);
     await expect.poll(async () => (await saved()).id).not.toBe(original.id);
     expect((await saved()).spells).toEqual(original.spells);
     await available("imported-bard-only");
@@ -309,7 +309,7 @@ export const magic = {
     await cost(button(name), 0, 2);
     await tap(name);
     await expect(dialog).toContainText("Осталось 0/1");
-    await expect(dialog.getByText("Воззвание 0/1 · восстановится после продолжительного отдыха")).toBeVisible();
+    await expect(dialog.getByText("Воззвание 0/1 · восстановится после долгого отдыха")).toBeVisible();
     await expect(button("Наложить «Замедление»", dialog)).toHaveCount(0);
     await capture("short-rest-limit");
     await close();

@@ -1,5 +1,5 @@
-import { SystemMessage } from "./library/Notice";
-import { FieldGroup, RadioField, SelectField } from "./library/Fields";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { FieldGroup, RadioField, SelectField } from "@garizs/dnd-ui/Fields";
 import { useEffect, useState } from "react";
 import { catalogFor } from "../data/personal";
 import { backgroundOf } from "../rules/background";
@@ -7,8 +7,9 @@ import type { Character } from "../rules/character";
 import { inventoryName, type Sheet } from "../rules/derive";
 import { gearItem } from "../rules/itemGear";
 import type { StartItem } from "../rules/types";
-import { Art, itemArt } from "./Art";
-import { ApplyButton, MechanicPrice, MechanicRow } from "./library/Mechanics";
+import { Art } from "@garizs/dnd-ui/Art";
+import { itemArt } from "@garizs/dnd-ui/drawings";
+import { ApplyButton, MechanicPrice, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import "./StartingGear.css";
 
 type GearStepProps = {

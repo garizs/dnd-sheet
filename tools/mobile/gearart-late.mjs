@@ -14,11 +14,14 @@ check("save",async({page,enter,tap,btn,act,apply,next,strike,select,close,modal,
   await strike();await select("II");await close();
   const before=await snap("before");
   expect(before.pendingAttack.last.total).toBe(17);expect(before.pendingAttack.smite.level).toBe(2);
-  await menu(page);const file=await download(btn(/Сохранить героя/));
-  expect(file.pendingAttack).toEqual(before.pendingAttack);expect(file.profiles).toEqual(before.profiles);
+  await menu(page);const own=await download(btn(/Сохранить в файл/));
+  // An attack half way stays with the sheet. Only the backup of the whole sheet keeps it.
+  expect(own.character.pendingAttack).toBeUndefined();expect(own.character.profiles).toEqual(before.profiles);
+  const file=await download(btn(/Резервная копия всех героев/));
+  expect(file.characters[0].pendingAttack).toEqual(before.pendingAttack);
   await tap(btn(/Создать копию/));await again();const duplicate=await snap("duplicate");
   expect(duplicate.id).not.toBe(hero.id);expect(duplicate.pendingAttack).toBeUndefined();
-  await list(page);await upload(btn(/Загрузить героя/),file);await tap(button(modal,"Добавить копию"));
+  await list(page);await upload(btn(/Открыть файл/),file);await tap(button(modal,"Добавить копией"));
   await again();const loaded=await snap("restored");
   expect(loaded.id).not.toBe(hero.id);expect(loaded.pendingAttack).toEqual(before.pendingAttack);
   expect(loaded.profiles).toEqual(before.profiles);expect(loaded.slotsUsed[1]).toBe(0);

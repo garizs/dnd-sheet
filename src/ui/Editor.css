@@ -2,6 +2,7 @@
 .hero-editor .topbar { flex-wrap: wrap; }
 .hero-editor .topbar .title { flex: 1 1 7rem; }
 .hero-editor .topbar button { min-height: 44px; }
+.hero-editor .editor-answer { flex: 1 0 100%; }
 .hero-editor .editor-summary { color: var(--accent); margin: 6px 0 10px; font-size: .875rem; }
 .hero-editor .card { scroll-margin-top: calc(env(safe-area-inset-top) + 6rem); }
 .hero-editor .editor-rolls { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 6px; }

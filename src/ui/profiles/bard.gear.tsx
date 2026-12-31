@@ -1,8 +1,9 @@
 import type { GearProfile } from "../gearProfiles";
-import { CREATION } from "../../rules/profiles/bard";
+import { collegeOfCreationPerformanceOfCreation } from "@garizs/dnd-core/skills/heroes/bard";
+const CREATION = collegeOfCreationPerformanceOfCreation.id;
 import { profile } from "../../rules/profiles/powers";
 import { effectTime } from "../../rules/vitals";
-import { MechanicRow } from "../library/Mechanics";
+import { MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import { Activity } from "./powers";
 
 export default {

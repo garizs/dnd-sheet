@@ -1,34 +1,38 @@
-import { SystemMessage } from "./library/Notice";
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { CheckboxField, RadioField, SelectField } from "./library/Fields";
-import { Button } from "./library/Button";
+import { heroLevelLimit } from "@garizs/dnd-core/progression";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { CheckboxField, RadioField, SelectField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { useSubclassAccess } from "./SubclassAccess";
-import { ApplyButton, ConfirmButtons, Facts, MechanicCard, MechanicRow } from "./library/Mechanics";
-import { ProficiencyMark } from "./library/StatScore";
-import { Balance } from "./Cost";
+import { ApplyButton, ConfirmButtons, Facts, MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
+import { Balance } from "@garizs/dnd-ui/Cost";
 import { useTable } from "../table/bridge";
 import { requestFeature } from "./featureFocus";
 import { GrowthFeature, GrowthRows } from "./LevelUpSummary";
 import { changedGrowthInputs } from "../rules/levelUpPreview";
 import { CHOICE_KINDS } from "../rules/effects";
-import { useMemo, useRef, useState } from "react";
-import { catalog } from "../data/catalog";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { catalogFor } from "../data/personal";
+import { library, needsBooks } from "../table/heroSupplement";
 import { clearForgottenInfusions } from "../rules/profiles/artificer";
-import type { Character } from "../rules/character";
+import { cloneHero, type Character } from "../rules/character";
 import { derive, optionalKey, type Sheet as CharacterSheet } from "../rules/derive";
-import { formatMod, rollDie } from "../rules/dice";
+import { formatMod } from "../rules/dice";
 import { grantedChoices, optionalFeature } from "../rules/featureOptions";
-import { advance, applyLevel, refreshGrowth, cannotAddClass, hasAsi, levelFeatures, optionProblem } from "../rules/levelUp";
+import { advance, applyLevel, raiseLevel, refreshGrowth, cannotAddClass, grownOver, hasAsi, levelFeatures, optionProblem } from "../rules/levelUp";
 import { spellSelectionStatus, subclassSpellAccess } from "../rules/spellselection";
 import { ABILITIES } from "../rules/types";
 import { useStore } from "../state/store";
 import { AsiEditor, subclassLevel } from "./Editor";
-import { choiceName, FeatureChoices, spellChoice, type EditCharacter } from "./FeatureChoices";
+import { catalogChoiceName, FeatureChoices, spellChoice, type EditCharacter } from "./FeatureChoices";
 import { REVELATION, revelationChoice } from "../rules/aasimar";
 import { RevelationPicker } from "./Aasimar";
+import { Aside } from "@garizs/dnd-ui/Sheet";
 import { RulesText } from "./common";
 import { EffectChoices, missingFeature, pendingChoices } from "./tabs/FeaturesTab";
 import { SpellBrowser, SpellRead } from "./tabs/MagicTab";
+import { begunLevel, dropLevel, keepLevel, restLevel } from "./levelMemory";
+import { useCommit, type CommitHero } from "./useCommit";
 import "./levelup.css";
 
 const titles = {
@@ -44,29 +48,47 @@ interface Props {
   onClose: () => void;
   onEdit?: () => void;
   onFeatures?: () => void;
+  /** At the table: the level goes there, and the window waits for the answer. */
+  commit?: CommitHero;
+  /** Something else has the screen: nothing is shown, and everything chosen stays. */
+  hidden?: boolean;
 }
-export function LevelUp(props: Props) {
-  const linked = !!useTable()?.project;
-  if (linked || props.c.supplement || props.before.level >= 20) return <MechanicCard kind="class" mode="blocked" open title="Повышение уровня" onClose={props.onClose}>
-    {props.before.level >= 20 ? "Уже достигнут 20 уровень." : "Завершите сеанс и измените личный лист."}
+export const LevelUp = ({ hidden = false, ...props }: Props) => <Aside on={hidden}><Level {...props} /></Aside>;
+
+type Shown = Omit<Props, "hidden">;
+function Level(props: Shown) {
+  // Without `commit` nobody asks the GM, and at the table the level is his to give.
+  const locked = !!useTable()?.seated && !props.commit;
+  if (locked || props.before.level >= heroLevelLimit) return <MechanicCard kind="class" mode="blocked" open title="Повышение уровня" onClose={props.onClose}>
+    {props.before.level >= heroLevelLimit ? "Предел уровня · " + heroLevelLimit : "Новый уровень за столом даёт мастер."}
   </MechanicCard>;
   return <LevelDraft key={props.c.id} {...props} />;
 }
 
-function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }: Props) {
+function LevelDraft({ c: current, before: active, onClose: shut, onEdit, onFeatures, commit }: Shown) {
+  // The page may have been closed in the middle of the choice.
+  const [begun] = useState(() => begunLevel(current));
+  const onClose = () => { restLevel(); shut(); };
   const [base, setBase] = useState(() => ({ c: current, before: active }));
-  const { c, before } = base;
-  const changed = current === c ? [] : changedGrowthInputs(c, current);
+  const { pending, status: answer, send, forget } = useCommit(commit);
+  // The answer of the table brings the hero of the new level before the window closes: it is not an outside change.
+  const changed = pending || current === base.c ? [] : changedGrowthInputs(base.c, current, !!commit);
+  // Hits and slots go on changing at the table. The comparison shows them as they are.
+  const follows = !!commit && !pending && !changed.length;
+  const { c, before } = follows ? { c: current, before: active } : base;
   const submitted = useRef(false);
   const [warning, setWarning] = useState("");
   const [confirmChange, setConfirmChange] = useState<{ text: string; accept: () => void }>();
   const [spellId, setSpellId] = useState("");
-  const [index, setIndex] = useState(0);
-  const [draft, setDraft] = useState(() => advance(c, c.classes[0].classId));
-  const [stage, setStage] = useState<Stage>("level");
+  const [index, setIndex] = useState(begun?.index ?? 0);
+  const [proposed, setDraft] = useState(() => begun ? grownOver(c, begun.growth) : advance(c, c.classes[0].classId));
+  const draft = useMemo(() => follows ? grownOver(current, proposed) : proposed, [follows, current, proposed]);
+  const catalog = catalogFor(draft);
+  const [stage, setStage] = useState<Stage>(begun && begun.stage in titles ? begun.stage as Stage : "level");
+  useEffect(() => { if (!submitted.current) keepLevel(c, proposed, index, stage); }, [proposed, index, stage]);
   const update = useStore((s) => s.update);
   const edit: EditCharacter = (mutate) => setDraft((prev) => {
-    const next = structuredClone(prev);
+    const next = cloneHero(prev);
     mutate(next);
     // Changing a new skill must also invalidate its pending expertise choice.
     const fresh = Object.keys(next.choices).filter((id) => catalog.features[id]?.choice?.kind === "expertise" && !c.choices[id]?.length);
@@ -84,10 +106,9 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   const e = draft.classes[index];
   const cls = catalog.classes[e.classId];
   const old = c.classes[index];
-  const roll = e.hpRolls[e.level - 1];
-  const chooseSub = !old?.subclassId && e.level >= subclassLevel(cls.id);
+  const chooseSub = !old?.subclassId && e.level >= subclassLevel(cls.id, catalog);
   const sub = catalog.subclasses[e.subclassId ?? ""];
-  const accessTo = useSubclassAccess();
+  const accessTo = useSubclassAccess(catalog);
   const subclasses = accessTo.visible(cls.subclasses, e.subclassId);
   const optional = Object.values(catalog.features).filter((f) => optionalFeature(f) && f.class === cls.id && f.level === e.level);
   const optKey = optionalKey(cls.id);
@@ -102,9 +123,9 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   const gained = levelFeatures(before, sheet, draft, cls.id);
   const revelation = before.level < 3 ? sheet.traits.find(t => t.id === REVELATION) : undefined;
   const form = revelation && revelationChoice(draft, revelation.options);
-  const bookPicks = gained.filter((f) => grantedChoices(f).some((g) => g.book));
+  const bookPicks = gained.filter((f) => grantedChoices(f, catalog).some((g) => g.book));
   const features = gained.filter(f => !bookPicks.includes(f) &&
-    (f.choice || f.invocations || grantedChoices(f).length || f.effects?.some(e => CHOICE_KINDS.has(e.k))));
+    (f.choice || f.invocations || grantedChoices(f, catalog).length || f.effects?.some(e => CHOICE_KINDS.has(e.k))));
   const automatic = gained.filter(f => !features.includes(f) && !bookPicks.includes(f)
     && !before.features.some(oldFeature => oldFeature.feature.id === f.id) && !f.parent);
   const lost = before.features.filter(({ feature }) => !sheet.features.some(v => v.feature.id === feature.id));
@@ -125,7 +146,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   const oldSpells = c.spells.filter(s => s.classId === cls.id && !draft.spells.some(k => k.classId === cls.id && k.id === s.id));
   const spellsChanged = newSpells.length > 0 || oldSpells.length > 0;
   const steps: Stage[] = ["level"];
-  if (hasAsi(cls.id, e.level)) steps.push("asi");
+  if (hasAsi(cls.id, e.level, catalog)) steps.push("asi");
   if (features.length || skillCount || revelation) steps.push("features");
   const priorCaster = before.casting.find(k => k.classId === cls.id);
   // Fixing a missing cantrip removes the last issue. Keep the step in the
@@ -136,8 +157,10 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   if (bookPicks.length) steps.push("book");
   steps.push("review");
   const pos = steps.indexOf(stage);
+  // Without the book the hero would grow and silently miss what his subclass gives. Another class of his is no hindrance.
+  const noBook = needsBooks({ ...draft, classes: [e] });
   const reason = {
-    level: chooseSub && !sub ? "Выберите подкласс, чтобы увидеть его умения." : "",
+    level: noBook ? "Для повышения нужен новый файл из дома: данных книги нет." : chooseSub && !sub ? "Выберите подкласс, чтобы увидеть его умения." : "",
     asi: duplicate ? "Такая черта уже есть у персонажа." : !asiReady ? "Распределите два очка или завершите выбор черты." : "",
     features: revelation && !form ? "Выберите небесное откровение." : problems[0] || (missing > 0 ? `Осталось сделать выборов · ${missing}` : ""),
     spells: status?.issues.join(" ") || "",
@@ -149,6 +172,8 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
     <div key={a}><span>{abilityNames[a]}</span><Facts items={before.scores[a].value+" ("+formatMod(before.mods[a])+") → "+sheet.scores[a].value+" ("+formatMod(sheet.mods[a])+")"}/></div>);
 
   const go = (target: Stage) => {
+    if (pending) return;
+    forget();
     setStage(target);
   };
   const chooseClass = (id: string) => {
@@ -158,8 +183,8 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
       setDraft(next);
       setWarning("");
     };
-    if (roll || spellsChanged || pick || (chooseSub && sub) || JSON.stringify(draft.choices) !== JSON.stringify(c.choices))
-      setConfirmChange({ text: "Смена класса сбросит выборы и бросок хитов этого повышения.", accept });
+    if (spellsChanged || pick || (chooseSub && sub) || JSON.stringify(draft.choices) !== JSON.stringify(c.choices))
+      setConfirmChange({ text: "Смена класса сбросит выборы этого повышения.", accept });
     else accept();
   };
   const switchSub = (id: string) => {
@@ -169,7 +194,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
       x.classes[index].subclassId = id || null;
     });
     if (sub && (spellsChanged || JSON.stringify(draft.choices) !== JSON.stringify(c.choices))) {
-      const removed = newSpells.map(s => choiceName(s.id)).join(", ");
+      const removed = newSpells.map(s => catalogChoiceName(catalog, s.id)).join(", ");
       setConfirmChange({ text: "При смене специализации будут потеряны её выборы" + (removed ? " · " + removed : "."), accept });
     } else accept();
   };
@@ -188,35 +213,50 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
     if (stage !== "review") return go(steps[pos + 1]);
     if (submitted.current) return;
     const store = useStore.getState();
+    const accepted = () => {
+      const ability = automatic[0] ?? gained[0];
+      submitted.current = true;
+      dropLevel();
+      shut();
+      store.notify({
+        about: "level",
+        text: cls.name + " · уровень " + e.level + (ability ? " · " + ability.name : ""),
+        action: onFeatures && ability ? { label: "Умение", run: () => {
+          if (useStore.getState().currentId !== c.id) return;
+          requestFeature(ability.id);
+          onFeatures();
+        } } : undefined,
+      });
+    };
+    const raise = (x: Character) => {
+      const taken = commit ? raiseLevel(x, c, draft, before, sheet) : applyLevel(x, draft, before, sheet);
+      if (taken && cls.id === "artificer") clearForgottenInfusions(x);
+      return taken;
+    };
+    const closed = "Повышение недоступно. Откройте актуальный лист.";
+    if (commit) {
+      // What the player confirms stays on the screen until the answer.
+      setBase({ c, before });
+      setDraft(draft);
+      send(raise, closed, accepted);
+      return;
+    }
     const hero = store.chars[c.id];
     if (store.currentId !== c.id || !hero || changedGrowthInputs(c, hero).length) {
       setWarning("Лист изменился. Перепроверьте условия повышения.");
       return;
     }
-    update(c.id, x => {
-      submitted.current = applyLevel(x, draft, before, sheet);
-      if (submitted.current && cls.id === "artificer") clearForgottenInfusions(x);
-    });
-    if (!submitted.current) {
-      setWarning("Повышение недоступно. Откройте актуальный лист.");
-      return;
-    }
-    const ability = automatic[0] ?? gained[0];
-    onClose();
-    store.notify({
-      text: cls.name + " · уровень " + e.level + (ability ? " · " + ability.name : ""),
-      action: onFeatures && ability ? { label: "Умение", run: () => {
-        if (useStore.getState().currentId !== c.id) return;
-        requestFeature(ability.id);
-        onFeatures();
-      } } : undefined,
-    });
+    update(c.id, x => { submitted.current = raise(x); });
+    if (submitted.current) accepted();
+    else setWarning(closed);
   };
   if (stage === "spells" && caster && !changed.length) return <SpellBrowser c={draft} caster={caster} before={c} onEdit={edit}
     onClose={() => go(steps[pos - 1])} onDone={() => go(steps[pos + 1])} />;
   const footer = changed.length ? <ApplyButton onClick={refresh}>Пересчитать</ApplyButton> : <>
-    <Button onClick={pos ? () => go(steps[pos - 1]) : onClose}>{pos ? "Назад" : "Отмена"}</Button>
-    <ApplyButton className="grow" disabled={!!reason[stage]} onClick={finish}>
+    {/* Right by the button it holds: a page of choices may be long. */}
+    {reason[stage] && !(noBook && stage === "level") && <p className="up-reason" role="status">{reason[stage]}</p>}
+    <Button disabled={pending} onClick={pos ? () => go(steps[pos - 1]) : () => { dropLevel(); shut(); }}>{pos ? "Назад" : "Отмена"}</Button>
+    <ApplyButton className="grow" pending={pending} disabled={!!reason[stage]} onClick={finish}>
       {blocked ? titles[blocked] : stage === "review" ? "Повысить уровень" : "Далее"}
     </ApplyButton>
   </>;
@@ -237,6 +277,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           <div className="head"><h2>{titles[stage]}</h2><span className="faint">{pos + 1} из {steps.length}</span></div>
         </div>
         {stage === "level" ? <>
+          {noBook && <SystemMessage className="warn-box" role="status">{reason.level}</SystemMessage>}
           <label>Повысить уровень класса
             <SelectField aria-label="Повысить уровень класса" value={cls.id} onValueChange={chooseClass}>
               {c.classes.map((v) => <option key={v.classId} value={v.classId}>{catalog.classes[v.classId].name} · {v.level} → {v.level + 1}</option>)}
@@ -248,6 +289,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
               </optgroup>
             </SelectField>
           </label>
+          {!old && !library && <p className="tip">Подклассы из книг появятся дома: здесь их нет в программе.</p>}
           <Disclosure className="growth-classes">
             <DisclosureSummary>Новый класс · требования</DisclosureSummary>
             <p className="tip">Согласуйте с Мастером. Для первого уровня нового класса нужны характеристики каждого класса героя.</p>
@@ -261,16 +303,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           {!old && <p className="tip">Мультиклассирование согласуйте с Мастером. Умения и доступные заклинания зависят от уровня каждого класса.</p>}
           <div className="head"><b>Максимум хитов</b><Balance left={before.hpMax.value} delta={sheet.hpMax.value-before.hpMax.value}/></div>
           {c.hp.maxOverride != null ? <div className="warn-box">Максимум хитов задан вручную в редакторе.
-            {onEdit && <Button className="small" onClick={() => { onClose(); onEdit(); }}>В редактор без повышения</Button>}</div> : <>
-            <div className="row">
-              <Button className={roll == null ? "grow primary" : "grow"} onClick={() => edit((x) => { x.classes[index].hpRolls[e.level - 1] = null; })}>Среднее · {cls.hitDie / 2 + 1}</Button>
-              <ApplyButton className="grow" intent={roll!=null?"primary":"secondary"} price={{kind:"die",die:cls.hitDie}} onClick={() => {
-                const result = rollDie(cls.hitDie);
-                edit((x) => { x.hpMethod = "rolled"; x.classes[index].hpRolls[e.level - 1] = result; });
-              }}>{roll != null ? `Выпало ${roll} · ещё раз` : "Бросить "}</ApplyButton>
-            </div>
-            <div className="tip">Добавляется модификатор Телосложения ({formatMod(sheet.mods.con)}). Минимальная прибавка за уровень — 1 хит.</div>
-          </>}
+            {onEdit && <Button className="small" onClick={() => { onClose(); onEdit(); }}>В редактор без повышения</Button>}</div> : <div className="tip">Среднее {cls.hitDie / 2 + 1}, Телосложение {formatMod(sheet.mods.con)}{cls.hitDie / 2 + 1 + sheet.mods.con < 1 && ", но не меньше 1"}</div>}
           {chooseSub && accessTo.approval(cls.subclasses, e.subclassId)}
           {chooseSub && <label>Подкласс
             <SelectField aria-label="Подкласс" value={e.subclassId ?? ""} onValueChange={switchSub}>
@@ -301,7 +334,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
         </> : <div className="tip">{cls.name} · {e.level}{sub && " · " + sub.name}</div>}
         {stage === "asi" && <>
           <p className="tip">Прибавьте 2 к одной характеристике или по 1 к двум разным, максимум до 20. С согласия Мастера можно взять черту.</p>
-          <AsiEditor label="Улучшение" value={pick} scores={sheet.scores} onChange={(value) => edit((x) => {
+          <AsiEditor label="Улучшение" value={pick} scores={sheet.scores} catalog={catalog} onChange={(value) => edit((x) => {
             if (value) x.asi[key] = value;
             else delete x.asi[key];
           })} />
@@ -317,15 +350,14 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
             <h3>Навык нового класса · <Balance left={extraSkills.length} max={skillCount}/></h3>
             {skillOptions.map((s) => <label key={s.id} className="pick-line">
               <RadioField name="multiclass-skill" checked={extraSkills.includes(s.id)} onChange={() => edit((x) => { x.skills = [...c.skills, s.id]; })} />
-              <ProficiencyMark prof={sheet.skills[s.id]?.prof ?? "none"}/>
-              <span>{s.name}<span className="tip">{s.desc?.[0]}</span></span></label>)}
+              <span>{s.name}<span className="tip">{(s.desc?.[0] ?? "").split(". ")[0].replace(/\.+$/, "")}.</span></span></label>)}
           </section>}
           {features.map((f) => {
             const need = missingFeature(f, draft);
             return <section key={f.id} data-feature={f.id}>
               <GrowthFeature c={draft} f={f} embedded />
               {need > 0 && <div className="tip">Осталось выбрать · {need}</div>}
-              {(f.choice || f.invocations || grantedChoices(f).length > 0) &&
+              {(f.choice || f.invocations || grantedChoices(f, catalog).length > 0) &&
                 <FeatureChoices f={f} c={draft} sheet={sheet} edit={edit} before={c} />}
               {f.effects?.length ? <EffectChoices owner={{ id: f.id, name: f.name, classId: cls.id, effects: f.effects }} c={draft} sheet={sheet} onEdit={edit} /> : null}
             </section>;
@@ -346,7 +378,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           </div>}
           {lost.map(({ feature }) => <GrowthFeature key={feature.id} c={c} f={feature} lost />)}
           <GrowthRows original={c} c={draft} before={before} sheet={sheet} group="resources" />
-          {oldSpells.length > 0 && <div className="warn-box">Убраны при замене · {oldSpells.map(s => choiceName(s.id)).join(", ")}. При отмене сохранятся.</div>}
+          {oldSpells.length > 0 && <div className="warn-box">Убраны при замене · {oldSpells.map(s => catalogChoiceName(catalog, s.id)).join(", ")}. При отмене сохранятся.</div>}
           {newSpells.length > 0 && <div><h3>Выбранные заклинания</h3>
             {newSpells.map(s => <MechanicRow kind="spell" key={s.id}
               {...spellChoice(draft,sheet,s.id,cls.id,!catalog.spells[s.id]?.level ? undefined : !caster?.prepared ? "Изучено" : s.prepared ? "Подготовлено" : "В книге · не подготовлено")}
@@ -361,7 +393,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           {spellId && <SpellRead c={draft} id={spellId} classId={cls.id} onClose={() => setSpellId("")} />}
           <div className="tip">Потерянные хиты и потраченные ресурсы сохранятся. До подтверждения можно вернуться назад или закрыть окно без сохранения.</div>
         </>}
-        {reason[stage] && <SystemMessage className="info-box" role="status"><Facts items={{kind:"reason",text:reason[stage]}}/></SystemMessage>}
+        {answer}
       </div>
     </MechanicCard>
   );

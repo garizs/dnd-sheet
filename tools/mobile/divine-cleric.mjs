@@ -306,10 +306,12 @@ for(const low of [true,false])await check(low?"cleric-15":"cleric-23",cleric("wa
   }
 });
 for(const blessed of [true,false])await check("cleric-bless-"+blessed,cleric("life",6,{...blessing,vitals:{...blessing.vitals,effects:[{...blessing.vitals.effects[0],target:blessed?"self":"other"}]}}),async({p,$,tap,face,input,snap,btn,reload})=>{
-  await snap("before");await face(8);await input(24);
-  await expect($("dialog.roll[open] .total")).toHaveText("10");await snap("save");
-  if(blessed){await face(2,4);await tap("Благословение · добавить к4");await expect($("dialog.roll[open] .total")).toHaveText("12");await snap("bonus");}
-  else await expect(btn("Благословение · добавить к4")).toHaveCount(0);
+  // The d4 of Bless is rolled right after the d20, without a tap.
+  await snap("before");if(blessed)await face(2,4);await face(8);await input(24);
+  await expect($("dialog.roll[open] .total")).toHaveText(blessed?"12":"10");await snap("save");
+  const die=$("dialog.roll[open]").getByText("Благословение · к4");
+  if(blessed)await expect(die.first()).toBeVisible();else await expect(die).toHaveCount(0);
+  await expect(btn("Благословение · добавить к4")).toHaveCount(0);
   expect((await reload()).concentration).toBe(blessed?"bless":null);
 });
 

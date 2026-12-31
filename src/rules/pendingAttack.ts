@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Payment } from "./attempt";
+/** Только для чтения оплаченного удара из прежнего сохранения. */
+type Payment = { from: "action" | "pool" | "reaction" | "offhand" | "bonus" | "claws" | "vigilance" | "rapid"; pool?: string; n: number; of: number; label: string };
 import type { DiceExpr, RollMode } from "./dice";
 import { savedRoll, type SavedSpellRoll } from "./pendingSpell";
 
@@ -74,7 +75,7 @@ export function validPendingAttack(v: unknown): v is PendingAttack {
     (last.applied === undefined || Array.isArray(last.applied) && last.applied.length < 100 && last.applied.every(bounded)) &&
     (arrow === undefined || !!arrow && count(arrow.bonus, 3) && bounded(arrow.name)) &&
     [thrown, long].every(x => x === undefined || typeof x === "boolean") &&
-    !!payment && ["action", "pool", "reaction", "offhand", "bonus", "claws", "vigilance", "rapid"].includes(payment.from) && bounded(payment.label) &&
+    !!payment && ["action", "pool", "reaction", "offhand", "bonus", "claws", "vigilance", "rapid"].includes(payment.from) && bounded(payment.label) && (payment.pool === undefined || bounded(payment.pool)) &&
     count(payment.of, 100) && count(payment.n, payment.of) && payment.n > 0 &&
     (inputs === undefined || attackInputs.safeParse(inputs).success) &&
     (smite === undefined || !!smite && ["spell", "pact"].includes(smite.source) && smite.level > 0 &&

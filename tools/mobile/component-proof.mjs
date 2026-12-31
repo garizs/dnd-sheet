@@ -55,11 +55,10 @@ export function assessCaptions({check,requireFiles,assets,build,audit,json}) {
   assert.equal(fallback.revision,build.revision);
   assert.ok(fallback.passed);
   assert.equal(fallback.records.length,matrix.length);
-  assert.deepEqual(order(fallback.separate),["system:unlimited","system:user-circle"]);
-  const avatar=fallback.isolated["system:user-circle"],limit=fallback.isolated["system:unlimited"];
+  assert.deepEqual(order(fallback.separate),["system:user-circle"]);
+  const avatar=fallback.isolated["system:user-circle"];
   assert.match(avatar.markup,/user-circle/);
   assert.ok(avatar.emptyClassesRejected && !avatar.withClass.includes("user-circle")&&!avatar.withPortrait.includes("user-circle"));
-  assert.ok(!limit.visibleInSheet&&limit.text.includes("∞")&&limit.sheetText==="Без ограничений");
   for(const r of symbols.coverage){
     assert.equal(new Set(r.records.map(n=>n.key)).size,67);
     assert.deepEqual(order(r.records.filter(s=>!s.dom).map(s=>s.key)),order([...fallback.visible,...fallback.separate]));
@@ -76,8 +75,8 @@ export function assessCaptions({check,requireFiles,assets,build,audit,json}) {
   }
   audit.components.symbolText={inline:fallback.visible,standalone:fallback.separate,
     samples:sum(fallback.records,r=>Object.values(r.text).flat().length),unlimited:sum(fallback.records,r=>r.rage.length)};
-  requireFiles(["tools/mobile/gameplay-wrap.mjs","tools/mobile/system-symbols-fallback.mjs","src/ui/library/FeatureTile.test.tsx",
-    "src/ui/library/TitleText.tsx","src/ui/library/FeatureTile.css"]);
+  requireFiles(["tools/mobile/gameplay-wrap.mjs","tools/mobile/system-symbols-fallback.mjs","src/ui/tests/FeatureTile.test.tsx",
+    "node_modules/@garizs/dnd-ui/src/TitleText.tsx","node_modules/@garizs/dnd-ui/src/styles/feature-tile.css"]);
   audit.components.captions={states:wraps.cases.length,buttons:sum(wraps.cases,r=>r.buttons),
     words:sum(wraps.cases,r=>r.tested),commands:sum(wraps.cases,r=>r.commands),tiles:sum(wraps.cases,r=>r.tiles)};
 }
@@ -272,14 +271,14 @@ export function assessComponents({components:c,consistency,check,requireFiles,as
   // Check the actual owner-bearing paths. Unifying two callers should not
   // require a duplicate price just to keep yesterday's total.
   const owners=new Set(c.owners.map(t=>t.path));
-  for(const [tag,minimum] of [["ResourcePrice",1],["Balance",16],["stock",20],["resource",70]])
+  for(const [tag,minimum] of [["Balance",16],["stock",20],["resource",70]])
     assert.ok(c.owners.filter(t=>t.tag===tag).length>=minimum,tag+" без владельца");
   for(const section of c.profiles)
     assert.ok(section.files.some(name=>owners.has(name)),section.id+" без проверки источника");
-  for(const file of ["abilityModel.ts","library/Mechanics.tsx","tabs/SpellCard.tsx","profiles/artificer.gear.tsx",
+  for(const file of ["abilityModel.ts","tabs/SpellCard.tsx","profiles/artificer.gear.tsx",
     "AfterRollAbilities.tsx","tabs/useWeaponAttack.tsx","tabs/BattleSpells.tsx","RestChoices.tsx"])
     assert.ok(owners.has("src/ui/"+file),file+" без привязки");
-  requireFiles([...owners,"src/ui/library/model.ts","src/ui/library/Mechanics.test.tsx","src/ui/Cost.test.tsx"]);
+  requireFiles([...owners,"node_modules/@garizs/dnd-ui/src/model.ts","src/ui/tests/Mechanics.test.tsx","src/ui/tests/Cost.test.tsx"]);
   for(const group of [...c.profiles,...c.tabs])assert.ok(group.consumers.length,group.id);
   const data=check("ability-uniformity/summary.json"),catalog=json("src/data/gen/subclasses.json");
   assert.ok(data.complete&&data.passed&&!data.probe&&!data.issues.length);
@@ -404,7 +403,7 @@ export function assessComponents({components:c,consistency,check,requireFiles,as
     assert.ok(r.entry.endsWith(build.entry.slice(1)),r.name);
     requireFiles(r.frames.map(f=>"dice/"+f));
   }
-  requireFiles(["resources/library/summary.json","src/ui/library/AbilityRow.test.tsx","src/ui/abilityOffer.ts",
+  requireFiles(["resources/library/summary.json","src/ui/tests/AbilityRow.test.tsx","src/ui/abilityOffer.ts",
     ...["component-graph","component-proof","ability-uniformity","verify-components","consistency","consistency-effects",
       "buttons","buttons-phone","fields-check","fields-phone","interaction-primitives","interaction-primitives-phone",
       "system-symbols","system-symbols-phone","casters-dice"].map(id=>"tools/mobile/"+id+".mjs")]);

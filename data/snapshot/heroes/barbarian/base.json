@@ -1,0 +1,203 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-base-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "drow",
+   "backgroundId": "inheritor",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":1,"subclassId":null,"hpRolls":[1]}],
+   "hpMethod": "rolled",
+   "skills": ["athletics","intimidation"],
+   "choices": { "inheritor#0": ["religion"], "inheritor#1": ["dulcimer"], "inheritor#2": ["undercommon"] },
+   "inventory": [{"uid":"greatsword","baseId":"greatsword","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-3","baseId":"arrow","magicId":"ammunition-3","qty":20}],
+   "hp": { "current": 14, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": { "str": "+2 · 15", "dex": "+2 · 15 = base 13 + elf 2", "con": "+2 · 14", "int": "-1 · 8", "wis": "+1 · 12", "cha": "+0 · 11 = base 10 + drow 1" },
+   "saves": { "str": "prof · 4 = str 2 + prof 2", "con": "prof · 4 = con 2 + prof 2" },
+   "skills": {
+    "athletics": "prof · 4 = str 2 + prof 2",
+    "intimidation": "prof · 2 = cha 0 + prof 2",
+    "perception": "prof · 3 = wis 1 + prof 2",
+    "religion": "prof · 1 = int -1 + prof 2",
+    "survival": "prof · 3 = wis 1 + prof 2"
+   },
+   "passive": "perception 13, insight 11, investigation 9",
+   "ac": "14 = barbarian-unarmored-defense 10 + dex 2 + con 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "14 = barbarian-1d12 12 + con×1 2",
+   "hp": "14/14",
+   "hitDice": "1d12",
+   "senses": "darkvision 120",
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 9/225",
+   "features": ["rage","barbarian-unarmored-defense"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","superior-darkvision","sunlight-sensitivity","drow-magic","drow-weapon-training"],
+   "profs": ["dulcimer","hand-crossbows","light-armor","martial-weapons","medium-armor","rapiers","saving-throw-con","saving-throw-str","shields","shortswords","simple-weapons","skill-athletics","skill-intimidation","skill-perception","skill-religion","skill-survival"],
+   "languages": ["common","elvish","undercommon"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"greatsword\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": { "rage": "2/2 long" },
+   "attacks": {
+    "greatsword": { "hit": "4 = str 2 + prof 2", "damage": "2d6+2 slashing = 2d6 greatsword, +2 str", "crit": "20: 4d6+2", "at": "reach 5, str" },
+    "longbow": {
+     "hit": "7 = dex 2 + prof 2 + ammunition-3 3",
+     "damage": "1d8+5 piercing = 1d8 longbow, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d8+5",
+     "at": "range 150/600, dex, magical, arrow 20 +3"
+    },
+    "unarmed": { "hit": "4 = str 2 + prof 2", "damage": "3 bludgeoning = 1 unarmed, +2 str", "crit": "20: 3", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:sunlight-sensitivity#0": "passive",
+    "trait:drow-magic#0": "passive; says 3 5",
+    "trait:drow-weapon-training#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "owner:drow-magic": { "ability": "cha", "dc": "10 = base 8 + prof 2", "attack": "2 = prof 2", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:drow-magic": { "dancing-lights": "0 always concentration" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "14/14+0",
+    "ac": 14,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 13,
+    "size": "medium",
+    "darkvision": 120,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"greatsword\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["greatsword base greatsword","greatsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/14 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d12",
+    "hitDie": "d12 = 12 heals 13",
+    "left": { "rage": "0/2" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "240min", "hp": "14/14", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 1, rage +2",
+    "attacks/greatsword/damage": "2d6+4 slashing = 2d6 greatsword, +2 str, +2 rage",
+    "attacks/greatsword/crit": "20: 4d6+4",
+    "attacks/unarmed/damage": "5 bludgeoning = 1 unarmed, +2 str, +2 rage",
+    "attacks/unarmed/crit": "20: 5",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:drow-magic:dancing-lights"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["greatsword damage 2d6+2","greatsword base greatsword","greatsword ability str","longbow base longbow","longbow ability dex","unarmed damage 3","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 1",
+    "limits/attacks": "0 left",
+    "attacks/greatsword/damage": "2d6+2 slashing = 2d6 greatsword, +2 str",
+    "attacks/greatsword/crit": "20: 4d6+2",
+    "attacks/greatsword/blocked": "not-my-turn",
+    "attacks/longbow/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "magic/blocked/not-my-turn": ["owner:drow-magic:dancing-lights"],
+    "table/attacks": ["greatsword base greatsword","greatsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "fight": "attacks 1",
+    "gear": "attuned 0, weight 74/225",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"greatsword\",\"unarmed\"],\"bear\":false}",
+    "attacks/greatsword/damage": "2d6+2 slashing = 2d6 greatsword, +2 str",
+    "attacks/greatsword/crit": "20: 4d6+2",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"greatsword\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["greatsword base greatsword","greatsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "table/spells": ["owner:drow-magic:dancing-lights absent"],
+    "guard": null,
+    "rolls/advantage": null
+   },
+   "rage reckless": { "attacks/greatsword/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = elf 30 + zero-hp -30",
+    "hp": "0/14",
+    "fight": "attacks 1",
+    "conditions": ["prone"],
+    "attacks/greatsword/damage": "2d6+2 slashing = 2d6 greatsword, +2 str",
+    "attacks/greatsword/crit": "20: 4d6+2",
+    "attacks/unarmed/damage": "3 bludgeoning = 1 unarmed, +2 str",
+    "attacks/unarmed/crit": "20: 3",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:drow-magic:dancing-lights"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/14+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["greatsword base greatsword","greatsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/greatsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "rage#0": ["row 1min 1","used.rage +1, toggles.rage, turn.raged, turn.bonus, vitals.rageSeconds +60; notice 10rnd"],
+    "greatsword": ["row 20 +4 2d6+2 5ft 2d6+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +4 19 +2","2d6+2 slashing","card 5 6 +2 12 2d6+2 2d6 2d6 10 2"]
+   }
+  }
+ }
+}

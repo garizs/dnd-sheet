@@ -1,7 +1,8 @@
+import { useTable } from "../table/bridge";
 import { applyUpdate, checkUpdates, saveArt, useUpdates } from "../updates";
-import { Button } from "./library/Button";
-import { SystemSymbol } from "./library/SystemSymbol";
-import { SystemMessage } from "./library/Notice";
+import { Button } from "@garizs/dnd-ui/Button";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
 
 function Download({ label, files }: { label: string; files?: { done: number; total: number } }) {
   return <div className="sheet-download">
@@ -34,7 +35,9 @@ const messages = {
 
 export function OfflineStatus() {
   const { status, files, art, cached } = useUpdates();
-  if (import.meta.env.DEV || typeof navigator === "undefined") return null;
+  // The hero of a page of the table lives with the GM: there is no playing offline, and the phone has nothing to update.
+  const atTable = !!useTable()?.GameImport;
+  if (atTable || import.meta.env.DEV || typeof navigator === "undefined") return null;
   if (!("serviceWorker" in navigator)) return <SystemMessage className="offline-state faint">
     Этот браузер не поддерживает обновления и игру без сети.
   </SystemMessage>;

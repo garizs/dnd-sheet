@@ -4,7 +4,7 @@
    "id": "sickening-radiance",
    "name": "Болезненное сияние",
    "en": "Sickening Radiance",
-   "page": 149,
+   "page": 147,
    "level": 4,
    "school": "evocation",
    "cast": "1 действие",
@@ -56,7 +56,7 @@
    "id": "watery-sphere",
    "name": "Водяная сфера",
    "en": "Watery Sphere",
-   "page": 150,
+   "page": 148,
    "level": 4,
    "school": "conjuration",
    "cast": "1 действие",
@@ -98,7 +98,7 @@
    "id": "vitriolic-sphere",
    "name": "Едкий шар",
    "en": "Vitriolic Sphere",
-   "page": 151,
+   "page": 149,
    "level": 4,
    "school": "evocation",
    "cast": "1 действие",
@@ -151,7 +151,7 @@
    "id": "charm-monster",
    "name": "Очарование монстра",
    "en": "Charm Monster",
-   "page": 160,
+   "page": 158,
    "level": 4,
    "school": "enchantment",
    "cast": "1 действие",
@@ -190,7 +190,7 @@
    "id": "summon-greater-demon",
    "name": "Призыв высшего демона",
    "en": "Summon Greater Demon",
-   "page": 163,
+   "page": 161,
    "level": 4,
    "school": "conjuration",
    "cast": "1 действие",
@@ -209,7 +209,10 @@
     "warlock"
    ],
    "attack": null,
-   "save": null,
+   "save": {
+    "ability": "cha",
+    "success": "other"
+   },
    "dmg": null,
    "heal": null,
    "aoe": null,
@@ -227,7 +230,7 @@
    "id": "elemental-bane",
    "name": "Проклятье стихий",
    "en": "Elemental Bane",
-   "page": 164,
+   "page": 162,
    "level": 4,
    "school": "transmutation",
    "cast": "1 действие",
@@ -250,21 +253,30 @@
     "ability": "con",
     "success": "none"
    },
-   "dmg": null,
+   "dmg": [
+    {
+     "type": null,
+     "slot": {
+      "4": "2d6"
+     },
+     "char": null,
+     "note": "Впервые за ход, вдобавок к урону выбранного вида"
+    }
+   ],
    "heal": null,
    "aoe": null,
    "desc": [
     "Вы выбираете существо в пределах видимости и вид урона: звук, кислота, огонь, холод или электричество. Цель делает спасбросок ТЕЛ; при провале на время действия она теряет сопротивление выбранному виду урона и, когда впервые за ход получает этот урон, получает ещё 2к6 урона того же вида."
    ],
    "higher": [
-    "С ячейкой 5 уровня или выше число целей растёт на одну за каждый уровень ячейки выше 5; все цели должны быть в пределах 30 футов друг от друга."
+    "С ячейкой 5 уровня или выше число целей растёт на одну за каждый уровень ячейки выше 4; все цели должны быть в пределах 30 футов друг от друга."
    ]
   },
   {
    "id": "storm-sphere",
    "name": "Сфера бури",
    "en": "Storm Sphere",
-   "page": 168,
+   "page": 166,
    "level": 4,
    "school": "evocation",
    "cast": "1 действие",
@@ -330,7 +342,7 @@
    "id": "shadow-of-moil",
    "name": "Облачение тени",
    "en": "Shadow of Moil",
-   "page": 159,
+   "page": 157,
    "level": 4,
    "school": "necromancy",
    "cast": "1 действие",
@@ -375,7 +387,7 @@
    "id": "find-greater-steed",
    "name": "Поиск высшего скакуна",
    "en": "Find Greater Steed",
-   "page": 162,
+   "page": 160,
    "level": 4,
    "school": "conjuration",
    "cast": "10 минут",
@@ -407,7 +419,7 @@
    "id": "guardian-of-nature",
    "name": "Страж природы",
    "en": "Guardian of Nature",
-   "page": 168,
+   "page": 166,
    "level": 4,
    "school": "transmutation",
    "cast": "1 бонусное действие",
@@ -452,7 +464,7 @@
    "id": "control-winds",
    "name": "Власть над ветрами",
    "en": "Control Winds",
-   "page": 149,
+   "page": 147,
    "level": 5,
    "school": "transmutation",
    "cast": "1 действие",
@@ -471,7 +483,10 @@
     "sorcerer"
    ],
    "attack": null,
-   "save": null,
+   "save": {
+    "ability": "str",
+    "success": "other"
+   },
    "dmg": null,
    "heal": null,
    "aoe": {
@@ -490,7 +505,7 @@
    "id": "maelstrom",
    "name": "Водоворот",
    "en": "Maelstrom",
-   "page": 149,
+   "page": 147,
    "level": 5,
    "school": "evocation",
    "cast": "1 действие",
@@ -539,7 +554,7 @@
    "id": "wrath-of-nature",
    "name": "Гнев природы",
    "en": "Wrath of Nature",
-   "page": 150,
+   "page": 148,
    "level": 5,
    "school": "evocation",
    "cast": "1 действие",
@@ -603,7 +618,7 @@
    "id": "far-step",
    "name": "Далёкий шаг",
    "en": "Far Step",
-   "page": 151,
+   "page": 149,
    "level": 5,
    "school": "conjuration",
    "cast": "1 бонусное действие",
@@ -634,7 +649,7 @@
    "id": "infernal-calling",
    "name": "Инфернальный зов",
    "en": "Infernal Calling",
-   "page": 153,
+   "page": 151,
    "level": 5,
    "school": "conjuration",
    "cast": "1 минута",
@@ -671,7 +686,7 @@
    "id": "immolation",
    "name": "Испепеление",
    "en": "Immolation",
-   "page": 154,
+   "page": 152,
    "level": 5,
    "school": "evocation",
    "cast": "1 действие",
@@ -717,7 +732,7 @@
    "id": "enervation",
    "name": "Обессиливание",
    "en": "Enervation",
-   "page": 157,
+   "page": 156,
    "level": 5,
    "school": "necromancy",
    "cast": "1 действие",

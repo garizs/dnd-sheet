@@ -35,9 +35,9 @@ async function hit(page: Page, n: number, button: "Урон" | "Лечение")
   await page.locator("#vital-amount").fill(String(n));
   await page.locator(".vital-entry").getByRole("button", { name: button, exact: true }).tap();
 }
-async function rest(page: Page, kind: "Короткий отдых" | "Продолжительный отдых") {
+async function rest(page: Page, kind: "Короткий отдых" | "Долгий отдых") {
   await page.getByRole("button", {name:"Отдых",exact:true}).tap();
-  if (kind === "Продолжительный отдых") await page.getByRole("button", {name:"Продолжительный",exact:true}).tap();
+  if (kind === "Долгий отдых") await page.getByRole("button", {name:"Долгий",exact:true}).tap();
   await page.locator(".rest-modal .sheet-footer .primary").tap();
   await dialog(page).getByRole("button", {name:"Готово",exact:true}).tap();
 }
@@ -103,8 +103,8 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   await expect(concentration(page)).toContainText("Удержание личности");
   await next(page);
   await expect(spell(page,"Туманный шаг")).toContainText("Договор III");
-  await expect(spell(page,"Туманный шаг")).toHaveAccessibleName(/Туманный шаг · договор 3 ур\. · Нет подходящей ячейки/);
-  await expectBlockedCast(page, "misty-step", "Нет доступной ячейки", "Нет подходящей ячейки");
+  await expect(spell(page,"Туманный шаг")).toHaveAccessibleName(/Туманный шаг · договор 3 ур\. · Нет ячейки/);
+  await expectBlockedCast(page, "misty-step", "Нет ячейки", "Нет ячейки");
 
   // Infernal Legacy still works after both pact slots have gone.
   const rebuke = () => spell(page,"Адское возмездие").tap();
@@ -117,7 +117,7 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   await closeSheet(page);
   await expect(usedPact(page)).toHaveCount(2);
   await next(page);
-  await expectBlockedCast(page, "hellish-rebuke", "Использования закончились до отдыха");
+  await expectBlockedCast(page, "hellish-rebuke", "После отдыха");
   await expectNoOverflow(page,"magic");
   await expectNoGarbage(page,"magic");
 
@@ -137,7 +137,7 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   await rest(page,"Короткий отдых");
   await expect(usedPact(page)).toHaveCount(0);
   await expectBlockedCast(page, "hellish-rebuke", "0/1");
-  await rest(page,"Продолжительный отдых");
+  await rest(page,"Долгий отдых");
   await rebuke();
   await expect(castButton(page)).toBeEnabled();
   await closeSheet(page);

@@ -1,0 +1,14 @@
+.hero-file-action { display: flex; text-align: left; align-items: center; gap: 10px; }
+.hero-file-action svg { flex: none; color: var(--accent); }
+.hero-file-action .faint { display: block; font-weight: normal; }
+.hero-file-action ~ .bad-box { margin-block: 6px 12px; }
+.hero-file-card { overflow-wrap: anywhere; }
+/* Tabular digits stretch the spaces of the title font. */
+.hero-file-card h2 { margin: 0; font-variant-numeric: normal; }
+.hero-file-card > p:first-child { margin-top: 0; }
+.hero-file-card .warn-box label { display: flex; align-items: center; gap: 10px; }
+.hero-file-card .warn-box p { margin: 0 0 4px; }
+.earlier-heroes summary { min-height: 44px; padding: 11px 0; cursor: pointer; color: var(--accent-text); }
+.earlier-heroes .li { display: flex; align-items: center; gap: 10px; }
+.earlier-heroes .faint { display: block; }
+.earlier-heroes button { min-height: 44px; }

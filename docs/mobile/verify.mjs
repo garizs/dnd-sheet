@@ -187,7 +187,7 @@ for(const id of ["UI-01","UI-10","DMG-05","RES-18","MX-18","screen-06","GEARART-
 // Preserve the original registry questions. For delivery, a heading can
 // omit its own file only if every selectable child resolves to a locked file.
 const originalPendingArt=problems.slice();
-const artwork=json("../../src/data/art-index.json"), locked=json("../../src/data/bg3-lock.json");
+const artwork=json("../../node_modules/@garizs/dnd-ui/dist/registry/art-index.json"), locked=json("../../node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json");
 const additions=json("../../src/data/mobile-art.json");
 const magic=idMap("magicItems");
 const inDelivery=key=>typeof artwork[key]==="string" && /^[a-f0-9]{64}$/.test(locked[artwork[key]]);

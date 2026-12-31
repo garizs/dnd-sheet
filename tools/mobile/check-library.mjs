@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { prepareImage, resolveAsset } from "./art-source.mjs";
 
 const manifest=JSON.parse(await readFile("src/data/mobile-art.json","utf8"));
-const lock=JSON.parse(await readFile("src/data/bg3-lock.json","utf8"));
+const lock=JSON.parse(await readFile("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json","utf8"));
 const hash=bytes=>createHash("sha256").update(bytes).digest("hex");
 const expectedArt=new Map();
 for (const entry of Object.values(manifest)) if (!expectedArt.has(entry.file)) {

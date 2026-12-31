@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 GEN = ROOT / "src" / "data" / "gen"
 BOOKS = ROOT / "data" / "books"
 TEXTS = ROOT / "sources" / "books-text"
+# `page` is the printed number, the PAGE marks in the texts count PDF pages
+PDF_SHIFT = json.loads((ROOT / "src" / "data" / "book-pages.json").read_text(encoding="utf-8"))
 
 CLASSES = {"barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"}
 ABILITIES = {"str", "dex", "con", "int", "wis", "cha"}
@@ -37,7 +39,7 @@ EFFECT_FIELDS = {
     "weaponAttack": {"value"}, "weaponDamage": {"value"}, "weaponExtra": {"dice", "type", "note"},
     "attackAbility": {"ability", "note"}, "critFrom": {"value"},
     "resource": {"id", "name", "max", "reset"}, "toggle": {"id", "name"}, "resist": {"types"}, "sense": {"name", "range"},
-    "spells": {"spells"}, "dc": {"name", "value"}, "featChoice": {"n"},
+    "spells": {"spells"}, "spellChoice": {"n", "level"}, "dc": {"name", "value"}, "featChoice": {"n"},
 }
 EXPR_FIELDS = {"value", "base", "perLevel", "flat", "max"}
 
@@ -201,9 +203,9 @@ def check_effects(rep, where, effects, known_spells):
 def check_text_entry(rep, where, entry, code):
     page = entry.get("page")
     if not isinstance(page, int):
-        rep.err(where, "page (PDF page number) is required")
+        rep.err(where, "page (printed page number) is required")
         return
-    text = page_text(code, page)
+    text = page_text(code, page + PDF_SHIFT.get(code, 0))
     if not text.strip():
         rep.warn(where, f"no book text for {code} page {page}")
         return
@@ -357,7 +359,7 @@ def main():
                     rep.err(w, f"bad damage type {d.get('type')!r}")
                 for tbl in (d.get("slot"), d.get("char")):
                     for v in (tbl or {}).values():
-                        if not re.fullmatch(r"\d*d\d+( [+-] (\d+|MOD))*|\d+", v):
+                        if not re.fullmatch(r"\d*d\d+( [+-] (\d+|\d*d\d+|MOD))*|\d+|MOD", v):
                             rep.err(w, f"bad dice {v!r} (use 2d6, 1d8 + MOD)")
             for v in (sp.get("heal") or {}).values():
                 if not re.fullmatch(r"(\d*d\d+)?( ?[+-]? ?(\d+|MOD))*", v):

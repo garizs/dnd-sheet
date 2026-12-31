@@ -6,9 +6,7 @@ import { attuneLimit, isolateCopy, linkedItems } from "../attune";
 import { ITEM_BASE_WEAPON } from "../itemEffects";
 import { removeVeil } from "./ranger";
 import { rollDie } from "../dice";
-import { economyReason, spendEconomy, turnMut } from "../turn";
-import { alchemy, carriedBySelf, clearField, focusItems, artEvent, artKnown, artLevel, artLimit, artSub, artisan, clearForgottenInfusions, holder, infusionCharges,
-  infused, linked, needsLink, ownLinks, repeating, replicated, returning, sharpener, type Infusion } from "./artificer";
+import { alchemy, carriedBySelf, clearField, focusItems, artEvent, artKnown, artLevel, artLimit, artSub, artisan, clearForgottenInfusions, holder, infusionCharges, infused, linked, needsLink, repeating, replicated, returning, sharpener, type Infusion } from "./artificer";
 
 export interface EquipmentPlan {
   infusions?:Infusion[];
@@ -28,15 +26,6 @@ export const toolsForWork=(c:Character)=>c.inventory.some(i=>carriedBySelf(c,i)&
 export const elixirLimit=(c:Character)=>artLevel(c)>=15?3:artLevel(c)>=6?2:1;
 export const vessels=(c:Character)=>c.inventory.filter(i=>["vial","bottle-glass","flask-or-tankard"].includes(i.baseId??"")&&carriedBySelf(c,i))
   .flatMap(i=>Array.from({length:Math.min(50,i.qty)},()=>i.uid));
-export const openVial=(c:Character)=>{
-  const available=vessels(c);
-  for(const b of c.profiles?.artificer?.elixirs??[]){
-    const index=available.indexOf(b.uid);
-    if(index!==-1) available.splice(index,1);
-  }
-  return available[0];
-};
-export const attuneSpace=(c:Character)=>attuneLimit(c)-linkedItems(c).length-ownLinks(c).length;
 export function infusionSlots(c:Character,item:InvItem):Array<Infusion["part"]> {
   if (c.profiles?.artificer?.armor===item.uid&&artLevel(c)>=9&&artSub(c)==="armorer")
     return ["armor","boots","helmet","weapon"];
@@ -91,7 +80,7 @@ export function setInfusion(c:Character,plan:Infusion):string|undefined {
     return "Дополнительные места предназначены только для особого доспеха.";
   if(list.length>=limit.max) list.shift();
   if(plan.linked&&linkedItems(c).length+list.filter(i=>i.linked&&!holder(c,i.uid)).length>=attuneLimit(c))
-    return "Места настройки заняты. Выберите «Позже».";
+    return "Места настройки заняты";
   isolateCopy(c,item);
   const charges=infusionCharges(plan.id);
   const next={...plan,...(charges?{charges}:{})};
@@ -128,6 +117,7 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
   if(long) {
     for(const ally of Object.values(c.companions??{})) {
       if(ally.hp>0) ally.hp=ally.max;
+      delete ally.temp; // PHB RU, с. 198. До окончания долгого отдыха.
       delete ally.reaction;delete ally.action;delete ally.order;delete ally.phase;
     }
   }
@@ -143,7 +133,7 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
     delete c.used["defender-repairs"];
   }
   if (!plan) return null;
-  if(!long&&(plan.infusions?.length||plan.store||plan.bottles)) return "Требуется продолжительный отдых.";
+  if(!long&&(plan.infusions?.length||plan.store||plan.bottles)) return "Требуется долгий отдых.";
   if(plan.model){
     if(!smithTools(c)) return "Для смены модели нужны инструменты кузнеца.";
     if(artSub(c)!=="armorer"||artLevel(c)<3) return "Нужна специальность Бронник.";
@@ -195,17 +185,4 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
     }
   }
   return null;
-}
-
-export function canRescue(c:Character,_sheet:Sheet) {
-  return artLevel(c)>=20&&infused(c).length>0&&!economyReason(c,"reaction");
-}
-
-export function rescue(c:Character,uid:string,id:string) {
-  const match=linked(c,uid).find(i=>i.id===id);
-  if(!match||artLevel(c)<20||economyReason(c,"reaction")) return false;
-  artisan(c).infusions=infused(c).filter(i=>i!==match);
-  spendEconomy(turnMut(c),"reaction","Душа изобретения");
-  artEvent(c,"Душа изобретения · 1 хит вместо 0");
-  return true;
 }

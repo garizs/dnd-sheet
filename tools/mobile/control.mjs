@@ -81,7 +81,17 @@ async function exercise(key, ids, hero, title, steps, test, reducedMotion = "red
   async function rapid(target) {
     await target.scrollIntoViewIfNeeded();
     const b=await target.boundingBox(), x=b.x+b.width/2, y=b.y+b.height/2;
-    for(let i=0;i<2;i++) await page.touchscreen.tap(x,y);
+    // Queue both taps on the same CDP session. Waiting for the first render here
+    // can turn the second tap into a separate dismissal of the roll under load.
+    const from=await page.evaluate(()=>window.inputLog.length);
+    await Promise.all(["touchStart","touchEnd","touchStart","touchEnd"].map(type=>
+      cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchStart"?[{x,y,id:4}]:[]})));
+    const downs=await page.evaluate(from=>window.inputLog.slice(from).filter(e=>e.event==="pointerdown"),from);
+    assert.equal(downs.length,2);
+    for(const down of downs){
+      assert.ok(down.trusted&&down.pointer==="touch");
+      assert.ok(Math.abs(down.x-x)<1&&Math.abs(down.y-y)<1);
+    }
   }
   const escape=()=>page.keyboard.press("Escape");
   const wait=()=>waitRoll(page);

@@ -1,4 +1,5 @@
 // A quick second tap may fall on an unrelated ability underneath a modal.
+import { setTimeout as pause } from "node:timers/promises";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -57,8 +58,11 @@ for(const launcher of [chromium,webkit]) {
     const before=await snap("before");
     const b=await confirm.boundingBox();
     const x=Math.floor(b.x+b.width/2),y=Math.floor(b.y+b.height/2);
-    await page.touchscreen.tap(x,y);
-    await page.touchscreen.tap(x+3,y+1);
+    // Queue the second contact without waiting for the sheet to finish rendering.
+    await Promise.all([
+      page.touchscreen.tap(x,y),
+      pause(85).then(()=>page.touchscreen.tap(x+3,y+1)),
+    ]);
     await expect(dialog).toHaveCount(0);
     const after=await snap("after");
     assert.equal(after.slots[0],before.slots[0]+1);

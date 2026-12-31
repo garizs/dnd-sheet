@@ -1,0 +1,1197 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fathomless-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "tiefling-winged",
+   "backgroundId": "cloistered-scholar",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":1,"subclassId":"fathomless","hpRolls":[]}],
+   "skills": ["investigation","nature"],
+   "choices": { "cloistered-scholar#0": ["religion"], "cloistered-scholar#1": ["dwarvish","elvish"] },
+   "spells": { "warlock": ["eldritch-blast","infestation","armor-of-agathys","arms-of-hadar"] },
+   "inventory": [{"uid":"javelin","baseId":"javelin","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"leather-armor","baseId":"leather-armor","equipped":true}],
+   "hp": { "current": 10, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+1 · 13",
+    "con": "+2 · 14",
+    "int": "+0 · 11 = base 10 + tiefling 1",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + tiefling 2"
+   },
+   "saves": { "wis": "prof · 3 = wis 1 + prof 2", "cha": "prof · 5 = cha 3 + prof 2" },
+   "skills": {
+    "history": "prof · 2 = int 0 + prof 2",
+    "investigation": "prof · 2 = int 0 + prof 2",
+    "nature": "prof · 2 = int 0 + prof 2",
+    "religion": "prof · 2 = int 0 + prof 2"
+   },
+   "passive": "perception 11, insight 11, investigation 12",
+   "ac": "12 = leather-armor 11 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "otherSpeeds": "fly 30, swim 40",
+   "hpMax": "10 = warlock-1d8 8 + con×1 2",
+   "hp": "10/10",
+   "hitDice": "1d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 18.5/120",
+   "features": ["otherworldly-patron","pact-magic","fathomless-expanded-spell-list","fathomless-tentacle-of-the-deeps","fathomless-gift-of-the-sea"],
+   "traits": ["darkvision","hellish-resistance","tiefling-winged"],
+   "profs": ["light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-history","skill-investigation","skill-nature","skill-religion"],
+   "languages": ["common","dwarvish","elvish","infernal"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "fathomless-tentacle-of-the-deeps": "2/2 long" },
+   "attacks": {
+    "javelin": { "hit": "1 = str -1 + prof 2", "damage": "1d6-1 piercing = 1d6 javelin, -1 str", "crit": "20: 2d6-1", "at": "reach 5, range 30/120, str" },
+    "crossbow-light": {
+     "hit": "6 = dex 1 + prof 2 + ammunition-3 3",
+     "damage": "1d8+4 piercing = 1d8 crossbow-light, +1 dex, +3 ammunition-3",
+     "crit": "20: 2d8+4",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "fathomless-expanded-spell-list#0": "passive",
+    "fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 1d8 cold; range 60ft; for 1min; stats +5, 1d8; says 10ft -10ft",
+    "fathomless-tentacle-of-the-deeps#1": "bonus; damage 1d8 cold; stats +5, 1d8; says 30ft",
+    "fathomless-gift-of-the-sea#0": "passive; stats 40ft",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:tiefling-winged#0": "passive; stats 30ft"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "13 = base 8 + prof 2 + cha 3", "attack": "5 = prof 2 + cha 3", "limits": "cantrips 2, known 2, up to 1, pact" }
+    },
+    "pact": "level 1 1/1",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 1d10 force",
+      "infestation": "0; save con none; 1d6 poison",
+      "armor-of-agathys": "1; temp 5 + 5 cold",
+      "arms-of-hadar": "1; save str half; 2d6 necrotic"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "10/10+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "travel": "walk 30, fly 30, swim 40",
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["javelin base javelin","javelin ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "fathomless-tentacle-of-the-deeps +2, pact +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/10 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "pact": "1/1",
+    "left": { "fathomless-tentacle-of-the-deeps": "0/2" },
+    "ended": ["probe"]
+   },
+   "long": { "time": "480min", "hp": "10/10", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d8", "pact": "1/1", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 1 0/1",
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:infestation"],
+    "magic/blocked/no-slot": ["warlock:armor-of-agathys","warlock:arms-of-hadar"],
+    "table/pact": "level 1 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "fathomless-tentacle-of-the-deeps#0": ["row 1d8 60ft 1min 1","card 60 10 1","card 1 1d8 20 +5 60ft 1min 2/2 10ft -10ft 72 10 1d8 2d8 30ft","d20+5; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus","card 15 20 +5 +2 +3","1d8 cold note -10ft; profiles.powers.tentacle.slow A","card 6 8 1d8 -10ft 1d8 1d8"],
+    "fathomless-tentacle-of-the-deeps#1": ["row 1d8","card 60 10 1","card 1d8 20 +5 30ft 1 72 10 60ft 1min 10ft 1d8 2d8","d20+5; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus"],
+    "javelin": ["row 20 +1 1d6-1 5ft 1d6-1","d20+1; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +1 16 -1 +2","1d6-1 piercing","card 5 6 -1 4 1d6-1 1d6 1d6"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fathomless-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "tiefling",
+   "subraceId": "zariel-tiefling",
+   "backgroundId": "courtier",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":5,"subclassId":"fathomless","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "dual-wielder" }
+   },
+   "skills": ["history","investigation"],
+   "choices": {
+    "optional:warlock": ["warlock-eldritch-versatility"],
+    "pact-boon": ["pact-of-the-talisman"],
+    "eldritch-invocations": ["eldritch-invocation-rebuke-of-the-talisman","eldritch-invocation-undying-servitude","gift-of-the-depths"],
+    "courtier#0": ["giant","gnomish"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","lightning-lure","mage-hand","suggestion","cause-fear","comprehend-languages","expeditious-retreat","hellish-rebuke","hex"]
+   },
+   "inventory": [{"uid":"light-hammer","baseId":"light-hammer","magicId":"weapon-2","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"arrow","baseId":"arrow","qty":20},{"uid":"padded-armor","baseId":"padded-armor","equipped":true},{"uid":"mace-of-disruption","magicId":"mace-of-disruption","equipped":true,"attuned":true},{"uid":"mace-of-smiting","magicId":"mace-of-smiting","equipped":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 9 = base 8 + zariel-tiefling 1",
+    "dex": "+1 · 13",
+    "con": "+2 · 14",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+3 · 17 = base 15 + zariel-tiefling 2"
+   },
+   "saves": { "wis": "prof · 4 = wis 1 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "skills": {
+    "history": "prof · 3 = int 0 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "investigation": "prof · 3 = int 0 + prof 3",
+    "persuasion": "prof · 6 = cha 3 + prof 3"
+   },
+   "passive": "perception 11, insight 14, investigation 13",
+   "ac": "12 = padded-armor 11 + dex 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = tiefling 30",
+   "walk": 30,
+   "otherSpeeds": "swim 40",
+   "hpMax": "40 = warlock-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "guard": { "resist": ["fire"] },
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 21/135",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-rebuke-of-the-talisman","eldritch-invocation-undying-servitude","gift-of-the-depths","pact-boon","pact-of-the-talisman","warlock-ability-score-improvement-1","fathomless-expanded-spell-list","fathomless-tentacle-of-the-deeps","fathomless-gift-of-the-sea","warlock-eldritch-versatility"],
+   "traits": ["darkvision","hellish-resistance","legacy-of-avernus"],
+   "feats": ["dual-wielder"],
+   "profs": ["light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-history","skill-insight","skill-investigation","skill-persuasion"],
+   "languages": ["common","giant","gnomish","infernal"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "eldritch-invocation-undying-servitude:animate-dead": "1/1 long",
+    "gift-of-the-depths:water-breathing": "1/1 long",
+    "legacy-of-avernus:searing-smite": "1/1 long",
+    "legacy-of-avernus:branding-smite": "1/1 long",
+    "pact-of-the-talisman": "3/3 d4 long",
+    "fathomless-tentacle-of-the-deeps": "3/3 long"
+   },
+   "attacks": {
+    "light-hammer": {
+     "hit": "4 = str -1 + prof 3 + weapon-magic 2",
+     "damage": "1d4+1 bludgeoning = 1d4 light-hammer, -1 str, +2 weapon-magic",
+     "crit": "20: 2d4+1",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "shortbow": { "hit": "4 = dex 1 + prof 3", "damage": "1d6+1 piercing = 1d6 shortbow, +1 dex", "crit": "20: 2d6+1", "at": "range 80/320, dex, arrow 20" },
+    "mace-of-disruption": {
+     "hit": "2 = str -1 + prof 3",
+     "damage": "1d6-1 bludgeoning = 1d6 mace, -1 str",
+     "crit": "20: 2d6-1",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 radiant vs-fiend-undead"]
+    },
+    "mace-of-smiting": {
+     "hit": "3 = str -1 + prof 3 + weapon-magic 1",
+     "damage": "1d6 bludgeoning = 1d6 mace, -1 str, +1 weapon-magic",
+     "crit": "20: 2d6",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 3",
+    "eldritch-invocation-rebuke-of-the-talisman#0": "reaction; damage 3 psychic; range 30ft; stats 3, 10ft; says 10ft",
+    "eldritch-invocation-undying-servitude#0": "passive",
+    "gift-of-the-depths#0": "passive",
+    "pact-of-the-talisman#0": "none; pact-of-the-talisman 1; check 1d4; stats 1d4; says 4; when check; shows other 1d4",
+    "pact-of-the-talisman#1": "none; when free",
+    "fathomless-expanded-spell-list#0": "passive",
+    "fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 1d8 cold; range 60ft; for 1min; stats +6, 1d8; says 10ft -10ft",
+    "fathomless-tentacle-of-the-deeps#1": "bonus; damage 1d8 cold; stats +6, 1d8; says 30ft",
+    "fathomless-gift-of-the-sea#0": "passive; stats 40ft",
+    "warlock-eldritch-versatility#0": "passive; says 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:hellish-resistance#0": "passive",
+    "trait:legacy-of-avernus#0": "passive; says 3 2 5",
+    "feat:dual-wielder#0": "passive; stats +1; says +1"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 3, known 6, up to 3, pact" },
+     "owner:eldritch-invocation-undying-servitude": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 0, up to 0" },
+     "owner:gift-of-the-depths": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 0, up to 0" },
+     "owner:legacy-of-avernus": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 3 2/2",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 2× 1d10 force",
+      "lightning-lure": "0; save str none; 2d8 lightning",
+      "mage-hand": "0",
+      "cause-fear": "1 concentration; slot 3; save wis none",
+      "comprehend-languages": "1 ritual; slot 3",
+      "expeditious-retreat": "1 concentration; slot 3",
+      "hellish-rebuke": "1; slot 3; save dex half; 4d10 fire",
+      "hex": "1 concentration; slot 3; rider 1d6 necrotic",
+      "suggestion": "2 concentration; slot 3; save wis none"
+     },
+     "owner:legacy-of-avernus": {
+      "thaumaturgy": "0 always",
+      "searing-smite (own use)": "1 always concentration; uses legacy-of-avernus:searing-smite; save con other; rider 1d6 fire + later 1d6 fire",
+      "branding-smite (own use)": "2 always concentration; uses legacy-of-avernus:branding-smite; rider 2d6 radiant"
+     },
+     "owner:eldritch-invocation-undying-servitude": { "animate-dead (own use)": "3 always; uses eldritch-invocation-undying-servitude:animate-dead" },
+     "owner:gift-of-the-depths": { "water-breathing (own use)": "3 always ritual; uses gift-of-the-depths:water-breathing" }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 12,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "travel": "walk 30, swim 40",
+    "resistances": ["fire"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["light-hammer marks [\"enhanced\"]","light-hammer base light-hammer","light-hammer ability str","shortbow base shortbow","shortbow ability dex","mace-of-disruption base mace","mace-of-disruption ability str","mace-of-smiting marks [\"enhanced\"]","mace-of-smiting base mace","mace-of-smiting ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "eldritch-invocation-undying-servitude:animate-dead +1, gift-of-the-depths:water-breathing +1, legacy-of-avernus:searing-smite +1, legacy-of-avernus:branding-smite +1, pact-of-the-talisman +3, fathomless-tentacle-of-the-deeps +3, pact +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "2/2",
+    "left": {
+     "eldritch-invocation-undying-servitude:animate-dead": "0/1",
+     "gift-of-the-depths:water-breathing": "0/1",
+     "legacy-of-avernus:searing-smite": "0/1",
+     "legacy-of-avernus:branding-smite": "0/1",
+     "pact-of-the-talisman": "0/3",
+     "fathomless-tentacle-of-the-deeps": "0/3"
+    },
+    "ended": ["cause-fear","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "pact": "2/2",
+    "ended": ["cause-fear","probe","temp"]
+   }
+  },
+  "states": {
+   "cast concentration": {
+    "effects": ["cause-fear slot 3 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 3 1/2",
+    "magic/blocked/action-spent": ["every action","owner:eldritch-invocation-undying-servitude:animate-dead (own use)"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/pact": "level 3 1/2",
+    "table/concentration": "cause-fear 3",
+    "table/effects": ["concentration cause-fear power 3 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["water-breathing slot 3 other 86400s"],
+    "limits/attacks": "0 left",
+    "resources/gift-of-the-depths:water-breathing": "0/1 long",
+    "attacks/light-hammer/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:lightning-lure","warlock:mage-hand","owner:legacy-of-avernus:thaumaturgy","warlock:cause-fear","warlock:comprehend-languages","warlock:suggestion","owner:eldritch-invocation-undying-servitude:animate-dead (own use)"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "magic/blocked/empty": ["owner:gift-of-the-depths:water-breathing (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","owner:eldritch-invocation-undying-servitude:animate-dead (own use)"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "fathomless-tentacle-of-the-deeps#0": ["row 1d8 60ft 1min 1","card 60 10 1","card 1 1d8 20 +6 60ft 1min 3/3 10ft -10ft 72 10 1d8 2d8 30ft","d20+6; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus","card 15 20 +6 21 +3","1d8 cold note -10ft; profiles.powers.tentacle.slow A","card 6 8 1d8 -10ft 1d8 1d8"],
+    "fathomless-tentacle-of-the-deeps#1": ["row 1d8","card 60 10 1","card 1d8 20 +6 30ft 1 72 10 60ft 1min 10ft 1d8 2d8","d20+6; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus"],
+    "light-hammer": ["row +2 20 +4 1d4+1 5ft 1d4+1","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:light-hammer +1","card +2 15 20 +4 19 -1 +3","1d4+1 bludgeoning","card +2 3 4 +1 1d4+1 1d4 1d4 -1 1"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 2 1d10 120ft 20 +6","card 1day 2 1d10 120ft 20 +6 1 +3 1d10 11 1d10 1d10 5 17 239 1d10 1d10","d20+6","card 15 20 +6 21 +3","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+6; turn.action","card 1/2 1 15 20 +6 21 +3 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/2 2 1 15 20 +6 21 +3 1d6","1d10 force","card 1/2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 15 20 +6 21 +3 1d6","1d10 force + 1d6 necrotic","card 1/2 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/2 2 1 13 15 20 +6 21 +3 1d6","card 2/2 2 1 13 8 10 1d10 1d10 1d10","card 2/2 2 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/2 2 1 13 8 10 5 6 1d10 1d6 1d10 1d6"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fathomless-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "triton",
+   "backgroundId": "criminal",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":11,"subclassId":"fathomless","hpRolls":[]}],
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "dungeon-delver" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["history","nature"],
+   "choices": {
+    "pact-boon": ["pact-of-the-tome"],
+    "eldritch-invocations": ["eldritch-invocation-gift-of-the-protectors","eldritch-invocation-whispers-of-the-grave","ghostly-gaze","grasp-of-hadar","lance-of-lethargy"],
+    "mystic-arcanum-6th-level": ["soul-cage"],
+    "criminal#0": ["dice-set"],
+    "pact-of-the-tome": ["vicious-mockery","primal-savagery","produce-flame"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","magic-stone","mind-sliver","minor-illusion","illusory-script","unseen-servant","witch-bolt","arcane-hand","cone-of-cold","contact-other-plane","danse-macabre","dream","enervation","far-step","hold-monster"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-3","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","magicId":"armor-1","equipped":true},{"uid":"mace-of-terror","magicId":"mace-of-terror","equipped":true,"attuned":true},{"uid":"oathbow","magicId":"oathbow","equipped":true,"attuned":true},{"uid":"ring-of-protection","magicId":"ring-of-protection","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 9 = base 8 + triton 1",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + triton 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+4 · 18 = base 15 + triton 1 + asi-8 2"
+   },
+   "saves": {
+    "str": "0 = str -1 + ring-of-protection 1",
+    "dex": "2 = dex 1 + ring-of-protection 1",
+    "con": "3 = con 2 + ring-of-protection 1",
+    "int": "1 = int 0 + ring-of-protection 1",
+    "wis": "prof · 6 = wis 1 + prof 4 + ring-of-protection 1",
+    "cha": "prof · 9 = cha 4 + prof 4 + ring-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + ring-of-protection 1",
+   "skills": {
+    "deception": "prof · 8 = cha 4 + prof 4",
+    "history": "prof · 4 = int 0 + prof 4",
+    "nature": "prof · 4 = int 0 + prof 4",
+    "stealth": "prof · 5 = dex 1 + prof 4"
+   },
+   "passive": "perception 11, insight 11, investigation 10",
+   "ac": "15 = armor-1 12 + dex 1 + armor-magic 1 + ring-of-protection 1",
+   "initiative": "1 = dex 1",
+   "speed": "30 = triton 30",
+   "walk": 30,
+   "otherSpeeds": "swim 30",
+   "hpMax": "80 = warlock-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "guard": { "resist": ["cold"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 29.5/135",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-gift-of-the-protectors","eldritch-invocation-whispers-of-the-grave","ghostly-gaze","grasp-of-hadar","lance-of-lethargy","pact-boon","pact-of-the-tome","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","fathomless-expanded-spell-list","fathomless-tentacle-of-the-deeps","fathomless-gift-of-the-sea","fathomless-oceanic-soul","fathomless-guardian-coil","fathomless-grasping-tentacles"],
+   "traits": ["triton-swim","amphibious","control-air-and-water","darkvision","emissary-of-the-sea","guardians-of-the-depths"],
+   "feats": ["dungeon-delver"],
+   "profs": ["dice-set","light-armor","saving-throw-cha","saving-throw-wis","simple-weapons","skill-deception","skill-history","skill-nature","skill-stealth","thieves-tools"],
+   "languages": ["common","primordial"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "fathomless-grasping-tentacles:black-tentacles": "1/1 long",
+    "control-air-and-water:fog-cloud": "1/1 long",
+    "control-air-and-water:gust-of-wind": "1/1 long",
+    "control-air-and-water:wall-of-water": "1/1 long",
+    "ghostly-gaze": "1/1 short",
+    "fathomless-tentacle-of-the-deeps": "4/4 long",
+    "act:eldritch-invocation-gift-of-the-protectors": "1/1 long"
+   },
+   "attacks": {
+    "mace": {
+     "hit": "6 = str -1 + prof 4 + weapon-magic 3",
+     "damage": "1d6+2 bludgeoning = 1d6 mace, -1 str, +3 weapon-magic",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, str, magical"
+    },
+    "crossbow-light": {
+     "hit": "6 = dex 1 + prof 4 + ammunition-1 1",
+     "damage": "1d8+2 piercing = 1d8 crossbow-light, +1 dex, +1 ammunition-1",
+     "crit": "20: 2d8+2",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +1"
+    },
+    "mace-of-terror": { "hit": "3 = str -1 + prof 4", "damage": "1d6-1 bludgeoning = 1d6 mace, -1 str", "crit": "20: 2d6-1", "at": "reach 5, str, magical" },
+    "oathbow": { "hit": "1 = dex 1", "damage": "1d8+1 piercing = 1d8 longbow, +1 dex", "crit": "20: 2d8+1", "at": "range 150/600, dex, magical, unproficient" },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 5",
+    "eldritch-invocation-gift-of-the-protectors#0": "passive; act:eldritch-invocation-gift-of-the-protectors 1; stats 4; says 0 1",
+    "eldritch-invocation-whispers-of-the-grave#0": "action",
+    "ghostly-gaze#0": "action; ghostly-gaze 1; range 30ft; for 1min; says 30ft",
+    "grasp-of-hadar#0": "none; 1/turn; says 10ft; when hit",
+    "lance-of-lethargy#0": "none; 1/turn; says -10ft; when hit",
+    "pact-of-the-tome#0": "passive",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "fathomless-expanded-spell-list#0": "passive",
+    "fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 2d8 cold; range 60ft; for 1min; stats +8, 2d8; says 10ft -10ft",
+    "fathomless-tentacle-of-the-deeps#1": "bonus; damage 2d8 cold; stats +8, 2d8; says 30ft",
+    "fathomless-gift-of-the-sea#0": "passive; stats 40ft",
+    "fathomless-oceanic-soul#0": "passive",
+    "fathomless-guardian-coil#0": "reaction; reduce 2d8; stats 2d8; shows other 2d8",
+    "fathomless-grasping-tentacles#0": "passive; stats 11",
+    "trait:triton-swim#0": "passive; stats 30ft; says 30ft",
+    "trait:amphibious#0": "passive",
+    "trait:control-air-and-water#0": "passive; says 3 5",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:emissary-of-the-sea#0": "passive",
+    "trait:guardians-of-the-depths#0": "passive",
+    "feat:dungeon-delver#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 4, known 11, up to 5, pact" },
+     "owner:fathomless-grasping-tentacles": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 0, up to 0" },
+     "owner:control-air-and-water": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 5 3/3",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 3× 1d10 force",
+      "magic-stone": "0; attack; later 1d6+4 bludgeoning = 1d6, +4 cha",
+      "mind-sliver": "0; save int none; 3d6 psychic",
+      "minor-illusion": "0",
+      "primal-savagery": "0 always; attack; 3d10 acid",
+      "produce-flame": "0 always; attack; later 3d8 fire",
+      "vicious-mockery": "0 always; save wis none; 3d4 psychic",
+      "illusory-script": "1 ritual; slot 5",
+      "unseen-servant": "1 ritual; slot 5",
+      "witch-bolt": "1 concentration; slot 5; attack; 5d12 lightning + later 1d12 lightning",
+      "arcane-hand": "5 concentration; attack; 4d8 force + 2d6+4 bludgeoning = 2d6, +4 cha",
+      "cone-of-cold": "5; save con half; 8d8 cold",
+      "contact-other-plane": "5 ritual; save int 15 = printed 15 other; 6d6 psychic",
+      "danse-macabre": "5 concentration",
+      "dream": "5; save wis none; 3d6 psychic",
+      "enervation": "5 concentration; save dex other; 4d8 necrotic + later 2d8 necrotic",
+      "far-step": "5 concentration",
+      "hold-monster": "5 concentration; save wis none",
+      "soul-cage (own use)": "6 always; uses act:mystic-arcanum-6th-level; heal 2d8"
+     },
+     "owner:control-air-and-water": {
+      "fog-cloud (own use)": "1 always concentration; uses control-air-and-water:fog-cloud",
+      "gust-of-wind (own use)": "2 always concentration; uses control-air-and-water:gust-of-wind; save str none",
+      "wall-of-water (own use)": "3 always concentration; uses control-air-and-water:wall-of-water"
+     },
+     "owner:fathomless-grasping-tentacles": { "black-tentacles (own use)": "4 always concentration; uses fathomless-grasping-tentacles:black-tentacles; save dex none; 3d6 bludgeoning" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 15,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "travel": "walk 30, swim 30",
+    "resistances": ["cold"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","crossbow-light base crossbow-light","crossbow-light ability dex","mace-of-terror base mace","mace-of-terror ability str","oathbow base longbow","oathbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:magic-stone ability cha","warlock:eldritch-blast ability cha","warlock:primal-savagery ability cha","warlock:produce-flame ability cha","warlock:witch-bolt ability cha","warlock:arcane-hand ability cha","warlock:contact-other-plane save {\"ability\":\"int\",\"dc\":15}"]
+   }
+  },
+  "rests": {
+   "spent": "control-air-and-water:fog-cloud +1, act:mystic-arcanum-6th-level +1, fathomless-grasping-tentacles:black-tentacles +1, control-air-and-water:gust-of-wind +1, control-air-and-water:wall-of-water +1, ghostly-gaze +1, fathomless-tentacle-of-the-deeps +4, act:eldritch-invocation-gift-of-the-protectors +1, pact +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "3/3",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "fathomless-grasping-tentacles:black-tentacles": "0/1",
+     "control-air-and-water:fog-cloud": "0/1",
+     "control-air-and-water:gust-of-wind": "0/1",
+     "control-air-and-water:wall-of-water": "0/1",
+     "fathomless-tentacle-of-the-deeps": "0/4",
+     "act:eldritch-invocation-gift-of-the-protectors": "0/1"
+    },
+    "ended": ["fog-cloud","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "pact": "3/3",
+    "ended": ["fog-cloud","probe","temp"]
+   }
+  },
+  "states": {
+   "book of shadows lost": { "magic/blocked/no-book": ["warlock:primal-savagery","warlock:produce-flame","warlock:vicious-mockery"] },
+   "cast concentration": {
+    "effects": ["fog-cloud slot 1 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "resources/control-air-and-water:fog-cloud": "0/1 long",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:mind-sliver","warlock:minor-illusion","warlock:primal-savagery","warlock:produce-flame","warlock:vicious-mockery","warlock:illusory-script","warlock:unseen-servant","warlock:witch-bolt","owner:control-air-and-water:gust-of-wind (own use)","owner:control-air-and-water:wall-of-water (own use)","owner:fathomless-grasping-tentacles:black-tentacles (own use)","warlock:arcane-hand","warlock:cone-of-cold","warlock:contact-other-plane","warlock:danse-macabre","warlock:dream","warlock:enervation","warlock:hold-monster"],
+    "magic/blocked/one-spell-per-turn": ["warlock:magic-stone","warlock:far-step"],
+    "magic/blocked/empty": ["owner:control-air-and-water:fog-cloud (own use)"],
+    "table/concentration": "fog-cloud 1",
+    "table/effects": ["concentration fog-cloud power 1 600 rounds"]
+   },
+   "cast highest": {
+    "effects": ["soul-cage slot 6 other 28800s"],
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "attacks/mace/ways": ["none"],
+    "blocked/reaction-spent": ["fathomless-guardian-coil#0","base:opportunity-attack#0"],
+    "magic/blocked/one-spell-per-turn": ["warlock:magic-stone","warlock:far-step"],
+    "magic/blocked/empty": ["warlock:soul-cage (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","warlock:illusory-script","warlock:contact-other-plane","warlock:dream"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "fathomless-guardian-coil#0": ["row 2d8","other 2d8; turn.reaction","card 6 8 12 2d8 2d8 2d8"],
+    "fathomless-tentacle-of-the-deeps#0": ["row 2d8 60ft 1min 1","card 60 10 1","card 1 2d8 20 +8 60ft 1min 4/4 10ft -10ft 72 10 1d8 2d8 30ft","d20+8; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus","card 15 20 +8 23 +4","2d8 cold note -10ft; profiles.powers.tentacle.slow A","card 6 8 12 2d8 -10ft 2d8 2d8"],
+    "fathomless-tentacle-of-the-deeps#1": ["row 2d8","card 60 10 1","card 2d8 20 +8 30ft 1 72 10 60ft 1min 10ft 1d8 2d8","d20+8; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus"],
+    "mace": ["row +3 20 +6 1d6+2 5ft 1d6+2","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +6 21 -1 +4","1d6+2 bludgeoning","card +3 5 6 +2 7 1d6+2 1d6 1d6 -1 2"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 3 1d10 120ft 20 +8","card 1day 3 1d10 120ft 20 +8 1 2 +4 1d10 16,5 1d10 1d10 5 11 17 239 1d10 1d10","d20+8","card 15 20 +8 23 +4","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+8; turn.action","card 1/3 1 15 20 +8 23 +4 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/3 2 1 15 20 +8 23 +4 1d6","1d10 force","card 1/3 1 8 10 1d10 1d10 1d10","card 3/3 3 1 2 15 20 +8 23 +4 1d6","card 2/3 2 1 8 10 1d10 1d10 1d10","card 2/3 2 1 8 15 20 +8 23 +4 1d6","card 3/3 3 1 2 8 10 1d10 1d10 1d10","card 3/3 3 1 2 8 15 20 +8 23 +4 1d6","card 3/3 3 1 8 2 15 20 +8 23 +4 1d6","card 3/3 3 1 8 2 10 1d10 1d10 1d10","1d10 force + 1d6 necrotic","card 1/3 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/3 2 1 13 15 20 +8 23 +4 1d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-fathomless-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "yuan-ti-pureblood",
+   "backgroundId": "entertainer",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":20,"subclassId":"fathomless","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "durable" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "warlock:12": { "kind": "feat", "featId": "eldritch-adept" },
+    "warlock:16": {
+     "kind": "asi",
+     "abilities": { "cha": 1, "con": 1 }
+    },
+    "warlock:19": { "kind": "feat", "featId": "elemental-adept" }
+   },
+   "skills": ["history","investigation"],
+   "choices": {
+    "optional:warlock": ["warlock-eldritch-versatility"],
+    "pact-boon": ["pact-of-the-blade"],
+    "eldritch-invocations": ["eldritch-invocation-lifedrinker","eldritch-invocation-thirsting-blade","eldritch-invocation-visions-of-distant-realms","eldritch-invocation-witch-sight","eldritch-smite","improved-pact-weapon","maddening-hex","relentless-hex"],
+    "mystic-arcanum-6th-level": ["summon-fiend"],
+    "mystic-arcanum-7th-level": ["crown-of-stars"],
+    "mystic-arcanum-8th-level": ["maddening-darkness"],
+    "mystic-arcanum-9th-level": ["imprisonment"],
+    "entertainer#0": ["shawm"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","poison-spray","prestidigitation","sword-burst","infernal-calling","mislead","negative-energy-flood","synaptic-static","teleportation-circle","wall-of-light","blight","charm-monster","dimension-door","elemental-bane","hallucinatory-terrain","shadow-of-moil","sickening-radiance","summon-aberration","summon-greater-demon"]
+   },
+   "inventory": [{"uid":"sickle","baseId":"sickle","equipped":true},{"uid":"shortbow","baseId":"shortbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-2","equipped":true},{"uid":"club","baseId":"club","equipped":true,"offHand":true},{"uid":"robe-of-the-archmagi","magicId":"robe-of-the-archmagi","equipped":true,"attuned":true},{"uid":"scimitar-of-speed","magicId":"scimitar-of-speed","equipped":true,"attuned":true},{"uid":"staff-of-power","magicId":"staff-of-power","equipped":true,"attuned":true}],
+   "hp": { "current": 157, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+1 · 13",
+    "con": "+3 · 16 = base 14 + asi-16 1 + feat:durable 1",
+    "int": "+0 · 11 = base 10 + yuan-ti-pureblood 1",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + yuan-ti-pureblood 2 + asi-8 2 + asi-16 1"
+   },
+   "saves": {
+    "str": "1 = str -1 + staff-of-power 2",
+    "dex": "3 = dex 1 + staff-of-power 2",
+    "con": "5 = con 3 + staff-of-power 2",
+    "int": "2 = int 0 + staff-of-power 2",
+    "wis": "prof · 9 = wis 1 + prof 6 + staff-of-power 2",
+    "cha": "prof · 13 = cha 5 + prof 6 + staff-of-power 2"
+   },
+   "deathSave": "2 = base 0 + staff-of-power 2",
+   "skills": {
+    "acrobatics": "prof · 7 = dex 1 + prof 6",
+    "history": "prof · 6 = int 0 + prof 6",
+    "investigation": "prof · 6 = int 0 + prof 6",
+    "performance": "prof · 11 = cha 5 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 16",
+   "ac": "16 = armor-2 11 + dex 1 + armor-magic 2 + staff-of-power 2",
+   "initiative": "1 = dex 1",
+   "speed": "30 = yuan-ti-pureblood 30",
+   "walk": 30,
+   "otherSpeeds": "swim 40",
+   "hpMax": "157 = warlock-20d8 97 + con×20 60",
+   "hp": "157/157",
+   "hitDice": "20d8",
+   "guard": { "resist": ["cold"], "immune": ["poison"] },
+   "fight": "attacks 1, spell attack items 4, spell dc items 2",
+   "gear": "attuned 3, weight 24/120",
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-lifedrinker","eldritch-invocation-thirsting-blade","eldritch-invocation-visions-of-distant-realms","eldritch-invocation-witch-sight","eldritch-smite","improved-pact-weapon","maddening-hex","relentless-hex","pact-boon","pact-of-the-blade","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","warlock-ability-score-improvement-3","mystic-arcanum-7th-level","otherworldly-patron-improvement-3","mystic-arcanum-8th-level","warlock-ability-score-improvement-4","mystic-arcanum-9th-level","warlock-ability-score-improvement-5","eldritch-master","fathomless-expanded-spell-list","fathomless-tentacle-of-the-deeps","fathomless-gift-of-the-sea","fathomless-oceanic-soul","fathomless-guardian-coil","fathomless-grasping-tentacles","fathomless-fathomless-plunge","warlock-eldritch-versatility"],
+   "traits": ["darkvision","yuan-ti-innate-spellcasting","yuan-ti-magic-resistance","poison-immunity"],
+   "feats": ["durable","eldritch-adept","elemental-adept"],
+   "profs": ["disguise-kit","light-armor","saving-throw-cha","saving-throw-wis","shawm","simple-weapons","skill-acrobatics","skill-history","skill-investigation","skill-performance"],
+   "languages": ["abyssal","common","draconic"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "act:mystic-arcanum-7th-level": "1/1 long",
+    "act:mystic-arcanum-8th-level": "1/1 long",
+    "act:mystic-arcanum-9th-level": "1/1 long",
+    "fathomless-grasping-tentacles:black-tentacles": "1/1 long",
+    "yuan-ti-innate-spellcasting:animal-friendship": "1/1 long",
+    "yuan-ti-innate-spellcasting:suggestion": "1/1 long",
+    "fathomless-tentacle-of-the-deeps": "6/6 long",
+    "fathomless-fathomless-plunge": "1/1 long",
+    "act:eldritch-master": "1/1 long"
+   },
+   "attacks": {
+    "sickle": { "hit": "5 = str -1 + prof 6", "damage": "1d4-1 slashing = 1d4 sickle, -1 str", "crit": "20: 2d4-1", "at": "reach 5, str" },
+    "shortbow": {
+     "hit": "9 = dex 1 + prof 6 + ammunition-2 2",
+     "damage": "1d6+3 piercing = 1d6 shortbow, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d6+3",
+     "at": "range 80/320, dex, magical, arrow 20 +2"
+    },
+    "club": { "hit": "5 = str -1 + prof 6", "damage": "1d4-1 bludgeoning = 1d4 club, -1 str", "crit": "20: 2d4-1", "at": "reach 5, str, off-hand" },
+    "scimitar-of-speed": {
+     "hit": "3 = dex 1 + weapon-magic 2",
+     "damage": "1d6+3 slashing = 1d6 scimitar, +1 dex, +2 weapon-magic",
+     "crit": "20: 2d6+3",
+     "at": "reach 5, dex, magical, unproficient"
+    },
+    "staff-of-power": {
+     "hit": "7 = str -1 + prof 6 + weapon-magic 2",
+     "damage": "1d6+1 bludgeoning = 1d6 quarterstaff, -1 str, +2 weapon-magic",
+     "crit": "20: 2d6+1",
+     "at": "reach 5, str, magical"
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 8",
+    "eldritch-invocation-lifedrinker#0": "passive; stats +5",
+    "eldritch-invocation-thirsting-blade#0": "passive; stats 2",
+    "eldritch-invocation-visions-of-distant-realms#0": "action",
+    "eldritch-invocation-witch-sight#0": "passive; stats 30ft",
+    "eldritch-smite#0": "none; slot 1+; 1/turn; hit-weapon; stats 1d8+1 8; when hit; price slot 5 pact",
+    "improved-pact-weapon#0": "passive; stats +1; says +1",
+    "maddening-hex#0": "bonus; damage 5 psychic; range 30ft; stats 5; says 30ft 5ft",
+    "relentless-hex#0": "bonus; range 30ft; says 5ft",
+    "pact-of-the-blade#0": "action",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "mystic-arcanum-7th-level#0": "passive; act:mystic-arcanum-7th-level 1; says 7",
+    "mystic-arcanum-8th-level#0": "passive; act:mystic-arcanum-8th-level 1; says 8",
+    "mystic-arcanum-9th-level#0": "passive; act:mystic-arcanum-9th-level 1; says 9",
+    "eldritch-master#0": "passive; act:eldritch-master 1; when action",
+    "fathomless-expanded-spell-list#0": "passive",
+    "fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 2d8 cold; range 60ft; for 1min; stats +11, 2d8; says 10ft -10ft",
+    "fathomless-tentacle-of-the-deeps#1": "bonus; damage 2d8 cold; stats +11, 2d8; says 30ft",
+    "fathomless-gift-of-the-sea#0": "passive; stats 40ft",
+    "fathomless-oceanic-soul#0": "passive",
+    "fathomless-guardian-coil#0": "reaction; reduce 2d8; stats 2d8; shows other 2d8",
+    "fathomless-grasping-tentacles#0": "passive; stats 20",
+    "fathomless-fathomless-plunge#0": "action; fathomless-fathomless-plunge 1; range 30ft; says 1 30ft 30ft",
+    "warlock-eldritch-versatility#0": "passive; says 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:yuan-ti-innate-spellcasting#0": "passive; says 3",
+    "trait:yuan-ti-magic-resistance#0": "passive",
+    "trait:poison-immunity#0": "passive",
+    "feat:durable#0": "passive; stats 6; says +1 20 2",
+    "feat:eldritch-adept#0": "passive",
+    "feat:elemental-adept#0": "passive"
+   },
+   "blocked": { "full": ["eldritch-master#0"] },
+   "magic": {
+    "casting": {
+     "warlock": {
+      "ability": "cha",
+      "dc": "21 = base 8 + prof 6 + cha 5 + robe-of-the-archmagi 2",
+      "attack": "15 = prof 6 + cha 5 + robe-of-the-archmagi 2 + staff-of-power 2",
+      "limits": "cantrips 4, known 15, up to 5, pact"
+     },
+     "owner:fathomless-grasping-tentacles": {
+      "ability": "cha",
+      "dc": "21 = base 8 + prof 6 + cha 5 + robe-of-the-archmagi 2",
+      "attack": "15 = prof 6 + cha 5 + robe-of-the-archmagi 2 + staff-of-power 2",
+      "limits": "cantrips 0, up to 0"
+     },
+     "owner:yuan-ti-innate-spellcasting": {
+      "ability": "cha",
+      "dc": "21 = base 8 + prof 6 + cha 5 + robe-of-the-archmagi 2",
+      "attack": "15 = prof 6 + cha 5 + robe-of-the-archmagi 2 + staff-of-power 2",
+      "limits": "cantrips 0, up to 0"
+     }
+    },
+    "pact": "level 5 4/4",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 4× 1d10 force",
+      "poison-spray": "0; save con none; 4d12 poison",
+      "prestidigitation": "0",
+      "sword-burst": "0; save dex none; 4d6 force",
+      "blight": "4; slot 5; save con half; 9d8 necrotic",
+      "charm-monster": "4; slot 5; save wis none",
+      "dimension-door": "4; slot 5; later 4d6 force",
+      "elemental-bane": "4 concentration; slot 5; save con none; rider 2d6",
+      "hallucinatory-terrain": "4; slot 5",
+      "shadow-of-moil": "4 concentration; slot 5; 2d8 necrotic",
+      "sickening-radiance": "4 concentration; slot 5; save con none; 4d10 radiant",
+      "summon-aberration": "4 concentration; slot 5",
+      "summon-greater-demon": "4 concentration; slot 5; save cha other",
+      "infernal-calling": "5 concentration",
+      "mislead": "5 concentration",
+      "negative-energy-flood": "5; save con half; 5d12 necrotic",
+      "synaptic-static": "5; save int half; 8d6 psychic",
+      "teleportation-circle": "5",
+      "wall-of-light": "5 concentration; attack; save con half; 4d8 radiant",
+      "summon-fiend (own use)": "6 always concentration; uses act:mystic-arcanum-6th-level",
+      "crown-of-stars (own use)": "7 always; uses act:mystic-arcanum-7th-level; attack; 4d12 radiant",
+      "maddening-darkness (own use)": "8 always concentration; uses act:mystic-arcanum-8th-level; save wis half; 8d8 psychic",
+      "imprisonment (own use)": "9 always; uses act:mystic-arcanum-9th-level; save wis none"
+     },
+     "owner:yuan-ti-innate-spellcasting": {
+      "poison-spray": "0 always; save con none; 4d12 poison",
+      "animal-friendship (own use)": "1 always; uses yuan-ti-innate-spellcasting:animal-friendship; save wis none",
+      "suggestion (own use)": "2 always concentration; uses yuan-ti-innate-spellcasting:suggestion; save wis none"
+     },
+     "owner:fathomless-grasping-tentacles": { "black-tentacles (own use)": "4 always concentration; uses fathomless-grasping-tentacles:black-tentacles; save dex none; 3d6 bludgeoning" }
+    },
+    "blocked": { "needs-choice": ["warlock:elemental-bane"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "157/157+0",
+    "ac": 16,
+    "speed": 30,
+    "initiative": 1,
+    "passivePerception": 11,
+    "travel": "walk 30, swim 40",
+    "resistances": ["cold"],
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 4/4",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["sickle base sickle","sickle ability str","shortbow base shortbow","shortbow ability dex","club base club","club ability str","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability dex","staff-of-power marks [\"enhanced\"]","staff-of-power base quarterstaff","staff-of-power ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha","warlock:summon-aberration attack 15","warlock:summon-aberration dc 21","warlock:wall-of-light ability cha","warlock:summon-fiend attack 15","warlock:crown-of-stars ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "yuan-ti-innate-spellcasting:suggestion +1, act:mystic-arcanum-6th-level +1, act:mystic-arcanum-7th-level +1, act:mystic-arcanum-8th-level +1, act:mystic-arcanum-9th-level +1, fathomless-grasping-tentacles:black-tentacles +1, yuan-ti-innate-spellcasting:animal-friendship +1, fathomless-tentacle-of-the-deeps +6, fathomless-fathomless-plunge +1, act:eldritch-master +1, pact +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/157 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 11",
+    "pact": "4/4",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "act:mystic-arcanum-7th-level": "0/1",
+     "act:mystic-arcanum-8th-level": "0/1",
+     "act:mystic-arcanum-9th-level": "0/1",
+     "fathomless-grasping-tentacles:black-tentacles": "0/1",
+     "yuan-ti-innate-spellcasting:animal-friendship": "0/1",
+     "yuan-ti-innate-spellcasting:suggestion": "0/1",
+     "fathomless-tentacle-of-the-deeps": "0/6",
+     "fathomless-fathomless-plunge": "0/1",
+     "act:eldritch-master": "0/1"
+    },
+    "ended": ["probe"],
+    "concentration": "suggestion"
+   },
+   "long": {
+    "time": "480min",
+    "hp": "157/157",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "pact": "4/4",
+    "ended": ["suggestion","probe","temp"]
+   }
+  },
+  "states": {
+   "pact weapon": {
+    "fight": "attacks 2, spell attack items 4, spell dc items 2",
+    "gear": "attuned 3, weight 31/120",
+    "limits/attacks": "2 left",
+    "attacks/sickle/payment": "attack-1-of-2",
+    "attacks/shortbow/payment": "attack-1-of-2",
+    "attacks/pact:greataxe/hit": "6 = str -1 + pact-of-the-blade 6 + improved-pact-weapon 1",
+    "attacks/pact:greataxe/damage": "1d12 slashing = 1d12 greataxe, -1 str, +1 improved-pact-weapon",
+    "attacks/pact:greataxe/crit": "20: 2d12",
+    "attacks/pact:greataxe/at": "reach 5, str, magical",
+    "attacks/pact:greataxe/always": ["5 necrotic"],
+    "table/attacksPerAction": 2,
+    "table/attacks": ["sickle base sickle","sickle ability str","shortbow base shortbow","shortbow ability dex","club base club","club ability str","scimitar-of-speed marks [\"enhanced\"]","scimitar-of-speed base scimitar","scimitar-of-speed ability dex","staff-of-power marks [\"enhanced\"]","staff-of-power base quarterstaff","staff-of-power ability str","pact:greataxe base greataxe","pact:greataxe ability str","unarmed ability str"]
+   },
+   "cast concentration": {
+    "effects": ["suggestion slot 2 other 28800s concentration"],
+    "limits/attacks": "0 left",
+    "resources/yuan-ti-innate-spellcasting:suggestion": "0/1 long",
+    "attacks/sickle/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:poison-spray","owner:yuan-ti-innate-spellcasting:poison-spray","warlock:prestidigitation","warlock:sword-burst","owner:yuan-ti-innate-spellcasting:animal-friendship (own use)","owner:fathomless-grasping-tentacles:black-tentacles (own use)","warlock:blight","warlock:charm-monster","warlock:dimension-door","warlock:hallucinatory-terrain","warlock:shadow-of-moil","warlock:sickening-radiance","warlock:summon-aberration","warlock:summon-greater-demon","warlock:infernal-calling","warlock:mislead","warlock:negative-energy-flood","warlock:synaptic-static","warlock:teleportation-circle","warlock:wall-of-light","warlock:summon-fiend (own use)","warlock:crown-of-stars (own use)","warlock:maddening-darkness (own use)","warlock:imprisonment (own use)"],
+    "magic/blocked/empty": ["owner:yuan-ti-innate-spellcasting:suggestion (own use)"],
+    "table/concentration": "suggestion 2",
+    "table/effects": ["concentration suggestion power 2 4800 rounds"]
+   },
+   "cast highest": {
+    "effects": ["crown-of-stars slot 7 self 3600s"],
+    "limits/attacks": "0 left",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "attacks/sickle/blocked": "action-spent",
+    "attacks/shortbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:poison-spray","owner:yuan-ti-innate-spellcasting:poison-spray","warlock:prestidigitation","warlock:sword-burst","owner:yuan-ti-innate-spellcasting:animal-friendship (own use)","owner:yuan-ti-innate-spellcasting:suggestion (own use)","owner:fathomless-grasping-tentacles:black-tentacles (own use)","warlock:blight","warlock:charm-monster","warlock:dimension-door","warlock:hallucinatory-terrain","warlock:shadow-of-moil","warlock:sickening-radiance","warlock:summon-aberration","warlock:summon-greater-demon","warlock:infernal-calling","warlock:mislead","warlock:negative-energy-flood","warlock:synaptic-static","warlock:teleportation-circle","warlock:wall-of-light","warlock:summon-fiend (own use)","warlock:maddening-darkness (own use)","warlock:imprisonment (own use)"],
+    "magic/blocked/empty": ["warlock:crown-of-stars (own use)"],
+    "table/effects": ["crown-of-stars power 7 600 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/sickle/blocked": "attacks-spent",
+    "attacks/shortbow/blocked": "attacks-spent",
+    "attacks/other hand": ["club 1d4-1"],
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:poison-spray","owner:yuan-ti-innate-spellcasting:poison-spray","warlock:prestidigitation","warlock:sword-burst","owner:yuan-ti-innate-spellcasting:animal-friendship (own use)","owner:yuan-ti-innate-spellcasting:suggestion (own use)","owner:fathomless-grasping-tentacles:black-tentacles (own use)","warlock:blight","warlock:charm-monster","warlock:dimension-door","warlock:hallucinatory-terrain","warlock:shadow-of-moil","warlock:sickening-radiance","warlock:summon-aberration","warlock:summon-greater-demon","warlock:infernal-calling","warlock:mislead","warlock:negative-energy-flood","warlock:synaptic-static","warlock:teleportation-circle","warlock:wall-of-light","warlock:summon-fiend (own use)","warlock:crown-of-stars (own use)","warlock:maddening-darkness (own use)","warlock:imprisonment (own use)"]
+   },
+   "everything spent": {
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "resources/act:mystic-arcanum-8th-level": "0/1 long",
+    "resources/act:mystic-arcanum-9th-level": "0/1 long",
+    "resources/fathomless-grasping-tentacles:black-tentacles": "0/1 long",
+    "resources/yuan-ti-innate-spellcasting:animal-friendship": "0/1 long",
+    "resources/yuan-ti-innate-spellcasting:suggestion": "0/1 long",
+    "resources/fathomless-tentacle-of-the-deeps": "0/6 long",
+    "resources/fathomless-fathomless-plunge": "0/1 long",
+    "resources/act:eldritch-master": "0/1 long",
+    "blocked/no-slot": ["eldritch-smite#0"],
+    "blocked/empty": ["fathomless-tentacle-of-the-deeps#0","fathomless-fathomless-plunge#0"],
+    "magic/pact": "level 5 0/4",
+    "magic/blocked/empty": ["owner:yuan-ti-innate-spellcasting:animal-friendship (own use)","owner:yuan-ti-innate-spellcasting:suggestion (own use)","owner:fathomless-grasping-tentacles:black-tentacles (own use)","warlock:summon-fiend (own use)","warlock:crown-of-stars (own use)","warlock:maddening-darkness (own use)","warlock:imprisonment (own use)"],
+    "magic/blocked/no-slot": ["warlock:blight","warlock:charm-monster","warlock:dimension-door","warlock:hallucinatory-terrain","warlock:shadow-of-moil","warlock:sickening-radiance","warlock:summon-aberration","warlock:summon-greater-demon","warlock:infernal-calling","warlock:mislead","warlock:negative-energy-flood","warlock:synaptic-static","warlock:teleportation-circle","warlock:wall-of-light"],
+    "table/pact": "level 5 0/4",
+    "blocked/full": null
+   },
+   "wounded, next turn": { "hp": "62/157", "table/hp": "62/157+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "pact": "level 1 × 1",
+    "spells": ["warlock 2/2 up to 1","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "acts/eldritch-invocations#0": null,
+    "acts/improved-pact-weapon#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "pact": "level 1 × 2",
+    "spells": ["warlock 2/3 up to 1","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "resources/yuan-ti-innate-spellcasting:suggestion": null,
+    "acts/pact-of-the-blade#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "spells": ["warlock 2/4 up to 2","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "acts/warlock-eldritch-versatility#0": null,
+    "acts/feat:durable#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "resources/fathomless-tentacle-of-the-deeps": "2/2 long",
+    "acts/eldritch-invocations#0": "passive; stats 2",
+    "acts/fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 1d8 cold; range 60ft; for 1min; stats +5, 1d8; says 10ft -10ft",
+    "acts/fathomless-tentacle-of-the-deeps#1": "bonus; damage 1d8 cold; stats +5, 1d8; says 30ft",
+    "attacks/sickle/hit": "1 = str -1 + prof 2",
+    "pact": "level 2 × 2",
+    "spells": ["warlock 3/5 up to 2","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "acts/eldritch-invocation-thirsting-blade#0": null,
+    "acts/eldritch-smite#0": null,
+    "acts/maddening-hex#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "spells": ["warlock 3/6 up to 3","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "guard/resist": null,
+    "acts/fathomless-oceanic-soul#0": null,
+    "acts/fathomless-guardian-coil#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/eldritch-invocations#0": "passive; stats 3",
+    "acts/eldritch-smite#0": "none; slot 1+; 1/turn; hit-weapon; stats 1d8+1 8; when hit; price slot 3 pact",
+    "pact": "level 3 × 2",
+    "spells": ["warlock 3/7 up to 3","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "acts/relentless-hex#0": null
+   },
+   "7": {
+    "hitDice": "7d8",
+    "acts/maddening-hex#0": "bonus; damage 3 psychic; range 30ft; stats 3; says 30ft 5ft",
+    "acts/fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 1d8 cold; range 60ft; for 1min; stats +6, 1d8; says 10ft -10ft",
+    "acts/fathomless-tentacle-of-the-deeps#1": "bonus; damage 1d8 cold; stats +6, 1d8; says 30ft",
+    "spells": ["warlock 3/8 up to 4","owner:yuan-ti-innate-spellcasting 0/0 up to 0"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "resources/fathomless-tentacle-of-the-deeps": "3/3 long",
+    "acts/eldritch-invocations#0": "passive; stats 4",
+    "acts/eldritch-smite#0": "none; slot 1+; 1/turn; hit-weapon; stats 1d8+1 8; when hit; price slot 4 pact",
+    "acts/fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 1d8 cold; range 60ft; for 1min; stats +7, 1d8; says 10ft -10ft",
+    "acts/fathomless-tentacle-of-the-deeps#1": "bonus; damage 1d8 cold; stats +7, 1d8; says 30ft",
+    "attacks/sickle/hit": "2 = str -1 + prof 3",
+    "pact": "level 4 × 2",
+    "spells": ["warlock 3/9 up to 4","owner:yuan-ti-innate-spellcasting 0/0 up to 0"]
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 1d8 cold; range 60ft; for 1min; stats +8, 1d8; says 10ft -10ft",
+    "acts/fathomless-tentacle-of-the-deeps#1": "bonus; damage 1d8 cold; stats +8, 1d8; says 30ft",
+    "acts/fathomless-guardian-coil#0": "reaction; reduce 1d8; stats 1d8; shows other 1d8",
+    "spells": ["warlock 3/10 up to 5","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "resources/fathomless-grasping-tentacles:black-tentacles": null,
+    "acts/fathomless-grasping-tentacles#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 10",
+    "pact": "level 5 × 2",
+    "spells": ["warlock 4/10 up to 5","owner:fathomless-grasping-tentacles 0/0 up to 0","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "resources/act:mystic-arcanum-6th-level": null,
+    "acts/mystic-arcanum-6th-level#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "acts/eldritch-invocations#0": "passive; stats 5",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 11",
+    "acts/eldritch-invocation-lifedrinker#0": null,
+    "acts/feat:eldritch-adept#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "resources/fathomless-tentacle-of-the-deeps": "4/4 long",
+    "acts/fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 2d8 cold; range 60ft; for 1min; stats +8, 2d8; says 10ft -10ft",
+    "acts/fathomless-tentacle-of-the-deeps#1": "bonus; damage 2d8 cold; stats +8, 2d8; says 30ft",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 12",
+    "attacks/sickle/hit": "3 = str -1 + prof 4",
+    "spells": ["warlock 4/11 up to 5","owner:fathomless-grasping-tentacles 0/0 up to 0","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "resources/act:mystic-arcanum-7th-level": null,
+    "acts/mystic-arcanum-7th-level#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 13",
+    "resources/fathomless-fathomless-plunge": null,
+    "acts/fathomless-fathomless-plunge#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/eldritch-invocations#0": "passive; stats 6",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 14",
+    "spells": ["warlock 4/12 up to 5","owner:fathomless-grasping-tentacles 0/0 up to 0","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "resources/act:mystic-arcanum-8th-level": null,
+    "acts/eldritch-invocation-visions-of-distant-realms#0": null,
+    "acts/eldritch-invocation-witch-sight#0": null,
+    "acts/mystic-arcanum-8th-level#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "acts/eldritch-invocation-lifedrinker#0": "passive; stats +4",
+    "acts/maddening-hex#0": "bonus; damage 4 psychic; range 30ft; stats 4; says 30ft 5ft",
+    "acts/fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 2d8 cold; range 60ft; for 1min; stats +9, 2d8; says 10ft -10ft",
+    "acts/fathomless-tentacle-of-the-deeps#1": "bonus; damage 2d8 cold; stats +9, 2d8; says 30ft",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 15",
+    "acts/feat:durable#0": "passive; stats 4; says +1 20 2"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "resources/fathomless-tentacle-of-the-deeps": "5/5 long",
+    "acts/fathomless-tentacle-of-the-deeps#0": "bonus; fathomless-tentacle-of-the-deeps 1; damage 2d8 cold; range 60ft; for 1min; stats +10, 2d8; says 10ft -10ft",
+    "acts/fathomless-tentacle-of-the-deeps#1": "bonus; damage 2d8 cold; stats +10, 2d8; says 30ft",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 16",
+    "attacks/sickle/hit": "4 = str -1 + prof 5",
+    "pact": "level 5 × 3",
+    "spells": ["warlock 4/13 up to 5","owner:fathomless-grasping-tentacles 0/0 up to 0","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "resources/act:mystic-arcanum-9th-level": null,
+    "acts/mystic-arcanum-9th-level#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/eldritch-invocations#0": "passive; stats 7", "acts/fathomless-grasping-tentacles#0": "passive; stats 17" },
+   "18": {
+    "hitDice": "18d8",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 18",
+    "spells": ["warlock 4/14 up to 5","owner:fathomless-grasping-tentacles 0/0 up to 0","owner:yuan-ti-innate-spellcasting 0/0 up to 0"],
+    "acts/feat:elemental-adept#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/fathomless-grasping-tentacles#0": "passive; stats 19",
+    "resources/act:eldritch-master": null,
+    "acts/eldritch-master#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "fathomless-guardian-coil#0": ["row 2d8","other 2d8; turn.reaction","card 6 8 12 2d8 2d8 2d8"],
+    "fathomless-tentacle-of-the-deeps#0": ["row 2d8 60ft 1min 1","card 60 10 1","card 1 2d8 20 +11 60ft 1min 6/6 10ft -10ft 72 10 1d8 2d8 30ft","d20+15; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus","card 15 20 +15 30 +6 +5 +2","2d8 cold note -10ft; profiles.powers.tentacle.slow A","card 6 8 12 2d8 -10ft 2d8 2d8"],
+    "fathomless-tentacle-of-the-deeps#1": ["row 2d8","card 60 10 1","card 2d8 20 +11 30ft 1 72 10 60ft 1min 10ft 1d8 2d8","d20+15; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.point A, profiles.powers.tentacle.expires +60, turn.bonus"],
+    "sickle": ["row 20 +5 1d4-1 5ft 1d4-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1, turn.once.attack:other-weapon +1","card 15 20 +5 -1 +6","1d4-1 slashing","card 3 4 -1 2 1d4-1 1d4 1d4"],
+    "fathomless-fathomless-plunge#0": ["row 30ft 1","used.fathomless-fathomless-plunge +1, turn.action; notice 1/1 0/1"]
+   },
+   "pact weapon": {
+    "sickle": ["row 20 +5 1d4-1 5ft 1d4-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1, turn.once.attack:other-weapon +1","card 15 20 +5 -1 +6 1 2","1d4-1 slashing","card 3 4 -1 2 1d4-1 1d4 1d4"],
+    "pact:greataxe": ["row 20 +6 1d12 5ft 1d12","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:pact-weapon +1","card 15 20 +6 21 -1 +1 1 2 6d8","1d12 slashing","card 9 12 1d12 1d12 1d12","1d12 slashing + 6d8 force; pactUsed +1, turn.once.eldritch-smite +1","card 9 12 6 8 45 36 1d12 6d8 1d12 6d8"]
+   },
+   "wounded, next turn": { "screen": ["row 62 157 62/157"] },
+   "hexed target": {
+    "sickle": ["row 20 +5 1d4-1 5ft 1d4-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1, turn.once.attack:other-weapon +1","card 15 20 +5 -1 +6 1d6","1d4-1 slashing","card 3 4 -1 2 1d4-1 1d4 1d4","1d4-1 slashing + 1d6 necrotic","card 3 4 5 6 -1 7 2 1d4-1 1d6 1d4-1 1d6"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +15","card 1day 4 1d10 120ft 20 +15 1 2 3 +6 +5 +2 1d10 22 1d10 1d10 5 11 17 239 1d10 1d10","d20+15","card 15 20 +15 30 +6 +5 +2","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+15; turn.action","card 1/4 1 15 20 +15 30 +6 +5 +2 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/4 2 1 15 20 +15 30 +6 +5 +2 1d6","1d10 force","card 1/4 1 8 10 1d10 1d10 1d10","card 3/4 3 1 2 15 20 +15 30 +6 +5 +2 1d6","card 2/4 2 1 8 10 1d10 1d10 1d10","card 2/4 2 1 8 15 20 +15 30 +6 +5 +2 1d6","card 4/4 4 1 2 3 15 20 +15 30 +6 +5 +2 1d6","card 3/4 3 1 2 8 10 1d10 1d10 1d10","card 3/4 3 1 2 8 15 20 +15 30 +6 +5 +2 1d6","card 3/4 3 1 8 2 15 20 +15 30 +6 +5 +2 1d6","card 4/4 4 1 2 3 8 10 1d10 1d10 1d10","card 4/4 4 1 2 3 8 15 20 +15 30 +6 +5 +2 1d6","card 4/4 4 1 2 8 3 15 20 +15 30 +6 +5 +2 1d6","card 4/4 4 1 8 2 3 15 20 +15 30 +6 +5 +2 1d6","card 3/4 3 1 8 2 10 1d10 1d10 1d10"]
+   },
+   "critical blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10 120ft 20 +15","card 1day 4 1d10 120ft 20 +15 1 2 3 +6 +5 +2 1d10 22 1d10 1d10 5 11 17 239 1d10 1d10","d20+15","card 20 +15 35 +6 +5 +2","1d10 force note 1d10","card 10 1d10 1d10 1d10 1d10","d20+15; turn.action","card 1/4 1 20 +15 35 +6 +5 +2 2d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","2d10 force crit note 1d10","card 10 20 2d10 1d10 2d10 2d10 2","card 2/4 2 1 20 +15 35 +6 +5 +2 2d6","2d10 force crit","card 1/4 1 10 20 2d10 2d10 2d10 2","card 3/4 3 1 2 20 +15 35 +6 +5 +2 2d6","card 2/4 2 1 10 20 2d10 2d10 2d10","card 4/4 4 1 2 3 20 +15 35 +6 +5 +2 2d6","card 3/4 3 1 2 10 20 2d10 2d10 2d10","card 3/4 3 1 20 2 +15 35 +6 +5 +2 2d6","card 2/4 2 1 20 10 2d10 2d10 2d10","card 4/4 4 1 2 3 10 20 2d10 2d10 2d10","card 4/4 4 1 2 20 3 +15 35 +6 +5 +2 2d6","card 3/4 3 1 2 20 10 2d10 2d10 2d10","card 4/4 4 1 20 2 3 +15 35 +6 +5 +2 2d6","card 3/4 3 1 20 2 10 2d10 2d10 2d10","card 4/4 4 1 2 3 20 10 2d10 2d10 2d10"]
+   },
+   "critical hit": {
+    "sickle": ["row 20 +5 1d4-1 5ft 1d4-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1, turn.once.attack:other-weapon +1","card 20 +5 25 -1 +6 1 2","2d4-1 slashing crit","card 4 -1 7 2d4-1 2d4 2d4 2 8"],
+    "pact:greataxe": ["row 20 +6 1d12 5ft 1d12","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:pact-weapon +1","card 20 +6 26 -1 +1 1 2 12d8","2d12 slashing crit","card 12 24 2d12 2d12 2d12 2","2d12 slashing + 12d8 force crit; pactUsed +1, turn.once.eldritch-smite +1","card 12 8 2 120 24 96 2d12 12d8 2d12 12d8"]
+   },
+   "pact weapon and smite": {
+    "sickle": ["row 20 +5 1d4-1 5ft 1d4-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:sickle +1, turn.once.attack:other-weapon +1","card 15 20 +5 -1 +6 1 2","1d4-1 slashing","card 3 4 -1 2 1d4-1 1d4 1d4"],
+    "pact:greataxe": ["row 20 +6 1d12 5ft 1d12","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:pact-weapon +1","card 15 20 +6 21 -1 +1 1 2 6d8","1d12 slashing","card 9 12 1d12 1d12 1d12","1d12 slashing + 6d8 force; pactUsed +1, turn.once.eldritch-smite +1","card 9 12 6 8 45 36 1d12 6d8 1d12 6d8"]
+   },
+   "tentacle": {
+    "feature:fathomless-tentacle-of-the-deeps": ["row 10min"],
+    "fathomless-tentacle-of-the-deeps#0": ["row 2d8 30ft 1","card 60 10 1","card 30 10","card 1 2d8 20 +11 60ft 1min 6/6 10ft -10ft 72 10 1d8 2d8 30ft","d20+15; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.expires -540, turn.bonus","card 15 20 +15 30 +6 +5 +2","2d8 cold note -10ft; profiles.powers.tentacle.slow A","card 6 8 12 2d8 -10ft 2d8 2d8","d20+15; turn.bonus"],
+    "fathomless-tentacle-of-the-deeps#1": ["row 2d8 30ft","card 60 10 1","card 30 10","card 2d8 20 +11 30ft 1 72 10 60ft 1min 10ft 1d8 2d8","d20+15; used.fathomless-tentacle-of-the-deeps +1, profiles.powers.tentacle.expires -540, turn.bonus","d20+15; turn.bonus"]
+   },
+   "last hit points": {
+    "hits": ["card 157","card 0","hp.current +155","card 157 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 157 2 0 3","hp.current +3","card 157 2 5","hp.temp +3, vitals.tempSeconds +180","card 157 0 3 2","card 2 0","hp.current -3","card 157 154 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +1","d20+1; fight","card 15 20 +1 16"] }
+  }
+ }
+}

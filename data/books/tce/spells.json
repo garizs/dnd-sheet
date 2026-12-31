@@ -1,7 +1,7 @@
 {
   "spells": [
     {
-      "id": "mind-sliver", "name": "Расщепление разума", "en": "Mind Sliver", "page": 116, "level": 0, "school": "enchantment",
+      "id": "mind-sliver", "name": "Расщепление разума", "en": "Mind Sliver", "page": 115, "level": 0, "school": "enchantment",
       "cast": "1 действие", "range": "60 футов", "dur": "1 раунд", "conc": false, "ritual": false,
       "comp": ["В"], "mat": null, "classes": ["sorcerer", "warlock", "wizard"],
       "attack": null, "save": { "ability": "int", "success": "none" },
@@ -11,7 +11,7 @@
       "higher": ["Урон растёт на 1к6 на 5, 11 и 17 уровнях персонажа (2к6, 3к6, 4к6)."]
     },
     {
-      "id": "tashas-caustic-brew", "name": "Едкое варево Таши", "en": "Tasha's Caustic Brew", "page": 107, "level": 1, "school": "evocation",
+      "id": "tashas-caustic-brew", "name": "Едкое варево Таши", "en": "Tasha's Caustic Brew", "page": 106, "level": 1, "school": "evocation",
       "cast": "1 действие", "range": "На себя (линия 30 футов)", "dur": "вплоть до 1 минуты", "conc": true, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "немного тухлой пищи", "classes": ["sorcerer", "wizard"],
       "attack": null, "save": { "ability": "dex", "success": "none" },
@@ -32,7 +32,7 @@
       "higher": ["Ячейка 3 уровня или выше: показатели призванного существа меняются, как указано в его блоке."]
     },
     {
-      "id": "tashas-mind-whip", "name": "Психическая плеть Таши", "en": "Tasha's Mind Whip", "page": 115, "level": 2, "school": "enchantment",
+      "id": "tashas-mind-whip", "name": "Психическая плеть Таши", "en": "Tasha's Mind Whip", "page": 114, "level": 2, "school": "enchantment",
       "cast": "1 действие", "range": "90 футов", "dur": "1 раунд", "conc": false, "ritual": false,
       "comp": ["В"], "mat": null, "classes": ["sorcerer", "wizard"],
       "attack": null, "save": { "ability": "int", "success": "half" },
@@ -42,7 +42,7 @@
       "higher": ["Ячейка 3 уровня или выше: можно выбрать ещё одну цель за каждый уровень ячейки выше второго; все цели должны быть в пределах 30 футов друг от друга."]
     },
     {
-      "id": "intellect-fortress", "name": "Крепость интеллекта", "en": "Intellect Fortress", "page": 108, "level": 3, "school": "abjuration",
+      "id": "intellect-fortress", "name": "Крепость интеллекта", "en": "Intellect Fortress", "page": 107, "level": 3, "school": "abjuration",
       "cast": "1 действие", "range": "30 футов", "dur": "вплоть до 1 часа", "conc": true, "ritual": false,
       "comp": ["В"], "mat": null, "classes": ["bard", "sorcerer", "warlock", "wizard"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -50,7 +50,7 @@
       "higher": ["Ячейка 4 уровня или выше: можно выбрать по одному дополнительному существу за каждый уровень ячейки выше третьего; все цели должны быть в пределах 30 футов друг от друга."]
     },
     {
-      "id": "spirit-shroud", "name": "Покров духа", "en": "Spirit Shroud", "page": 108, "level": 3, "school": "necromancy",
+      "id": "spirit-shroud", "name": "Покров духа", "en": "Spirit Shroud", "page": 107, "level": 3, "school": "necromancy",
       "cast": "1 бонусное действие", "range": "На себя", "dur": "вплоть до 1 минуты", "conc": true, "ritual": false,
       "comp": ["В", "С"], "mat": null, "classes": ["cleric", "paladin", "warlock", "wizard"],
       "attack": null, "save": null,
@@ -64,7 +64,7 @@
       "higher": ["Ячейка 4 уровня или выше: дополнительный урон растёт на 1к8 за каждые два уровня ячейки выше третьего."]
     },
     {
-      "id": "summon-fey", "name": "Призыв духа феи", "en": "Summon Fey", "page": 115, "level": 3, "school": "conjuration",
+      "id": "summon-fey", "name": "Призыв духа феи", "en": "Summon Fey", "page": 114, "level": 3, "school": "conjuration",
       "cast": "1 действие", "range": "90 футов", "dur": "вплоть до 1 часа", "conc": true, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "позолоченный цветок стоимостью не менее 300 зм", "classes": ["druid", "ranger", "warlock", "wizard"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -97,7 +97,7 @@
       "higher": ["Ячейка 4 уровня или выше: показатели призванного существа меняются, как указано в его блоке."]
     },
     {
-      "id": "summon-aberration", "name": "Призыв духа аберрации", "en": "Summon Aberration", "page": 109, "level": 4, "school": "conjuration",
+      "id": "summon-aberration", "name": "Призыв духа аберрации", "en": "Summon Aberration", "page": 108, "level": 4, "school": "conjuration",
       "cast": "1 действие", "range": "90 футов", "dur": "вплоть до 1 часа", "conc": true, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "заспиртованные щупальце и глазное яблоко в сосуде с платиновой инкрустацией стоимостью не менее 400 зм", "classes": ["warlock", "wizard"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -108,7 +108,7 @@
       "higher": ["Ячейка 5 уровня или выше: показатели призванного существа меняются, как указано в его блоке."]
     },
     {
-      "id": "summon-construct", "name": "Призыв духа конструкта", "en": "Summon Construct", "page": 111, "level": 4, "school": "conjuration",
+      "id": "summon-construct", "name": "Призыв духа конструкта", "en": "Summon Construct", "page": 110, "level": 4, "school": "conjuration",
       "cast": "1 действие", "range": "90 футов", "dur": "вплоть до 1 часа", "conc": true, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "затейливая шкатулка с замком, сделанная из камня и металла, стоимостью не менее 400 зм", "classes": ["wizard"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -130,7 +130,7 @@
       "higher": ["Ячейка 5 уровня или выше: показатели призванного существа меняются, как указано в его блоке."]
     },
     {
-      "id": "summon-celestial", "name": "Призыв духа небожителя", "en": "Summon Celestial", "page": 112, "level": 5, "school": "conjuration",
+      "id": "summon-celestial", "name": "Призыв духа небожителя", "en": "Summon Celestial", "page": 111, "level": 5, "school": "conjuration",
       "cast": "1 действие", "range": "90 футов", "dur": "вплоть до 1 часа", "conc": true, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "золотой реликварий стоимостью не менее 500 зм", "classes": ["cleric", "paladin"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -141,7 +141,7 @@
       "higher": ["Ячейка 6 уровня или выше: показатели призванного существа меняются, как указано в его блоке."]
     },
     {
-      "id": "summon-fiend", "name": "Призыв духа исчадия", "en": "Summon Fiend", "page": 110, "level": 6, "school": "conjuration",
+      "id": "summon-fiend", "name": "Призыв духа исчадия", "en": "Summon Fiend", "page": 109, "level": 6, "school": "conjuration",
       "cast": "1 действие", "range": "90 футов", "dur": "вплоть до 1 часа", "conc": true, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "кровь гуманоида внутри рубинового флакона стоимостью не менее 600 зм", "classes": ["warlock", "wizard"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -152,7 +152,7 @@
       "higher": ["Ячейка 7 уровня или выше: показатели призванного существа меняются, как указано в его блоке."]
     },
     {
-      "id": "tashas-otherworldly-guise", "name": "Потусторонний облик Таши", "en": "Tasha's Otherworldly Guise", "page": 109, "level": 6, "school": "transmutation",
+      "id": "tashas-otherworldly-guise", "name": "Потусторонний облик Таши", "en": "Tasha's Otherworldly Guise", "page": 108, "level": 6, "school": "transmutation",
       "cast": "1 бонусное действие", "range": "На себя", "dur": "вплоть до 1 минуты", "conc": true, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "предмет с выгравированным символом Внешних планов стоимостью не менее 500 зм", "classes": ["sorcerer", "warlock", "wizard"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -163,7 +163,7 @@
       "higher": []
     },
     {
-      "id": "dream-of-the-blue-veil", "name": "Сон синей вуали", "en": "Dream of the Blue Veil", "page": 116, "level": 7, "school": "conjuration",
+      "id": "dream-of-the-blue-veil", "name": "Сон синей вуали", "en": "Dream of the Blue Veil", "page": 115, "level": 7, "school": "conjuration",
       "cast": "10 минут", "range": "20 футов", "dur": "6 часов", "conc": false, "ritual": false,
       "comp": ["В", "С", "М"], "mat": "магический предмет или согласное существо из мира назначения", "classes": ["bard", "sorcerer", "warlock", "wizard"],
       "attack": null, "save": null, "dmg": null, "heal": null, "aoe": null,
@@ -175,7 +175,7 @@
       "higher": []
     },
     {
-      "id": "blade-of-disaster", "name": "Клинок разрушения", "en": "Blade of Disaster", "page": 107, "level": 9, "school": "conjuration",
+      "id": "blade-of-disaster", "name": "Клинок разрушения", "en": "Blade of Disaster", "page": 106, "level": 9, "school": "conjuration",
       "cast": "1 бонусное действие", "range": "60 футов", "dur": "вплоть до 1 минуты", "conc": true, "ritual": false,
       "comp": ["В", "С"], "mat": null, "classes": ["sorcerer", "warlock", "wizard"],
       "attack": "melee", "save": null,

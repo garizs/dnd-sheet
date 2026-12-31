@@ -1,0 +1,2059 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-totem-warrior-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "deep-gnome",
+   "backgroundId": "entertainer",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":5,"subclassId":"totem-warrior","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "skilled" }
+   },
+   "skills": ["athletics","intimidation"],
+   "choices": {
+    "optional:barbarian": ["primal-knowledge"],
+    "totem-warrior-totem-spirit": ["totem-warrior-totem-spirit-bear"],
+    "primal-knowledge#0": ["nature"],
+    "entertainer#0": ["viol"],
+    "feat:skilled#0": ["persuasion","stealth","deception"]
+   },
+   "inventory": [{"uid":"greatclub","baseId":"greatclub","magicId":"weapon-1","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-1","baseId":"blowgun-needle","magicId":"ammunition-1","qty":20},{"uid":"breastplate","baseId":"breastplate","magicId":"armor-2","equipped":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true,"attuned":true}],
+   "hp": { "current": 50, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+9 · 29 = base 15 + belt-of-giant-strength-storm 14",
+    "dex": "+2 · 14 = base 13 + deep-gnome 1",
+    "con": "+2 · 14",
+    "int": "+0 · 10 = base 8 + gnome 2",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 12 = str 9 + prof 3", "con": "prof · 5 = con 2 + prof 3" },
+   "skills": {
+    "acrobatics": "prof · 5 = dex 2 + prof 3",
+    "athletics": "prof · 12 = str 9 + prof 3",
+    "deception": "prof · 3 = cha 0 + prof 3",
+    "intimidation": "prof · 3 = cha 0 + prof 3",
+    "nature": "prof · 3 = int 0 + prof 3",
+    "performance": "prof · 3 = cha 0 + prof 3",
+    "persuasion": "prof · 3 = cha 0 + prof 3",
+    "stealth": "prof · 5 = dex 2 + prof 3"
+   },
+   "passive": "perception 11, insight 11, investigation 10",
+   "ac": "18 = armor-2 14 + dex 2 + armor-magic 2",
+   "initiative": "2 = dex 2",
+   "speed": "35 = gnome 25 + fast-movement 10",
+   "walk": 35,
+   "hpMax": "50 = barbarian-5d12 40 + con×5 10",
+   "hp": "50/50",
+   "hitDice": "5d12",
+   "senses": "darkvision 120",
+   "fight": "attacks 2",
+   "gear": "attuned 2, weight 31.4/435",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","totem-warrior-spirit-seeker","totem-warrior-totem-spirit","totem-warrior-totem-spirit-bear","primal-knowledge"],
+   "traits": ["darkvision","gnome-cunning","superior-darkvision","stone-camouflage","deep-gnome-language"],
+   "feats": ["skilled"],
+   "profs": ["disguise-kit","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-athletics","skill-deception","skill-intimidation","skill-nature","skill-performance","skill-persuasion","skill-stealth","viol"],
+   "languages": ["common","gnomish"],
+   "other rage": "{\"bonus\":2,\"attacks\":[\"greatclub\",\"unarmed\"],\"bear\":true}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "3/3 long" },
+   "attacks": {
+    "greatclub": {
+     "hit": "13 = str 9 + prof 3 + weapon-magic 1",
+     "damage": "1d8+10 bludgeoning = 1d8 greatclub, +9 str, +1 weapon-magic",
+     "crit": "20: 2d8+10",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "blowgun": {
+     "hit": "6 = dex 2 + prof 3 + ammunition-1 1",
+     "damage": "4 piercing = 1 blowgun, +2 dex, +1 ammunition-1",
+     "crit": "20: 4",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "12 = str 9 + prof 3", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +2",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "totem-warrior-spirit-seeker#0": "passive",
+    "totem-warrior-totem-spirit#0": "passive",
+    "totem-warrior-totem-spirit-bear#0": "passive",
+    "primal-knowledge#0": "passive; says 1 10",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:stone-camouflage#0": "passive",
+    "trait:deep-gnome-language#0": "passive",
+    "feat:skilled#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "owner:totem-warrior-spirit-seeker": { "ability": "int", "dc": "11 = base 8 + prof 3", "attack": "3 = prof 3", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:totem-warrior-spirit-seeker": { "speak-with-animals": "1 always ritual only", "beast-sense": "2 always concentration ritual only" }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "50/50+0",
+    "ac": 18,
+    "speed": 35,
+    "initiative": 2,
+    "passivePerception": 11,
+    "size": "small",
+    "darkvision": 120,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "other rage": "{\"bonus\":2,\"attacks\":[\"greatclub\",\"unarmed\"],\"bear\":true}",
+    "attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/50 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/3" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "50/50", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "3/5 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","radiant","slashing","thunder"],
+    "fight": "attacks 2, rage +2",
+    "attacks/greatclub/damage": "1d8+12 bludgeoning = 1d8 greatclub, +9 str, +1 weapon-magic, +2 rage",
+    "attacks/greatclub/crit": "20: 2d8+12",
+    "attacks/unarmed/damage": "12 bludgeoning = 1 unarmed, +9 str, +2 rage",
+    "attacks/unarmed/crit": "20: 12",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["greatclub damage 1d8+10","greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 10","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2",
+    "limits/attacks": "0 left",
+    "attacks/greatclub/damage": "1d8+10 bludgeoning = 1d8 greatclub, +9 str, +1 weapon-magic",
+    "attacks/greatclub/crit": "20: 2d8+10",
+    "attacks/greatclub/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +9 str",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "magic/blocked/not-my-turn": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense"],
+    "table/attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard": null,
+    "attacks/greatclub/payment": null,
+    "attacks/blowgun/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "25 = gnome 25",
+    "walk": 25,
+    "fight": "attacks 2",
+    "gear": "attuned 2, weight 96.4/435",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"greatclub\",\"unarmed\"],\"bear\":true}",
+    "attacks/greatclub/damage": "1d8+10 bludgeoning = 1d8 greatclub, +9 str, +1 weapon-magic",
+    "attacks/greatclub/crit": "20: 2d8+10",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +9 str",
+    "attacks/unarmed/crit": "20: 10",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/speed": 25,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"greatclub\",\"unarmed\"],\"bear\":true}",
+    "table/attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "table/spells": ["owner:totem-warrior-spirit-seeker:speak-with-animals absent","owner:totem-warrior-spirit-seeker:beast-sense absent"],
+    "guard": null,
+    "rolls/advantage": null
+   },
+   "rage reckless": { "attacks/greatclub/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = gnome 25 + fast-movement 10 + zero-hp -35",
+    "hp": "0/50",
+    "fight": "attacks 2",
+    "conditions": ["prone"],
+    "attacks/greatclub/damage": "1d8+10 bludgeoning = 1d8 greatclub, +9 str, +1 weapon-magic",
+    "attacks/greatclub/crit": "20: 2d8+10",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +9 str",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/50+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["greatclub marks [\"enhanced\"]","greatclub base greatclub","greatclub ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/greatclub/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "greatclub": ["row +1 20 +13 1d8+10 5ft 1d8+10","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +1 15 20 +13 28 +9 +3 1 2","1d8+10 bludgeoning","card +1 6 8 +10 16 1d8+10 1d8 1d8 +9 10"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +2","card 1 +2 1min 3/3 48 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "greatclub": ["row +1 20 +13 1d8+12 5ft 1d8+12","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +13 28 +9 +3 1 2","1d8+12 bludgeoning","card +1 6 8 +12 18 1d8+12 1d8 1d8 +9 +2 12"],
+    "unarmed": ["row 20 +12 12 5ft","d20+12; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +12 27 +9 +3 1 2","12 bludgeoning","card 12 +9 +2"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-totem-warrior-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "forest-gnome",
+   "backgroundId": "faction-agent",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":11,"subclassId":"totem-warrior","hpRolls":[1,6,11,4,9,2,7,12,5,10,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "skulker" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 2 }
+    }
+   },
+   "skills": ["perception","survival"],
+   "choices": {
+    "totem-warrior-totem-spirit": ["totem-warrior-totem-spirit-eagle"],
+    "totem-warrior-aspect-of-the-beast": ["totem-warrior-aspect-of-the-beast-bear"],
+    "faction-agent#0": ["performance"],
+    "faction-agent#1": ["draconic","dwarvish"]
+   },
+   "inventory": [{"uid":"greatsword","baseId":"greatsword","magicId":"frost-brand","equipped":true,"attuned":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-2","baseId":"crossbow-bolt","magicId":"ammunition-2","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","magicId":"armor-3"},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true,"attuned":true},{"uid":"dagger-of-venom","magicId":"dagger-of-venom","equipped":true},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black","equipped":true,"attuned":true}],
+   "hp": { "current": 103, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+3 · 17 = base 15 + asi-8 2",
+    "dex": "+2 · 14 = base 13 + forest-gnome 1",
+    "con": "+2 · 14",
+    "int": "+0 · 10 = base 8 + gnome 2",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": {
+    "str": "prof · 8 = str 3 + prof 4 + cloak-of-protection 1",
+    "dex": "3 = dex 2 + cloak-of-protection 1",
+    "con": "prof · 7 = con 2 + prof 4 + cloak-of-protection 1",
+    "int": "1 = int 0 + cloak-of-protection 1",
+    "wis": "2 = wis 1 + cloak-of-protection 1",
+    "cha": "1 = cha 0 + cloak-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + cloak-of-protection 1",
+   "skills": {
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "performance": "prof · 4 = cha 0 + prof 4",
+    "survival": "prof · 5 = wis 1 + prof 4"
+   },
+   "passive": "perception 15, insight 15, investigation 10",
+   "ac": "18 = dragon-scale-mail-black 14 + dex 2 + armor-magic 1 + cloak-of-protection 1",
+   "initiative": "2 = dex 2",
+   "speed": "35 = gnome 25 + fast-movement 10",
+   "walk": 35,
+   "hpMax": "103 = barbarian-11d12 81 + con×11 22",
+   "hp": "103/103",
+   "hitDice": "11d12",
+   "fight": "attacks 2, brutal 1",
+   "gear": "attuned 3, weight 76.5/255",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","totem-warrior-spirit-seeker","totem-warrior-totem-spirit","totem-warrior-totem-spirit-eagle","totem-warrior-aspect-of-the-beast","totem-warrior-aspect-of-the-beast-bear","totem-warrior-spirit-walker"],
+   "traits": ["darkvision","gnome-cunning","natural-illusionist","speak-with-small-beasts"],
+   "feats": ["skulker"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-insight","skill-perception","skill-performance","skill-survival"],
+   "languages": ["common","draconic","dwarvish","gnomish"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":3,\"attacks\":[\"greatsword\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false,\"eagle\":true}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "4/4 long" },
+   "attacks": {
+    "greatsword": {
+     "hit": "7 = str 3 + prof 4",
+     "damage": "2d6+3 slashing = 2d6 greatsword, +3 str",
+     "crit": "20: 5d6+3 + 2d6",
+     "at": "reach 5, str, magical",
+     "always": ["1d6 cold"],
+     "extra": ["1d6 cold"],
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-hand": {
+     "hit": "8 = dex 2 + prof 4 + ammunition-2 2",
+     "damage": "1d6+4 piercing = 1d6 crossbow-hand, +2 dex, +2 ammunition-2",
+     "crit": "20: 2d6+4",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "dagger-of-venom": {
+     "hit": "8 = str 3 + prof 4 + weapon-magic 1",
+     "damage": "1d4+4 piercing = 1d4 dagger, +3 str, +1 weapon-magic",
+     "crit": "20: 3d4+4",
+     "at": "reach 5, range 20/60, str, magical"
+    },
+    "unarmed": { "hit": "7 = str 3 + prof 4", "damage": "4 bludgeoning = 1 unarmed, +3 str", "crit": "20: 4", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +3",
+    "barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "brutal-critical-1-die#0": "passive; stats +1",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "totem-warrior-spirit-seeker#0": "passive",
+    "totem-warrior-totem-spirit#0": "passive",
+    "totem-warrior-totem-spirit-eagle#0": "passive",
+    "totem-warrior-totem-spirit-eagle#1": "bonus",
+    "totem-warrior-aspect-of-the-beast#0": "passive; says 3",
+    "totem-warrior-aspect-of-the-beast-bear#0": "passive",
+    "totem-warrior-spirit-walker#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:natural-illusionist#0": "passive",
+    "trait:speak-with-small-beasts#0": "passive",
+    "feat:skulker#0": "passive"
+   },
+   "blocked": { "needs-rage": ["totem-warrior-totem-spirit-eagle#1"] },
+   "magic": {
+    "casting": {
+     "owner:totem-warrior-spirit-seeker": { "ability": "int", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" },
+     "owner:totem-warrior-spirit-walker": { "ability": "int", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" },
+     "owner:natural-illusionist": { "ability": "int", "dc": "12 = base 8 + prof 4", "attack": "4 = prof 4", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:natural-illusionist": { "minor-illusion": "0 always" },
+     "owner:totem-warrior-spirit-seeker": { "speak-with-animals": "1 always ritual only", "beast-sense": "2 always concentration ritual only" },
+     "owner:totem-warrior-spirit-walker": { "commune-with-nature": "5 always ritual only" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "103/103+0",
+    "ac": 18,
+    "speed": 35,
+    "initiative": 2,
+    "passivePerception": 15,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "other rage": "{\"bonus\":3,\"attacks\":[\"greatsword\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false,\"eagle\":true}",
+    "attacks": ["greatsword base greatsword","greatsword ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "rage +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/103 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d12",
+    "hitDie": "d12 = 12 heals 14",
+    "left": { "rage": "0/4" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "103/103", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "6/11 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 1, rage +3",
+    "attacks/greatsword/damage": "2d6+6 slashing = 2d6 greatsword, +3 str, +3 rage",
+    "attacks/greatsword/crit": "20: 5d6+6 + 2d6",
+    "attacks/dagger-of-venom/damage": "1d4+7 piercing = 1d4 dagger, +3 str, +1 weapon-magic, +3 rage",
+    "attacks/dagger-of-venom/crit": "20: 3d4+7",
+    "attacks/dagger-of-venom/thrown": "1d4+4 piercing",
+    "attacks/unarmed/damage": "7 bludgeoning = 1 unarmed, +3 str, +3 rage",
+    "attacks/unarmed/crit": "20: 7",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": "all",
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["greatsword damage 2d6+3","greatsword base greatsword","greatsword ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","dagger-of-venom damage 1d4+4","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed damage 4","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "fight": "attacks 2, brutal 1",
+    "limits/attacks": "0 left",
+    "attacks/greatsword/damage": "2d6+3 slashing = 2d6 greatsword, +3 str",
+    "attacks/greatsword/crit": "20: 5d6+3 + 2d6",
+    "attacks/greatsword/blocked": "not-my-turn",
+    "attacks/crossbow-hand/blocked": "not-my-turn",
+    "attacks/dagger-of-venom/damage": "1d4+4 piercing = 1d4 dagger, +3 str, +1 weapon-magic",
+    "attacks/dagger-of-venom/crit": "20: 3d4+4",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/not-my-turn": ["every action","rage#0","totem-warrior-totem-spirit-eagle#1"],
+    "magic/blocked/not-my-turn": "all",
+    "table/attacks": ["greatsword base greatsword","greatsword ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/greatsword/payment": null,
+    "attacks/crossbow-hand/payment": null,
+    "attacks/dagger-of-venom/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "rage in plate": {
+    "ac": "19 = plate-armor 18 + cloak-of-protection 1",
+    "speed": "25 = gnome 25",
+    "walk": 25,
+    "fight": "attacks 2, brutal 1",
+    "gear": "attuned 3, weight 141.5/255",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"greatsword\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false}",
+    "attacks/greatsword/damage": "2d6+3 slashing = 2d6 greatsword, +3 str",
+    "attacks/greatsword/crit": "20: 5d6+3 + 2d6",
+    "attacks/dagger-of-venom/damage": "1d4+4 piercing = 1d4 dagger, +3 str, +1 weapon-magic",
+    "attacks/dagger-of-venom/crit": "20: 3d4+4",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 19,
+    "table/speed": 25,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"greatsword\",\"dagger-of-venom\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["greatsword base greatsword","greatsword ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "table/spells": ["owner:natural-illusionist:minor-illusion absent","owner:totem-warrior-spirit-seeker:speak-with-animals absent","owner:totem-warrior-spirit-seeker:beast-sense absent","owner:totem-warrior-spirit-walker:commune-with-nature absent"],
+    "guard": null,
+    "attacks/dagger-of-venom/thrown": null,
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/greatsword/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = gnome 25 + fast-movement 10 + zero-hp -35",
+    "hp": "0/103",
+    "fight": "attacks 2, brutal 1",
+    "conditions": ["prone"],
+    "attacks/greatsword/damage": "2d6+3 slashing = 2d6 greatsword, +3 str",
+    "attacks/greatsword/crit": "20: 5d6+3 + 2d6",
+    "attacks/dagger-of-venom/damage": "1d4+4 piercing = 1d4 dagger, +3 str, +1 weapon-magic",
+    "attacks/dagger-of-venom/crit": "20: 3d4+4",
+    "attacks/unarmed/damage": "4 bludgeoning = 1 unarmed, +3 str",
+    "attacks/unarmed/crit": "20: 4",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/103+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["greatsword base greatsword","greatsword ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability str","unarmed ability str"],
+    "guard": null,
+    "attacks/dagger-of-venom/thrown": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/greatsword/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   }
+  },
+  "ui": {
+   "rested": {
+    "totem-warrior-totem-spirit-eagle#1": ["card 3 50"],
+    "greatsword": ["row 20 +7 2d6+3 1d6 5ft 2d6+3 1d6","d20+7; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card 15 20 +7 22 +3 +4 1 2","2d6+3 slashing + 1d6 cold","card 5 6 +3 18 13 2d6+3 1d6 2d6+3 1d6"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +3","card 1 +3 1min 4/4 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds"],
+    "greatsword": ["row 20 +7 2d6+6 1d6 5ft 2d6+6 1d6","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +7 22 +3 +4 1 2","2d6+6 slashing + 1d6 cold","card 5 6 +6 21 16 2d6+6 1d6 2d6+6 1d6"],
+    "dagger-of-venom": ["row 20 +8 1d4+7 5ft 1d4+7","d20+8; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:dagger-of-venom +1","card 15 20 +8 23 +3 +4 +1 1 2","1d4+7 piercing","card 3 4 +7 10 1d4+7 1d4 1d4 +3 +1 7"],
+    "unarmed": ["row 20 +7 7 5ft","d20+7; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +7 22 +3 +4 1 2","7 bludgeoning","card 7 +3"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-totem-warrior-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "gnome",
+   "subraceId": "rock-gnome",
+   "backgroundId": "far-traveler",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"totem-warrior","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "slasher" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "squat-nimbleness" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "tavern-brawler" }
+   },
+   "skills": ["animal-handling","athletics"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "totem-warrior-totem-spirit": ["totem-warrior-totem-spirit-elk"],
+    "totem-warrior-aspect-of-the-beast": ["totem-warrior-aspect-of-the-beast-eagle"],
+    "totem-warrior-totemic-attunement": ["totem-warrior-totemic-attunement-bear"],
+    "primal-knowledge#0": ["intimidation"],
+    "primal-knowledge-improvement#0": ["nature"],
+    "far-traveler#0": ["bagpipes"],
+    "far-traveler#1": ["elvish"],
+    "feat:slasher#0": ["dex"],
+    "feat:squat-nimbleness#0": ["dex"],
+    "feat:squat-nimbleness#2": ["acrobatics"],
+    "feat:tavern-brawler#0": ["con"]
+   },
+   "inventory": [{"uid":"halberd","baseId":"halberd","magicId":"weapon-2","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze","equipped":true,"attuned":true}],
+   "hp": { "current": 245, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-8 1 + primal-champion 4",
+    "dex": "+3 · 17 = base 13 + asi-16 2 + feat:slasher 1 + feat:squat-nimbleness 1",
+    "con": "+5 · 21 = base 14 + rock-gnome 1 + asi-8 1 + feat:tavern-brawler 1 + primal-champion 4",
+    "int": "+0 · 10 = base 8 + gnome 2",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "acrobatics": "prof · 9 = dex 3 + prof 6",
+    "animal-handling": "prof · 7 = wis 1 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "intimidation": "prof · 6 = cha 0 + prof 6",
+    "nature": "prof · 6 = int 0 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 17, investigation 10",
+   "ac": "17 = dragon-scale-mail-bronze 14 + dex 2 + armor-magic 1",
+   "initiative": "3 = dex 3",
+   "speed": "40 = gnome 25 + feat:squat-nimbleness 5 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "245 = barbarian-20d12 145 + con×20 100",
+   "hp": "245/245",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 1, weight 160.5/300",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","totem-warrior-spirit-seeker","totem-warrior-totem-spirit","totem-warrior-totem-spirit-elk","totem-warrior-aspect-of-the-beast","totem-warrior-aspect-of-the-beast-eagle","totem-warrior-spirit-walker","totem-warrior-totemic-attunement","totem-warrior-totemic-attunement-bear","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["darkvision","gnome-cunning","artificers-lore","tinker"],
+   "feats": ["slasher","squat-nimbleness","tavern-brawler"],
+   "profs": ["bagpipes","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-acrobatics","skill-animal-handling","skill-athletics","skill-insight","skill-intimidation","skill-nature","skill-perception","tinkers-tools"],
+   "languages": ["common","elvish","gnomish"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "unlimited long" },
+   "attacks": {
+    "halberd": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d10+7 slashing = 1d10 halberd, +5 str, +2 weapon-magic",
+     "crit": "20: 5d10+7",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:slasher#0": "card" }
+    },
+    "crossbow-heavy": {
+     "hit": "12 = dex 3 + prof 6 + ammunition-3 3",
+     "damage": "1d10+6 piercing = 1d10 crossbow-heavy, +3 dex, +3 ammunition-3",
+     "crit": "20: 2d10+6",
+     "at": "range 100/400, dex, magical, crossbow-bolt 20 +3",
+     "payment": "attack-1-of-2",
+     "riders": { "feat:slasher#0": "card" }
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "1d4+5 bludgeoning = 1d4 feat:tavern-brawler, +5 str", "crit": "20: 5d4+5", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 18; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 20",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "totem-warrior-spirit-seeker#0": "passive",
+    "totem-warrior-totem-spirit#0": "passive",
+    "totem-warrior-totem-spirit-elk#0": "passive; stats +15ft",
+    "totem-warrior-aspect-of-the-beast#0": "passive; says 3",
+    "totem-warrior-aspect-of-the-beast-eagle#0": "passive; says 100ft",
+    "totem-warrior-spirit-walker#0": "passive",
+    "totem-warrior-totemic-attunement#0": "passive",
+    "totem-warrior-totemic-attunement-bear#0": "passive; area 5ft; says 5ft",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:gnome-cunning#0": "passive",
+    "trait:artificers-lore#0": "passive; stats +12",
+    "trait:tinker#0": "passive; stats 3; says 1h 10 5 1hp 24h 1h",
+    "feat:slasher#0": "none; 1/turn; hit; stats -10ft; says 10ft; when hit",
+    "feat:slasher#1": "passive",
+    "feat:squat-nimbleness#0": "passive; stats +5ft; says +1 20",
+    "feat:tavern-brawler#0": "bonus"
+   },
+   "magic": {
+    "casting": {
+     "owner:totem-warrior-spirit-seeker": { "ability": "int", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" },
+     "owner:totem-warrior-spirit-walker": { "ability": "int", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:totem-warrior-spirit-seeker": { "speak-with-animals": "1 always ritual only", "beast-sense": "2 always concentration ritual only" },
+     "owner:totem-warrior-spirit-walker": { "commune-with-nature": "5 always ritual only" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "245/245+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 17,
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "10",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "short": {
+    "time": "60min",
+    "hp": "1/245 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "245/245", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "speed": "55 = gnome 25 + totem-warrior-totem-spirit-elk 15 + feat:squat-nimbleness 5 + fast-movement 10",
+    "walk": 55,
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/halberd/damage": "1d10+11 slashing = 1d10 halberd, +5 str, +2 weapon-magic, +4 rage",
+    "attacks/halberd/crit": "20: 5d10+11",
+    "attacks/unarmed/damage": "1d4+9 bludgeoning = 1d4 feat:tavern-brawler, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 5d4+9",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["halberd damage 1d10+7","halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed damage 1d4+5","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/halberd/blocked": "not-my-turn",
+    "attacks/crossbow-heavy/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0","feat:tavern-brawler#0"],
+    "magic/blocked/not-my-turn": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "attacks/halberd/payment": null,
+    "attacks/halberd/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = gnome 25 + feat:squat-nimbleness 5",
+    "walk": 30,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 1, weight 225.5/300",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+    "attacks/halberd/damage": "1d10+7 slashing = 1d10 halberd, +5 str, +2 weapon-magic",
+    "attacks/halberd/crit": "20: 5d10+7",
+    "attacks/unarmed/damage": "1d4+5 bludgeoning = 1d4 feat:tavern-brawler, +5 str",
+    "attacks/unarmed/crit": "20: 5d4+5",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"halberd\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "table/spells": ["owner:totem-warrior-spirit-seeker:speak-with-animals absent","owner:totem-warrior-spirit-seeker:beast-sense absent","owner:totem-warrior-spirit-walker:commune-with-nature absent"],
+    "guard": null,
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/halberd/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = gnome 25 + feat:squat-nimbleness 5 + fast-movement 10 + zero-hp -40",
+    "walk": 40,
+    "hp": "0/245",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/halberd/damage": "1d10+7 slashing = 1d10 halberd, +5 str, +2 weapon-magic",
+    "attacks/halberd/crit": "20: 5d10+7",
+    "attacks/unarmed/damage": "1d4+5 bludgeoning = 1d4 feat:tavern-brawler, +5 str",
+    "attacks/unarmed/crit": "20: 5d4+5",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/245+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["halberd marks [\"enhanced\"]","halberd base halberd","halberd ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/halberd/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"]
+   },
+   "everything spent": {},
+   "wounded, next turn": { "hp": "98/245", "table/hp": "98/245+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d12", "acts/reckless-attack#0": null, "acts/danger-sense#0": null },
+   "2": {
+    "hitDice": "2d12",
+    "resources/rage": "2/2 long",
+    "acts/totem-warrior-spirit-seeker#0": null,
+    "acts/totem-warrior-totem-spirit#0": null,
+    "acts/totem-warrior-totem-spirit-elk#0": null,
+    "acts/primal-knowledge#0": null,
+    "spells": null
+   },
+   "3": {
+    "hitDice": "3d12",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 13; says 10",
+    "acts/feat:slasher#0": null,
+    "acts/feat:slasher#1": null,
+    "attacks/halberd/riders": null
+   },
+   "4": {
+    "fight": "attacks 1",
+    "walk": 25,
+    "hitDice": "4d12",
+    "limits/attacks": "1 left",
+    "acts/trait:artificers-lore#0": "passive; stats +4",
+    "attacks/halberd/hit": "6 = str 2 + prof 2 + weapon-magic 2",
+    "acts/barbarian-extra-attack#0": null,
+    "acts/fast-movement#0": null,
+    "attacks/halberd/payment": null
+   },
+   "5": {
+    "hitDice": "5d12",
+    "resources/rage": "3/3 long",
+    "acts/totem-warrior-aspect-of-the-beast#0": null,
+    "acts/totem-warrior-aspect-of-the-beast-eagle#0": null
+   },
+   "6": { "hitDice": "6d12", "acts/feral-instinct#0": null, "acts/instinctive-pounce#0": null },
+   "7": {
+    "hitDice": "7d12",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 14; says 10",
+    "attacks/halberd/hit": "7 = str 2 + prof 3 + weapon-magic 2",
+    "attacks/halberd/damage": "1d10+4 slashing = 1d10 halberd, +2 str, +2 weapon-magic",
+    "attacks/halberd/crit": "20: 2d10+4"
+   },
+   "8": {
+    "fight": "attacks 2",
+    "hitDice": "8d12",
+    "acts/rage#0": "bonus; rage 1; for 1min; stats +2",
+    "acts/trait:artificers-lore#0": "passive; stats +6",
+    "attacks/halberd/hit": "8 = str 3 + prof 3 + weapon-magic 2",
+    "attacks/halberd/crit": "20: 2d10+5",
+    "acts/brutal-critical-1-die#0": null
+   },
+   "9": {
+    "hitDice": "9d12",
+    "spells": ["owner:totem-warrior-spirit-seeker 0/0 up to 0"],
+    "acts/totem-warrior-spirit-walker#0": null,
+    "acts/primal-knowledge-improvement#0": null
+   },
+   "10": { "hitDice": "10d12", "acts/relentless-rage#0": null },
+   "11": { "walk": 35, "hitDice": "11d12", "resources/rage": "4/4 long", "acts/feat:squat-nimbleness#0": null },
+   "12": {
+    "fight": "attacks 2, brutal 1",
+    "hitDice": "12d12",
+    "acts/brutal-critical-1-die#0": "passive; stats +1",
+    "acts/trait:artificers-lore#0": "passive; stats +8",
+    "attacks/halberd/hit": "9 = str 3 + prof 4 + weapon-magic 2",
+    "attacks/halberd/crit": "20: 3d10+5",
+    "acts/brutal-critical-2-dice#0": null
+   },
+   "13": { "hitDice": "13d12", "acts/totem-warrior-totemic-attunement#0": null, "acts/totem-warrior-totemic-attunement-bear#0": null },
+   "14": { "hitDice": "14d12", "acts/persistent-rage#0": null },
+   "15": { "hitDice": "15d12", "acts/rage#0": "bonus; rage 1; for 1min; stats +3", "acts/barbarian-unarmored-defense#0": "passive; stats 15; says 10" },
+   "16": {
+    "fight": "attacks 2, brutal 2",
+    "hitDice": "16d12",
+    "resources/rage": "5/5 long",
+    "acts/brutal-critical-2-dice#0": "passive; stats +2",
+    "acts/trait:artificers-lore#0": "passive; stats +10",
+    "attacks/halberd/hit": "10 = str 3 + prof 5 + weapon-magic 2",
+    "attacks/halberd/crit": "20: 4d10+5",
+    "acts/brutal-critical-3-dice#0": null
+   },
+   "17": { "hitDice": "17d12", "acts/indomitable-might#0": null },
+   "18": { "hitDice": "18d12", "acts/feat:tavern-brawler#0": null },
+   "19": {
+    "hitDice": "19d12",
+    "resources/rage": "6/6 long",
+    "acts/barbarian-unarmored-defense#0": "passive; stats 16; says 10",
+    "acts/indomitable-might#0": "passive; stats 16",
+    "attacks/halberd/hit": "11 = str 3 + prof 6 + weapon-magic 2",
+    "attacks/halberd/damage": "1d10+5 slashing = 1d10 halberd, +3 str, +2 weapon-magic",
+    "attacks/halberd/crit": "20: 5d10+5",
+    "acts/primal-champion#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "feat:tavern-brawler#0": ["card 167 +1 20 4","turn.bonus"],
+    "halberd": ["row +2 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, profiles.warrior.first, profiles.warrior.attacked","card +2 15 20 +13 28 +5 +6 1 2","1d10+7 slashing","card +2 8 10 +7 15 1d10+7 1d10 1d10 +5 7","1d10+7 slashing; turn.once.feat:slasher +1"]
+   },
+   "rage": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 55","card 25 +15 +5 +10 55"],
+    "halberd": ["row +2 20 +13 1d10+11 10ft 1d10+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +13 28 +5 +6 1 2","1d10+11 slashing","card +2 8 10 +11 19 1d10+11 1d10 1d10 +5 +4 11","1d10+11 slashing; turn.once.feat:slasher +1"],
+    "unarmed": ["row 20 +11 1d4+9 5ft 1d4+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 15 20 +11 26 +5 +6 1 2","1d4+9 bludgeoning","card 3 4 +9 12 1d4+9 1d4 1d4 +5 +4 9","1d4+9 bludgeoning; turn.once.feat:slasher +1"]
+   },
+   "rage, next turn": {
+    "feature:rage": ["row 9rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 55","card 25 +15 +5 +10 55"]
+   },
+   "rage without an attack": {
+    "screen": ["vitals.rageSeconds -6, no turn.outsideTurn","turn.once.other-turn:A +1","row 55","card 25 +15 +5 +10 55"],
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage in plate": {
+    "screen": ["row 18","card 18 20 1","toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 30","card 25 +5 30"],
+    "feature:rage": ["row 10rnd","card +4 1min 1 48 +2 2 3 4 6 5 12 17"]
+   },
+   "rage reckless": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 55","card 25 +15 +5 +10 55"],
+    "reckless-attack": ["profiles.warrior.reckless false"]
+   },
+   "rage at zero hit points": {
+    "screen": ["row 0 245 0/245","row 1","deathSaves.ok +1, deathSaves.stable false","row 2","deathSaves.ok +2, deathSaves.stable false","row 3","deathSaves.stable","deathSaves.fail +1, deathSaves.stable false","deathSaves.fail +2, deathSaves.stable false","deathSaves.fail +3, deathSaves.stable false","row 0","card 25 +5 +10 -40 0"],
+    "die:D20": ["row 20","d20+0; deathSaves.ok +1, vitals.deathRolled","card 15 20 +0 10 1 1hp"],
+    "condition:prone": ["row 0ft","card 0ft 0/245 0 -4 8 20ft +1 4 13 2d4 6 10ft -1 3 +10ft +2 16 +5 60ft 2 120ft 40ft","no conditions:prone, no vitals.manual:prone","card 0 1 2 3 4 5 6","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-totem-warrior-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-totem-warrior-20, vitals.active.received:blink:1.since.n +1","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-totem-warrior-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-totem-warrior-20, vitals.active.received:feign-death:1.since.n +1","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-totem-warrior-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-totem-warrior-20, vitals.active.received:tree-stride:1.since.n +1","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-totem-warrior-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-totem-warrior-20, vitals.active.received:raise-dead:1.since.n +1","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-totem-warrior-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-totem-warrior-20, vitals.active.received:heroes-feast:1.since.n +1","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-totem-warrior-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-totem-warrior-20, vitals.active.received:word-of-recall:1.since.n +1","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-totem-warrior-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-totem-warrior-20, vitals.active.received:resurrection:1.since.n +1","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-totem-warrior-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-totem-warrior-20, vitals.active.received:feeblemind:1.since.n +1","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-totem-warrior-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-totem-warrior-20, vitals.active.received:shillelagh:1.since.n +1","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-totem-warrior-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-totem-warrior-20, vitals.active.received:light:1.since.n +1","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-totem-warrior-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-totem-warrior-20, vitals.active.received:resistance:1.since.n +1","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-totem-warrior-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-totem-warrior-20, vitals.active.received:guidance:1.since.n +1","vitals.active.received:blink:1.key blink, vitals.active.received:blink:1.until.0.minutes +1, vitals.active.received:blink:1.tick.outcome.0.kind table, vitals.active.received:blink:1.tick.outcome.0.die +20, vitals.active.received:blink:1.tick.outcome.0.rows.0.upTo +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.upTo +20, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.key blink:away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.0.away, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.mods.1.forbid:reaction, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.kind apply, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.key blink:back, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.edge.of target, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.until.0.skip +0, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.hop +10, vitals.active.received:blink:1.tick.outcome.0.rows.1.effects.0.effect.onEnd.0.effect.beside, vitals.active.received:blink:1.uid received:blink:1, vitals.active.received:blink:1.on barbarian-totem-warrior-20, vitals.active.received:blink:1.rule blink, vitals.active.received:blink:1.power +3, vitals.active.received:blink:1.since.round +0, vitals.active.received:blink:1.since.turn barbarian-totem-warrior-20, vitals.active.received:blink:1.since.n +1, vitals.active.received:blink:1.from A","vitals.active.received:feign-death:1.key feign-death, vitals.active.received:feign-death:1.mods.0.stat speed, vitals.active.received:feign-death:1.mods.0.times +0, vitals.active.received:feign-death:1.mods.1.damage:acid, vitals.active.received:feign-death:1.mods.1.damage:bludgeoning, vitals.active.received:feign-death:1.mods.1.damage:cold, vitals.active.received:feign-death:1.mods.1.damage:fire, vitals.active.received:feign-death:1.mods.1.damage:force, vitals.active.received:feign-death:1.mods.1.damage:lightning, vitals.active.received:feign-death:1.mods.1.damage:necrotic, vitals.active.received:feign-death:1.mods.1.damage:piercing, vitals.active.received:feign-death:1.mods.1.damage:poison, vitals.active.received:feign-death:1.mods.1.damage:radiant, vitals.active.received:feign-death:1.mods.1.damage:slashing, vitals.active.received:feign-death:1.mods.1.damage:thunder, vitals.active.received:feign-death:1.mods.1.how resist, vitals.active.received:feign-death:1.conditions:blinded, vitals.active.received:feign-death:1.conditions:incapacitated, vitals.active.received:feign-death:1.until.0.minutes +60, vitals.active.received:feign-death:1.uid received:feign-death:1, vitals.active.received:feign-death:1.on barbarian-totem-warrior-20, vitals.active.received:feign-death:1.rule feign-death, vitals.active.received:feign-death:1.power +3, vitals.active.received:feign-death:1.since.round +0, vitals.active.received:feign-death:1.since.turn barbarian-totem-warrior-20, vitals.active.received:feign-death:1.since.n +1, vitals.active.received:feign-death:1.from A","vitals.active.received:tree-stride:1.key tree-stride, vitals.active.received:tree-stride:1.until.0.minutes +1, vitals.active.received:tree-stride:1.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.kind apply, vitals.active.received:tree-stride:1.tick.outcome.0.effect.key tree-stride:leap, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.edge.of target, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.0.skip +0, vitals.active.received:tree-stride:1.tick.outcome.0.effect.until.1.concentration, vitals.active.received:tree-stride:1.tick.outcome.0.effect.hop +500, vitals.active.received:tree-stride:1.tick.outcome.0.effect.strides +10, vitals.active.received:tree-stride:1.uid received:tree-stride:1, vitals.active.received:tree-stride:1.on barbarian-totem-warrior-20, vitals.active.received:tree-stride:1.rule tree-stride, vitals.active.received:tree-stride:1.power +5, vitals.active.received:tree-stride:1.since.round +0, vitals.active.received:tree-stride:1.since.turn barbarian-totem-warrior-20, vitals.active.received:tree-stride:1.since.n +1, vitals.active.received:tree-stride:1.from A","vitals.active.received:raise-dead:1.key raise-dead:ordeal, vitals.active.received:raise-dead:1.mods.0.to:attack, vitals.active.received:raise-dead:1.mods.0.to:save, vitals.active.received:raise-dead:1.mods.0.to:check, vitals.active.received:raise-dead:1.mods.0.flat -4, vitals.active.received:raise-dead:1.until.0.manual, vitals.active.received:raise-dead:1.wanes, vitals.active.received:raise-dead:1.uid received:raise-dead:1, vitals.active.received:raise-dead:1.on barbarian-totem-warrior-20, vitals.active.received:raise-dead:1.rule raise-dead, vitals.active.received:raise-dead:1.power +5, vitals.active.received:raise-dead:1.since.round +0, vitals.active.received:raise-dead:1.since.turn barbarian-totem-warrior-20, vitals.active.received:raise-dead:1.since.n +1, vitals.active.received:raise-dead:1.from A","vitals.active.received:heroes-feast:1.key heroes-feast, vitals.active.received:heroes-feast:1.mods.0.damage:poison, vitals.active.received:heroes-feast:1.mods.0.how immune, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:poisoned, vitals.active.received:heroes-feast:1.mods.1.conditionImmune:frightened, vitals.active.received:heroes-feast:1.mods.2.to:save, vitals.active.received:heroes-feast:1.mods.2.ability wis, vitals.active.received:heroes-feast:1.mods.2.mode advantage, vitals.active.received:heroes-feast:1.until.0.minutes +1440, vitals.active.received:heroes-feast:1.uid received:heroes-feast:1, vitals.active.received:heroes-feast:1.on barbarian-totem-warrior-20, vitals.active.received:heroes-feast:1.rule heroes-feast, vitals.active.received:heroes-feast:1.power +6, vitals.active.received:heroes-feast:1.since.round +0, vitals.active.received:heroes-feast:1.since.turn barbarian-totem-warrior-20, vitals.active.received:heroes-feast:1.since.n +1, vitals.active.received:heroes-feast:1.from A","vitals.active.received:word-of-recall:1.key word-of-recall, vitals.active.received:word-of-recall:1.mods.0.away, vitals.active.received:word-of-recall:1.until.0.manual, vitals.active.received:word-of-recall:1.uid received:word-of-recall:1, vitals.active.received:word-of-recall:1.on barbarian-totem-warrior-20, vitals.active.received:word-of-recall:1.rule word-of-recall, vitals.active.received:word-of-recall:1.power +6, vitals.active.received:word-of-recall:1.since.round +0, vitals.active.received:word-of-recall:1.since.turn barbarian-totem-warrior-20, vitals.active.received:word-of-recall:1.since.n +1, vitals.active.received:word-of-recall:1.from A","vitals.active.received:resurrection:1.key resurrection:ordeal, vitals.active.received:resurrection:1.mods.0.to:attack, vitals.active.received:resurrection:1.mods.0.to:save, vitals.active.received:resurrection:1.mods.0.to:check, vitals.active.received:resurrection:1.mods.0.flat -4, vitals.active.received:resurrection:1.until.0.manual, vitals.active.received:resurrection:1.wanes, vitals.active.received:resurrection:1.uid received:resurrection:1, vitals.active.received:resurrection:1.on barbarian-totem-warrior-20, vitals.active.received:resurrection:1.rule resurrection, vitals.active.received:resurrection:1.power +7, vitals.active.received:resurrection:1.since.round +0, vitals.active.received:resurrection:1.since.turn barbarian-totem-warrior-20, vitals.active.received:resurrection:1.since.n +1, vitals.active.received:resurrection:1.from A","vitals.active.received:feeblemind:1.key feeblemind, vitals.active.received:feeblemind:1.mods.0.forbid:cast, vitals.active.received:feeblemind:1.until.0.manual, vitals.active.received:feeblemind:1.uid received:feeblemind:1, vitals.active.received:feeblemind:1.on barbarian-totem-warrior-20, vitals.active.received:feeblemind:1.rule feeblemind, vitals.active.received:feeblemind:1.power +8, vitals.active.received:feeblemind:1.since.round +0, vitals.active.received:feeblemind:1.since.turn barbarian-totem-warrior-20, vitals.active.received:feeblemind:1.since.n +1, vitals.active.received:feeblemind:1.from A","vitals.active.received:shillelagh:1.key shillelagh, vitals.active.received:shillelagh:1.mods.0.weapon.die +8, vitals.active.received:shillelagh:1.mods.0.weapon.ability casting, vitals.active.received:shillelagh:1.mods.0.weapon.magical, vitals.active.received:shillelagh:1.mods.0.weapon.only:club, vitals.active.received:shillelagh:1.mods.0.weapon.only:quarterstaff, vitals.active.received:shillelagh:1.mods.0.weapon.arms weapon, vitals.active.received:shillelagh:1.until.0.minutes +1, vitals.active.received:shillelagh:1.single, vitals.active.received:shillelagh:1.uid received:shillelagh:1, vitals.active.received:shillelagh:1.on barbarian-totem-warrior-20, vitals.active.received:shillelagh:1.rule shillelagh, vitals.active.received:shillelagh:1.power +0, vitals.active.received:shillelagh:1.since.round +0, vitals.active.received:shillelagh:1.since.turn barbarian-totem-warrior-20, vitals.active.received:shillelagh:1.since.n +1, vitals.active.received:shillelagh:1.from A","vitals.active.received:light:1.key light, vitals.active.received:light:1.mods.0.light.bright +20, vitals.active.received:light:1.mods.0.light.dim +20, vitals.active.received:light:1.until.0.minutes +60, vitals.active.received:light:1.single, vitals.active.received:light:1.uid received:light:1, vitals.active.received:light:1.on barbarian-totem-warrior-20, vitals.active.received:light:1.rule light, vitals.active.received:light:1.power +0, vitals.active.received:light:1.since.round +0, vitals.active.received:light:1.since.turn barbarian-totem-warrior-20, vitals.active.received:light:1.since.n +1, vitals.active.received:light:1.from A","vitals.active.received:resistance:1.key resistance, vitals.active.received:resistance:1.mods.0.to:save, vitals.active.received:resistance:1.mods.0.dice.n +1, vitals.active.received:resistance:1.mods.0.dice.d +4, vitals.active.received:resistance:1.mods.0.ask, vitals.active.received:resistance:1.until.0.minutes +1, vitals.active.received:resistance:1.until.1.concentration, vitals.active.received:resistance:1.until.2.uses +1, vitals.active.received:resistance:1.uid received:resistance:1, vitals.active.received:resistance:1.on barbarian-totem-warrior-20, vitals.active.received:resistance:1.rule resistance, vitals.active.received:resistance:1.power +0, vitals.active.received:resistance:1.since.round +0, vitals.active.received:resistance:1.since.turn barbarian-totem-warrior-20, vitals.active.received:resistance:1.since.n +1, vitals.active.received:resistance:1.from A","vitals.active.received:guidance:1.key guidance, vitals.active.received:guidance:1.mods.0.to:check, vitals.active.received:guidance:1.mods.0.dice.n +1, vitals.active.received:guidance:1.mods.0.dice.d +4, vitals.active.received:guidance:1.mods.0.ask, vitals.active.received:guidance:1.until.0.minutes +1, vitals.active.received:guidance:1.until.1.concentration, vitals.active.received:guidance:1.until.2.uses +1, vitals.active.received:guidance:1.uid received:guidance:1, vitals.active.received:guidance:1.on barbarian-totem-warrior-20, vitals.active.received:guidance:1.rule guidance, vitals.active.received:guidance:1.power +0, vitals.active.received:guidance:1.since.round +0, vitals.active.received:guidance:1.since.turn barbarian-totem-warrior-20, vitals.active.received:guidance:1.since.n +1, vitals.active.received:guidance:1.from A"],
+    "feature:rage": ["no profiles.warrior.ended"]
+   },
+   "wounded, next turn": { "screen": ["row 98 245 98/245"] },
+   "critical hit": {
+    "feature:rage": ["row 10rnd +4","card +4 1min 1 48 +2 2 3 4 6 5 12 17"],
+    "screen": ["toggles.rage false, profiles.warrior.ended, turn.bonus, no vitals.rageSeconds","row 55","card 25 +15 +5 +10 55"],
+    "halberd": ["row +2 20 +13 1d10+11 10ft 1d10+11","d20+13; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 20 +13 33 +5 +6 1 2","5d10+11 slashing crit note +3 10","card +2 10 +11 61 5d10+11 +3 5d10 5d10 50 +5 +4 11","5d10+11 slashing crit note +3 10; turn.once.feat:slasher +1"],
+    "unarmed": ["row 20 +11 1d4+9 5ft 1d4+9","d20+11; profiles.warrior.first, profiles.warrior.attacked, turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:unarmed +1","card 20 +11 31 +5 +6 1 2","5d4+9 bludgeoning crit note +3 4","card 4 +9 29 5d4+9 +3 5d4 5d4 20 +5 +4 9","5d4+9 bludgeoning crit note +3 4; turn.once.feat:slasher +1"]
+   },
+   "last hit points": {
+    "hits": ["card 245","card 0","hp.current +243","card 245 2","hp.current -2, conditions:prone, toggles.rage false, profiles.warrior.damaged, vitals.manual:prone","card 245 2 0 3","hp.current +3","card 245 2 5","hp.temp +3, vitals.tempSeconds +180","card 245 0 3 2","card 2 0","hp.current -3, profiles.warrior.damaged","card 245 242 3 2"]
+   },
+   "raging, last hit points": {
+    "hits": ["card 245","card 0","hp.current +243","card 245 2","card 2 0 3 10","hp.current +3","card 245 2 5","hp.temp +3, vitals.tempSeconds +180","card 245 0 3 2","card 2 0","d20+11 says 1hp; hp.current -1, vitals.relentlessDC +15, profiles.warrior.damaged","card 10 15 20 +11 26 1hp +5 +6","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone, profiles.warrior.damaged, profiles.warrior.ended, no vitals.rageSeconds","card 245 2 0 3","card 245 2 1 3","hp.current +245","deathSaves.fail +2","card 245 0 3 0/0 0/2 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +3","d20+3; fight","card 15 20 +3 18 3"] }
+  }
+ },
+ "20 #2": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-totem-warrior-20-2",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "yuan-ti-pureblood",
+   "backgroundId": "far-traveler",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"totem-warrior","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "fighting-initiate" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "grappler" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "heavily-armored" }
+   },
+   "skills": ["athletics","survival"],
+   "choices": {
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "totem-warrior-totem-spirit": ["totem-warrior-totem-spirit-tiger"],
+    "totem-warrior-aspect-of-the-beast": ["totem-warrior-aspect-of-the-beast-elk"],
+    "totem-warrior-totemic-attunement": ["totem-warrior-totemic-attunement-eagle"],
+    "primal-knowledge#0": ["animal-handling"],
+    "primal-knowledge-improvement#0": ["intimidation"],
+    "far-traveler#0": ["bagpipes"],
+    "far-traveler#1": ["giant"]
+   },
+   "inventory": [{"uid":"whip","baseId":"whip","magicId":"weapon-1","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-2","baseId":"blowgun-needle","magicId":"ammunition-2","qty":20},{"uid":"plate-armor","baseId":"plate-armor","magicId":"armor-1"},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"dwarven-plate","baseId":"plate-armor","magicId":"dwarven-plate"},{"uid":"demon-armor","baseId":"plate-armor","magicId":"demon-armor"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green","equipped":true,"attuned":true}],
+   "hp": { "current": 245, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 21 = base 15 + asi-8 1 + feat:heavily-armored 1 + primal-champion 4",
+    "dex": "+2 · 14 = base 13 + asi-16 1",
+    "con": "+5 · 20 = base 14 + asi-8 1 + asi-16 1 + primal-champion 4",
+    "int": "-1 · 9 = base 8 + yuan-ti-pureblood 1",
+    "wis": "+1 · 12",
+    "cha": "+1 · 12 = base 10 + yuan-ti-pureblood 2"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "animal-handling": "prof · 7 = wis 1 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "intimidation": "prof · 7 = cha 1 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 17, investigation 9",
+   "ac": "19 = dragon-scale-mail-green 14 + dex 2 + armor-magic 1 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "40 = yuan-ti-pureblood 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "245 = barbarian-20d12 145 + con×20 100",
+   "hp": "245/245",
+   "hitDice": "20d12",
+   "guard": { "immune": ["poison"] },
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 1, weight 250.4/315",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","totem-warrior-spirit-seeker","totem-warrior-totem-spirit","totem-warrior-totem-spirit-tiger","totem-warrior-aspect-of-the-beast","totem-warrior-aspect-of-the-beast-elk","totem-warrior-spirit-walker","totem-warrior-totemic-attunement","totem-warrior-totemic-attunement-eagle","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["darkvision","yuan-ti-innate-spellcasting","yuan-ti-magic-resistance","poison-immunity"],
+   "feats": ["fighting-initiate","grappler","heavily-armored"],
+   "profs": ["bagpipes","heavy-armor","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-insight","skill-intimidation","skill-perception","skill-survival"],
+   "languages": ["abyssal","common","draconic","giant"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"whip\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "unlimited long", "yuan-ti-innate-spellcasting:animal-friendship": "1/1 long", "yuan-ti-innate-spellcasting:suggestion": "1/1 long" },
+   "attacks": {
+    "whip": {
+     "hit": "12 = str 5 + prof 6 + weapon-magic 1",
+     "damage": "1d4+6 slashing = 1d4 whip, +5 str, +1 weapon-magic",
+     "crit": "20: 5d4+6",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "blowgun": {
+     "hit": "10 = dex 2 + prof 6 + ammunition-2 2",
+     "damage": "5 piercing = 1 blowgun, +2 dex, +2 ammunition-2",
+     "crit": "20: 5",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +2",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 17; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 21",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "totem-warrior-spirit-seeker#0": "passive",
+    "totem-warrior-totem-spirit#0": "passive",
+    "totem-warrior-totem-spirit-tiger#0": "passive; stats +10ft, +3ft",
+    "totem-warrior-aspect-of-the-beast#0": "passive; says 3",
+    "totem-warrior-aspect-of-the-beast-elk#0": "passive; says 10 60ft",
+    "totem-warrior-spirit-walker#0": "passive",
+    "totem-warrior-totemic-attunement#0": "passive",
+    "totem-warrior-totemic-attunement-eagle#0": "passive",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:yuan-ti-innate-spellcasting#0": "passive; says 3",
+    "trait:yuan-ti-magic-resistance#0": "passive",
+    "trait:poison-immunity#0": "passive",
+    "feat:fighting-initiate#0": "passive",
+    "feat:grappler#0": "passive",
+    "feat:grappler#1": "action",
+    "feat:heavily-armored#0": "passive; says +1 20"
+   },
+   "magic": {
+    "casting": {
+     "owner:totem-warrior-spirit-seeker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" },
+     "owner:totem-warrior-spirit-walker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" },
+     "owner:yuan-ti-innate-spellcasting": { "ability": "cha", "dc": "15 = base 8 + prof 6 + cha 1", "attack": "7 = prof 6 + cha 1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:yuan-ti-innate-spellcasting": {
+      "poison-spray": "0 always; save con none; 4d12 poison",
+      "animal-friendship (own use)": "1 always; uses yuan-ti-innate-spellcasting:animal-friendship; save wis none",
+      "suggestion (own use)": "2 always concentration; uses yuan-ti-innate-spellcasting:suggestion; save wis none"
+     },
+     "owner:totem-warrior-spirit-seeker": { "speak-with-animals": "1 always ritual only", "beast-sense": "2 always concentration ritual only" },
+     "owner:totem-warrior-spirit-walker": { "commune-with-nature": "5 always ritual only" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "245/245+0",
+    "ac": 19,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "9",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"whip\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "yuan-ti-innate-spellcasting:animal-friendship +1, yuan-ti-innate-spellcasting:suggestion +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/245 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "left": { "yuan-ti-innate-spellcasting:animal-friendship": "0/1", "yuan-ti-innate-spellcasting:suggestion": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "245/245", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/whip/damage": "1d4+10 slashing = 1d4 whip, +5 str, +1 weapon-magic, +4 rage",
+    "attacks/whip/crit": "20: 5d4+10",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": "all",
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["whip damage 1d4+6","whip marks [\"enhanced\"]","whip base whip","whip ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 6","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/whip/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0"],
+    "magic/blocked/not-my-turn": "all",
+    "attacks/whip/payment": null,
+    "attacks/blowgun/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null
+   },
+   "rage in plate": {
+    "ac": "20 = plate-armor 18 + shield 2",
+    "speed": "30 = yuan-ti-pureblood 30",
+    "walk": 30,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 1, weight 315.4/315",
+    "warnings": ["noisy-armor","overloaded"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"whip\",\"unarmed\"],\"bear\":false}",
+    "attacks/whip/damage": "1d4+6 slashing = 1d4 whip, +5 str, +1 weapon-magic",
+    "attacks/whip/crit": "20: 5d4+6",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "rolls/disadvantage/plate-armor": ["stealth"],
+    "table/ac": 20,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"whip\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard/resist": null,
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/whip/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = yuan-ti-pureblood 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/245",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/whip/damage": "1d4+6 slashing = 1d4 whip, +5 str, +1 weapon-magic",
+    "attacks/whip/crit": "20: 5d4+6",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/245+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["whip marks [\"enhanced\"]","whip base whip","whip ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "guard/resist": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "cast concentration": {
+    "effects": ["suggestion slot 2 other 28800s concentration"],
+    "limits/attacks": "0 left",
+    "resources/yuan-ti-innate-spellcasting:suggestion": "0/1 long",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:yuan-ti-innate-spellcasting:poison-spray","owner:yuan-ti-innate-spellcasting:animal-friendship (own use)","owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "magic/blocked/empty": ["owner:yuan-ti-innate-spellcasting:suggestion (own use)"],
+    "table/concentration": "suggestion 2",
+    "table/effects": ["concentration suggestion power 2 4800 rounds"],
+    "attacks/whip/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "cast highest": {
+    "effects": ["animal-friendship slot 1 other 86400s"],
+    "limits/attacks": "0 left",
+    "resources/yuan-ti-innate-spellcasting:animal-friendship": "0/1 long",
+    "attacks/whip/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:yuan-ti-innate-spellcasting:poison-spray","owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:yuan-ti-innate-spellcasting:suggestion (own use)","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "magic/blocked/empty": ["owner:yuan-ti-innate-spellcasting:animal-friendship (own use)"],
+    "attacks/whip/payment": null,
+    "attacks/blowgun/payment": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/whip/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/yuan-ti-innate-spellcasting:animal-friendship": "0/1 long",
+    "resources/yuan-ti-innate-spellcasting:suggestion": "0/1 long",
+    "magic/blocked/empty": ["owner:yuan-ti-innate-spellcasting:animal-friendship (own use)","owner:yuan-ti-innate-spellcasting:suggestion (own use)"]
+   },
+   "wounded, next turn": { "hp": "98/245", "table/hp": "98/245+0" }
+  },
+  "ui": {
+   "rested": { "feat:grappler#1": ["turn.action"] }
+  }
+ },
+ "20 #3": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-totem-warrior-20-3",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aarakocra",
+   "backgroundId": "folk-hero",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"totem-warrior","hpRolls":[1,6,11,4,9,2,7,12,5,10,3,8,1,6,11,4,9,2,7,12]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "medium-armor-master" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "moderately-armored" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "observant" }
+   },
+   "skills": ["athletics","perception"],
+   "choices": {
+    "totem-warrior-totem-spirit": ["totem-warrior-totem-spirit-wolf"],
+    "totem-warrior-aspect-of-the-beast": ["totem-warrior-aspect-of-the-beast-tiger"],
+    "totem-warrior-totemic-attunement": ["totem-warrior-totemic-attunement-elk"],
+    "totem-warrior-aspect-of-the-beast-tiger#0": ["stealth"],
+    "folk-hero#0": ["leatherworkers-tools"],
+    "feat:moderately-armored#0": ["dex"],
+    "feat:observant#0": ["wis"]
+   },
+   "inventory": [{"uid":"flail","baseId":"flail","magicId":"weapon-2","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"hide-armor","baseId":"hide-armor","magicId":"armor-2"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white","equipped":true,"attuned":true}],
+   "hp": { "current": 241, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-8 1 + primal-champion 4",
+    "dex": "+3 · 17 = base 13 + aarakocra 2 + asi-16 1 + feat:moderately-armored 1",
+    "con": "+5 · 20 = base 14 + asi-8 1 + asi-16 1 + primal-champion 4",
+    "int": "-1 · 8",
+    "wis": "+2 · 14 = base 12 + aarakocra 1 + feat:observant 1",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "animal-handling": "prof · 8 = wis 2 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "perception": "prof · 8 = wis 2 + prof 6",
+    "stealth": "prof · 9 = dex 3 + prof 6",
+    "survival": "prof · 8 = wis 2 + prof 6"
+   },
+   "passive": "perception 18, insight 12, investigation 9",
+   "ac": "18 = dragon-scale-mail-white 14 + dex 3 + armor-magic 1",
+   "initiative": "3 = dex 3",
+   "speed": "35 = aarakocra 25 + fast-movement 10",
+   "walk": 35,
+   "hpMax": "241 = barbarian-20d12 141 + con×20 100",
+   "hp": "241/241",
+   "hitDice": "20d12",
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 1, weight 153.5/300",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","totem-warrior-spirit-seeker","totem-warrior-totem-spirit","totem-warrior-totem-spirit-wolf","totem-warrior-aspect-of-the-beast","totem-warrior-aspect-of-the-beast-tiger","totem-warrior-spirit-walker","totem-warrior-totemic-attunement","totem-warrior-totemic-attunement-elk"],
+   "traits": ["aarakocra-flight","aarakocra-talons","aarakocra-languages"],
+   "feats": ["medium-armor-master","moderately-armored","observant"],
+   "profs": ["land-vehicles","leatherworkers-tools","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-perception","skill-stealth","skill-survival"],
+   "languages": ["common"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"flail\",\"unarmed\"],\"bear\":false}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "unlimited long" },
+   "attacks": {
+    "flail": {
+     "hit": "13 = str 5 + prof 6 + weapon-magic 2",
+     "damage": "1d8+7 bludgeoning = 1d8 flail, +5 str, +2 weapon-magic",
+     "crit": "20: 5d8+7",
+     "at": "reach 5, str, magical",
+     "payment": "attack-1-of-2"
+    },
+    "crossbow-hand": {
+     "hit": "12 = dex 3 + prof 6 + ammunition-3 3",
+     "damage": "1d6+6 piercing = 1d6 crossbow-hand, +3 dex, +3 ammunition-3",
+     "crit": "20: 2d6+6",
+     "at": "range 30/120, dex, magical, crossbow-bolt 20 +3",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 18; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 20",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "totem-warrior-spirit-seeker#0": "passive",
+    "totem-warrior-totem-spirit#0": "passive",
+    "totem-warrior-totem-spirit-wolf#0": "passive; says 5ft",
+    "totem-warrior-aspect-of-the-beast#0": "passive; says 3",
+    "totem-warrior-aspect-of-the-beast-tiger#0": "passive",
+    "totem-warrior-spirit-walker#0": "passive",
+    "totem-warrior-totemic-attunement#0": "passive",
+    "totem-warrior-totemic-attunement-elk#0": "bonus; damage 1d12+5 bludgeoning; str 19; stats 19, 1d12+5",
+    "trait:aarakocra-flight#0": "passive; stats 50ft",
+    "trait:aarakocra-talons#0": "passive; stats 1d4; says 1d4",
+    "trait:aarakocra-languages#0": "passive",
+    "feat:medium-armor-master#0": "passive; stats +3; says 16 +3 +2",
+    "feat:moderately-armored#0": "passive; says +1 20",
+    "feat:observant#0": "passive; stats +5; says +1 20 +5"
+   },
+   "magic": {
+    "casting": {
+     "owner:totem-warrior-spirit-seeker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" },
+     "owner:totem-warrior-spirit-walker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:totem-warrior-spirit-seeker": { "speak-with-animals": "1 always ritual only", "beast-sense": "2 always concentration ritual only" },
+     "owner:totem-warrior-spirit-walker": { "commune-with-nature": "5 always ritual only" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "241/241+0",
+    "ac": 18,
+    "speed": 35,
+    "initiative": 3,
+    "passivePerception": 18,
+    "size": "medium",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"flail\",\"unarmed\"],\"bear\":false}",
+    "attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "short": {
+    "time": "60min",
+    "hp": "1/241 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "241/241", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","piercing","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/flail/damage": "1d8+11 bludgeoning = 1d8 flail, +5 str, +2 weapon-magic, +4 rage",
+    "attacks/flail/crit": "20: 5d8+11",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["flail damage 1d8+7","flail marks [\"enhanced\"]","flail base flail","flail ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed damage 6","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/flail/blocked": "not-my-turn",
+    "attacks/crossbow-hand/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","rage#0","totem-warrior-totemic-attunement-elk#0"],
+    "magic/blocked/not-my-turn": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "attacks/flail/payment": null,
+    "attacks/crossbow-hand/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "25 = aarakocra 25",
+    "walk": 25,
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 1, weight 218.5/300",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"flail\",\"unarmed\"],\"bear\":false}",
+    "attacks/flail/damage": "1d8+7 bludgeoning = 1d8 flail, +5 str, +2 weapon-magic",
+    "attacks/flail/crit": "20: 5d8+7",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/speed": 25,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"flail\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "table/spells": ["owner:totem-warrior-spirit-seeker:speak-with-animals absent","owner:totem-warrior-spirit-seeker:beast-sense absent","owner:totem-warrior-spirit-walker:commune-with-nature absent"],
+    "guard": null,
+    "rolls/advantage/rage": null
+   },
+   "rage reckless": { "attacks/flail/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = aarakocra 25 + fast-movement 10 + zero-hp -35",
+    "hp": "0/241",
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/flail/damage": "1d8+7 bludgeoning = 1d8 flail, +5 str, +2 weapon-magic",
+    "attacks/flail/crit": "20: 5d8+7",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"],
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/241+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["flail marks [\"enhanced\"]","flail base flail","flail ability str","crossbow-hand base crossbow-hand","crossbow-hand ability dex","unarmed ability str"],
+    "guard": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/flail/payment": "attack-2-of-2",
+    "attacks/crossbow-hand/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:totem-warrior-spirit-seeker:speak-with-animals","owner:totem-warrior-spirit-seeker:beast-sense","owner:totem-warrior-spirit-walker:commune-with-nature"]
+   },
+   "everything spent": {},
+   "wounded, next turn": { "hp": "96/241", "table/hp": "96/241+0" }
+  },
+  "ui": {
+   "rested": {
+    "totem-warrior-totemic-attunement-elk#0": ["row 1d12+5 19","1d12+5 bludgeoning note 19 1d12; turn.bonus","card 9 12 +5 14 1d12+5 19 1d12 1d12 1d12 5"]
+   }
+  }
+ },
+ "20 #4": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-totem-warrior-20-4",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar-mpmm",
+   "backgroundId": "guild-artisan",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "raceBonusChoice": ["str","con"],
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"totem-warrior","hpRolls":[]}],
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "piercer" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "poisoner" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "dex": 2 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "polearm-master" }
+   },
+   "skills": ["athletics","survival"],
+   "languages": ["gnomish"],
+   "choices": {
+    "aasimar-mpmm": ["small"],
+    "mpmm-celestial-revelation": ["mpmm-radiant-soul"],
+    "optional:barbarian": ["instinctive-pounce","primal-knowledge"],
+    "totem-warrior-totem-spirit": ["totem-warrior-totem-spirit-bear"],
+    "totem-warrior-aspect-of-the-beast": ["totem-warrior-aspect-of-the-beast-wolf"],
+    "totem-warrior-totemic-attunement": ["totem-warrior-totemic-attunement-tiger"],
+    "primal-knowledge#0": ["animal-handling"],
+    "primal-knowledge-improvement#0": ["perception"],
+    "guild-artisan#0": ["masons-tools"],
+    "guild-artisan#1": ["goblin"],
+    "feat:piercer#0": ["dex"]
+   },
+   "inventory": [{"uid":"glaive","baseId":"glaive","magicId":"weapon-3","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black"},{"uid":"dragon-scale-mail-blue","baseId":"scale-mail","magicId":"dragon-scale-mail-blue"},{"uid":"dragon-scale-mail-brass","baseId":"scale-mail","magicId":"dragon-scale-mail-brass","equipped":true,"attuned":true}],
+   "hp": { "current": 245, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 21 = base 15 + aasimar-mpmm 2 + primal-champion 4",
+    "dex": "+3 · 17 = base 13 + asi-8 1 + asi-16 2 + feat:piercer 1",
+    "con": "+5 · 20 = base 14 + aasimar-mpmm 1 + asi-8 1 + primal-champion 4",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+0 · 10"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6" },
+   "skills": {
+    "animal-handling": "prof · 7 = wis 1 + prof 6",
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "insight": "prof · 7 = wis 1 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "persuasion": "prof · 6 = cha 0 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 17, investigation 9",
+   "ac": "17 = dragon-scale-mail-brass 14 + dex 2 + armor-magic 1",
+   "initiative": "3 = dex 3",
+   "speed": "40 = aasimar-mpmm 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "245 = barbarian-20d12 145 + con×20 100",
+   "hp": "245/245",
+   "hitDice": "20d12",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 1, weight 160.5/315",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","totem-warrior-spirit-seeker","totem-warrior-totem-spirit","totem-warrior-totem-spirit-bear","totem-warrior-aspect-of-the-beast","totem-warrior-aspect-of-the-beast-wolf","totem-warrior-spirit-walker","totem-warrior-totemic-attunement","totem-warrior-totemic-attunement-tiger","instinctive-pounce","primal-knowledge","primal-knowledge-improvement"],
+   "traits": ["darkvision","celestial-resistance","mpmm-healing-hands","light-bearer","mpmm-celestial-revelation","mpmm-radiant-soul"],
+   "feats": ["piercer","poisoner","polearm-master"],
+   "profs": ["light-armor","martial-weapons","masons-tools","medium-armor","poisoners-kit","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-animal-handling","skill-athletics","skill-insight","skill-perception","skill-persuasion","skill-survival"],
+   "languages": ["common","gnomish","goblin"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":true}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "unlimited long", "mpmm-healing-hands": "1/1 long", "mpmm-celestial-revelation": "1/1 long" },
+   "attacks": {
+    "glaive": {
+     "hit": "14 = str 5 + prof 6 + weapon-magic 3",
+     "damage": "1d10+8 slashing = 1d10 glaive, +5 str, +3 weapon-magic",
+     "crit": "20: 5d10+8",
+     "at": "reach 10, str, magical",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:mpmm-radiant-soul#1": "+ 6 radiant", "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "crossbow-heavy": {
+     "hit": "9 = dex 3 + prof 6",
+     "damage": "1d10+3 piercing = 1d10 crossbow-heavy, +3 dex",
+     "crit": "20: 2d10+3",
+     "at": "range 100/400, dex, crossbow-bolt 20",
+     "payment": "attack-1-of-2",
+     "riders": { "trait:mpmm-radiant-soul#1": "+ 6 radiant", "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 18; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 21",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "totem-warrior-spirit-seeker#0": "passive",
+    "totem-warrior-totem-spirit#0": "passive",
+    "totem-warrior-totem-spirit-bear#0": "passive",
+    "totem-warrior-aspect-of-the-beast#0": "passive; says 3",
+    "totem-warrior-aspect-of-the-beast-wolf#0": "passive",
+    "totem-warrior-spirit-walker#0": "passive",
+    "totem-warrior-totemic-attunement#0": "passive",
+    "totem-warrior-totemic-attunement-tiger#0": "bonus",
+    "instinctive-pounce#0": "none; when free",
+    "primal-knowledge#0": "passive; says 1 10",
+    "primal-knowledge-improvement#0": "passive; says 1",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:mpmm-healing-hands#0": "action; mpmm-healing-hands 1; heal 6d4; range special; stats 6d4; says 4",
+    "trait:light-bearer#0": "passive",
+    "trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 40ft, 6",
+    "trait:mpmm-radiant-soul#1": "none; 1/turn; hit; damage 6 radiant; stats 6; when hit",
+    "trait:mpmm-radiant-soul#2": "bonus",
+    "feat:piercer#0": "none; 1/turn; hit; when hit",
+    "feat:piercer#1": "none; hit; when hit",
+    "feat:poisoner#0": "passive; stats 6; says 50",
+    "feat:poisoner#1": "bonus; damage 2d8 poison; con 14; for 1min; stats 14, 2d8",
+    "feat:polearm-master#0": "bonus; +1 attacks; stats 1d4; says 4",
+    "feat:polearm-master#1": "reaction"
+   },
+   "blocked": { "no-revelation": ["trait:mpmm-radiant-soul#1","trait:mpmm-radiant-soul#2"] },
+   "magic": {
+    "casting": {
+     "owner:totem-warrior-spirit-seeker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" },
+     "owner:totem-warrior-spirit-walker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" },
+     "owner:light-bearer": { "ability": "cha", "dc": "14 = base 8 + prof 6", "attack": "6 = prof 6", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "owner:totem-warrior-spirit-seeker": { "speak-with-animals": "1 always ritual only", "beast-sense": "2 always concentration ritual only" },
+     "owner:totem-warrior-spirit-walker": { "commune-with-nature": "5 always ritual only" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "245/245+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 3,
+    "passivePerception": 17,
+    "resistances": ["necrotic","radiant"],
+    "size": "small",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":true}",
+    "attacks": ["glaive marks [\"enhanced\"]","glaive base glaive","glaive ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "mpmm-healing-hands +1, mpmm-celestial-revelation +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/245 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "left": { "mpmm-healing-hands": "0/1", "mpmm-celestial-revelation": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "245/245", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","radiant","slashing","thunder"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/glaive/damage": "1d10+12 slashing = 1d10 glaive, +5 str, +3 weapon-magic, +4 rage",
+    "attacks/glaive/crit": "20: 5d10+12",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": "all",
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["glaive damage 1d10+8","glaive marks [\"enhanced\"]","glaive base glaive","glaive ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed damage 6","unarmed ability str"]
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/glaive/blocked": "not-my-turn",
+    "attacks/crossbow-heavy/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","every bonus"],
+    "blocked/no-revelation": ["trait:mpmm-radiant-soul#1"],
+    "magic/blocked/not-my-turn": "all",
+    "attacks/glaive/payment": null,
+    "attacks/glaive/riders": null,
+    "attacks/crossbow-heavy/payment": null,
+    "attacks/crossbow-heavy/riders": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = aasimar-mpmm 30",
+    "walk": 30,
+    "guard/resist": ["necrotic","radiant"],
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 1, weight 225.5/315",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":true}",
+    "attacks/glaive/damage": "1d10+8 slashing = 1d10 glaive, +5 str, +3 weapon-magic",
+    "attacks/glaive/crit": "20: 5d10+8",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "acts/trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 30ft, 6",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"glaive\",\"unarmed\"],\"bear\":true}",
+    "table/attacks": ["glaive marks [\"enhanced\"]","glaive base glaive","glaive ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "table/spells": ["owner:light-bearer:light absent","owner:totem-warrior-spirit-seeker:speak-with-animals absent","owner:totem-warrior-spirit-seeker:beast-sense absent","owner:totem-warrior-spirit-walker:commune-with-nature absent"],
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/glaive/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = aasimar-mpmm 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/245",
+    "guard/resist": ["necrotic","radiant"],
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/glaive/damage": "1d10+8 slashing = 1d10 glaive, +5 str, +3 weapon-magic",
+    "attacks/glaive/crit": "20: 5d10+8",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "acts/trait:mpmm-radiant-soul#0": "bonus; mpmm-celestial-revelation 1; for 1min; stats 0ft, 6",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/245+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["glaive marks [\"enhanced\"]","glaive base glaive","glaive ability str","crossbow-heavy base crossbow-heavy","crossbow-heavy ability dex","unarmed ability str"],
+    "blocked/already-raging": null,
+    "blocked/no-revelation": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "revelation": { "otherSpeeds": "fly 40", "blocked/active": ["trait:mpmm-radiant-soul#0"], "table/labels": ["1","40"], "blocked/no-revelation": null },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/glaive/payment": "attack-2-of-2",
+    "attacks/crossbow-heavy/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": {
+    "resources/mpmm-healing-hands": "0/1 long",
+    "resources/mpmm-celestial-revelation": "0/1 long",
+    "blocked/empty": ["trait:mpmm-healing-hands#0","trait:mpmm-radiant-soul#0"]
+   },
+   "wounded, next turn": { "hp": "98/245", "table/hp": "98/245+0" }
+  },
+  "ui": {
+   "rested": {
+    "totem-warrior-totemic-attunement-tiger#0": ["turn.bonus"],
+    "trait:mpmm-radiant-soul#0": ["row 40ft 1min 1","used.mpmm-celestial-revelation +1, turn.revelation.form mpmm-radiant-soul, turn.revelation.rounds +10, turn.bonus"],
+    "trait:mpmm-radiant-soul#2": ["card 7"],
+    "feat:poisoner#1": ["row 2d8 14 1min","2d8 poison note 14 2d8; turn.bonus","card 6 8 12 2d8 14 2d8 2d8 2d8"],
+    "feat:polearm-master#0": ["row 1d4","turn.bonus, turn.pool.left +1; notice 1"],
+    "feat:polearm-master#1": ["turn.reaction"],
+    "trait:mpmm-healing-hands#0": ["row 6d4 1","heal 6d4; used.mpmm-healing-hands +1, turn.action; notice 1/1 0/1","card 3 4 +0 18 6d4 6d4 +18hp"]
+   }
+  }
+ },
+ "20 #5": {
+  "hero": {
+   "v": 1,
+   "id": "barbarian-totem-warrior-20-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "aasimar",
+   "backgroundId": "hermit",
+   "base": { "str": 15, "dex": 13, "con": 14, "int": 8, "wis": 12, "cha": 10 },
+   "classes": [{"classId":"barbarian","level":20,"subclassId":"totem-warrior","hpRolls":[1,6,11,4,9,2,7,12,5,10,3,8,1,6,11,4,9,2,7,12]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "barbarian:4": { "kind": "feat", "featId": "resilient" },
+    "barbarian:8": {
+     "kind": "asi",
+     "abilities": { "str": 1, "con": 1 }
+    },
+    "barbarian:12": { "kind": "feat", "featId": "savage-attacker" },
+    "barbarian:16": {
+     "kind": "asi",
+     "abilities": { "con": 1, "dex": 1 }
+    },
+    "barbarian:19": { "kind": "feat", "featId": "sentinel" }
+   },
+   "skills": ["athletics","survival"],
+   "choices": {
+    "totem-warrior-totem-spirit": ["totem-warrior-totem-spirit-eagle"],
+    "totem-warrior-aspect-of-the-beast": ["totem-warrior-aspect-of-the-beast-bear"],
+    "totem-warrior-totemic-attunement": ["totem-warrior-totemic-attunement-wolf"],
+    "hermit#0": ["halfling"],
+    "feat:resilient#0": ["cha"]
+   },
+   "inventory": [{"uid":"greataxe","baseId":"greataxe","magicId":"giant-slayer","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-1","baseId":"blowgun-needle","magicId":"ammunition-1","qty":20},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-3"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold","equipped":true,"attuned":true}],
+   "hp": { "current": 241, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+5 · 20 = base 15 + asi-8 1 + primal-champion 4",
+    "dex": "+2 · 14 = base 13 + asi-16 1",
+    "con": "+5 · 20 = base 14 + asi-8 1 + asi-16 1 + primal-champion 4",
+    "int": "-1 · 8",
+    "wis": "+1 · 12",
+    "cha": "+1 · 13 = base 10 + aasimar 2 + feat:resilient 1"
+   },
+   "saves": { "str": "prof · 11 = str 5 + prof 6", "con": "prof · 11 = con 5 + prof 6", "cha": "prof · 7 = cha 1 + prof 6" },
+   "skills": {
+    "athletics": "prof · 11 = str 5 + prof 6",
+    "medicine": "prof · 7 = wis 1 + prof 6",
+    "religion": "prof · 5 = int -1 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 11, insight 11, investigation 9",
+   "ac": "17 = dragon-scale-mail-gold 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "40 = aasimar 30 + fast-movement 10",
+   "walk": 40,
+   "hpMax": "241 = barbarian-20d12 141 + con×20 100",
+   "hp": "241/241",
+   "hitDice": "20d12",
+   "guard": { "resist": ["necrotic","radiant"] },
+   "fight": "attacks 2, brutal 3",
+   "gear": "attuned 1, weight 188.4/300",
+   "features": ["rage","barbarian-unarmored-defense","reckless-attack","danger-sense","primal-path","barbarian-ability-score-improvement-1","barbarian-extra-attack","fast-movement","primal-path-improvement-1","feral-instinct","barbarian-ability-score-improvement-2","brutal-critical-1-die","primal-path-improvement-2","relentless-rage","barbarian-ability-score-improvement-3","brutal-critical-2-dice","primal-path-improvement-3","persistent-rage","barbarian-ability-score-improvement-4","brutal-critical-3-dice","indomitable-might","barbarian-ability-score-improvement-5","primal-champion","totem-warrior-spirit-seeker","totem-warrior-totem-spirit","totem-warrior-totem-spirit-eagle","totem-warrior-aspect-of-the-beast","totem-warrior-aspect-of-the-beast-bear","totem-warrior-spirit-walker","totem-warrior-totemic-attunement","totem-warrior-totemic-attunement-wolf"],
+   "traits": ["darkvision","celestial-resistance","healing-hands","light-bearer"],
+   "feats": ["resilient","savage-attacker","sentinel"],
+   "profs": ["herbalism-kit","light-armor","martial-weapons","medium-armor","saving-throw-con","saving-throw-str","shields","simple-weapons","skill-athletics","skill-medicine","skill-religion","skill-survival"],
+   "languages": ["celestial","common","halfling"],
+   "warnings": ["noisy-armor"],
+   "other rage": "{\"bonus\":4,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false,\"eagle\":true}",
+   "limits": { "attacks": "2 left", "attune": 3, "sleep": "6h" },
+   "resources": { "rage": "unlimited long", "healing-hands": "1/1 long" },
+   "attacks": {
+    "greataxe": {
+     "hit": "12 = str 5 + prof 6 + weapon-magic 1",
+     "damage": "1d12+6 slashing = 1d12 greataxe, +5 str, +1 weapon-magic",
+     "crit": "20: 5d12+6",
+     "at": "reach 5, str, magical",
+     "extra": ["2d6 slashing vs-giant"],
+     "payment": "attack-1-of-2",
+     "riders": { "totem-warrior-totemic-attunement-wolf#0": "card", "feat:savage-attacker#0": "card" }
+    },
+    "blowgun": {
+     "hit": "9 = dex 2 + prof 6 + ammunition-1 1",
+     "damage": "4 piercing = 1 blowgun, +2 dex, +1 ammunition-1",
+     "crit": "20: 4",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +1",
+     "payment": "attack-1-of-2"
+    },
+    "unarmed": { "hit": "11 = str 5 + prof 6", "damage": "6 bludgeoning = 1 unarmed, +5 str", "crit": "20: 6", "at": "reach 5, str" }
+   },
+   "acts": {
+    "rage#0": "bonus; rage 1; for 1min; stats +4",
+    "barbarian-unarmored-defense#0": "passive; stats 17; says 10",
+    "reckless-attack#0": "none; for special; when attack",
+    "danger-sense#0": "passive",
+    "barbarian-extra-attack#0": "passive; stats 2",
+    "fast-movement#0": "passive; stats +10ft; says 10ft",
+    "feral-instinct#0": "passive",
+    "relentless-rage#0": "none; con 10; stats 10 +5; says 1hp 5 10; when free",
+    "persistent-rage#0": "passive",
+    "brutal-critical-3-dice#0": "passive; stats +3",
+    "indomitable-might#0": "passive; stats 20",
+    "primal-champion#0": "passive; stats +4; says 4 24",
+    "totem-warrior-spirit-seeker#0": "passive",
+    "totem-warrior-totem-spirit#0": "passive",
+    "totem-warrior-totem-spirit-eagle#0": "passive",
+    "totem-warrior-totem-spirit-eagle#1": "bonus",
+    "totem-warrior-aspect-of-the-beast#0": "passive; says 3",
+    "totem-warrior-aspect-of-the-beast-bear#0": "passive",
+    "totem-warrior-spirit-walker#0": "passive",
+    "totem-warrior-totemic-attunement#0": "passive",
+    "totem-warrior-totemic-attunement-wolf#0": "bonus; hit-melee-weapon",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:celestial-resistance#0": "passive",
+    "trait:healing-hands#0": "action; healing-hands 1; heal 20; range special; stats 20",
+    "trait:light-bearer#0": "passive",
+    "feat:resilient#0": "passive; says +1 20",
+    "feat:savage-attacker#0": "none; 1/turn; hit-melee-weapon; when hit",
+    "feat:sentinel#0": "passive; says 0",
+    "feat:sentinel#1": "reaction"
+   },
+   "blocked": { "needs-rage": ["totem-warrior-totem-spirit-eagle#1"] },
+   "magic": {
+    "casting": {
+     "owner:totem-warrior-spirit-seeker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" },
+     "owner:totem-warrior-spirit-walker": { "ability": "int", "dc": "13 = base 8 + prof 6 + int -1", "attack": "5 = prof 6 + int -1", "limits": "cantrips 0, up to 0" },
+     "owner:light-bearer": { "ability": "cha", "dc": "15 = base 8 + prof 6 + cha 1", "attack": "7 = prof 6 + cha 1", "limits": "cantrips 0, up to 0" }
+    },
+    "spells": {
+     "owner:light-bearer": { "light": "0 always; save dex none" },
+     "owner:totem-warrior-spirit-seeker": { "speak-with-animals": "1 always ritual only", "beast-sense": "2 always concentration ritual only" },
+     "owner:totem-warrior-spirit-walker": { "commune-with-nature": "5 always ritual only" }
+    }
+   },
+   "rolls": {
+    "advantage": { "feral-instinct": ["initiative"] },
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "241/241+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 2,
+    "passivePerception": 11,
+    "resistances": ["necrotic","radiant"],
+    "size": "medium",
+    "darkvision": 60,
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 2,
+    "other intelligence": "8",
+    "other rage": "{\"bonus\":4,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false,\"eagle\":true}",
+    "attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "healing-hands +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/241 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d12",
+    "hitDie": "d12 = 12 heals 17",
+    "left": { "healing-hands": "0/1" },
+    "ended": ["probe","rage"]
+   },
+   "long": { "time": "480min", "hp": "241/241", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "11/20 d12", "ended": ["probe","rage","temp"] }
+  },
+  "states": {
+   "rage": {
+    "guard/resist": ["bludgeoning","necrotic","piercing","radiant","slashing"],
+    "fight": "attacks 2, brutal 3, rage +4",
+    "attacks/greataxe/damage": "1d12+10 slashing = 1d12 greataxe, +5 str, +1 weapon-magic, +4 rage",
+    "attacks/greataxe/crit": "20: 5d12+10",
+    "attacks/unarmed/damage": "10 bludgeoning = 1 unarmed, +5 str, +4 rage",
+    "attacks/unarmed/crit": "20: 10",
+    "blocked/already-raging": ["rage#0"],
+    "magic/blocked/raging": "all",
+    "rolls/advantage/rage": ["save str","check str","athletics"],
+    "table/attacks": ["greataxe damage 1d12+6","greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","blowgun base blowgun","blowgun ability dex","unarmed damage 6","unarmed ability str"],
+    "blocked/needs-rage": null
+   },
+   "rage, next turn": {},
+   "rage without an attack": {
+    "limits/attacks": "0 left",
+    "attacks/greataxe/blocked": "not-my-turn",
+    "attacks/blowgun/blocked": "not-my-turn",
+    "blocked/not-my-turn": ["every action","every bonus"],
+    "magic/blocked/not-my-turn": "all",
+    "attacks/greataxe/payment": null,
+    "attacks/greataxe/riders": null,
+    "attacks/blowgun/payment": null,
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null
+   },
+   "rage in plate": {
+    "ac": "18 = plate-armor 18",
+    "speed": "30 = aasimar 30",
+    "walk": 30,
+    "guard/resist": ["necrotic","radiant"],
+    "fight": "attacks 2, brutal 3",
+    "gear": "attuned 1, weight 253.4/300",
+    "warnings": ["noisy-armor","unproficient-armor"],
+    "other rage": "{\"bonus\":0,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false}",
+    "attacks/greataxe/damage": "1d12+6 slashing = 1d12 greataxe, +5 str, +1 weapon-magic",
+    "attacks/greataxe/crit": "20: 5d12+6",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "rolls/disadvantage/plate-armor": ["all attacks","initiative","save str","save dex","check str","check dex","acrobatics","athletics","sleight-of-hand","stealth"],
+    "table/ac": 18,
+    "table/speed": 30,
+    "table/other rage": "{\"bonus\":0,\"attacks\":[\"greataxe\",\"unarmed\"],\"bear\":false}",
+    "table/attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "table/spells": ["owner:light-bearer:light absent","owner:totem-warrior-spirit-seeker:speak-with-animals absent","owner:totem-warrior-spirit-seeker:beast-sense absent","owner:totem-warrior-spirit-walker:commune-with-nature absent"],
+    "rolls/advantage/rage": null,
+    "rolls/disadvantage/scale-mail": null
+   },
+   "rage reckless": { "attacks/greataxe/advantage": "reckless-attack" },
+   "rage at zero hit points": {
+    "speed": "0 = aasimar 30 + fast-movement 10 + zero-hp -40",
+    "hp": "0/241",
+    "guard/resist": ["necrotic","radiant"],
+    "fight": "attacks 2, brutal 3",
+    "conditions": ["prone"],
+    "attacks/greataxe/damage": "1d12+6 slashing = 1d12 greataxe, +5 str, +1 weapon-magic",
+    "attacks/greataxe/crit": "20: 5d12+6",
+    "attacks/unarmed/damage": "6 bludgeoning = 1 unarmed, +5 str",
+    "attacks/unarmed/crit": "20: 6",
+    "blocked/zero-hp": "all",
+    "magic/blocked/zero-hp": "all",
+    "rolls/disadvantage/prone": ["all attacks"],
+    "table/hp": "0/241+0",
+    "table/deathSaves": "0/0",
+    "table/effects": ["prone"],
+    "table/attacks": ["greataxe marks [\"enhanced\"]","greataxe base greataxe","greataxe ability str","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "blocked/already-raging": null,
+    "magic/blocked/raging": null,
+    "rolls/advantage/rage": null
+   },
+   "attacked": {
+    "limits/attacks": "1 left",
+    "attacks/greataxe/payment": "attack-2-of-2",
+    "attacks/blowgun/payment": "attack-2-of-2",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": "all"
+   },
+   "everything spent": { "resources/healing-hands": "0/1 long", "blocked/empty": ["trait:healing-hands#0"] },
+   "wounded, next turn": { "hp": "96/241", "table/hp": "96/241+0" }
+  },
+  "ui": {
+   "rested": {
+    "totem-warrior-totem-spirit-eagle#1": ["card 3 50"],
+    "totem-warrior-totemic-attunement-wolf#0": ["card 14 50"],
+    "feat:sentinel#1": ["turn.reaction"],
+    "trait:healing-hands#0": ["row 20 1","heal 20; used.healing-hands +1, turn.action; notice 1/1 0/1","card 20 +0 +20hp"]
+   }
+  }
+ }
+}

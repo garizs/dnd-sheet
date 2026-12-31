@@ -2,13 +2,15 @@
 // perform every inventory operation offline. MOBILE_BUILD and MOBILE_URL must
 // identify the same local production build. --probe keeps the old holes visible
 // and writes a separate diagnostic record that cannot count as acceptance.
+import { waitForOfflineArt } from "./offline-ready.mjs";
 import { chromium, expect } from "@playwright/test";
+import { launchBrowser } from "./launch-browser.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, relative } from "node:path";
 import assert from "node:assert/strict";
 import { seedCharacter } from "../../e2e/helpers.ts";
-import { packedName } from "../../src/data/art-url.ts";
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { equipmentAction } from "../../src/rules/itemEquipment.ts";
 import { resolveAsset, prepareImage } from "./art-source.mjs";
 import { phoneFrame } from "./frame.mjs";
@@ -28,7 +30,7 @@ const textHash=data=>hash(JSON.stringify(data,(_,v)=>
   v && typeof v==="object" && !Array.isArray(v)
     ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v));
 const registry=probe?(await load("../fill-art/before.json")).missing:await load("src/data/mobile-art.json");
-const index=await load("src/data/art-index.json"),lock=await load("src/data/bg3-lock.json");
+const index=await load("node_modules/@garizs/dnd-ui/dist/registry/art-index.json"),lock=await load("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json");
 const equipment=await load("src/data/gen/equipment.json"),magicItems=await load("src/data/gen/magicItems.json");
 const targets=Object.keys(registry).filter(key=>key.startsWith("item:")).sort();
 assert.equal(targets.length,60,"Контроль полноты ранее отсутствовавших предметов");
@@ -89,7 +91,7 @@ const html=await readFile(resolve(build,"index.html"),"utf8");
 report.bundle=html.match(/<script[^>]+src="([^"]+)"/)?.[1];
 report.stylesheet=html.match(/<link[^>]*rel="stylesheet"[^>]+href="([^"]+)"/)?.[1];
 assert.ok(report.bundle&&report.stylesheet);
-const browser=await chromium.launch();
+const browser=await launchBrowser(chromium);
 report.engine="Chromium "+browser.version();
 const context=await browser.newContext({baseURL,viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,locale:"ru-RU",reducedMotion:"reduce"});
 let page,phase,activeKey;
@@ -228,6 +230,7 @@ async function install(){
   await seedCharacter(page,{...leo,inventory:[],used:{}});
   assert.deepEqual(report.pwa.navigations,[{path:"/",status:200,fromServiceWorker:false}],"Требуется чистый профиль");
   await page.locator(".bottomnav").waitFor();
+  await waitForOfflineArt(page);
   const data=await page.evaluate(async paths=>{
     const worker=await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(()=>fail(Error("PWA timeout")),150000))]);
     const urls=[];

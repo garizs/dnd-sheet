@@ -1,6 +1,5 @@
 import type { Character } from "../character";
 
-export type PatronKind = "dao" | "djinni" | "efreeti" | "marid";
 export interface ProfileState {
   /** The counters themselves are in Character.used and are never duplicated here. */
   creation?: { name: string; cost: number; expires: number };
@@ -12,7 +11,6 @@ export interface ProfileState {
   blade?: string;
   familiar?: { form: string; reacted?: boolean; choosing?: boolean };
   talismanHolder?: string;
-  genie?: PatronKind;
   vessel?: "held" | "lost";
   wishRests?: number;
   curse?: { target: string; expires: number };
@@ -50,7 +48,6 @@ export function normalizeProfileState(raw: unknown): ProfileState | undefined {
   if (text(raw.talismanHolder,100)) p.talismanHolder = raw.talismanHolder;
   if (obj(raw.familiar) && text(raw.familiar.form,60))
     p.familiar = {form:raw.familiar.form, reacted:raw.familiar.reacted===true, choosing:raw.familiar.choosing===true};
-  if (raw.genie === "dao" || raw.genie === "djinni" || raw.genie === "efreeti" || raw.genie === "marid") p.genie = raw.genie;
   if (count(raw.wishRests, 4) && raw.wishRests) p.wishRests = raw.wishRests;
   if (count(raw.flourish, 12) && raw.flourish) p.flourish = raw.flourish;
   const {ward, fey, creation, curse, tentacle, unsettled} = raw;
@@ -90,6 +87,6 @@ export function afterPowersRest(c: Character, kind: "short" | "long") {
   if (p.wishRests && kind === "long") {
     p.wishRests--;
     profileEvent(c, "genie-limited-wish", "Ограниченное желание",
-      p.wishRests ? "Осталось продолжительных отдыхов · " + p.wishRests : "Снова доступно");
+      p.wishRests ? "Осталось долгих отдыхов · " + p.wishRests : "Снова доступно");
   }
 }

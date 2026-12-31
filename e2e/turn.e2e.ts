@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { leo } from "../tools/mobile/profiles.mjs";
 import { closeSheet, expectNoGarbage, expectNoOverflow, seedCharacter, tab, waitRoll, watchErrors } from "./helpers";
 
 const item = (uid: string, baseId: string) => ({ uid, baseId, magicId: null, custom: null, qty: 1, equipped: true, attuned: false });
@@ -97,7 +98,7 @@ test("monk: Attack ×2 → Flurry → Stunning Strike and open hand → new turn
   await expect(control(page, "flurry-of-blows")).toContainText("Второй удар");
   await stun.click();
   await expect(roll.locator(".roll-technique")).toHaveCount(3);
-  for (const label of ["Сбить с ног", "Оттолкнуть", "Лишить реакций"])
+  for (const label of ["Сбить с ног", "Оттолкнуть", "Без реакций"])
     await expect(roll.getByRole("button", { name: label, exact: true })).toBeVisible();
   await roll.getByRole("button", { name: "Описание. Сбить с ног" }).click();
   await expect(page.locator("dialog[open]").last()).toContainText("ЛОВ");
@@ -184,11 +185,11 @@ test("rogue: Attack + Sneak Attack once per turn → Cunning Action", async ({ p
   // The spent action no longer opens a roll. A legitimate reaction on this
   // same turn still starts an attack, but cannot spend Sneak Attack twice.
   const spent = page.locator(".play-attack .game-row-main").first();
-  await expect(spent).toHaveAccessibleName(/Атаки закончились/);
+  await expect(spent).toHaveAccessibleName(/Атаки сделаны/);
   const readTray = () => page.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state.history);
   const previous = await readTray();
   await spent.tap();
-  await expect(page.locator("dialog[open]")).toContainText("Атаки закончились");
+  await expect(page.locator("dialog[open]")).toContainText("Атаки сделаны");
   await expect(page.locator("dialog.roll[open]")).toHaveCount(0);
   expect(await readTray()).toEqual(previous);
   await closeSheet(page);
@@ -210,5 +211,58 @@ test("rogue: Attack + Sneak Attack once per turn → Cunning Action", async ({ p
   await expect(rule.getByRole("button", { name: "К бою" })).toBeVisible();
   await expect(rule.locator("summary", { hasText: "Текст книги" })).toBeVisible();
   await expectNoOverflow(page, "features filter");
+  expect(errors).toEqual([]);
+});
+
+for (const hero of [MONK, leo]) test(`combat-21 · ${hero.name} · the personal fight runs from initiative to its end: no rest inside, common actions in sight`, async ({ page }) => {
+  const errors = watchErrors(page), rest = page.getByRole("button", { name: "Отдых", exact: true });
+  const finish = page.getByRole("button", { name: "Закончить бой", exact: true });
+  await seedCharacter(page, hero);
+  await tab(page, "Бой");
+  await expect(rest).toBeVisible();
+  await expect(finish).toHaveCount(0);
+  await page.getByRole("button", { name: /^Инициатива/ }).click();
+  await waitRoll(page);
+  await closeSheet(page);
+  await expect(rest).toHaveCount(0);
+  const base = page.locator(".base-actions"), dash = base.getByRole("button", { name: /^Рывок/ });
+  const basics = base.getByRole("button");
+  await expect(basics).toHaveCount(10);
+  for (const id of ["dash", "disengage", "dodge", "help", "hide", "ready", "search", "use-object", "grapple", "shove"]) {
+    const action = base.locator(`button[data-key="base:${id}"]`);
+    await expect(action).toBeVisible();
+    await expect(action).toHaveAttribute("data-cost", "action");
+    await expect(action.locator('svg[data-shape="action"]')).toBeVisible();
+  }
+  await dash.click();
+  await expect(slot(page, "action")).toContainText("Рывок");
+  await expect(dash).toHaveAttribute("aria-disabled", "true");
+  await dash.click({ force: true });
+  await expect(page.locator("dialog[open]")).toContainText("Действие потрачено");
+  await closeSheet(page);
+  await expectNoOverflow(page, "personal fight");
+  for (const name of ["Умения", "Вещи", "Лист", "Лор", "Заметки"]) {
+    await tab(page, name);
+    await expect(rest).toHaveCount(0);
+  }
+  await page.reload();
+  await tab(page, "Бой");
+  await expect(slot(page, "action")).toContainText("Рывок");
+  await finish.click();
+  await expect(rest).toBeVisible();
+  expect((await activeHero(page)).turn).toBeUndefined();
+  await notice(page).getByRole("button", { name: "Отменить" }).click();
+  await expect(finish).toBeVisible();
+  await expect(slot(page, "action")).toContainText("Рывок");
+  await page.reload();
+  await tab(page, "Бой");
+  await expect(rest).toHaveCount(0);
+  await expect(finish).toBeVisible();
+  await expect(slot(page, "action")).toContainText("Рывок");
+  await expect(dash).toHaveAttribute("aria-disabled", "true");
+  await finish.click();
+  await rest.click();
+  await expect(page.locator("dialog.rest-modal")).toBeVisible();
+  await expectNoGarbage(page, "rest after the fight");
   expect(errors).toEqual([]);
 });

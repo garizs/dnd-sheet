@@ -6,8 +6,12 @@
 }
 .effect-row .effect-dismiss {font-size:.8125rem}
 .effect-fatigue {margin:8px 0}
+.effect-heading {margin-block:16px 10px}
 .effect-origin {display:grid;gap:5px;color:var(--mobile-secondary)}
 .effect-origin input {width:100%;min-height:44px}
 .effect-choices,.effect-confirm {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .effect-choices button,.effect-confirm button {flex:1;min-height:44px}
 .effect-confirm b {width:100%}
+.effect-receive {margin:8px 0}
+.effect-receive .effect-choices {margin:6px 0 10px}
+.effect-receive .effect-choices button {flex:1 0 30%}

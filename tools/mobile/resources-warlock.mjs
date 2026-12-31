@@ -168,7 +168,7 @@ try{
     await tap(/^Попал/,d);await expect(d).toContainText("1к10 + 4");
     await shot("second",d);await submit(9);await tap(/^Готово/,d);
     const c=await reopen();
-    expect(powers(c).genie).toBe("efreeti");
+    expect(c.choices["genie-expanded-spell-list"]).toEqual(["genie-efreeti"]);
     expect(powers(c).events.filter(e=>e.title==="Гнев гения")).toHaveLength(1);
     expect(c.pactUsed).toBe(0);
     await next();expect((await saved()).turn?.once?.["genie-genies-vessel"]).toBeFalsy();

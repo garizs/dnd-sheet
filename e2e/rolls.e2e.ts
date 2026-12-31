@@ -46,11 +46,27 @@ test("attack: damage button after landing, damage dice add up", async ({ page })
       return a;
     };
   });
+  // The dice can land before the click returns to Playwright. Observe the button
+  // in the browser from the first rolling frame through the end of the animation.
+  const states = await page.evaluateHandle(() => {
+    const disabled: boolean[] = [];
+    const observer = new MutationObserver(() => {
+      const box = document.querySelector("dialog.roll[open]");
+      if (box?.querySelector(".die.rolling")) {
+        const hit = box.querySelector<HTMLButtonElement>("button.hit");
+        disabled.push(hit?.textContent?.includes("Урон") === true && hit.disabled);
+      } else if (box?.querySelector(".die.landed")) observer.disconnect();
+    });
+    observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+    return disabled;
+  });
   await page.locator("[data-attack] .game-row-main", { hasText: "Длинный меч" }).click();
-  const box = page.locator("dialog.roll[open]");
-  await expect(box.getByRole("button", { name: /Урон/ })).toBeDisabled(); // still rolling
-  await waitRoll(page);
-  await box.getByRole("button", { name: /Урон/ }).click();
+  const box = await waitRoll(page);
+  expect(await states.jsonValue()).toContain(true);
+  expect(await states.jsonValue()).not.toContain(false);
+  const damage = box.getByRole("button", { name: /Урон/ });
+  await expect(damage).toBeEnabled();
+  await damage.click();
   await waitRoll(page);
   const dice = await dieValues(box);
   const total = Number(await box.locator(".total").innerText());

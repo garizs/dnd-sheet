@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "../data/catalog";
-import { blankCharacter } from "./character";
+import { blankCharacter, type Character } from "./character";
 import { derive } from "./derive";
 import { formatDice } from "./dice";
 import { normalizeCharacter } from "../state/saves";
 import { applyAttune, attuneLimit, linkedItems } from "./attune";
-import { performGearAction } from "./itemActions";
-import { newTurn } from "./turn";
-import { ammoFor, gearItem, recoverArrows, selectAmmo, spendAmmo, spendWand, wandLeft, wandId, rechargeWand,
-  setEquipped, setGrip, setOffHand, toggleFire, unitWeight, unpackOne } from "./itemGear";
+import { answer, decide, ownFight } from "../table/personalFight";
+import { ammoFor, gearItem, recoverArrows, selectAmmo, setEquipped, setGrip, setOffHand, unitWeight, unpackOne } from "./itemGear";
 
 function hero(classId = "monk", level = 5) {
   const c = blankCharacter();
@@ -16,6 +14,11 @@ function hero(classId = "monk", level = 5) {
   c.base.dex = c.base.wis = 15;
   return c;
 }
+
+const ask = (c: Character) => {
+  const { command, answers } = c.personal!.pending!, result = ownFight(c, derive(c)).play(command, answers);
+  return result.kind === "ask" ? result.questions : [];
+};
 
 describe("inventory quantities and personal effects", () => {
   it("keeps dropped copies out of carried weight until the chosen item is picked up", () => {
@@ -28,22 +31,6 @@ describe("inventory quantities and personal effects", () => {
     expect(derive(c).weight.total).toBe(1);
     setEquipped(c,knife.uid,false);
     expect(derive(c).weight.total).toBe(1);
-  });
-  it("gear-11 caps healing, pays an action once, preserves the other hero's health on a gift", () => {
-    const c = hero(), potion = gearItem(null, "potion-of-healing-common", 2);
-    c.inventory.push(potion);
-    c.hp.current = 17;
-    c.hp.maxOverride = 20;
-    const drink = { kind: "potion", target: "self" } as const;
-    expect(performGearAction(c, potion.uid, drink, 7).result).toContain("Восстановлено 3 из 7");
-    expect(performGearAction(c, potion.uid, drink, 7).error).toBeTruthy();
-    expect(potion.qty).toBe(1);
-    expect(c.hp.current).toBe(20);
-    newTurn(c);
-    c.hp.current = 16;
-    expect(performGearAction(c, potion.uid, { ...drink, target: "other" }, 5).result).toContain("союзника");
-    expect(c.hp.current).toBe(16);
-    expect(c.inventory).toHaveLength(0);
   });
   it("gear-02, gear-15 preserves the monk die, one unconditional rider and the rogue offhand formula", () => {
     const c = hero(), blade = gearItem("dagger"), other = gearItem("dagger");
@@ -111,21 +98,6 @@ describe("inventory quantities and personal effects", () => {
     expect(derive(c).ac.value).toBe(18);
   });
 
-  it("gear-07 fire lasts while wielded, a manual effect never contributes to damage", () => {
-    const c = hero(), sword = gearItem("longsword", "flame-tongue");
-    c.inventory = [sword];
-    sword.attuned = sword.equipped = true;
-    sword.stats = { effectDice: "2d8" };
-    expect(derive(c).attacks[0].extraDamage).toBeUndefined();
-    toggleFire(c, sword);
-    const active = derive(c).attacks[0];
-    expect(active.extraDamage).toEqual([{ type: "fire", dice: "2d6" }]);
-    expect(formatDice(active.itemEffectDice!)).toBe("2к8");
-    setEquipped(c, sword.uid, false);
-    setEquipped(c, sword.uid, true);
-    expect(derive(c).attacks[0].extraDamage).toBeUndefined();
-  });
-
   it("gear-08, gear-16, gear-20 item strength applies once, one pack expands without changing weight", () => {
     const c = hero(), pack = gearItem("explorers-pack", null, 2), amulet = gearItem(null);
     c.inventory = [pack];
@@ -148,34 +120,29 @@ describe("inventory quantities and personal effects", () => {
     expect(c.base.str).toBe(15);
   });
 
-  it("gear-12 stores charges by uid, fails closed without last d20, restores only at dawn", () => {
-    const c = hero(), wand = gearItem(null, wandId), other = gearItem(null, wandId);
-    c.inventory = [wand, other];
-    wand.equipped = true;
-    expect(spendWand(c, wand.uid, 5)).toBeUndefined();
-    expect(wandLeft(normalizeCharacter(c), wand.uid)).toBe(2);
-    expect(spendWand(c, wand.uid, 2)).toContain("к20");
-    expect(spendWand(c, wand.uid, 2, 19)).toBeUndefined();
-    expect(wandLeft(c, wand.uid)).toBe(0);
-    expect(wandLeft(c, other.uid)).toBe(7);
-    rechargeWand(c, wand.uid, 4);
-    expect(wandLeft(c, wand.uid)).toBe(4);
-    expect(spendWand(c, wand.uid, 4, 1)).toBeUndefined();
-    expect(c.inventory).toEqual([other]);
-    expect(c.slotsUsed.every(n => !n)).toBe(true);
-  });
-
   it("gear-13, gear-19 counts ammunition per shot and ordinary arrow recovery per search", () => {
     const c = hero("ranger"), bow = gearItem("longbow"), arrow = gearItem("arrow", null, 20), magic = gearItem("arrow", "ammunition-2");
     c.inventory = [bow, arrow];
     bow.equipped = true;
     expect(derive(c).weight.total).toBe(3);
-    for (let i = 0; i < 3; i++) expect(spendAmmo(c, bow.uid)).toBeUndefined();
-    expect(arrow.qty).toBe(17);
+    // Три выстрела в личном бою, по одному за ход.
+    c.hp.current = 20;
+    expect(decide(c, { type: "start", actor: "self" })).toBeUndefined();
+    expect(answer(c, "initiative", { by: "hand", faces: [20] })).toBeUndefined();
+    for (let i = 0; i < 3; i++) {
+      expect(decide(c, { type: "attack", actor: "self", weapon: bow.uid, targets: ["other"] })).toBeUndefined();
+      for (let n = 0; c.personal?.pending && n < 9; n++) {
+        const [q] = ask(c);
+        expect(answer(c, q.key, q.kind === "roll" ? Array.from({ length: q.count }, () => 2) : q.kind === "number" ? q.min : "options" in q ? q.options.slice(0, q.min).map(o => o.id) : { x: 0, y: 0 })).toBeUndefined();
+      }
+      for (let n = 0; n < 2; n++) expect(decide(c, { type: "next", actor: c.personal!.state!.clock.current })).toBeUndefined();
+    }
+    expect(decide(c, { type: "stop", actor: "self" })).toBeUndefined();
+    expect(c.inventory.find(i => i.uid === arrow.uid)!.qty).toBe(17);
     expect(derive(c).weight.total).toBeCloseTo(2.85);
     expect(recoverArrows(c)).toBe(1);
     expect(recoverArrows(c)).toBe(0);
-    expect(arrow.qty).toBe(18);
+    expect(c.inventory.find(i => i.uid === arrow.uid)!.qty).toBe(18);
     expect(derive(c).weight.total).toBeCloseTo(2.9);
     c.inventory.push(magic);
     const normal = derive(c).attacks[0];
@@ -184,12 +151,6 @@ describe("inventory quantities and personal effects", () => {
     const enchanted = derive(c).attacks[0];
     expect(enchanted.toHit.value).toBe(normal.toHit.value + 2);
     expect(enchanted.damage.flat).toBe(normal.damage.flat + 2);
-    spendAmmo(c, bow.uid);
-    expect(derive(c).attacks[0].toHit).toEqual(normal.toHit);
-    arrow.qty = 1;
-    spendAmmo(c, bow.uid);
-    expect(spendAmmo(c, bow.uid)).toContain("Пополните");
-    expect(ammoFor(c, bow.uid)?.qty).toBe(0);
     for (const [id, weight] of [["blowgun-needle", .02], ["crossbow-bolt", .075], ["sling-bullet", .075]] as const) {
       const ammo = gearItem(id);
       expect(unitWeight(ammo, catalog)).toBeCloseTo(weight);

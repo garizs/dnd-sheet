@@ -1,8 +1,9 @@
+import { rollView } from "../ui/rollView";
 import { useState } from "react";
 import type { RollResult } from "../state/store";
-import { ApplyButton, MechanicCard, MechanicRow } from "../ui/library/Mechanics";
-import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
-import type { EffectPart, Price } from "../ui/library/model";
+import { ApplyButton, MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
+import { RollHistoryEntry, RollOutcome } from "@garizs/dnd-ui/Outcomes";
+import type { EffectPart, Price } from "@garizs/dnd-ui/model";
 
 // Equal damage at the moment of a hit, in distinct legal situations. The
 // conditional movement damage of Booming Blade belongs to a different event.
@@ -53,7 +54,7 @@ export function DamageComparison() {
     {view && rolled && last && <MechanicCard open mode="result" kind="roll" title={last.label}
       className="roll" subtitle={last.subtitle} art={last.art} onClose={close}
       footer={<ApplyButton intent="secondary" onClick={close}>К сравнению</ApplyButton>}>
-      <RollOutcome roll={last} landed animate={false} land={()=>{}}/>
+      <RollOutcome roll={rollView(last)} landed animate={false} land={()=>{}}/>
     </MechanicCard>}
   </>;
 }

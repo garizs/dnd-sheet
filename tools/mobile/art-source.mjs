@@ -4,10 +4,19 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 
-export const assetRoot = resolve(import.meta.dirname, "../../.bg3-cache");
+/** A git worktree borrows the cache of the main checkout instead of downloading everything again. */
+function cache(root) {
+  const own = resolve(root, ".bg3-cache"), link = resolve(root, ".git");
+  if (existsSync(own) || !existsSync(link)) return own;
+  try {
+    const main = /^gitdir: (.+)[\\/]\.git[\\/]worktrees[\\/]/.exec(readFileSync(link, "utf8"))?.[1];
+    return main ? resolve(root, main, ".bg3-cache") : own;
+  } catch { return own; } // The main checkout has a folder here, not a file.
+}
+export const assetRoot = cache(resolve(import.meta.dirname, "../.."));
 const localRoot = resolve(import.meta.dirname, "../../src/assets/mobile-art");
 export const isLocalArt = file => /^sheet-(item|beast)-[a-z0-9-]+\.webp$/.test(file);
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");

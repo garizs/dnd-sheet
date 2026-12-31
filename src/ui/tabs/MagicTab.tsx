@@ -1,41 +1,43 @@
-import { SystemSymbol } from "../library/SystemSymbol";
-import { SystemMessage } from "../library/Notice";
-import { SearchField, SelectField } from "../library/Fields";
-import { Button, IconButton } from "../library/Button";
+import { no } from "@garizs/dnd-core/refusals";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { SearchField, SelectField } from "@garizs/dnd-ui/Fields";
+import { Button, IconButton } from "@garizs/dnd-ui/Button";
 import { useMemo, useState } from "react";
-import { RowChoice } from "../library/RowChoice";
+import { RowChoice } from "@garizs/dnd-ui/RowChoice";
 import type { Character } from "../../rules/character";
 import { derive, type SpellcastingInfo } from "../../rules/derive";
 import type { Spell } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
 import { useStore } from "../../state/store";
-import { Balance } from "../Cost";
-import { ApplyButton, MechanicCard, MechanicRow } from "../library/Mechanics";
+import { Balance } from "@garizs/dnd-ui/Cost";
+import { ApplyButton, MechanicCard, MechanicRow } from "@garizs/dnd-ui/Mechanics";
 import { RestDialog } from "../Rest";
 import { affinities, divineLevel, divineMagic, divineSpell } from "../../rules/featureOptions";
 import { canReplaceCantrip, classGrantedSpellIds, preparesFromList, selectableSpell, spellSelectionBlocked, spellSelectionStatus, subclassSpellAccess } from "../../rules/spellselection";
 import { levelLabel, numeral } from "../../rules/spellPlan";
 import { getPreparation } from "../../rules/spellPreparation";
-import { endSpellEffect } from "../../rules/vitals";
+import { endHold } from "../endHold";
 import { bardSecrets } from "../../rules/profiles/bard";
 import { listedSpells, type ListedSpell } from "../../rules/listedSpells";
-import { PendingAction, SpellCard, SpellRead } from "./SpellCard";
+import { SpellCard, SpellRead } from "./SpellCard";
 import { OriginSpellExchange } from "./SpellOrigins";
 import { SpellBook } from "./SpellBook";
+import { SpellSets } from "./SpellSets";
 import { MagicStats, SlotBank, SpellRow } from "./SpellRows";
-import { useTable } from "../../table/bridge";
+import { useFighting } from "../../table/bridge";
 import type { Hero, ReadRequest } from "./SpellView";
 import styles from "./Spells.module.css";
 
 export { SpellCard, SpellPreview, SpellRead } from "./SpellCard";
-export { RestPreparation } from "./SpellBook";
+export { RestPreparation } from "./RestPreparation";
 export { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 
 export function MagicTab({ c, sheet }: Hero) {
   const [browse, setBrowse] = useState<SpellcastingInfo>();
   const [rest, setRest] = useState<"short" | "long" | null>(null);
   const [info, read] = useState<ReadRequest>();
-  const bridge = useTable();
+  const fighting = useFighting(c);
   const prep = getPreparation(c, sheet, c.spells);
   const casters = sheet.casting.filter(k => !k.classId.startsWith("owner:") && k.classId !== "race");
   const mixedPrep = !!prep.limit && casters.length > 1;
@@ -51,7 +53,7 @@ export function MagicTab({ c, sheet }: Hero) {
       {!!prep.limit && !mixedPrep && <span className={styles.total}><Balance left={prep.count} max={prep.limit} /></span>}
     </div>
     {!!prep.limit && <div className={styles.line}><small>Подготовлено без заговоров</small>
-      <Button variant="ghost" onClick={() => setRest("long")}><SystemSymbol id="system:moon" size={16}/> Подготовка</Button></div>}
+      {!fighting && <Button variant="ghost" onClick={() => setRest("long")}><SystemSymbol id="system:moon" size={16}/> Подготовка</Button>}</div>}
     {(!prep.limit || mixedPrep) && casters.map(k => {
       const status = spellSelectionStatus(c, k);
       const secrets = k.classId === "bard" ? bardSecrets(c,sheet) : undefined;
@@ -61,17 +63,17 @@ export function MagicTab({ c, sheet }: Hero) {
         {status.known && <span>Известно <Balance left={status.known.count + (secrets?.known ?? 0)} max={status.known.limit + (secrets?.places ?? 0)} /></span>}
         {!!secrets?.bonus && <span>+ {secrets.bonus} {secrets.bonus === 1 ? "дополнительная тайна" : "дополнительные тайны"}</span>}</div>;
     })}
-    {!bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} />}
+    <SpellSets c={c} sheet={sheet} />
     <SpellBook c={c} sheet={sheet} onRead={read} />
     <div className={styles.caption}><h2 className="game-heading">{hasSlots ? "Ячейки" : "Показатели"}</h2>
       <MagicStats c={c} sheet={sheet} /></div>
     <SlotBank c={c} sheet={sheet} />
-    {hasSlots && <div className="game-group"><MechanicRow kind="resource" art={recovery ? "resource:arcane-recovery" : sheet.pact ? "resource:pact-magic" : "resource:spell-slot"}
+    {hasSlots && !fighting && <div className="game-group"><MechanicRow kind="resource" art={recovery ? "resource:arcane-recovery" : sheet.pact ? "resource:pact-magic" : "resource:spell-slot"}
       title={recovery ? "Короткий отдых и восстановление" : "Короткий отдых"} size={32}
-      detail={recovery && recovery.used >= recovery.max ? "Восстановление уже использовано" : undefined} onTap={() => setRest("short")} /></div>}
+      detail={recovery && recovery.used >= recovery.max ? no.longRest : undefined} onTap={() => setRest("short")} /></div>}
     {concentration && <div className="game-group"><MechanicRow kind="effect" placement="status" art={"spell:" + concentration.id} title={"Концентрация: " + concentration.name}
       onTap={() => read({ id: concentration.id, slot: c.concentrationSlot })}
-      control={<IconButton variant="ghost" aria-label="Прервать концентрацию" onClick={() => useStore.getState().update(c.id, x => endSpellEffect(x, concentration.id))}><SystemSymbol id="system:x" size={18}/></IconButton>} /></div>}
+      control={<IconButton variant="ghost" aria-label="Прервать концентрацию" onClick={() => endHold(c, concentration.id, "Завершено · " + concentration.name)}><SystemSymbol id="system:x" size={18}/></IconButton>} /></div>}
     {casters.map(k => <Button key={k.classId} variant="secondary" onClick={() => setBrowse(k)}>
       <SystemSymbol id="system:plus" size={17}/> Добавить заклинания{casters.length > 1 && " · " + k.className}</Button>)}
     {info && <SpellRead {...info} c={c} onClose={() => read(undefined)} />}
@@ -177,9 +179,12 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
     toggle(s);
   };
   const detail = open && asEntry(open);
+  // The counters say what is still to be taken. Everything else that holds the button has to be said beside it.
+  const wanting = [status.cantrips, status.known, status.book].some(v => v?.limit != null && v.count < v.limit);
+  const held = message || (onDone && !wanting && status.issues.join(" "));
   return <MechanicCard kind="spell" mode="choose" open onClose={onClose} title={"Заклинания · " + caster.className} className={styles.browser}
-    subtitle={before && [c.name, caster.className + " " + (before.classes.find(k => k.classId === classId)?.level ?? 0) + " → " + c.classes.find(k => k.classId === classId)?.level].filter(Boolean).join(" · ")}
-    footer={<div className={styles.footer}>{message && <SystemMessage role="alert" className={styles.reason}>{message}</SystemMessage>}
+    subtitle={before && [c.name, caster.className + " " + (before.classes.find(k => k.classId === classId)?.level ?? 0) + "\u00a0→\u00a0" + c.classes.find(k => k.classId === classId)?.level].filter(Boolean).join(" · ")}
+    footer={<div className={styles.footer}>{held && <SystemMessage role="alert" className={styles.reason}>{held}</SystemMessage>}
       {onDone ? <div className={styles.line}><Button onClick={onClose}>Назад</Button>
         <Button variant="primary" disabled={!status.ready || !!replacement && !replacement.to} onClick={onDone}>К итогам</Button></div>
         : <Button variant="secondary" onClick={onClose}>Готово</Button>}</div>}>
@@ -190,12 +195,11 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
     </SystemMessage>
     {replacement && <div className={styles.line}><b>{catalog.spells[replacement.from].name} → {replacement.to ? catalog.spells[replacement.to].name : "Выберите замену"}</b>
       <Button onClick={cancelReplacement}>Отменить замену</Button></div>}
-    <p className={styles.condition}>{preparesFromList(classId) ? "Выберите дневную подготовку на продолжительном отдыхе. Заговоры изучаются отдельно." :
-      classId === "wizard" ? "Новые заклинания попадают в книгу без подготовки. Заговоры известны отдельно." :
-      "Известные заклинания и заговоры всегда готовы."}
-      {before && status.known && " При повышении можно заменить одно известное заклинание."}
-      {divine && " Для заклинаний жреца здесь используется Харизма."}
-      {access.expanded.size > 0 && " Расширенный список даёт варианты для изучения."}</p>
+    <p className={styles.condition}>{[preparesFromList(classId) ? "Подготовка меняется на долгом отдыхе" :
+      classId === "wizard" ? "Новые попадут в книгу, подготовка на долгом отдыхе" :
+      before && status.known ? "Можно заменить одно известное" : "Всегда готовы",
+      divine && "Заклинания жреца от Харизмы",
+    ].filter(Boolean).join(" · ")}</p>
     {before && classId === "sorcerer" && <OriginSpellExchange c={c} before={before} edit={edit} />}
     {bonus && <label className={styles.extra}>Божественная магия · сверх лимита
           <SelectField aria-label="Божественная магия" value={c.choices[divineMagic]?.[0] ?? ""}
@@ -211,7 +215,7 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
           </SelectField>
         </label>}
 
-    <SearchField className={styles.search} aria-label="Поиск заклинаний" placeholder="Название на русском или английском" value={q} onValueChange={setQ} />
+    <SearchField className={styles.search} aria-label="Поиск заклинаний" placeholder="По-русски или по-английски" value={q} onValueChange={setQ} />
     <div className={styles.filters}>
       <Button pressed={lvl === "all"} onClick={() => setLvl("all")}>Все</Button>
       {levels.map(n => <Button key={n} pressed={lvl === n} onClick={() => setLvl(n)}>{n ? numeral(n) : "Заговоры"}</Button>)}

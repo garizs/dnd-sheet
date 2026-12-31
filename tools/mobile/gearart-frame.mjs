@@ -113,8 +113,7 @@ for (const blocked of [false,true]) suite[blocked?"header-blocked":"header-basic
   const reason="Недееспособность исключает действия и реакции";
   if(blocked) await expect(page.locator('[data-act="attack"]')).toContainText(reason);
   await capture("battle");
-  await tap(page.locator(".aa-base summary"));
-  const base=page.locator(".aa-base [data-act]");
+  const base=page.locator(".base-actions [data-act]");
   await expect(base).toHaveCount(10);
   await act("base:dash").scrollIntoViewIfNeeded();await capture("actions");
   if(blocked){

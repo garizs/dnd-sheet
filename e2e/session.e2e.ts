@@ -67,7 +67,7 @@ test("a game session as a level 5 monk", async ({ page }) => {
   const fail = death.locator(".fail button[aria-pressed=true]");
   const success = death.locator(".ok button[aria-pressed=true]");
   const save = button(page, "Спасбросок от смерти к20");
-  const beginRest = async (long = false) => { await tap("Отдых"); if (long) await tap("Продолжительный"); };
+  const beginRest = async (long = false) => { await tap("Отдых"); if (long) await tap("Долгий"); };
   const finishRest = page.locator(".rest-modal .sheet-footer button.primary");
   const checkSpeed = async (feet: number) => {
     await tap("Состояния");

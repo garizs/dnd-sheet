@@ -1,3 +1,5 @@
+import type { TableTexts } from "../../table/bridge";
+
 /** UTF-16 offsets match textarea.selectionStart, including words after emoji. */
 export function occurrences(text: string, value: string): [number, number][] {
   const q = value.trim();
@@ -22,3 +24,13 @@ export function noteExcerpt(text: string, start: number, end: number) {
     after: text.slice(end, to) + (to < text.length ? " …" : ""),
   };
 }
+
+/** Where the records of a hero at the table are. The GM's screen has no place for them. */
+export const recordsAtTable = "Записи лежат на компьютере мастера и ездят с героем. На экране мастера и у других игроков их нет.";
+export const textStates: Record<TableTexts["state"], string> = {
+  saved: "Сохранено за столом", saving: "Сохраняем…",
+  offline: "Нет связи. Записи лежат на этом телефоне и уйдут, как только связь вернётся",
+  elsewhere: "Открыта другая кампания. Записи лежат на этом телефоне и уйдут, когда мастер вернётся к вашей",
+  taken: "Герой открыт на другом телефоне. Записи уйдут, когда вы вернёте его сюда",
+  full: "Записи не помещаются у стола. Сократите дневник или заметки к вещам",
+};

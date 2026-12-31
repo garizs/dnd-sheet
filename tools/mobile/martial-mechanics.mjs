@@ -29,7 +29,7 @@ await suite({
     const open=async ()=>{
       await t.nav("Бой");
       await t.action("scribes-manifest-mind").locator(".game-row-main").first().tap();
-      assert.equal((await t.dialog.innerText()).split("Вручную с мастером").length,2);
+      assert.equal((await t.dialog.innerText()).split("Решает мастер").length,2);
     };
     const counts=async (label,values)=>{
       const c=await t.hero();
@@ -200,7 +200,7 @@ await suite({
     assert.deepEqual(offer.costs,[{id:key,value:"4"}]);
     await t.shot("offer");
     assert.equal((await t.hero()).used[key] || 0,0);
-    await t.tap(/Отметить вручную/,t.dialog);
+    await t.tap(/Потратить/,t.dialog);
     await t.shot("after");
     assert.equal((await t.hero()).used[key],4);
     assert.equal(await t.dialog.getAttribute("data-mode"),"result");

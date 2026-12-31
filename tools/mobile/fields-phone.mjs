@@ -8,6 +8,7 @@ import { seedCharacter, expectNoOverflow, watchErrors } from "../../e2e/helpers.
 import { phoneFrame } from "./frame.mjs";
 import { leo } from "./profiles.mjs";
 import { phones, phone, smallest } from "./viewports.mjs";
+import { diceMode } from "./own-dice.mjs";
 
 const baseURL=process.env.MOBILE_URL || "http://127.0.0.1:5174";
 const root=resolve("test-results/mobile/fields");
@@ -84,23 +85,19 @@ const checks={
     await less.tap();
     await close();
     await button("к20 обычно").tap();
-    const physical=p.getByLabel("Физические кости");
-    await physical.check();
-    await expect(physical).toBeChecked();
+    await diceMode(p,"self");
+    await expect(p.locator('[data-dice-mode="self"]')).toHaveAttribute("aria-pressed","true");
     await button("Готово").tap();
     await button(/^Инициатива/).tap();
-    const roll=dialog.locator('[data-field="numeric"]');
-    await roll.fill("55");
-    await roll.press("Enter");
-    await expect(roll).toBeFocused();
-    const error=await roll.getAttribute("aria-errormessage");
-    expect(error).toBeTruthy();
-    await expect(dialog.getByRole("alert")).toHaveAttribute("id",error);
-    await expect(roll).toHaveAccessibleDescription(/Введите целое число/);
+    const roll=p.locator("dialog[open] [data-dice-entry]"),done=roll.locator("[data-done]");
+    for(const digit of "55")await roll.locator('[data-digit="'+digit+'"]').tap();
+    await expect(roll.getByRole("alert")).toBeVisible();
+    await expect(done).toBeDisabled();
     await shot("roll-error");
-    await roll.fill("10");
-    await expect(dialog.getByRole("alert")).toHaveCount(0);
-    await roll.press("Enter");
+    for(let i=0;i<2;i++)await roll.locator('[data-digit="erase"]').tap();
+    for(const digit of "10")await roll.locator('[data-digit="'+digit+'"]').tap();
+    await expect(roll.getByRole("alert")).toHaveCount(0);
+    await done.tap();
     await expect(roll).toHaveCount(0);
     await expect(p.locator("dialog.roll[open]")).toBeVisible();
   }],
@@ -129,7 +126,7 @@ const checks={
     expect((await state()).notes).toBe(text);
   }],
   slots:[forge,async({p,button,nav,shot})=>{
-    await nav("Бой");await button("Отдых").tap();await button("Продолжительный").tap();
+    await nav("Бой");await button("Отдых").tap();await button("Долгий").tap();
     const cell=p.locator("#forge-item");
     await expect(cell).toHaveAccessibleName("Благословение кузницы");
     await expect(cell.locator("option[value=plate-armor]")).toBeDisabled();
@@ -215,10 +212,10 @@ const checks={
     await button("Готово").tap();
     await p.reload();
     await button(/^Сменить героя/).tap();
-    const input=p.getByTestId("result-input");
+    const input=p.getByTestId("hero-file");
     await expect(input).toHaveAttribute("data-field","file");
     await input.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{")});
-    const alert=p.getByRole("alert").filter({hasText:/Импорт не выполнен/});
+    const alert=p.getByRole("alert").filter({hasText:/Файл не открыт/});
     await expect(alert).toBeVisible();
     await alert.scrollIntoViewIfNeeded();
     expect(await input.inputValue()).toBe("");

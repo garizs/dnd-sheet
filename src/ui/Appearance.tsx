@@ -1,9 +1,9 @@
-import { SystemSymbol } from "./library/SystemSymbol";
-import { SystemMessage } from "./library/Notice";
-import { ColorField } from "./library/Fields";
-import { Button } from "./library/Button";
+import { SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { ColorField } from "@garizs/dnd-ui/Fields";
+import { Button } from "@garizs/dnd-ui/Button";
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
-import { MechanicCard } from "./library/Mechanics";
+import { MechanicCard } from "@garizs/dnd-ui/Mechanics";
 import "./Appearance.css";
 
 const modes = [

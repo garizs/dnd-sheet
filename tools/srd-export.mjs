@@ -1,6 +1,5 @@
-import { existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
 const outside = (path) => {
@@ -33,7 +32,6 @@ export const parts = Object.entries({
   "spells-4": 5, "spells-5": 5, "spells-6": 4,
 }).flatMap(([name, n]) => Array.from({ length: n }, (_, i) => `${name}.${String(i + 1).padStart(2, "0")}.json`));
 
-const batches = { core: "CORE", "classes-a": "CLASSES_A", "classes-b": "CLASSES_B", "feats-races": "FEATS_RACES" };
 const reference = ["Alignments", "Conditions", "Languages", "Skills"];
 const english = [
   ...reference, "Backgrounds", "Classes", "Damage-Types", "Equipment", "Equipment-Categories",
@@ -45,7 +43,6 @@ export const inputs = new Set([
   ...english.map((name) => "sources/srd/en/5e-SRD-" + name + ".json"),
   ...reference.map((name) => "sources/srd/ru/5e-SRD-" + name + ".json"),
   ...parts.map((name) => "data/ru/parts/" + name),
-  ...Object.keys(batches).map((name) => "src/data/acts/" + name + ".ts"),
 ]);
 
 export function source(file) {
@@ -54,12 +51,8 @@ export function source(file) {
   return file;
 }
 
-const baseActions = [
-  "dash", "disengage", "dodge", "help", "hide", "ready", "search",
-  "use-object", "grapple", "shove", "opportunity-attack",
-].map((id) => "base:" + id);
-
-export async function exportCards(dir, catalog) {
+/** В открытый каталог идёт только SRD. Проверяется до записи. */
+export function checkCatalog(catalog) {
   for (const category of ["spells", "classes", "subclasses", "features", "races", "subraces", "traits", "feats", "backgrounds"]) {
     const rows = catalog[category];
     if (!rows.length || rows.some((row) => row.source !== "srd")) throw new Error("Проверьте SRD " + category);
@@ -70,22 +63,4 @@ export async function exportCards(dir, catalog) {
       throw new Error("В уровнях классов есть ссылка на умение вне SRD.");
     }
   }
-  for (const row of catalog.traits) allowed.add("trait:" + row.id);
-  for (const row of catalog.feats) allowed.add("feat:" + row.id);
-  for (const id of baseActions) allowed.add(id);
-
-  // Do not load the all-books index. The four source modules also contain
-  // non-SRD cards, so admit individual keys only after building the SRD catalog.
-  const cards = {};
-  for (const [name, key] of Object.entries(batches)) {
-    const file = source(join(root, "src/data/acts", name + ".ts"));
-    const batch = (await import(pathToFileURL(file)))[key];
-    for (const [id, card] of Object.entries(batch)) {
-      if (allowed.has(id)) cards[id] = card;
-    }
-  }
-  if (![...baseActions, "martial-arts"].every((id) => cards[id])) throw new Error("Не собраны карточки действий SRD.");
-  mkdirSync(dirname(dir), { recursive: true });
-  mkdirSync(dir);
-  writeFileSync(join(dir, "acts.ts"), "export const ACTS = " + JSON.stringify(cards), { flag: "wx" });
 }

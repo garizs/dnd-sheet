@@ -1,20 +1,23 @@
-import { SelectField } from "../ui/library/Fields";
-import { Button, IconButton } from "../ui/library/Button";
+import { resourcePrice, poolScale } from "../rules/resourceView";
+import { rollView } from "../ui/rollView";
+import { HeroBalance } from "../ui/Cost";
+import { SelectField } from "@garizs/dnd-ui/Fields";
+import { Button, IconButton } from "@garizs/dnd-ui/Button";
 import { useState } from "react";
 import type { Resource } from "../rules/derive";
-import { Balance, RecoveryCell, ResourceScale, SlotPrice, resourceArt } from "../ui/Cost";
-import { CheckRow, PassiveScore, StatScore } from "../ui/library/StatScore";
-import { StatusGroup } from "../ui/library/StatusGroup";
-import { ChoiceTile } from "../ui/library/ChoiceTile";
-import { FeatureTile } from "../ui/library/FeatureTile";
-import { RulesText } from "../ui/library/RulesText";
+import { RecoveryCell, ResourceScale, SlotPrice } from "@garizs/dnd-ui/Cost";
+import { CheckRow, PassiveScore, StatScore } from "@garizs/dnd-ui/StatScore";
+import { StatusGroup } from "@garizs/dnd-ui/StatusGroup";
+import { ChoiceTile } from "@garizs/dnd-ui/ChoiceTile";
+import { FeatureTile } from "@garizs/dnd-ui/FeatureTile";
+import { RulesText } from "@garizs/dnd-ui/RulesText";
 import type { Awards } from "./cases";
-import { RowChoice } from "../ui/library/RowChoice";
-import { Geometry } from "../ui/library/Geometry";
-import { ApplyButton, EconomyMark, EffectsPreview, MechanicPrice, MechanicRow, MechanicSummary } from "../ui/library/Mechanics";
-import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
-import { CardExample, dagger, fireball, flurry, OutcomeExample, Payment, ReadingCard, stun, type Inspect, type Reading } from "./Cards";
 import { damageKinds, family, fire, item, point, rolls, weapons, elder, sorcerer, type Example } from "./cases";
+import { RowChoice } from "@garizs/dnd-ui/RowChoice";
+import { Geometry } from "@garizs/dnd-ui/Geometry";
+import { ApplyButton, EconomyMark, EffectsPreview, MechanicPrice, MechanicRow, MechanicSummary } from "@garizs/dnd-ui/Mechanics";
+import { RollHistoryEntry, RollOutcome } from "@garizs/dnd-ui/Outcomes";
+import { CardExample, dagger, fireball, flurry, OutcomeExample, Payment, ReadingCard, stun, type Inspect, type Reading } from "./Cards";
 import { DamageComparison } from "./DamageComparison";
 import { Illustrations } from "./Illustrations";
 import { EquipmentExample, DaggerControl, SecondHandExample } from "./Equipment";
@@ -28,7 +31,7 @@ const classes: Resource[] = [
 const ki: Resource = {id:"ki",name:"Ци",max:5,used:2,reset:"short"};
 function gauge(r:Resource) {
   return <div key={r.name} className="demo-stock">
-    <span>{r.name}</span><ResourceScale r={r} art={resourceArt(r.id)} full/>
+    <span>{r.name}</span><ResourceScale {...poolScale(r)} full/>
   </div>;
 }
 
@@ -50,7 +53,7 @@ function Stocks({id}:{id:string}) {
       <MechanicRow kind="ability" art="feature:flurry-of-blows" title="Шквал ударов"
         effects={flurry.effects} price={point}/>
     </div>
-    <div className="demo-stock">После траты <Balance {...elder} id="ki" left={11} max={20} delta={-1}/></div>
+    <div className="demo-stock">После траты <HeroBalance {...elder} id="ki" left={11} max={20} delta={-1}/></div>
   </>;
   if(id==="stocks") return <div className="game-group">
     {gauge({...ki,name:"Все деления",used:0})}{gauge(ki)}{gauge({...ki,name:"Пусто",used:5})}
@@ -92,16 +95,16 @@ function Stocks({id}:{id:string}) {
   if(id==="reset")return <div className="game-group">
     <MechanicRow kind="resource" title="Договор II" art="resource:pact-magic" source="Короткий отдых"
       price={{kind:"stock",left:1,max:2,delta:1}}/>
-    <MechanicRow kind="resource" title="Обычные II" art="resource:spell-slot" source="Продолжительный отдых"
+    <MechanicRow kind="resource" title="Обычные II" art="resource:spell-slot" source="Долгий отдых"
       price={{kind:"stock",left:2,max:3,delta:0}}/>
-    <MechanicRow kind="resource" title="Ярость" art="resource:rage" source="Продолжительный отдых"
+    <MechanicRow kind="resource" title="Ярость" art="resource:rage" source="Долгий отдых"
       price={{kind:"stock",left:0,max:3,delta:0}}/>
   </div>;
   return <div className="game-group">
     <MechanicRow kind="spell" art="spell:shield" title="Щит" detail={{kind:"armor",text:"+5 КД"}}
       price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"slot",level:1}]}}/>
     <MechanicRow kind="ability" art="feature:metamagic-quickened-spell" title="Ускоренное заклинание"
-      price={{kind:"resource",id:"sorcery-points",n:2,...sorcerer}}/>
+      price={resourcePrice({id:"sorcery-points",n:2,...sorcerer})}/>
     <MechanicRow kind="ability" art="feature:divine-smite" title="Божественная кара"
       price={{kind:"slot",level:1,minimum:true}} detail="После попадания"/>
     <MechanicRow kind="item" art="item:potion-of-healing" title="Зелье лечения"
@@ -292,7 +295,7 @@ function Rows({id,read}:SectionProps) {
       control={<RowChoice title="Огненный шар" mode="choose" selected={on} onTap={toggle}/>}/>
   </div>;
   if(id==="technique")return <div className="roll-techniques">
-    {["Сбить с ног","Оттолкнуть","Лишить реакций"].map((title,i)=>{
+    {["Сбить с ног","Оттолкнуть","Без реакций"].map((title,i)=>{
       const art="feature:open-hand-technique#"+i;
       const detail=i===2?"До конца следующего хода монаха":{kind:"save" as const,ability:i===0?"ЛОВ":"СИЛ",dc:14};
       return <ChoiceTile key={i} selected={picked===i} art={art} title={title} detail={i===2?"Без броска":detail}
@@ -345,7 +348,7 @@ function Rows({id,read}:SectionProps) {
 function Results({id,outcome}:SectionProps) {
   const [busy,animate]=useState(true);
   if(id==="rolling")return <>
-    <RollOutcome key={String(busy)} roll={rolls.mixed} animate={false} landed={!busy} land={()=>{}}/>
+    <RollOutcome key={String(busy)} roll={rollView(rolls.mixed)} animate={false} landed={!busy} land={()=>{}}/>
     <div className="demo-stack">
       <ApplyButton pending={busy} price={point} onClick={()=>animate(true)}>Следующий приём</ApplyButton>
       <Button type="button" onClick={()=>animate(!busy)}>{busy?"Показать итог":"Сбросить"}</Button>

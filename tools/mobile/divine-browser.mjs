@@ -6,6 +6,7 @@ import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { seedCharacter, expectNoOverflow, expectNoGarbage, watchErrors } from "../../e2e/helpers.ts";
+import { diceMode, enterDice } from "./own-dice.mjs";
 
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -106,7 +107,7 @@ async function check(id, initial, scenario, viewport=phone(430)) {
   },[n,die]);
   const editor = async () => { if (!await $("#vital-amount").count()) await tap($(".vital-hp")); };
   const input = async (amount, action="Урон") => { await editor(); await $("#vital-amount").fill(String(amount)); await tap($(".vital-entry").getByText(action,{ exact:true })); };
-  const rest = async (kind = "short") => { await tap("Отдых"); if (kind === "long") await tap("Продолжительный"); };
+  const rest = async (kind = "short") => { await tap("Отдых"); if (kind === "long") await tap("Долгий"); };
   const finish = () => tap($(".rest-modal .sheet-footer button.primary"));
   const hold = async target => {
     await target.scrollIntoViewIfNeeded();
@@ -141,12 +142,11 @@ async function check(id, initial, scenario, viewport=phone(430)) {
 export { browser, expect, writeFile, resolve, career, hero, hp, slots, requested, results, check, output };
 
 export const enablePhysical=async({tap,dialog})=>{
- await tap(/^к20 обычно/);await dialog().getByRole("checkbox",{name:"Физические кости"}).check();
+ await tap(/^к20 обычно/);await diceMode(dialog());
  await tap("Готово");
 };
-export const submitPhysical=async({p,tap,dialog},value)=>{
- await expect(dialog()).toContainText("Физический бросок");await dialog().locator("input").first().fill(String(value));
- await p.waitForTimeout(300);await tap(/^Подтвердить/);await p.waitForTimeout(300);
+export const submitPhysical=async({p},value)=>{
+ await p.waitForTimeout(300);await enterDice(p,value);await p.waitForTimeout(300);
 };
 
 export const gear = (baseId, rest={}) => ({uid:baseId,baseId,magicId:null,custom:null,qty:1,equipped:true,attuned:false,...rest});

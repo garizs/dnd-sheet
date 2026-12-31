@@ -1,0 +1,1122 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "druid-moon-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-moon-weapon-training",
+   "backgroundId": "sailor",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 12, "wis": 15, "cha": 10 },
+   "raceBonusChoice": ["wis","con"],
+   "classes": [{"classId":"druid","level":5,"subclassId":"moon","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "druid:4": { "kind": "feat", "featId": "mobile" }
+   },
+   "skills": ["survival","animal-handling"],
+   "languages": ["draconic"],
+   "choices": { "optional:druid": ["druid-cantrip-versatility","wild-companion"] },
+   "spells": {
+    "druid": ["infestation","magic-stone","mold-earth","sleet-storm","wind-wall","barkskin","beast-sense","darkvision","dust-devil","earthbind","flame-blade"]
+   },
+   "inventory": [{"uid":"shortsword","baseId":"shortsword","magicId":"dragon-slayer","equipped":true},{"uid":"longbow","baseId":"longbow","equipped":true},{"uid":"ammunition-2","baseId":"arrow","magicId":"ammunition-2","qty":20},{"uid":"breastplate","baseId":"breastplate","equipped":true},{"uid":"shield","baseId":"shield","equipped":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "+7 · 25 = base 8 + belt-of-giant-strength-fire 17",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + half-elf-choice 1",
+    "int": "+1 · 12",
+    "wis": "+3 · 16 = base 15 + half-elf-choice 1",
+    "cha": "+1 · 12 = base 10 + half-elf 2"
+   },
+   "saves": { "int": "prof · 4 = int 1 + prof 3", "wis": "prof · 6 = wis 3 + prof 3" },
+   "skills": {
+    "animal-handling": "prof · 6 = wis 3 + prof 3",
+    "athletics": "prof · 10 = str 7 + prof 3",
+    "perception": "prof · 6 = wis 3 + prof 3",
+    "survival": "prof · 6 = wis 3 + prof 3"
+   },
+   "passive": "perception 16, insight 13, investigation 11",
+   "ac": "17 = breastplate 14 + dex 1 + shield 2",
+   "initiative": "1 = dex 1",
+   "speed": "40 = half-elf 30 + feat:mobile 10",
+   "walk": 40,
+   "hpMax": "40 = druid-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 31/375",
+   "features": ["spellcasting-druid","druidic","wild-shape-cr-1-4-or-below-no-flying-or-swim-speed","druid-circle","wild-shape-cr-1-2-or-below-no-flying-speed","druid-ability-score-improvement-1","moon-combat-wild-shape","moon-circle-forms","druid-cantrip-versatility","wild-companion"],
+   "traits": ["darkvision","fey-ancestry","elf-weapon-training"],
+   "feats": ["mobile"],
+   "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","longbows","longswords","maces","medium-armor","navigators-tools","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","shortbows","shortswords","sickles","skill-animal-handling","skill-athletics","skill-perception","skill-survival","slings","spears","water-vehicles"],
+   "languages": ["common","draconic","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "wild-shape": "2/2 short" },
+   "attacks": {
+    "shortsword": {
+     "hit": "11 = str 7 + prof 3 + weapon-magic 1",
+     "damage": "1d6+8 piercing = 1d6 shortsword, +7 str, +1 weapon-magic",
+     "crit": "20: 2d6+8",
+     "at": "reach 5, str, magical",
+     "extra": ["3d6 piercing vs-dragon"]
+    },
+    "longbow": {
+     "hit": "6 = dex 1 + prof 3 + ammunition-2 2",
+     "damage": "1d8+3 piercing = 1d8 longbow, +1 dex, +2 ammunition-2",
+     "crit": "20: 2d8+3",
+     "at": "range 150/600, dex, magical, arrow 20 +2"
+    },
+    "unarmed": { "hit": "10 = str 7 + prof 3", "damage": "8 bludgeoning = 1 unarmed, +7 str", "crit": "20: 8", "at": "reach 5, str" }
+   },
+   "acts": {
+    "druidic#0": "passive; stats 15; says 15",
+    "wild-shape-cr-1-2-or-below-no-flying-speed#0": "action; wild-shape 1; for 2; stats 1/2, text; says 1/2 0hp",
+    "moon-combat-wild-shape#0": "bonus; wild-shape 1",
+    "moon-combat-wild-shape#1": "bonus; slot 1+; heal 1d8; stats 1d8; says 1d8; price bonus + slot 1+",
+    "moon-circle-forms#0": "passive; stats 1; says 1 5 3",
+    "druid-cantrip-versatility#0": "passive",
+    "wild-companion#0": "action; wild-shape 1; stats 2",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:elf-weapon-training#0": "passive",
+    "feat:mobile#0": "passive; stats +10ft"
+   },
+   "blocked": { "needs-form": ["moon-combat-wild-shape#1"] },
+   "magic": {
+    "casting": {
+     "druid": {
+      "ability": "wis",
+      "dc": "14 = base 8 + prof 3 + wis 3",
+      "attack": "6 = prof 3 + wis 3",
+      "limits": "cantrips 3, prepared 8 = wis 3 + class-level 5, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "druid": {
+      "infestation": "0; save con none; 2d6 poison",
+      "magic-stone": "0; attack; later 1d6+3 bludgeoning = 1d6, +3 wis",
+      "mold-earth": "0",
+      "barkskin": "2 concentration",
+      "beast-sense": "2 concentration ritual",
+      "darkvision": "2",
+      "dust-devil": "2 concentration; save str half; 1d8 bludgeoning; slot 3: save str half; 2d8 bludgeoning",
+      "earthbind": "2 concentration; save str none",
+      "flame-blade": "2 concentration; attack; later 3d6 fire",
+      "sleet-storm": "3 concentration; save dex other",
+      "wind-wall": "3 concentration; save str half; 3d8 bludgeoning"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 17,
+    "speed": 40,
+    "initiative": 1,
+    "passivePerception": 16,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "12",
+    "attacks": ["shortsword marks [\"enhanced\"]","shortsword base shortsword","shortsword ability str","longbow base longbow","longbow ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["druid:magic-stone ability wis","druid:flame-blade ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "wild-shape +2, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "3/3 d8",
+    "hitDie": "d8 = 8 heals 0",
+    "slots": "0/4 0/3 0/2",
+    "ended": ["barkskin","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["barkskin","probe","form:ape","temp"]
+   }
+  },
+  "states": {
+   "form": {
+    "scores/str": "+4 · 19 = form:brown-bear 19",
+    "scores/dex": "+0 · 10 = form:brown-bear 10",
+    "scores/con": "+3 · 16 = form:brown-bear 16",
+    "skills/athletics": "prof · 7 = str 4 + prof 3",
+    "ac": "11 = form:brown-bear 11",
+    "initiative": "0 = dex 0",
+    "speed": "40 = form:brown-bear 40",
+    "otherSpeeds": "climb 30",
+    "form": "brown-bear hp 34/34 ac 11 for 7200s",
+    "hitDice": "4d10",
+    "gear": "attuned 0, weight 31/120",
+    "attacks/form": ["multiattack reach 5 1× 1×","bite +5 reach 5 1d8+4 piercing","claws +5 reach 5 2d6+4 slashing"],
+    "attacks/unarmed/hit": "2 = str -1 + prof 3",
+    "attacks/unarmed/damage": "0 bludgeoning = 1 unarmed, -1 str",
+    "attacks/unarmed/crit": "20: 0",
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "blocked/in-form": ["wild-companion#0"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 1200 rounds"],
+    "table/mods": "str 7, dex 1, con 2",
+    "table/bare": "absent",
+    "table/checks": "str 7, dex 1, con 2",
+    "table/saves": "str 7, dex 1, con 2",
+    "table/skills": "acrobatics 1, athletics 10, sleight-of-hand 1, stealth 1",
+    "table/attacks": ["shortsword new {\"id\":\"shortsword\",\"toHit\":11,\"damage\":\"1d6+8\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"piercing\",\"base\":\"shortsword\",\"ability\":\"str\",\"magical\":true}","longbow new {\"id\":\"longbow\",\"toHit\":6,\"damage\":\"1d8+3\",\"critFrom\":20,\"offHand\":false,\"twoHanded\":true,\"range\":{\"normal\":150,\"long\":600},\"damageType\":\"piercing\",\"base\":\"longbow\",\"ability\":\"dex\",\"magical\":true}","unarmed toHit 10","unarmed damage 8","unarmed ability str"],
+    "attacks/shortsword": null,
+    "attacks/longbow": null,
+    "blocked/needs-form": null
+   },
+   "form worn gear": {
+    "scores/str": "+3 · 17 = form:dire-wolf 17",
+    "scores/dex": "+2 · 15 = form:dire-wolf 15",
+    "scores/con": "+2 · 15 = form:dire-wolf 15",
+    "skills/athletics": "prof · 6 = str 3 + prof 3",
+    "skills/stealth": "prof · 4 = form:dire-wolf 4",
+    "ac": "18 = breastplate 14 + dex 2 + shield 2",
+    "initiative": "2 = dex 2",
+    "speed": "50 = form:dire-wolf 50",
+    "walk": 50,
+    "form": "dire-wolf hp 37/37 ac 14 for 7200s",
+    "hitDice": "5d10",
+    "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","longbows","longswords","maces","medium-armor","navigators-tools","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","shortbows","shortswords","sickles","skill-animal-handling","skill-athletics","skill-perception","skill-stealth","skill-survival","slings","spears","water-vehicles"],
+    "attacks/form": ["bite +5 reach 5 2d6+3 piercing str 13"],
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "blocked/in-form": ["wild-companion#0"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 1200 rounds"],
+    "table/mods": "str 7, dex 1",
+    "table/checks": "str 7, dex 1",
+    "table/saves": "str 7, dex 1",
+    "table/skills": "acrobatics 1, athletics 10, sleight-of-hand 1, stealth 1",
+    "blocked/needs-form": null
+   },
+   "cast concentration": {
+    "effects": ["barkskin slot 2 other 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["druid:magic-stone","druid:flame-blade"],
+    "table/slots": "4/4 2/3 2/2",
+    "table/concentration": "barkskin 2",
+    "table/effects": ["concentration barkskin power 2 600 rounds"]
+   },
+   "cast highest": {
+    "effects": ["darkvision slot 2 other 28800s"],
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "action-spent",
+    "attacks/longbow/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 2/3 2/2",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["druid:magic-stone","druid:flame-blade"],
+    "table/slots": "4/4 2/3 2/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/shortsword/blocked": "attacks-spent",
+    "attacks/longbow/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "moon-combat-wild-shape#0": ["row 2 1","card 2 2/2 45hp 12 40ft 1 0 3hp 10 20ft 5ft 42hp 30ft 1/2 19hp 11 60ft 34hp 1/8 15hp 9 50ft 1/4 13hp 11hp 13 1hp 10ft 8 5 126hp 39hp 7hp 9hp 22hp 18hp 4hp 14 15 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 90hp 2hp 37hp 6 68hp 4 76hp 95hp","card 2/2","card 17 12 45/45 40ft 18 13 15 6d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 10 3/3 20ft 5ft 4 11 12 1d4 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 12 42/42 40ft 30ft 20 10 16 5d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 11 19/19 60ft 18 12 13 3d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 11 34/34 40ft 30ft 19 10 16 4d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 9 15/15 50ft 16 8 14 2d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 10 13/13 60ft 16 12 2d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 13 11/11 40ft 12 15 2d8 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 12 1/1 10ft 50ft 2 14 8 1d4 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 13 126/126 50ft 23 11 21 11d12 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 12 45/45 50ft 16 14 6d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 11 39/39 20ft 40ft 15 13 6d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 12 7/7 30ft 7 15 11 2d6 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 1 2/2 2 69 1d8","card 17 45/45 40ft 18 13 15 6d10 2 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","used.wild-shape +1, turn.bonus, profiles.divine.wildSeen:badger, vitals.form.id badger, vitals.form.ac +10, vitals.form.max +3, vitals.form.current +3, vitals.form.remaining +7200, vitals.form.con +1, vitals.form.merged:shortsword, vitals.form.merged:longbow, vitals.form.merged:breastplate, vitals.form.merged:shield, vitals.form.merged:belt-of-giant-strength-fire, vitals.form.merged:belt-of-giant-strength-frost"],
+    "shortsword": ["row 20 +11 1d6+8 5ft 1d6+8","d20+11; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:shortsword +1","card 15 20 +11 26 +7 +3 +1 3d6","1d6+8 piercing","card 5 6 +8 13 1d6+8 1d6 1d6 +7 +1 8","1d6+8 piercing + 3d6 piercing","card 5 6 +8 28 13 15 1d6+8 3d6 1d6+8 3d6"]
+   },
+   "storm above": {
+    "spell:call-lightning": ["row 3d10 14","card 3d10 14 5ft 3d10","3d10 lightning says 12 note 14; turn.action","card 8 10 24 12 3d10 14 3d10 3d10"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "druid-moon-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-fleet-of-foot",
+   "backgroundId": "soldier",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 12, "wis": 15, "cha": 10 },
+   "raceBonusChoice": ["wis","con"],
+   "classes": [{"classId":"druid","level":11,"subclassId":"moon","hpRolls":[]}],
+   "asi": {
+    "druid:4": { "kind": "feat", "featId": "moderately-armored" },
+    "druid:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    }
+   },
+   "skills": ["perception","survival"],
+   "languages": ["dwarvish"],
+   "choices": { "soldier#0": ["dice-set"], "feat:moderately-armored#0": ["str"] },
+   "spells": {
+    "druid": ["poison-spray","primal-savagery","produce-flame","shape-water","blight","watery-sphere","flaming-sphere","gust-of-wind","healing-spirit","moonbeam","pass-without-trace","spike-growth","summon-beast","absorb-elements","beast-bond","entangle","faerie-fire","fog-cloud","goodberry"]
+   },
+   "inventory": [{"uid":"mace","baseId":"mace","magicId":"weapon-3","equipped":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"chain-shirt","baseId":"chain-shirt","magicId":"armor-1","equipped":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-storm","magicId":"belt-of-giant-strength-storm","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+9 · 29 = base 8 + feat:moderately-armored 1 + belt-of-giant-strength-hill 12 + belt-of-giant-strength-stone 2 + belt-of-giant-strength-storm 6",
+    "dex": "+1 · 13",
+    "con": "+2 · 15 = base 14 + half-elf-choice 1",
+    "int": "+1 · 12",
+    "wis": "+4 · 18 = base 15 + half-elf-choice 1 + asi-8 2",
+    "cha": "+1 · 12 = base 10 + half-elf 2"
+   },
+   "saves": { "int": "prof · 5 = int 1 + prof 4", "wis": "prof · 8 = wis 4 + prof 4" },
+   "skills": {
+    "athletics": "prof · 13 = str 9 + prof 4",
+    "intimidation": "prof · 5 = cha 1 + prof 4",
+    "perception": "prof · 8 = wis 4 + prof 4",
+    "survival": "prof · 8 = wis 4 + prof 4"
+   },
+   "passive": "perception 18, insight 14, investigation 11",
+   "ac": "15 = armor-1 13 + dex 1 + armor-magic 1",
+   "initiative": "1 = dex 1",
+   "speed": "35 = half-elf-wood-fleet-of-foot 35",
+   "walk": 35,
+   "hpMax": "80 = druid-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 24.25/435",
+   "features": ["spellcasting-druid","druidic","wild-shape-cr-1-4-or-below-no-flying-or-swim-speed","druid-circle","wild-shape-cr-1-2-or-below-no-flying-speed","druid-ability-score-improvement-1","druid-circle-improvement-1","wild-shape-cr-1-or-below","druid-ability-score-improvement-2","druid-circle-improvement-2","moon-combat-wild-shape","moon-circle-forms","moon-primal-strike","moon-elemental-wild-shape"],
+   "traits": ["darkvision","fey-ancestry","fleet-of-foot"],
+   "feats": ["moderately-armored"],
+   "profs": ["clubs","daggers","darts","dice-set","herbalism-kit","javelins","land-vehicles","light-armor","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-athletics","skill-intimidation","skill-perception","skill-survival","slings","spears"],
+   "languages": ["common","dwarvish","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "wild-shape": "2/2 short" },
+   "attacks": {
+    "mace": {
+     "hit": "16 = str 9 + prof 4 + weapon-magic 3",
+     "damage": "1d6+12 bludgeoning = 1d6 mace, +9 str, +3 weapon-magic",
+     "crit": "20: 2d6+12",
+     "at": "reach 5, str, magical"
+    },
+    "dart": { "hit": "5 = dex 1 + prof 4", "damage": "1d4+1 piercing = 1d4 dart, +1 dex", "crit": "20: 2d4+1", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "13 = str 9 + prof 4", "damage": "10 bludgeoning = 1 unarmed, +9 str", "crit": "20: 10", "at": "reach 5, str" }
+   },
+   "acts": {
+    "druidic#0": "passive; stats 15; says 15",
+    "wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 5; stats 1; says 1 0hp",
+    "moon-combat-wild-shape#0": "bonus; wild-shape 1",
+    "moon-combat-wild-shape#1": "bonus; slot 1+; heal 1d8; stats 1d8; says 1d8; price bonus + slot 1+",
+    "moon-circle-forms#0": "passive; stats 3; says 1 5 3",
+    "moon-primal-strike#0": "passive",
+    "moon-elemental-wild-shape#0": "bonus; wild-shape 2",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:fleet-of-foot#0": "passive; stats 35ft; says 35ft",
+    "feat:moderately-armored#0": "passive; says +1 20"
+   },
+   "blocked": { "needs-form": ["moon-combat-wild-shape#1"] },
+   "magic": {
+    "casting": {
+     "druid": {
+      "ability": "wis",
+      "dc": "16 = base 8 + prof 4 + wis 4",
+      "attack": "8 = prof 4 + wis 4",
+      "limits": "cantrips 4, prepared 15 = wis 4 + class-level 11, up to 6"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "druid": {
+      "poison-spray": "0; save con none; 3d12 poison",
+      "primal-savagery": "0; attack; 3d10 acid",
+      "produce-flame": "0; attack; later 3d8 fire",
+      "shape-water": "0",
+      "absorb-elements": "1; later rider 1d6; slot 6: later rider 6d6",
+      "beast-bond": "1 concentration",
+      "entangle": "1 concentration; save str none",
+      "faerie-fire": "1 concentration; save dex none",
+      "fog-cloud": "1 concentration",
+      "goodberry": "1; later heal 1",
+      "flaming-sphere": "2 concentration; save dex half; 2d6 fire; slot 6: save dex half; 6d6 fire",
+      "gust-of-wind": "2 concentration; save str none",
+      "healing-spirit": "2 concentration; heal 1d6; slot 6: heal 5d6",
+      "moonbeam": "2 concentration; save con half; 2d10 radiant; slot 6: save con half; 6d10 radiant",
+      "pass-without-trace": "2 concentration",
+      "spike-growth": "2 concentration; 2d4 piercing",
+      "summon-beast": "2 concentration",
+      "blight": "4; save con half; 8d8 necrotic; slot 6: save con half; 10d8 necrotic",
+      "watery-sphere": "4 concentration; save str none"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 15,
+    "speed": 35,
+    "initiative": 1,
+    "passivePerception": 18,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "12",
+    "attacks": ["mace marks [\"enhanced\"]","mace base mace","mace ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["druid:primal-savagery ability wis","druid:produce-flame ability wis","druid:summon-beast attack 8"]
+   }
+  },
+  "rests": {
+   "spent": "wild-shape +2, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "12/12 d10",
+    "hitDie": "d10 = 10 heals 0",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "ended": ["beast-bond","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["beast-bond","probe","form:air-elemental","temp"]
+   }
+  },
+  "states": {
+   "form": {
+    "scores/str": "+2 · 15 = form:giant-scorpion 15",
+    "scores/dex": "+1 · 13 = form:giant-scorpion 13",
+    "scores/con": "+2 · 15 = form:giant-scorpion 15",
+    "skills/athletics": "prof · 6 = str 2 + prof 4",
+    "ac": "15 = form:giant-scorpion 15",
+    "speed": "40 = form:giant-scorpion 40",
+    "walk": 40,
+    "form": "giant-scorpion hp 52/52 ac 15 for 18000s",
+    "hitDice": "7d10",
+    "senses": "blindsight 60",
+    "gear": "attuned 0, weight 24.25/135",
+    "attacks/form": ["claw +4 reach 5 1d8+2 bludgeoning","multiattack reach 5 2× 1×","sting +4 reach 5 1d10+2 piercing con 12"],
+    "attacks/unarmed/hit": "3 = str -1 + prof 4",
+    "attacks/unarmed/damage": "0 bludgeoning = 1 unarmed, -1 str",
+    "attacks/unarmed/crit": "20: 0",
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 3000 rounds"],
+    "table/mods": "str 9",
+    "table/bare": "absent",
+    "table/checks": "str 9",
+    "table/saves": "str 9",
+    "table/skills": "athletics 13",
+    "table/attacks": ["mace new {\"id\":\"mace\",\"toHit\":16,\"damage\":\"1d6+12\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"bludgeoning\",\"base\":\"mace\",\"ability\":\"str\",\"magical\":true}","dart new {\"id\":\"dart\",\"toHit\":5,\"damage\":\"1d4+1\",\"critFrom\":20,\"offHand\":false,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"dart\",\"ability\":\"dex\",\"magical\":false}","unarmed toHit 13","unarmed damage 10","unarmed ability str"],
+    "attacks/mace": null,
+    "attacks/dart": null,
+    "blocked/needs-form": null
+   },
+   "form worn gear": {
+    "scores/str": "+4 · 19 = form:killer-whale 19",
+    "scores/dex": "+0 · 10 = form:killer-whale 10",
+    "scores/con": "+1 · 13 = form:killer-whale 13",
+    "skills/athletics": "prof · 8 = str 4 + prof 4",
+    "ac": "14 = armor-1 13 + armor-magic 1",
+    "initiative": "0 = dex 0",
+    "speed": "0 = form:killer-whale 0",
+    "walk": 0,
+    "otherSpeeds": "swim 60",
+    "form": "killer-whale hp 90/90 ac 12 for 18000s",
+    "hitDice": "12d12",
+    "senses": "blindsight 120",
+    "attacks/form": ["bite +6 reach 5 5d6+4 piercing"],
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 3000 rounds"],
+    "table/mods": "str 9, dex 1, con 2",
+    "table/checks": "str 9, dex 1, con 2",
+    "table/saves": "str 9, dex 1, con 2",
+    "table/skills": "acrobatics 1, athletics 13, sleight-of-hand 1, stealth 1",
+    "blocked/needs-form": null
+   },
+   "form elemental": {
+    "scores/str": "+2 · 14 = form:air-elemental 14",
+    "scores/dex": "+5 · 20 = form:air-elemental 20",
+    "scores/con": "+2 · 14 = form:air-elemental 14",
+    "skills/athletics": "prof · 6 = str 2 + prof 4",
+    "ac": "15 = form:air-elemental 15",
+    "initiative": "5 = dex 5",
+    "speed": "0 = form:air-elemental 0",
+    "walk": 0,
+    "otherSpeeds": "fly 90",
+    "form": "air-elemental hp 90/90 ac 15 for 18000s",
+    "hitDice": "12d10",
+    "guard/resist": ["lightning","thunder"],
+    "guard/immune": ["poison"],
+    "senses": "darkvision 60",
+    "gear": "attuned 0, weight 24.25/135",
+    "attacks/form": ["multiattack reach 5 2×","slam +8 reach 5 2d8+5 bludgeoning","whirlwind reach 5 str 13"],
+    "attacks/unarmed/hit": "3 = str -1 + prof 4",
+    "attacks/unarmed/damage": "0 bludgeoning = 1 unarmed, -1 str",
+    "attacks/unarmed/crit": "20: 0",
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "magic/blocked/in-form": "all",
+    "table/effects": ["shape 3000 rounds"],
+    "table/mods": "str 9, dex 1",
+    "table/bare": "absent",
+    "table/checks": "str 9, dex 1",
+    "table/saves": "str 9, dex 1",
+    "table/skills": "acrobatics 1, athletics 13, sleight-of-hand 1, stealth 1",
+    "table/attacks": ["mace new {\"id\":\"mace\",\"toHit\":16,\"damage\":\"1d6+12\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"damageType\":\"bludgeoning\",\"base\":\"mace\",\"ability\":\"str\",\"magical\":true}","dart new {\"id\":\"dart\",\"toHit\":5,\"damage\":\"1d4+1\",\"critFrom\":20,\"offHand\":false,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"dart\",\"ability\":\"dex\",\"magical\":false}","unarmed toHit 13","unarmed damage 10","unarmed ability str"],
+    "attacks/mace": null,
+    "attacks/dart": null,
+    "blocked/needs-form": null
+   },
+   "cast concentration": {
+    "effects": ["beast-bond slot 1 other 600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["druid:healing-spirit"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "beast-bond 1",
+    "table/effects": ["concentration beast-bond power 1 100 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 2/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["druid:healing-spirit"],
+    "table/slots": "4/4 3/3 3/3 2/3 2/2 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/mace/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "moon-combat-wild-shape#0": ["row 5 1","card 5 2 2/2 114hp 14 30ft 90ft 90hp 15 126hp 17 102hp 13 50ft 45hp 12 40ft 1 0 3hp 10 20ft 5ft 42hp 1/2 19hp 11 60ft 34hp 1/8 15hp 9 1/4 13hp 11hp 1hp 10ft 3 39hp 7hp 9hp 22hp 18hp 4hp 85hp 16hp 0ft 26hp 80ft 52hp 60hp 5hp 2hp 37hp 6 68hp 4 76hp 95hp","card 2/2","card 15 14 114/114 30ft 90ft 18 12d10 5 +3 +1 2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 90/90 90ft 14 20 12d10 5 +3 +1 2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 17 126/126 30ft 20 8 12d10 5 +3 +1 2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 13 102/102 50ft 10 17 16 12d10 5 +3 +1 2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 45/45 40ft 18 13 6d10 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 10 3/3 20ft 5ft 4 11 12 1d4 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 42/42 40ft 30ft 20 10 16 5d10 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 11 19/19 60ft 18 12 13 3d10 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 11 34/34 40ft 30ft 19 10 16 4d10 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 9 15/15 50ft 16 8 14 2d10 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 10 13/13 60ft 16 12 2d10 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 13 11/11 40ft 12 2d8 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 1/1 10ft 50ft 2 14 8 1d4 5 +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card +3 +1 1 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 1 2/2 2 69 1d8","used.wild-shape +2, turn.bonus, vitals.form.id water-elemental, vitals.form.ac +14, vitals.form.max +114, vitals.form.current +114, vitals.form.remaining +18000, vitals.form.con +4, vitals.form.merged:mace, vitals.form.merged:dart, vitals.form.merged:chain-shirt, vitals.form.merged:belt-of-giant-strength-hill, vitals.form.merged:belt-of-giant-strength-stone, vitals.form.merged:belt-of-giant-strength-storm","inventory.mace.equipped false, inventory.dart.equipped false, inventory.chain-shirt.equipped false, inventory.belt-of-giant-strength-hill.equipped false, inventory.belt-of-giant-strength-stone.equipped false, inventory.belt-of-giant-strength-storm.equipped false, used.wild-shape +2, turn.bonus, profiles.divine.ground:mace, profiles.divine.ground:dart, profiles.divine.ground:chain-shirt, profiles.divine.ground:belt-of-giant-strength-hill, profiles.divine.ground:belt-of-giant-strength-stone, profiles.divine.ground:belt-of-giant-strength-storm, vitals.form.id water-elemental, vitals.form.ac +14, vitals.form.max +114, vitals.form.current +114, vitals.form.remaining +18000, vitals.form.con +4","card 15 16 114/114 30ft 90ft 18 14 12d10 5 +3 +1 2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","used.wild-shape +2, turn.bonus, vitals.form.id water-elemental, vitals.form.ac +14, vitals.form.max +114, vitals.form.current +114, vitals.form.remaining +18000, vitals.form.con +4","used.wild-shape +2, turn.bonus, vitals.form.id air-elemental, vitals.form.ac +15, vitals.form.max +90, vitals.form.current +90, vitals.form.remaining +18000, vitals.form.con +2, vitals.form.merged:mace, vitals.form.merged:dart, vitals.form.merged:chain-shirt, vitals.form.merged:belt-of-giant-strength-hill, vitals.form.merged:belt-of-giant-strength-stone, vitals.form.merged:belt-of-giant-strength-storm","inventory.mace.equipped false, inventory.dart.equipped false, inventory.chain-shirt.equipped false, inventory.belt-of-giant-strength-hill.equipped false, inventory.belt-of-giant-strength-stone.equipped false, inventory.belt-of-giant-strength-storm.equipped false, used.wild-shape +2, turn.bonus, profiles.divine.ground:mace, profiles.divine.ground:dart, profiles.divine.ground:chain-shirt, profiles.divine.ground:belt-of-giant-strength-hill, profiles.divine.ground:belt-of-giant-strength-stone, profiles.divine.ground:belt-of-giant-strength-storm, vitals.form.id air-elemental, vitals.form.ac +15, vitals.form.max +90, vitals.form.current +90, vitals.form.remaining +18000, vitals.form.con +2","card 15 16 90/90 90ft 14 20 12d10 5 +3 +1 2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3"],
+    "mace": ["row +3 20 +16 1d6+12 5ft 1d6+12","d20+16; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +16 31 +9 +4","1d6+12 bludgeoning","card +3 5 6 +12 17 1d6+12 1d6 1d6 +9 12"],
+    "spell:blight": ["row 4 8d8 30ft 16","card 1day 8d8 8 64 30ft 16 4 8d8 36 8d8 8d8 5 1d8 286 8d8 8d8 3/3 2/2 1/1 8d8","8d8 necrotic note 8d8","card 6 8 48 8d8 8d8 8d8 8d8","card 1day 9d8 9 72 30ft 16 8 4 9d8 40,5 9d8 8d8 5 1d8 286 9d8 9d8 3/3 2/2 1/1 9d8","card 1day 10d8 10 80 30ft 16 8 4 10d8 45 10d8 8d8 5 1d8 286 10d8 10d8 3/3 2/2 1/1 10d8","8d8 necrotic says 24 note 16; slotsUsed.3 +1, turn.action","card 6 8 48 24 8d8 16 8d8 8d8","card 1day 9d8 9 72 30ft 16 8 4 9d8 40,5 9d8 8d8 5 1d8 286 9d8 9d8 3/3 2/2 1/1","card 1day 10d8 10 80 30ft 16 8 4 10d8 45 10d8 8d8 5 1d8 286 10d8 10d8 3/3 2/2 1/1","slotsUsed.3 +1, concentration blight, turn.action, concentrationSlot +4","9d8 necrotic note 9d8","card 6 8 54 9d8 9d8 9d8 9d8","9d8 necrotic says 27 note 16; slotsUsed.4 +1, turn.action","card 6 8 54 27 9d8 16 9d8 9d8","10d8 necrotic note 10d8","card 6 8 60 10d8 10d8 10d8 10d8","10d8 necrotic says 30 note 16; slotsUsed.5 +1, turn.action","card 6 8 60 30 10d8 16 10d8 10d8","slotsUsed.4 +1, concentration blight, turn.action, concentrationSlot +5","slotsUsed.5 +1, concentration blight, turn.action, concentrationSlot +6"]
+   },
+   "storm above": {
+    "spell:call-lightning": ["row 3d10 16","card 3d10 16 5ft 3d10","3d10 lightning says 12 note 16; turn.action","card 8 10 24 12 3d10 16 3d10 3d10"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "druid-moon-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "half-elf",
+   "subraceId": "half-elf-wood-mask-of-the-wild",
+   "backgroundId": "urban-bounty-hunter",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 12, "wis": 15, "cha": 10 },
+   "raceBonusChoice": ["wis","con"],
+   "classes": [{"classId":"druid","level":20,"subclassId":"moon","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "druid:4": { "kind": "feat", "featId": "mounted-combatant" },
+    "druid:8": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "druid:12": { "kind": "feat", "featId": "observant" },
+    "druid:16": {
+     "kind": "asi",
+     "abilities": { "wis": 2 }
+    },
+    "druid:19": { "kind": "feat", "featId": "piercer" }
+   },
+   "skills": ["animal-handling","nature"],
+   "languages": ["giant"],
+   "choices": {
+    "optional:druid": ["druid-cantrip-versatility","wild-companion"],
+    "urban-bounty-hunter#0": ["stealth","deception"],
+    "urban-bounty-hunter#1": ["thieves-tools","lyre"],
+    "feat:observant#0": ["int"],
+    "feat:piercer#0": ["dex"]
+   },
+   "spells": {
+    "druid": ["shillelagh","thorn-whip","control-flames","create-bonfire","ice-knife","jump","snare","shapechange","storm-of-vengeance","animal-shapes","incendiary-cloud","tsunami","mirage-arcane","reverse-gravity","whirlwind","bones-of-the-earth","conjure-fey","druid-grove","flesh-to-stone","investiture-of-flame","investiture-of-ice","investiture-of-stone","investiture-of-wind","move-earth","primordial-ward","transport-via-plants","wall-of-thorns","wind-walk","antilife-shell"]
+   },
+   "inventory": [{"uid":"quarterstaff","baseId":"quarterstaff","equipped":true,"twoHanded":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-3","baseId":"sling-bullet","magicId":"ammunition-3","qty":20},{"uid":"half-plate-armor","baseId":"half-plate-armor","magicId":"armor-2","equipped":true},{"uid":"bracers-of-defense","magicId":"bracers-of-defense","equipped":true,"attuned":true},{"uid":"cloak-of-protection","magicId":"cloak-of-protection","equipped":true,"attuned":true},{"uid":"dagger-of-venom","magicId":"dagger-of-venom","equipped":true}],
+   "hp": { "current": 137, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 14 = base 13 + feat:piercer 1",
+    "con": "+2 · 15 = base 14 + half-elf-choice 1",
+    "int": "+1 · 13 = base 12 + feat:observant 1",
+    "wis": "+5 · 20 = base 15 + half-elf-choice 1 + asi-8 2 + asi-16 2",
+    "cha": "+1 · 12 = base 10 + half-elf 2"
+   },
+   "saves": {
+    "str": "0 = str -1 + cloak-of-protection 1",
+    "dex": "3 = dex 2 + cloak-of-protection 1",
+    "con": "3 = con 2 + cloak-of-protection 1",
+    "int": "prof · 8 = int 1 + prof 6 + cloak-of-protection 1",
+    "wis": "prof · 12 = wis 5 + prof 6 + cloak-of-protection 1",
+    "cha": "2 = cha 1 + cloak-of-protection 1"
+   },
+   "deathSave": "1 = base 0 + cloak-of-protection 1",
+   "skills": {
+    "animal-handling": "prof · 11 = wis 5 + prof 6",
+    "deception": "prof · 7 = cha 1 + prof 6",
+    "nature": "prof · 7 = int 1 + prof 6",
+    "stealth": "prof · 8 = dex 2 + prof 6"
+   },
+   "passive": "perception 15, insight 15, investigation 11",
+   "ac": "20 = armor-2 15 + dex 2 + armor-magic 2 + cloak-of-protection 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = half-elf 30",
+   "walk": 30,
+   "hpMax": "137 = druid-20d8 97 + con×20 40",
+   "hp": "137/137",
+   "hitDice": "20d8",
+   "fight": "attacks 1",
+   "gear": "attuned 2, weight 46.5/120",
+   "features": ["spellcasting-druid","druidic","wild-shape-cr-1-4-or-below-no-flying-or-swim-speed","druid-circle","wild-shape-cr-1-2-or-below-no-flying-speed","druid-ability-score-improvement-1","druid-circle-improvement-1","wild-shape-cr-1-or-below","druid-ability-score-improvement-2","druid-circle-improvement-2","druid-ability-score-improvement-3","druid-circle-improvement-3","druid-ability-score-improvement-4","druid-timeless-body","beast-spells","druid-ability-score-improvement-5","archdruid","moon-combat-wild-shape","moon-circle-forms","moon-primal-strike","moon-elemental-wild-shape","moon-thousand-forms","druid-cantrip-versatility","wild-companion"],
+   "traits": ["darkvision","fey-ancestry","mask-of-the-wild"],
+   "feats": ["mounted-combatant","observant","piercer"],
+   "profs": ["clubs","daggers","darts","herbalism-kit","javelins","light-armor","lyre","maces","medium-armor","quarterstaffs","saving-throw-int","saving-throw-wis","scimitars","shields","sickles","skill-animal-handling","skill-deception","skill-nature","skill-stealth","slings","spears","thieves-tools"],
+   "languages": ["common","elvish","giant"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "wild-shape": "unlimited short" },
+   "attacks": {
+    "quarterstaff": {
+     "hit": "5 = str -1 + prof 6",
+     "damage": "1d8-1 bludgeoning = 1d8 quarterstaff, -1 str",
+     "crit": "20: 2d8-1",
+     "at": "reach 5, str",
+     "riders": { "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "sling": {
+     "hit": "11 = dex 2 + prof 6 + ammunition-3 3",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +2 dex, +3 ammunition-3",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +3",
+     "riders": { "feat:piercer#0": "card", "feat:piercer#1": "card" }
+    },
+    "dagger-of-venom": {
+     "hit": "9 = dex 2 + prof 6 + weapon-magic 1",
+     "damage": "1d4+3 piercing = 1d4 dagger, +2 dex, +1 weapon-magic",
+     "crit": "20: 2d4+3",
+     "at": "reach 5, range 20/60, dex, magical"
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "druidic#0": "passive; stats 15; says 15",
+    "wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 10; stats 1; says 1 0hp",
+    "druid-timeless-body#0": "passive; says 10 1",
+    "beast-spells#0": "passive",
+    "archdruid#0": "passive",
+    "moon-combat-wild-shape#0": "bonus; wild-shape 1",
+    "moon-combat-wild-shape#1": "bonus; slot 1+; heal 1d8; stats 1d8; says 1d8; price bonus + slot 1+",
+    "moon-circle-forms#0": "passive; stats 6; says 1 5 3",
+    "moon-primal-strike#0": "passive",
+    "moon-elemental-wild-shape#0": "bonus; wild-shape 2",
+    "moon-thousand-forms#0": "passive; when action; price action",
+    "druid-cantrip-versatility#0": "passive",
+    "wild-companion#0": "action; wild-shape 1; stats 10",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:mask-of-the-wild#0": "passive",
+    "feat:mounted-combatant#0": "passive",
+    "feat:observant#0": "passive; stats +5; says +1 20 +5",
+    "feat:piercer#0": "none; 1/turn; hit; when hit",
+    "feat:piercer#1": "none; hit; when hit"
+   },
+   "blocked": { "needs-form": ["moon-combat-wild-shape#1"] },
+   "magic": {
+    "casting": {
+     "druid": {
+      "ability": "wis",
+      "dc": "19 = base 8 + prof 6 + wis 5",
+      "attack": "11 = prof 6 + wis 5",
+      "limits": "cantrips 4, prepared 25 = wis 5 + class-level 20, up to 9"
+     }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "druid": {
+      "control-flames": "0",
+      "create-bonfire": "0 concentration; save dex none; 4d8 fire",
+      "shillelagh": "0; rider 1d8+5 = 1d8, +5 wis",
+      "thorn-whip": "0; attack; 4d6 piercing",
+      "ice-knife": "1; attack; save dex none; 1d10 piercing + 2d6 cold; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold",
+      "jump": "1",
+      "snare": "1; save dex none",
+      "antilife-shell": "5 concentration",
+      "bones-of-the-earth": "6; save dex none; later 6d6 bludgeoning",
+      "conjure-fey": "6 concentration",
+      "druid-grove": "6",
+      "flesh-to-stone": "6 concentration; save con none",
+      "investiture-of-flame": "6 concentration; save dex half; 1d10 fire + later 4d8 fire",
+      "investiture-of-ice": "6 concentration; save con half; later 4d6 cold",
+      "investiture-of-stone": "6 concentration; save dex none",
+      "investiture-of-wind": "6 concentration; save con half; later 2d10 bludgeoning",
+      "move-earth": "6 concentration",
+      "primordial-ward": "6 concentration",
+      "transport-via-plants": "6",
+      "wall-of-thorns": "6 concentration; save dex half; 7d8 piercing + later 7d8 slashing; slot 9: save dex half; 10d8 piercing + later 10d8 slashing",
+      "wind-walk": "6",
+      "mirage-arcane": "7",
+      "reverse-gravity": "7 concentration; save dex other",
+      "whirlwind": "7 concentration; save dex half; 10d6 bludgeoning",
+      "animal-shapes": "8 concentration",
+      "incendiary-cloud": "8 concentration; save dex half; 10d8 fire",
+      "tsunami": "8 concentration; save str half; 6d10 bludgeoning",
+      "shapechange": "9 concentration",
+      "storm-of-vengeance": "9 concentration; save con none; 2d6 thunder"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "half-plate-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "137/137+0",
+    "ac": 20,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 60,
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "13",
+    "attacks": ["quarterstaff base quarterstaff","quarterstaff ability str","sling base sling","sling ability dex","dagger-of-venom marks [\"enhanced\"]","dagger-of-venom base dagger","dagger-of-venom ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["druid:thorn-whip ability wis","druid:ice-knife ability wis"]
+   }
+  },
+  "rests": {
+   "spent": "slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/137 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "12/12 d10",
+    "hitDie": "d10 = 10 heals 0",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "ended": ["create-bonfire","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "137/137",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["create-bonfire","probe","form:air-elemental","temp"]
+   }
+  },
+  "states": {
+   "form": {
+    "scores/str": "+7 · 24 = form:mammoth 24",
+    "scores/dex": "-1 · 9 = form:mammoth 9",
+    "scores/con": "+5 · 21 = form:mammoth 21",
+    "saves/int": "prof · 7 = int 1 + prof 6",
+    "saves/wis": "prof · 11 = wis 5 + prof 6",
+    "skills/stealth": "prof · 5 = dex -1 + prof 6",
+    "ac": "13 = form:mammoth 13",
+    "initiative": "-1 = dex -1",
+    "speed": "40 = form:mammoth 40",
+    "walk": 40,
+    "form": "mammoth hp 126/126 ac 13 for 36000s",
+    "hitDice": "11d12",
+    "gear": "attuned 0, weight 46.5/120",
+    "attacks/form": ["gore +10 reach 10 4d8+7 piercing","stomp +10 reach 5 4d10+7 bludgeoning"],
+    "attacks/unarmed/riders/feat:piercer#0": "card",
+    "attacks/unarmed/riders/feat:piercer#1": "card",
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "magic/blocked/no-material": ["druid:snare","druid:druid-grove","druid:shapechange"],
+    "table/effects": ["shape 6000 rounds"],
+    "table/mods": "str -1, dex 2, con 2",
+    "table/bare": "absent",
+    "table/deathSave": 1,
+    "table/ownMods": "[{\"label\":\"trait:fey-ancestry\",\"mod\":{\"to\":[\"save\"],\"versus\":[\"charmed\"],\"mode\":\"advantage\"}},{\"label\":\"half-plate-armor\",\"mod\":{\"to\":[\"check\"],\"skill\":[\"stealth\"],\"mode\":\"disadvantage\"}}]",
+    "table/checks": "str -1, dex 2, con 2",
+    "table/saves": "str 0, dex 3, con 3, int 8, wis 12, cha 2",
+    "table/skills": "acrobatics 2, athletics -1, sleight-of-hand 2, stealth 8",
+    "table/attacks": ["quarterstaff new {\"id\":\"quarterstaff\",\"toHit\":5,\"damage\":\"1d8-1\",\"critFrom\":20,\"offHand\":false,\"twoHanded\":true,\"reach\":5,\"damageType\":\"bludgeoning\",\"base\":\"quarterstaff\",\"ability\":\"str\",\"magical\":false}","sling new {\"id\":\"sling\",\"toHit\":11,\"damage\":\"1d4+5\",\"critFrom\":20,\"offHand\":false,\"range\":{\"normal\":30,\"long\":120},\"damageType\":\"bludgeoning\",\"base\":\"sling\",\"ability\":\"dex\",\"magical\":true}","dagger-of-venom new {\"id\":\"dagger-of-venom\",\"toHit\":9,\"damage\":\"1d4+3\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"dagger\",\"ability\":\"dex\",\"magical\":true}","unarmed ability str"],
+    "saves/str": null,
+    "saves/dex": null,
+    "saves/con": null,
+    "saves/cha": null,
+    "deathSave": null,
+    "warnings": null,
+    "attacks/quarterstaff": null,
+    "attacks/sling": null,
+    "attacks/dagger-of-venom": null,
+    "blocked/needs-form": null,
+    "rolls": null
+   },
+   "form worn gear": {
+    "scores/str": "+5 · 21 = form:giant-crocodile 21",
+    "scores/dex": "-1 · 9 = form:giant-crocodile 9",
+    "scores/con": "+3 · 17 = form:giant-crocodile 17",
+    "saves/str": "6 = str 5 + cloak-of-protection 1",
+    "saves/dex": "0 = dex -1 + cloak-of-protection 1",
+    "saves/con": "4 = con 3 + cloak-of-protection 1",
+    "skills/stealth": "prof · 5 = dex -1 + prof 6",
+    "ac": "17 = armor-2 15 + dex -1 + armor-magic 2 + cloak-of-protection 1",
+    "initiative": "-1 = dex -1",
+    "speed": "30 = form:giant-crocodile 30",
+    "otherSpeeds": "swim 50",
+    "form": "giant-crocodile hp 85/85 ac 14 for 36000s",
+    "hitDice": "9d12",
+    "attacks/form": ["multiattack reach 5 1× 1×","bite +8 reach 5 3d10+5 piercing","tail +8 reach 10 2d8+5 bludgeoning str 16"],
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "magic/blocked/no-material": ["druid:snare","druid:druid-grove","druid:shapechange"],
+    "table/effects": ["shape 6000 rounds"],
+    "table/mods": "str -1, dex 2, con 2",
+    "table/checks": "str -1, dex 2, con 2",
+    "table/saves": "str 0, dex 3, con 3",
+    "table/skills": "acrobatics 2, athletics -1, sleight-of-hand 2, stealth 8",
+    "blocked/needs-form": null
+   },
+   "form elemental": {
+    "scores/str": "+2 · 14 = form:air-elemental 14",
+    "scores/dex": "+5 · 20 = form:air-elemental 20",
+    "scores/con": "+2 · 14 = form:air-elemental 14",
+    "saves/int": "prof · 7 = int 1 + prof 6",
+    "saves/wis": "prof · 11 = wis 5 + prof 6",
+    "skills/stealth": "prof · 11 = dex 5 + prof 6",
+    "ac": "15 = form:air-elemental 15",
+    "initiative": "5 = dex 5",
+    "speed": "0 = form:air-elemental 0",
+    "walk": 0,
+    "otherSpeeds": "fly 90",
+    "form": "air-elemental hp 90/90 ac 15 for 36000s",
+    "hitDice": "12d10",
+    "guard/resist": ["lightning","thunder"],
+    "guard/immune": ["poison"],
+    "senses": "darkvision 60",
+    "gear": "attuned 0, weight 46.5/120",
+    "attacks/form": ["multiattack reach 5 2×","slam +8 reach 5 2d8+5 bludgeoning","whirlwind reach 5 str 13"],
+    "attacks/unarmed/riders/feat:piercer#0": "card",
+    "attacks/unarmed/riders/feat:piercer#1": "card",
+    "blocked/full": ["moon-combat-wild-shape#1"],
+    "magic/blocked/no-material": ["druid:snare","druid:druid-grove","druid:shapechange"],
+    "table/effects": ["shape 6000 rounds"],
+    "table/mods": "str -1, dex 2",
+    "table/bare": "absent",
+    "table/deathSave": 1,
+    "table/ownMods": "[{\"label\":\"trait:fey-ancestry\",\"mod\":{\"to\":[\"save\"],\"versus\":[\"charmed\"],\"mode\":\"advantage\"}},{\"label\":\"half-plate-armor\",\"mod\":{\"to\":[\"check\"],\"skill\":[\"stealth\"],\"mode\":\"disadvantage\"}}]",
+    "table/checks": "str -1, dex 2",
+    "table/saves": "str 0, dex 3, con 3, int 8, wis 12, cha 2",
+    "table/skills": "acrobatics 2, athletics -1, sleight-of-hand 2, stealth 8",
+    "table/attacks": ["quarterstaff new {\"id\":\"quarterstaff\",\"toHit\":5,\"damage\":\"1d8-1\",\"critFrom\":20,\"offHand\":false,\"twoHanded\":true,\"reach\":5,\"damageType\":\"bludgeoning\",\"base\":\"quarterstaff\",\"ability\":\"str\",\"magical\":false}","sling new {\"id\":\"sling\",\"toHit\":11,\"damage\":\"1d4+5\",\"critFrom\":20,\"offHand\":false,\"range\":{\"normal\":30,\"long\":120},\"damageType\":\"bludgeoning\",\"base\":\"sling\",\"ability\":\"dex\",\"magical\":true}","dagger-of-venom new {\"id\":\"dagger-of-venom\",\"toHit\":9,\"damage\":\"1d4+3\",\"marks\":[\"enhanced\"],\"critFrom\":20,\"offHand\":false,\"reach\":5,\"range\":{\"normal\":20,\"long\":60},\"damageType\":\"piercing\",\"base\":\"dagger\",\"ability\":\"dex\",\"magical\":true}","unarmed ability str"],
+    "saves/str": null,
+    "saves/dex": null,
+    "saves/con": null,
+    "saves/cha": null,
+    "deathSave": null,
+    "warnings": null,
+    "attacks/quarterstaff": null,
+    "attacks/sling": null,
+    "attacks/dagger-of-venom": null,
+    "blocked/needs-form": null,
+    "rolls": null
+   },
+   "cast concentration": {
+    "effects": ["antilife-shell slot 5 self 3600s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action","moon-thousand-forms#0"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","druid:snare","druid:conjure-fey","druid:druid-grove","druid:wind-walk","druid:mirage-arcane","druid:tsunami"],
+    "magic/blocked/one-spell-per-turn": ["druid:shillelagh"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "antilife-shell 5",
+    "table/effects": ["antilife-shell power 5 600 rounds","concentration antilife-shell power 5 600 rounds"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "cast highest": {
+    "effects": ["transport-via-plants slot 6 other 6s"],
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action","moon-thousand-forms#0"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 1/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","druid:snare","druid:conjure-fey","druid:druid-grove","druid:wind-walk","druid:mirage-arcane","druid:tsunami"],
+    "magic/blocked/one-spell-per-turn": ["druid:shillelagh"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 1/2 2/2 1/1 1/1",
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/quarterstaff/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action","moon-thousand-forms#0"],
+    "magic/blocked/action-spent": ["every action","druid:snare","druid:conjure-fey","druid:druid-grove","druid:wind-walk","druid:mirage-arcane","druid:tsunami"],
+    "attacks/quarterstaff/riders": null,
+    "attacks/sling/riders": null
+   },
+   "everything spent": {
+    "acts/moon-combat-wild-shape#1": "bonus; slot 1+; heal 1d8; stats 1d8; says 1d8; price bonus + slot 5",
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/druid/ice-knife": "1; slot 5; attack; save dex none; 1d10 piercing + 6d6 cold; slot 9: attack; save dex none; 1d10 piercing + 10d6 cold",
+    "magic/spells/druid/jump": "1; slot 5",
+    "magic/spells/druid/snare": "1; slot 5; save dex none",
+    "magic/blocked/no-slot": ["druid:bones-of-the-earth","druid:conjure-fey","druid:druid-grove","druid:flesh-to-stone","druid:investiture-of-flame","druid:investiture-of-ice","druid:investiture-of-stone","druid:investiture-of-wind","druid:move-earth","druid:primordial-ward","druid:transport-via-plants","druid:wall-of-thorns","druid:wind-walk","druid:mirage-arcane","druid:reverse-gravity","druid:whirlwind","druid:animal-shapes","druid:incendiary-cloud","druid:tsunami","druid:shapechange","druid:storm-of-vengeance"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "54/137", "table/hp": "54/137+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "slots": "2/2",
+    "spells": ["druid 2/4 up to 1"],
+    "resources": null,
+    "acts/wild-shape-cr-1-4-or-below-no-flying-or-swim-speed#0": null,
+    "acts/moon-combat-wild-shape#0": null,
+    "acts/moon-combat-wild-shape#1": null,
+    "acts/moon-circle-forms#0": null,
+    "acts/wild-companion#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/moon-combat-wild-shape#1": "bonus; slot 1+; heal 1d8; stats 1d8; says 1d8; price bonus + slot 1",
+    "slots": "3/3",
+    "spells": ["druid 2/5 up to 1"]
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/wild-shape-cr-1-4-or-below-no-flying-or-swim-speed#0": "action; wild-shape 1; for 1; stats 1/4, text; says 1/4 0hp",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 1",
+    "slots": "4/4 2/2",
+    "spells": ["druid 2/6 up to 2"],
+    "acts/wild-shape-cr-1-2-or-below-no-flying-speed#0": null,
+    "acts/druid-cantrip-versatility#0": null,
+    "acts/feat:mounted-combatant#0": null
+   },
+   "4": { "hitDice": "4d8", "attacks/quarterstaff/hit": "1 = str -1 + prof 2", "slots": "4/4 3/3", "spells": ["druid 3/7 up to 2"] },
+   "5": {
+    "hitDice": "5d8",
+    "acts/wild-shape-cr-1-2-or-below-no-flying-speed#0": "action; wild-shape 1; for 2; stats 1/2, text; says 1/2 0hp",
+    "acts/moon-circle-forms#0": "passive; stats 1; says 1 5 3",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 2",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["druid 3/8 up to 3"],
+    "acts/moon-primal-strike#0": null
+   },
+   "6": { "hitDice": "6d8", "slots": "4/4 3/3 3/3", "spells": ["druid 3/9 up to 3"] },
+   "7": {
+    "hitDice": "7d8",
+    "acts/wild-shape-cr-1-2-or-below-no-flying-speed#0": "action; wild-shape 1; for 3; stats 1/2, text; says 1/2 0hp",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 3",
+    "slots": "4/4 3/3 3/3 1/1",
+    "spells": ["druid 3/10 up to 4"],
+    "acts/wild-shape-cr-1-or-below#0": null
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/moon-circle-forms#0": "passive; stats 2; says 1 5 3",
+    "attacks/quarterstaff/hit": "2 = str -1 + prof 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["druid 3/12 up to 4"]
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 4; stats 1; says 1 0hp",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 4",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["druid 3/13 up to 5"],
+    "acts/moon-elemental-wild-shape#0": null
+   },
+   "10": { "hitDice": "10d8", "slots": "4/4 3/3 3/3 3/3 2/2", "spells": ["druid 4/14 up to 5"] },
+   "11": {
+    "hitDice": "11d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 5; stats 1; says 1 0hp",
+    "acts/moon-circle-forms#0": "passive; stats 3; says 1 5 3",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 5",
+    "spells": ["druid 4/15 up to 6"],
+    "acts/feat:observant#0": null
+   },
+   "12": { "hitDice": "12d8", "attacks/quarterstaff/hit": "3 = str -1 + prof 4", "slots": "4/4 3/3 3/3 3/3 2/2 1/1", "spells": ["druid 4/16 up to 6"] },
+   "13": {
+    "hitDice": "13d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 6; stats 1; says 1 0hp",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 6",
+    "spells": ["druid 4/17 up to 7"],
+    "acts/moon-thousand-forms#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/moon-circle-forms#0": "passive; stats 4; says 1 5 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["druid 4/18 up to 7"]
+   },
+   "15": {
+    "hitDice": "15d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 7; stats 1; says 1 0hp",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 7",
+    "spells": ["druid 4/19 up to 8"]
+   },
+   "16": {
+    "hitDice": "16d8",
+    "attacks/quarterstaff/hit": "4 = str -1 + prof 5",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["druid 4/21 up to 8"]
+   },
+   "17": {
+    "hitDice": "17d8",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 8; stats 1; says 1 0hp",
+    "acts/moon-circle-forms#0": "passive; stats 5; says 1 5 3",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1",
+    "spells": ["druid 4/22 up to 9"],
+    "acts/druid-timeless-body#0": null,
+    "acts/beast-spells#0": null
+   },
+   "18": {
+    "hitDice": "18d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1",
+    "spells": ["druid 4/23 up to 9"],
+    "acts/feat:piercer#0": null,
+    "acts/feat:piercer#1": null,
+    "attacks/quarterstaff/riders": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "resources/wild-shape": "2/2 short",
+    "acts/wild-shape-cr-1-or-below#0": "action; wild-shape 1; for 9; stats 1; says 1 0hp",
+    "acts/wild-companion#0": "action; wild-shape 1; stats 9",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["druid 4/24 up to 9"],
+    "acts/archdruid#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "moon-combat-wild-shape#0": ["row 10","card 10 5 114hp 14 30ft 90ft 90hp 15 126hp 17 102hp 13 50ft 2 45hp 12 40ft 0 3hp 20ft 5ft 42hp 1/2 19hp 11 60ft 1 34hp 1/8 15hp 9 1/4 13hp 11hp 1hp 10ft 39hp 7hp 9hp 22hp 18hp 4hp 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 2hp 37hp 6 68hp 4 76hp 95hp","card 20 14 114/114 30ft 90ft 18 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 15 90/90 90ft 14 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 17 126/126 30ft 8 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 13 102/102 50ft 10 17 16 12d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 12 45/45 40ft 18 13 15 6d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 10 3/3 20ft 5ft 4 11 12 1d4 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 12 42/42 40ft 30ft 10 16 5d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 11 19/19 60ft 18 12 13 3d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 11 34/34 40ft 30ft 19 10 16 4d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 9 15/15 50ft 16 8 14 2d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 10 13/13 60ft 16 12 2d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 13 11/11 40ft 12 15 2d8 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 20 12 1/1 10ft 50ft 2 14 8 1d4 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 2 69 1d8","turn.bonus, vitals.form.id water-elemental, vitals.form.ac +14, vitals.form.max +114, vitals.form.current +114, vitals.form.remaining +36000, vitals.form.con +4, vitals.form.merged:quarterstaff, vitals.form.merged:sling, vitals.form.merged:half-plate-armor, vitals.form.merged:bracers-of-defense, vitals.form.merged:cloak-of-protection, vitals.form.merged:dagger-of-venom","inventory.quarterstaff.equipped false, inventory.sling.equipped false, inventory.half-plate-armor.equipped false, inventory.bracers-of-defense.equipped false, inventory.cloak-of-protection.equipped false, inventory.dagger-of-venom.equipped false, turn.bonus, profiles.divine.ground:quarterstaff, profiles.divine.ground:sling, profiles.divine.ground:half-plate-armor, profiles.divine.ground:bracers-of-defense, profiles.divine.ground:cloak-of-protection, profiles.divine.ground:dagger-of-venom, vitals.form.id water-elemental, vitals.form.ac +14, vitals.form.max +114, vitals.form.current +114, vitals.form.remaining +36000, vitals.form.con +4","card 20 114/114 30ft 90ft 18 14 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","turn.bonus, vitals.form.id water-elemental, vitals.form.ac +14, vitals.form.max +114, vitals.form.current +114, vitals.form.remaining +36000, vitals.form.con +4","turn.bonus, vitals.form.id air-elemental, vitals.form.ac +15, vitals.form.max +90, vitals.form.current +90, vitals.form.remaining +36000, vitals.form.con +2, vitals.form.merged:quarterstaff, vitals.form.merged:sling, vitals.form.merged:half-plate-armor, vitals.form.merged:bracers-of-defense, vitals.form.merged:cloak-of-protection, vitals.form.merged:dagger-of-venom","inventory.quarterstaff.equipped false, inventory.sling.equipped false, inventory.half-plate-armor.equipped false, inventory.bracers-of-defense.equipped false, inventory.cloak-of-protection.equipped false, inventory.dagger-of-venom.equipped false, turn.bonus, profiles.divine.ground:quarterstaff, profiles.divine.ground:sling, profiles.divine.ground:half-plate-armor, profiles.divine.ground:bracers-of-defense, profiles.divine.ground:cloak-of-protection, profiles.divine.ground:dagger-of-venom, vitals.form.id air-elemental, vitals.form.ac +15, vitals.form.max +90, vitals.form.current +90, vitals.form.remaining +36000, vitals.form.con +2","card 20 90/90 90ft 14 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3"],
+    "moon-thousand-forms#0": ["card 1day 1d6 1 6 1h 1d6 3,5 1d6 1d6 +1 277 1d6 1d6","1d6 note 1d6","card 5 6 1d6 1d6 1d6 1d6","1 note 1","card 1","concentration alter-self, turn.action, concentrationSlot +2, effects.alter-self.id alter-self, effects.alter-self.slot +2, effects.alter-self.remaining +3600, effects.alter-self.concentration, effects.alter-self.target self"],
+    "quarterstaff": ["row 20 +5 1d8-1 5ft 1d8-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +5 -1 +6","1d8-1 bludgeoning","card 6 8 -1 5 1d8-1 1d8 1d8","1d8-1 bludgeoning; turn.once.feat:piercer +1"]
+   },
+   "form": {
+    "die:D20": ["row 20 -1","d20-1; fight","card 15 20 -1 14"],
+    "screen": ["row 126 126/126","row 13","card 13 20 1","card 10 6 126hp 13 40ft 5 114hp 14 30ft 90ft 90hp 15 17 102hp 50ft 2 45hp 12 0 3hp 20ft 5ft 42hp 1/2 19hp 11 60ft 1 34hp 1/8 15hp 9 1/4 13hp 11hp 1hp 10ft 39hp 7hp 9hp 22hp 18hp 4hp 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 2hp 37hp 68hp 4 76hp 95hp","card 13 126/126 40ft 24 9 21 11d12 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 14 114/114 30ft 90ft 18 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 15 90/90 90ft 14 20 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 17 126/126 30ft 20 8 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 102/102 50ft 10 17 16 12d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 12 45/45 40ft 18 15 6d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 10 3/3 20ft 5ft 4 11 12 1d4 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 12 42/42 40ft 30ft 20 10 16 5d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 11 19/19 60ft 18 12 3d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 11 34/34 40ft 30ft 19 10 16 4d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 9 15/15 50ft 16 8 14 2d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 10 13/13 60ft 16 12 2d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 13 11/11 40ft 12 15 2d8 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","turn.bonus","row 40","card 40"],
+    "beastact:gore": ["row 4d8+7 10ft 20 +10","d20+10; turn.action, turn.attacks +1","card 15 20 +10 25 10ft 4d8+7 4d8+7","4d8+7 piercing","card 6 8 +7 31 4d8+7 4d8 4d8 24 7","row 4d8+7 20 +10","d20+10; turn.reaction"],
+    "beastact:stomp": ["row 4d10+7 5ft 20 +10","d20+10; turn.action, turn.attacks +1","card 15 20 +10 25 5ft 4d10+7 4d10+7","4d10+7 bludgeoning","card 8 10 +7 39 4d10+7 4d10 4d10 32 7","row 4d10+7 20 +10","d20+10; turn.reaction"],
+    "moon-combat-wild-shape#0": ["card 137/137","card 2 69 1d8","turn.bonus, no vitals.form"]
+   },
+   "form worn gear": {
+    "die:D20": ["row 20 -1","d20-1; fight","card 15 20 -1 14"],
+    "screen": ["row 85 85/85","row 17","card 17 +2 15 -1 +1 20 1","card 10 5 85hp 14 30ft 50ft 114hp 90ft 90hp 15 126hp 17 102hp 13 2 45hp 12 40ft 0 3hp 20ft 5ft 42hp 1/2 19hp 11 60ft 1 34hp 1/8 15hp 9 1/4 13hp 11hp 1hp 10ft 39hp 7hp 9hp 22hp 18hp 4hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 2hp 37hp 6 68hp 4 76hp 95hp","card 17 14 85/85 30ft 50ft 21 9 9d12 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 14 114/114 30ft 90ft 18 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 15 90/90 90ft 14 20 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 126/126 30ft 20 8 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 13 102/102 50ft 10 16 12d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 12 45/45 40ft 18 13 15 6d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 10 3/3 20ft 5ft 4 11 12 1d4 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 12 42/42 40ft 30ft 20 10 16 5d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 11 19/19 60ft 18 12 13 3d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 11 34/34 40ft 30ft 19 10 16 4d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 9 15/15 50ft 16 8 14 2d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 10 13/13 60ft 16 12 2d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 17 13 11/11 40ft 12 15 2d8 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","vitals.form.merged:quarterstaff, vitals.form.merged:sling, vitals.form.merged:half-plate-armor, vitals.form.merged:bracers-of-defense, vitals.form.merged:cloak-of-protection, vitals.form.merged:dagger-of-venom, turn.bonus"],
+    "beastact:multiattack": ["row 1","turn.action, turn.once.beast:bite +1, turn.once.beast:tail +1"],
+    "beastact:bite": ["row 3d10+5 5ft 20 +8","d20+8; turn.action, turn.attacks +1","card 15 20 +8 23 5ft 3d10+5 3d10+5","3d10+5 piercing","card 8 10 +5 29 3d10+5 3d10 3d10 24 5","row 3d10+5 20 +8","d20+8; turn.reaction"],
+    "beastact:tail": ["row 2d8+5 10ft 20 +8","d20+8; turn.action, turn.attacks +1","card 15 20 +8 23 10ft 2d8+5 2d8+5","2d8+5 bludgeoning note 16","card 6 8 +5 17 2d8+5 16 2d8 2d8 12 5","row 2d8+5 20 +8","d20+8; turn.reaction"],
+    "moon-combat-wild-shape#0": ["card 137/137","card 2 69 1d8","turn.bonus, no vitals.form"]
+   },
+   "form elemental": {
+    "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5"],
+    "screen": ["row 90 90/90","row 15","card 15 20 1","card 10 5 114hp 14 30ft 90ft 90hp 15 126hp 17 102hp 13 50ft 2 45hp 12 40ft 0 3hp 20ft 5ft 42hp 1/2 19hp 11 60ft 1 34hp 1/8 15hp 9 1/4 13hp 11hp 1hp 10ft 39hp 7hp 9hp 22hp 18hp 4hp 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 2hp 37hp 6 68hp 4 76hp 95hp","card 15 14 114/114 30ft 90ft 18 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 90/90 90ft 14 20 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 17 126/126 30ft 20 8 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 13 102/102 50ft 10 17 16 12d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 45/45 40ft 18 13 6d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 10 3/3 20ft 5ft 4 11 12 1d4 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 42/42 40ft 30ft 20 10 16 5d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 11 19/19 60ft 18 12 13 3d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 11 34/34 40ft 30ft 19 10 16 4d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 9 15/15 50ft 16 8 14 2d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 10 13/13 60ft 16 12 2d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 13 11/11 40ft 12 2d8 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 1/1 10ft 50ft 2 14 8 1d4 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","vitals.form.id water-elemental, vitals.form.ac -1, vitals.form.max +24, vitals.form.current +24, vitals.form.con +2, turn.bonus","row 0","card 0"],
+    "beastact:multiattack": ["row 2","turn.action, turn.once.beast:slam +2"],
+    "beastact:slam": ["row 2d8+5 5ft 20 +8","d20+8; turn.action, turn.attacks +1","card 15 20 +8 23 5ft 2d8+5 2d8+5","2d8+5 bludgeoning","card 6 8 +5 17 2d8+5 2d8 2d8 12 5","row 2d8+5 20 +8","d20+8; turn.reaction"],
+    "beastact:whirlwind": ["row 5ft 13","turn.action; notice 13"],
+    "moon-combat-wild-shape#0": ["card 137/137","card 2 69 1d8","turn.bonus, no vitals.form"]
+   },
+   "wounded, next turn": { "screen": ["row 54 137 54/137"] },
+   "critical hit": {
+    "quarterstaff": ["row 20 +5 1d8-1 5ft 1d8-1","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +5 25 -1 +6","2d8-1 bludgeoning crit","card 8 -1 15 2d8-1 2d8 2d8 2 16","2d8-1 bludgeoning crit; turn.once.feat:piercer +1"]
+   },
+   "wounded form": {
+    "die:D20": ["row 20 +5","d20+5; fight","card 15 20 +5"],
+    "screen": ["row 1 90 1/90","row 15","card 15 20 1","card 10 5 114hp 14 30ft 90ft 90hp 15 126hp 17 102hp 13 50ft 2 45hp 12 40ft 0 3hp 20ft 5ft 42hp 1/2 19hp 11 60ft 1 34hp 1/8 15hp 9 1/4 13hp 11hp 1hp 10ft 39hp 7hp 9hp 22hp 18hp 4hp 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 5hp 2hp 37hp 6 68hp 4 76hp 95hp","card 15 14 114/114 30ft 90ft 18 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 90/90 90ft 14 20 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 17 126/126 30ft 20 8 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 13 102/102 50ft 10 17 16 12d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 45/45 40ft 18 13 6d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 10 3/3 20ft 5ft 4 11 12 1d4 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 42/42 40ft 30ft 20 10 16 5d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 11 19/19 60ft 18 12 13 3d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 11 34/34 40ft 30ft 19 10 16 4d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 9 15/15 50ft 16 8 14 2d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 10 13/13 60ft 16 12 2d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 13 11/11 40ft 12 2d8 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 15 12 1/1 10ft 50ft 2 14 8 1d4 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","vitals.form.id water-elemental, vitals.form.ac -1, vitals.form.max +24, vitals.form.current +113, vitals.form.con +2, turn.bonus","row 0","card 0"],
+    "beastact:multiattack": ["row 2","turn.action, turn.once.beast:slam +2"],
+    "beastact:slam": ["row 2d8+5 5ft 20 +8","d20+8; turn.action, turn.attacks +1","card 15 20 +8 23 5ft 2d8+5 2d8+5","2d8+5 bludgeoning","card 6 8 +5 17 2d8+5 2d8 2d8 12 5","row 2d8+5 20 +8","d20+8; turn.reaction"],
+    "beastact:whirlwind": ["row 5ft 13","turn.action; notice 13"],
+    "moon-combat-wild-shape#0": ["card 137/137","card 2 69 1d8","turn.bonus, no vitals.form"],
+    "moon-combat-wild-shape#1": ["row 1d8","card 1d8 1/90 4/4 3/3 2/2 1/1 3/4 1d8","card 1d8 1d8 1d8 1d8 2 69 1d8","turn.bonus","card 2d8 1/90 4/4 3/3 2/2 1/1 2/3 2d8","card 3d8 1/90 4/4 3/3 2/2 1/1 2/3 3d8","card 4d8 1/90 4/4 3/3 2/2 1/1 2/3 4d8","card 5d8 1/90 4/4 3/3 2/2 1/1 2/3 5d8","card 6d8 1/90 4/4 3/3 2/2 1/1 1/2 6d8","card 7d8 1/90 4/4 3/3 2/2 1/1 1/2 7d8","card 8d8 1/90 4/4 3/3 2/2 1/1 0/1 8d8","card 9d8 1/90 4/4 3/3 2/2 1/1 0/1 9d8","slotsUsed.0 +1","card 1d8 1/90 3/4 3/3 2/2 1/1 1d8"]
+   },
+   "form with two kinds of damage": {
+    "die:D20": ["row 20 +4","d20+4; fight","card 15 20 +4 19"],
+    "screen": ["row 5 5/5","row 14","card 14 20 1","card 10 1/8 5hp 14 30ft 60ft 5 114hp 90ft 90hp 15 126hp 17 102hp 13 50ft 2 45hp 12 40ft 0 3hp 20ft 5ft 42hp 1/2 19hp 11 1 34hp 15hp 9 1/4 13hp 11hp 1hp 10ft 39hp 7hp 9hp 22hp 18hp 4hp 85hp 16hp 0ft 26hp 80ft 52hp 3 60hp 2hp 37hp 6 68hp 4 76hp 95hp","card 14 5/5 30ft 60ft 4 18 11 2d4 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 114/114 30ft 90ft 18 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 15 90/90 90ft 20 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 17 126/126 30ft 20 8 12d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 13 102/102 50ft 10 17 16 12d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 12 45/45 40ft 18 13 15 6d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 10 3/3 20ft 5ft 4 11 12 1d4 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 12 42/42 40ft 30ft 20 10 16 5d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 11 19/19 60ft 18 12 13 3d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 11 34/34 40ft 30ft 19 10 16 4d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 9 15/15 50ft 16 8 2d10 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 10 13/13 60ft 16 12 2d10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card 14 13 11/11 40ft 12 15 2d8 10 +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","card +2 choose-3 choose-3 choose-3 choose-3 choose-3 choose-3","turn.bonus"],
+    "beastact:bite": ["row 1 3d4 5ft 20 +6","d20+6; turn.action, turn.attacks +1","card 15 20 +6 21 5ft 1 3d4 3d4","1 piercing + 3d4 poison","card 3 4 +1 10 1 9 3d4 3d4","row 1 3d4 20 +6","d20+6; turn.reaction"],
+    "moon-combat-wild-shape#0": ["card 137/137","card 2 69 1d8","turn.bonus, no vitals.form"]
+   },
+   "storm above": {
+    "spell:call-lightning": ["row 3d10 19","card 3d10 19 5ft 3d10","3d10 lightning says 12 note 19; turn.action","card 8 10 24 12 3d10 19 3d10 3d10"]
+   },
+   "real storm above": {
+    "spell:call-lightning": ["row 6d10 19","card 6d10 19 5ft 6d10","6d10 lightning says 24 note 19; turn.action","card 8 10 48 24 6d10 19 6d10 6d10"]
+   },
+   "last hit points": {
+    "hits": ["card 137","card 0","hp.current +135","card 137 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 137 2 0 3","hp.current +3","card 137 2 5","hp.temp +3, vitals.tempSeconds +180","card 137 0 3 2","card 2 0","hp.current -3","card 137 134 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"] }
+  }
+ }
+}

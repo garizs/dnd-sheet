@@ -1,0 +1,860 @@
+{
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "bard-lore-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "subraceId": "ghostwise-halfling",
+   "backgroundId": "uthgardt-tribe-member",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":5,"subclassId":"lore","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "bountiful-luck" }
+   },
+   "skills": ["medicine","performance","persuasion"],
+   "expertise": ["performance","survival"],
+   "choices": {
+    "bard-expertise-1": ["performance","survival"],
+    "bard-starting-tools#0": ["horn","lute","lyre"],
+    "bonus-proficiencies#0": ["religion","sleight-of-hand","stealth"],
+    "uthgardt-tribe-member#0": ["cartographers-tools"],
+    "uthgardt-tribe-member#1": ["goblin"]
+   },
+   "spells": {
+    "bard": ["vicious-mockery","blade-ward","dancing-lights","bestow-curse","clairvoyance","enemies-abound","fear","feign-death","hypnotic-pattern","major-image","mass-healing-word"]
+   },
+   "inventory": [{"uid":"javelin","baseId":"javelin","magicId":"weapon-3","equipped":true},{"uid":"sling","baseId":"sling","equipped":true},{"uid":"ammunition-2","baseId":"sling-bullet","magicId":"ammunition-2","qty":20},{"uid":"padded-armor","baseId":"padded-armor","magicId":"armor-3","equipped":true},{"uid":"wand-of-the-war-mage-2","magicId":"wand-of-the-war-mage-2","equipped":true,"attuned":true},{"uid":"wand-of-the-war-mage-3","magicId":"wand-of-the-war-mage-3","equipped":true,"attuned":true}],
+   "hp": { "current": 33, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+3 · 16 = base 14 + halfling 2",
+    "con": "+1 · 13",
+    "int": "+0 · 10",
+    "wis": "+1 · 13 = base 12 + ghostwise-halfling 1",
+    "cha": "+2 · 15"
+   },
+   "saves": { "dex": "prof · 6 = dex 3 + prof 3", "cha": "prof · 5 = cha 2 + prof 3" },
+   "checks": {
+    "str": "0 = str -1 + jack-of-all-trades 1",
+    "dex": "4 = dex 3 + jack-of-all-trades 1",
+    "con": "2 = con 1 + jack-of-all-trades 1",
+    "int": "1 = int 0 + jack-of-all-trades 1",
+    "wis": "2 = wis 1 + jack-of-all-trades 1",
+    "cha": "3 = cha 2 + jack-of-all-trades 1"
+   },
+   "skills": {
+    "acrobatics": "half · 4 = dex 3 + jack-of-all-trades 1",
+    "animal-handling": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "arcana": "half · 1 = int 0 + jack-of-all-trades 1",
+    "athletics": "prof · 2 = str -1 + prof 3",
+    "deception": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "history": "half · 1 = int 0 + jack-of-all-trades 1",
+    "insight": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "intimidation": "half · 3 = cha 2 + jack-of-all-trades 1",
+    "investigation": "half · 1 = int 0 + jack-of-all-trades 1",
+    "medicine": "prof · 4 = wis 1 + prof 3",
+    "nature": "half · 1 = int 0 + jack-of-all-trades 1",
+    "perception": "half · 2 = wis 1 + jack-of-all-trades 1",
+    "performance": "expert · 8 = cha 2 + expertise 6",
+    "persuasion": "prof · 5 = cha 2 + prof 3",
+    "religion": "prof · 3 = int 0 + prof 3",
+    "sleight-of-hand": "prof · 6 = dex 3 + prof 3",
+    "stealth": "prof · 6 = dex 3 + prof 3",
+    "survival": "expert · 7 = wis 1 + expertise 6"
+   },
+   "passive": "perception 12, insight 12, investigation 11",
+   "ac": "17 = armor-3 11 + dex 3 + armor-magic 3",
+   "initiative": "4 = dex 3 + jack-of-all-trades 1",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "33 = bard-5d8 28 + con×5 5",
+   "hp": "33/33",
+   "hitDice": "5d8",
+   "fight": "attacks 1, spell attack items 5",
+   "gear": "attuned 2, weight 11.5/120",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","bonus-proficiencies","cutting-words"],
+   "traits": ["brave","halfling-nimbleness","lucky","silent-speech"],
+   "feats": ["bountiful-luck"],
+   "profs": ["cartographers-tools","hand-crossbows","horn","light-armor","longswords","lute","lyre","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-athletics","skill-medicine","skill-performance","skill-persuasion","skill-religion","skill-sleight-of-hand","skill-stealth","skill-survival"],
+   "expertise": ["performance","survival"],
+   "languages": ["common","goblin","halfling"],
+   "warnings": ["noisy-armor"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "2/2 d8 short" },
+   "attacks": {
+    "javelin": {
+     "hit": "5 = str -1 + prof 3 + weapon-magic 3",
+     "damage": "1d6+2 piercing = 1d6 javelin, -1 str, +3 weapon-magic",
+     "crit": "20: 2d6+2",
+     "at": "reach 5, range 30/120, str, magical"
+    },
+    "sling": {
+     "hit": "8 = dex 3 + prof 3 + ammunition-2 2",
+     "damage": "1d4+5 bludgeoning = 1d4 sling, +3 dex, +2 ammunition-2",
+     "crit": "20: 2d4+5",
+     "at": "range 30/120, dex, magical, sling-bullet 20 +2"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +1",
+    "song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "bard-expertise-1#0": "passive",
+    "bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "font-of-inspiration#0": "passive",
+    "bonus-proficiencies#0": "passive",
+    "cutting-words#0": "reaction; bardic-inspiration 1; reduce 1d8; range 60ft; stats 1d8; shows other 1d8",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "trait:silent-speech#0": "passive; range 30ft",
+    "feat:bountiful-luck#0": "reaction; range 30ft"
+   },
+   "magic": {
+    "casting": {
+     "bard": {
+      "ability": "cha",
+      "dc": "13 = base 8 + prof 3 + cha 2",
+      "attack": "10 = prof 3 + cha 2 + wand-of-the-war-mage-2 2 + wand-of-the-war-mage-3 3",
+      "limits": "cantrips 3, known 8, up to 3"
+     }
+    },
+    "slots": "4/4 3/3 2/2",
+    "spells": {
+     "bard": {
+      "blade-ward": "0",
+      "dancing-lights": "0 concentration",
+      "vicious-mockery": "0; save wis none; 2d4 psychic",
+      "bestow-curse": "3 concentration; save wis none; later rider 1d8 necrotic",
+      "clairvoyance": "3 concentration",
+      "enemies-abound": "3 concentration; save int none",
+      "fear": "3 concentration; save wis none",
+      "feign-death": "3 ritual",
+      "hypnotic-pattern": "3 concentration; save wis none",
+      "major-image": "3 concentration",
+      "mass-healing-word": "3; heal 1d4+2 = 1d4, +2 cha"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "padded-armor": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "33/33+0",
+    "ac": 17,
+    "speed": 25,
+    "initiative": 4,
+    "passivePerception": 12,
+    "size": "small",
+    "slots": "4/4 3/3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["javelin marks [\"enhanced\"]","javelin base javelin","javelin ability str","sling base sling","sling ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +2, slot-1 +4, slot-2 +3, slot-3 +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/33 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "slots": "0/4 0/3 0/2",
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "33/33",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "slots": "4/4 3/3 2/2",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": {
+    "resources/bardic-inspiration": "1/2 d8 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d8#0"],
+    "magic/blocked/bonus-spent": ["bard:mass-healing-word"]
+   },
+   "cast concentration": {
+    "effects": ["bestow-curse slot 3 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "action-spent",
+    "attacks/sling/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/action-spent": ["every action","bard:clairvoyance"],
+    "magic/blocked/one-spell-per-turn": ["bard:mass-healing-word"],
+    "table/slots": "4/4 3/3 1/2",
+    "table/concentration": "bestow-curse 3",
+    "table/effects": ["concentration bestow-curse power 3 10 rounds"]
+   },
+   "cast highest": {
+    "blocked/bonus-spent": ["bardic-inspiration-d8#0"],
+    "magic/slots": "4/4 3/3 1/2",
+    "magic/blocked/bonus-spell-cast": ["bard:bestow-curse","bard:clairvoyance","bard:enemies-abound","bard:fear","bard:feign-death","bard:hypnotic-pattern","bard:major-image"],
+    "magic/blocked/bonus-spent": ["bard:mass-healing-word"],
+    "table/slots": "4/4 3/3 1/2"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/javelin/blocked": "attacks-spent",
+    "attacks/sling/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:clairvoyance"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "cutting-words#0": ["row 1d8 1","card 8 2/2 1 choose-4","card 1 1d8 60ft 2/2 3 55","used.bardic-inspiration +1, turn.reaction","card 8 1/2 0 3","card 1 1d8 60ft 1/2 3 55"],
+    "feat:bountiful-luck#0": ["row 30ft","turn.reaction"],
+    "javelin": ["row +3 20 +5 1d6+2 5ft 1d6+2","d20+5; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +3 15 20 +5 -1","1d6+2 piercing","card +3 5 6 +2 7 1d6+2 1d6 1d6 -1 2"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "bard-lore-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "subraceId": "lightfoot-halfling",
+   "backgroundId": "waterdhavian-noble",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":11,"subclassId":"lore","hpRolls":[1,6,3,8,5,2,7,4,1,6,3]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "defensive-duelist" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["acrobatics","arcana","deception"],
+   "expertise": ["arcana","deception","persuasion","acrobatics"],
+   "choices": {
+    "optional:bard": ["bard-bardic-versatility","bard-magical-inspiration"],
+    "bard-expertise-1": ["arcana","deception"],
+    "bard-expertise-2": ["persuasion","acrobatics"],
+    "magical-secrets-1": ["bless","blight"],
+    "additional-magical-secrets": ["blinding-smite","branding-smite"],
+    "bard-starting-tools#0": ["pan-flute","shawm","viol"],
+    "bonus-proficiencies#0": ["insight","investigation","medicine"],
+    "waterdhavian-noble#0": ["playing-card-set"],
+    "waterdhavian-noble#1": ["halfling"]
+   },
+   "spells": {
+    "bard": ["friends","light","mage-hand","mending","eyebite","find-the-path","guards-and-wards","heroes-feast","irresistible-dance","mass-suggestion","programmed-illusion","true-seeing","awaken","dominate-person","dream","geas","hold-monster"]
+   },
+   "inventory": [{"uid":"light-hammer","baseId":"light-hammer","equipped":true},{"uid":"crossbow-light","baseId":"crossbow-light","equipped":true},{"uid":"ammunition-3","baseId":"crossbow-bolt","magicId":"ammunition-3","qty":20},{"uid":"studded-leather-armor","baseId":"studded-leather-armor","equipped":true},{"uid":"amulet-of-health","magicId":"amulet-of-health","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-cloud","magicId":"belt-of-giant-strength-cloud","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-fire","magicId":"belt-of-giant-strength-fire","equipped":true,"attuned":true}],
+   "hp": { "current": 97, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "+8 · 27 = base 8 + belt-of-giant-strength-cloud 19",
+    "dex": "+3 · 16 = base 14 + halfling 2",
+    "con": "+4 · 19 = base 13 + amulet-of-health 6",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+4 · 18 = base 15 + lightfoot-halfling 1 + asi-8 2"
+   },
+   "saves": { "dex": "prof · 7 = dex 3 + prof 4", "cha": "prof · 8 = cha 4 + prof 4" },
+   "checks": {
+    "str": "10 = str 8 + jack-of-all-trades 2",
+    "dex": "5 = dex 3 + jack-of-all-trades 2",
+    "con": "6 = con 4 + jack-of-all-trades 2",
+    "int": "2 = int 0 + jack-of-all-trades 2",
+    "wis": "3 = wis 1 + jack-of-all-trades 2",
+    "cha": "6 = cha 4 + jack-of-all-trades 2"
+   },
+   "skills": {
+    "acrobatics": "expert · 11 = dex 3 + expertise 8",
+    "animal-handling": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "arcana": "expert · 8 = int 0 + expertise 8",
+    "athletics": "half · 10 = str 8 + jack-of-all-trades 2",
+    "deception": "expert · 12 = cha 4 + expertise 8",
+    "history": "prof · 4 = int 0 + prof 4",
+    "insight": "prof · 5 = wis 1 + prof 4",
+    "intimidation": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "investigation": "prof · 4 = int 0 + prof 4",
+    "medicine": "prof · 5 = wis 1 + prof 4",
+    "nature": "half · 2 = int 0 + jack-of-all-trades 2",
+    "perception": "half · 3 = wis 1 + jack-of-all-trades 2",
+    "performance": "half · 6 = cha 4 + jack-of-all-trades 2",
+    "persuasion": "expert · 12 = cha 4 + expertise 8",
+    "religion": "half · 2 = int 0 + jack-of-all-trades 2",
+    "sleight-of-hand": "half · 5 = dex 3 + jack-of-all-trades 2",
+    "stealth": "half · 5 = dex 3 + jack-of-all-trades 2",
+    "survival": "half · 3 = wis 1 + jack-of-all-trades 2"
+   },
+   "passive": "perception 13, insight 15, investigation 14",
+   "ac": "15 = studded-leather-armor 12 + dex 3",
+   "initiative": "5 = dex 3 + jack-of-all-trades 2",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "97 = bard-11d8 53 + con×11 44",
+   "hp": "97/97",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 21.5/405",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","bonus-proficiencies","cutting-words","additional-magical-secrets","bard-bardic-versatility","bard-magical-inspiration"],
+   "traits": ["brave","halfling-nimbleness","lucky","naturally-stealthy"],
+   "feats": ["defensive-duelist"],
+   "profs": ["hand-crossbows","light-armor","longswords","pan-flute","playing-card-set","rapiers","saving-throw-cha","saving-throw-dex","shawm","shortswords","simple-weapons","skill-acrobatics","skill-arcana","skill-deception","skill-history","skill-insight","skill-investigation","skill-medicine","skill-persuasion","viol"],
+   "expertise": ["acrobatics","arcana","deception","persuasion"],
+   "languages": ["common","halfling"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "4/4 d10 short" },
+   "attacks": {
+    "light-hammer": { "hit": "12 = str 8 + prof 4", "damage": "1d4+8 bludgeoning = 1d4 light-hammer, +8 str", "crit": "20: 2d4+8", "at": "reach 5, range 20/60, str" },
+    "crossbow-light": {
+     "hit": "10 = dex 3 + prof 4 + ammunition-3 3",
+     "damage": "1d8+6 piercing = 1d8 crossbow-light, +3 dex, +3 ammunition-3",
+     "crit": "20: 2d8+6",
+     "at": "range 80/320, dex, magical, crossbow-bolt 20 +3"
+    },
+    "unarmed": { "hit": "12 = str 8 + prof 4", "damage": "9 bludgeoning = 1 unarmed, +8 str", "crit": "20: 9", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +2",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "magical-secrets-1#0": "passive",
+    "bonus-proficiencies#0": "passive",
+    "cutting-words#0": "reaction; bardic-inspiration 1; reduce 1d10; range 60ft; stats 1d10; shows other 1d10",
+    "additional-magical-secrets#0": "passive",
+    "bard-bardic-versatility#0": "passive",
+    "bard-magical-inspiration#0": "passive",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "trait:naturally-stealthy#0": "passive",
+    "feat:defensive-duelist#0": "reaction; stats +4"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 4, known 13, up to 6" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": {
+     "bard": {
+      "friends": "0 concentration",
+      "light": "0; save dex none",
+      "mage-hand": "0",
+      "mending": "0",
+      "bless": "1 always concentration",
+      "branding-smite": "2 always concentration; rider 2d6 radiant; slot 6: rider 6d6 radiant",
+      "blinding-smite": "3 always concentration; save con none; rider 3d8 radiant",
+      "blight": "4 always; save con half; 8d8 necrotic; slot 6: save con half; 10d8 necrotic",
+      "awaken": "5",
+      "dominate-person": "5 concentration; save wis other",
+      "dream": "5; save wis none; 3d6 psychic",
+      "geas": "5; save wis none; 5d10 psychic",
+      "hold-monster": "5 concentration; save wis none",
+      "eyebite": "6 concentration; save wis none",
+      "find-the-path": "6 concentration",
+      "guards-and-wards": "6",
+      "heroes-feast": "6; hpmax 2d10",
+      "irresistible-dance": "6 concentration; save wis other",
+      "mass-suggestion": "6; save wis none",
+      "programmed-illusion": "6",
+      "true-seeing": "6"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "97/97+0",
+    "ac": 15,
+    "speed": 25,
+    "initiative": 5,
+    "passivePerception": 13,
+    "size": "small",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["light-hammer base light-hammer","light-hammer ability str","crossbow-light base crossbow-light","crossbow-light ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": "="
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +2, slot-6 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/97 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 12",
+    "slots": "0/4 0/3 0/3 0/3 0/2 0/1",
+    "ended": ["friends","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "97/97",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "ended": ["friends","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": {
+    "resources/bardic-inspiration": "3/4 d10 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d10#0"],
+    "magic/blocked/bonus-spent": ["bard:branding-smite","bard:blinding-smite"]
+   },
+   "cast concentration": {
+    "effects": ["bless slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "magic/blocked/action-spent": ["every action","bard:mending","bard:awaken","bard:dream","bard:geas","bard:find-the-path","bard:guards-and-wards","bard:heroes-feast"],
+    "magic/blocked/one-spell-per-turn": ["bard:branding-smite","bard:blinding-smite"],
+    "table/slots": "3/4 3/3 3/3 3/3 2/2 1/1",
+    "table/concentration": "bless 1",
+    "table/effects": ["concentration bless power 1 10 rounds"]
+   },
+   "cast highest": {
+    "effects": ["true-seeing slot 6 other 3600s"],
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "action-spent",
+    "attacks/crossbow-light/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 2/2 0/1",
+    "magic/blocked/action-spent": ["bard:friends","bard:light","bard:mage-hand","bard:mending","bard:bless","bard:blight","bard:awaken","bard:dominate-person","bard:dream","bard:geas","bard:hold-monster"],
+    "magic/blocked/one-spell-per-turn": ["bard:branding-smite","bard:blinding-smite"],
+    "magic/blocked/no-slot": ["bard:eyebite","bard:find-the-path","bard:guards-and-wards","bard:heroes-feast","bard:irresistible-dance","bard:mass-suggestion","bard:programmed-illusion","bard:true-seeing"],
+    "table/slots": "4/4 3/3 3/3 3/3 2/2 0/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/light-hammer/blocked": "attacks-spent",
+    "attacks/crossbow-light/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:mending","bard:awaken","bard:dream","bard:geas","bard:find-the-path","bard:guards-and-wards","bard:heroes-feast"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "cutting-words#0": ["row 1d10 1","card 10 4/4 1 choose-4","card 1 1d10 60ft 4/4 3 55","used.bardic-inspiration +1, turn.reaction","card 10 3/4 0 3","card 1 1d10 60ft 3/4 3 55"],
+    "feat:defensive-duelist#0": ["row +4","turn.reaction"],
+    "light-hammer": ["row 20 +12 1d4+8 5ft 1d4+8","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1, turn.once.attack:light +1, turn.once.attack:light:light-hammer +1","card 15 20 +12 27 +8 +4","1d4+8 bludgeoning","card 3 4 +8 11 1d4+8 1d4 1d4 8"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "bard-lore-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "halfling",
+   "subraceId": "stout",
+   "backgroundId": "acolyte",
+   "base": { "str": 8, "dex": 14, "con": 13, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"bard","level":20,"subclassId":"lore","hpRolls":[]}],
+   "asi": {
+    "bard:4": { "kind": "feat", "featId": "dual-wielder" },
+    "bard:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:12": { "kind": "feat", "featId": "dungeon-delver" },
+    "bard:16": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "bard:19": { "kind": "feat", "featId": "durable" }
+   },
+   "skills": ["history","performance","persuasion"],
+   "expertise": ["religion","insight","performance","history"],
+   "languages": ["infernal","orc"],
+   "choices": {
+    "bard-expertise-1": ["religion","insight"],
+    "bard-expertise-2": ["performance","history"],
+    "magical-secrets-1": ["burning-hands","call-lightning"],
+    "magical-secrets-2": ["blade-barrier","bones-of-the-earth"],
+    "magical-secrets-3": ["blade-of-disaster","cause-fear"],
+    "additional-magical-secrets": ["ceremony","chaos-bolt"],
+    "bard-starting-tools#0": ["bagpipes","drum","dulcimer"],
+    "bonus-proficiencies#0": ["sleight-of-hand","stealth","acrobatics"]
+   },
+   "spells": {
+    "bard": ["message","minor-illusion","prestidigitation","thunderclap","true-polymorph","antipathy-sympathy","dominate-monster","feeblemind","glibness","mind-blank","power-word-stun","arcane-sword","dream-of-the-blue-veil","etherealness","forcecage","magnificent-mansion","mirage-arcane","prismatic-spray","project-image","regenerate"]
+   },
+   "inventory": [{"uid":"longsword","baseId":"longsword","magicId":"vorpal-sword","equipped":true,"attuned":true},{"uid":"dart","baseId":"dart","equipped":true},{"uid":"leather-armor","baseId":"leather-armor","magicId":"armor-1","equipped":true},{"uid":"belt-of-giant-strength-frost","magicId":"belt-of-giant-strength-frost","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-hill","magicId":"belt-of-giant-strength-hill","equipped":true,"attuned":true},{"uid":"belt-of-giant-strength-stone","magicId":"belt-of-giant-strength-stone","equipped":true}],
+   "hp": { "current": 143, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "+6 · 23 = base 8 + belt-of-giant-strength-frost 15",
+    "dex": "+3 · 16 = base 14 + halfling 2",
+    "con": "+2 · 15 = base 13 + stout 1 + feat:durable 1",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+4 · 19 = base 15 + asi-8 2 + asi-16 2"
+   },
+   "saves": { "dex": "prof · 9 = dex 3 + prof 6", "cha": "prof · 10 = cha 4 + prof 6" },
+   "checks": {
+    "str": "9 = str 6 + jack-of-all-trades 3",
+    "dex": "6 = dex 3 + jack-of-all-trades 3",
+    "con": "5 = con 2 + jack-of-all-trades 3",
+    "int": "3 = int 0 + jack-of-all-trades 3",
+    "wis": "4 = wis 1 + jack-of-all-trades 3",
+    "cha": "7 = cha 4 + jack-of-all-trades 3"
+   },
+   "skills": {
+    "acrobatics": "prof · 9 = dex 3 + prof 6",
+    "animal-handling": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "arcana": "half · 3 = int 0 + jack-of-all-trades 3",
+    "athletics": "half · 9 = str 6 + jack-of-all-trades 3",
+    "deception": "half · 7 = cha 4 + jack-of-all-trades 3",
+    "history": "expert · 12 = int 0 + expertise 12",
+    "insight": "expert · 13 = wis 1 + expertise 12",
+    "intimidation": "half · 7 = cha 4 + jack-of-all-trades 3",
+    "investigation": "half · 3 = int 0 + jack-of-all-trades 3",
+    "medicine": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "nature": "half · 3 = int 0 + jack-of-all-trades 3",
+    "perception": "half · 4 = wis 1 + jack-of-all-trades 3",
+    "performance": "expert · 16 = cha 4 + expertise 12",
+    "persuasion": "prof · 10 = cha 4 + prof 6",
+    "religion": "expert · 12 = int 0 + expertise 12",
+    "sleight-of-hand": "prof · 9 = dex 3 + prof 6",
+    "stealth": "prof · 9 = dex 3 + prof 6",
+    "survival": "half · 4 = wis 1 + jack-of-all-trades 3"
+   },
+   "passive": "perception 14, insight 23, investigation 13",
+   "ac": "15 = armor-1 11 + dex 3 + armor-magic 1",
+   "initiative": "6 = dex 3 + jack-of-all-trades 3",
+   "speed": "25 = halfling 25",
+   "walk": 25,
+   "hpMax": "143 = bard-20d8 103 + con×20 40",
+   "hp": "143/143",
+   "hitDice": "20d8",
+   "guard": { "resist": ["poison"] },
+   "fight": "attacks 1",
+   "gear": "attuned 3, weight 13.25/345",
+   "features": ["spellcasting-bard","bardic-inspiration-d6","bard-starting-tools","jack-of-all-trades","song-of-rest-d6","bard-expertise-1","bard-college","bard-ability-score-improvement-1","bardic-inspiration-d8","font-of-inspiration","countercharm","bard-college-improvement-1","bard-ability-score-improvement-2","song-of-rest-d8","bard-expertise-2","bardic-inspiration-d10","magical-secrets-1","bard-ability-score-improvement-3","song-of-rest-d10","magical-secrets-2","bard-college-improvement-2","bardic-inspiration-d12","bard-ability-score-improvement-4","song-of-rest-d12","magical-secrets-3","bard-ability-score-improvement-5","superior-inspiration","bonus-proficiencies","cutting-words","additional-magical-secrets","peerless-skill"],
+   "traits": ["brave","halfling-nimbleness","lucky","stout-resilience"],
+   "feats": ["dual-wielder","dungeon-delver","durable"],
+   "profs": ["bagpipes","drum","dulcimer","hand-crossbows","light-armor","longswords","rapiers","saving-throw-cha","saving-throw-dex","shortswords","simple-weapons","skill-acrobatics","skill-history","skill-insight","skill-performance","skill-persuasion","skill-religion","skill-sleight-of-hand","skill-stealth"],
+   "expertise": ["history","insight","performance","religion"],
+   "languages": ["common","halfling","infernal","orc"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "6h" },
+   "resources": { "bardic-inspiration": "4/4 d12 short" },
+   "attacks": {
+    "longsword": {
+     "hit": "15 = str 6 + prof 6 + weapon-magic 3",
+     "damage": "1d8+9 slashing = 1d8 longsword, +6 str, +3 weapon-magic",
+     "crit": "20: 2d8+9",
+     "at": "reach 5, str, magical"
+    },
+    "dart": { "hit": "9 = dex 3 + prof 6", "damage": "1d4+3 piercing = 1d4 dart, +3 dex", "crit": "20: 2d4+3", "at": "range 20/60, dex" },
+    "unarmed": { "hit": "12 = str 6 + prof 6", "damage": "7 bludgeoning = 1 unarmed, +6 str", "crit": "20: 7", "at": "reach 5, str" }
+   },
+   "acts": {
+    "jack-of-all-trades#0": "passive; stats +3",
+    "font-of-inspiration#0": "passive",
+    "countercharm#0": "action; area 30ft; for special",
+    "bard-expertise-2#0": "passive",
+    "bardic-inspiration-d12#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d12; says 10min 20",
+    "song-of-rest-d12#0": "passive; heal 1d12; stats 1d12; says 1d12",
+    "magical-secrets-3#0": "passive",
+    "superior-inspiration#0": "passive",
+    "bonus-proficiencies#0": "passive",
+    "cutting-words#0": "reaction; bardic-inspiration 1; reduce 1d12; range 60ft; stats 1d12; shows other 1d12",
+    "additional-magical-secrets#0": "passive",
+    "peerless-skill#0": "none; bardic-inspiration 1; check 1d12; stats 1d12; when check; shows other 1d12",
+    "trait:brave#0": "passive",
+    "trait:halfling-nimbleness#0": "passive",
+    "trait:lucky#0": "passive; says 20 1",
+    "trait:stout-resilience#0": "passive",
+    "feat:dual-wielder#0": "passive; stats +1; says +1",
+    "feat:dungeon-delver#0": "passive",
+    "feat:durable#0": "passive; stats 4; says +1 20 2"
+   },
+   "magic": {
+    "casting": {
+     "bard": { "ability": "cha", "dc": "18 = base 8 + prof 6 + cha 4", "attack": "10 = prof 6 + cha 4", "limits": "cantrips 4, known 16, up to 9" }
+    },
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "spells": {
+     "bard": {
+      "message": "0",
+      "minor-illusion": "0",
+      "prestidigitation": "0",
+      "thunderclap": "0; save con none; 4d6 thunder",
+      "burning-hands": "1 always; save dex half; 3d6 fire; slot 9: save dex half; 11d6 fire",
+      "cause-fear": "1 always concentration; save wis none",
+      "ceremony": "1 always ritual",
+      "chaos-bolt": "1 always; attack; 2d8+1d6; slot 9: attack; 2d8+9d6",
+      "call-lightning": "3 always concentration; save dex half; 3d10 lightning; slot 9: save dex half; 9d10 lightning",
+      "blade-barrier": "6 always concentration; save dex half; 6d10 slashing",
+      "bones-of-the-earth": "6 always; save dex none; later 6d6 bludgeoning",
+      "arcane-sword": "7 concentration; attack; 3d10 force",
+      "dream-of-the-blue-veil": "7",
+      "etherealness": "7",
+      "forcecage": "7; save cha other",
+      "magnificent-mansion": "7",
+      "mirage-arcane": "7",
+      "prismatic-spray": "7; save dex other; 10d6",
+      "project-image": "7 concentration",
+      "regenerate": "7; heal 4d8+15",
+      "antipathy-sympathy": "8; save wis other",
+      "dominate-monster": "8 concentration; save wis none",
+      "feeblemind": "8; save int other; 4d6 psychic",
+      "glibness": "8",
+      "mind-blank": "8",
+      "power-word-stun": "8; save con other",
+      "blade-of-disaster": "9 always concentration; attack; 4d12 force",
+      "true-polymorph": "9 concentration; save wis other"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "143/143+0",
+    "ac": 15,
+    "speed": 25,
+    "initiative": 6,
+    "passivePerception": 14,
+    "resistances": ["poison"],
+    "size": "small",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["longsword marks [\"enhanced\"]","longsword base longsword","longsword ability str","dart base dart","dart ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["bard:chaos-bolt ability cha","bard:arcane-sword ability cha","bard:blade-of-disaster ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "bardic-inspiration +4, slot-1 +4, slot-2 +3, slot-3 +3, slot-4 +3, slot-5 +3, slot-6 +2, slot-7 +2, slot-8 +1, slot-9 +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/143 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "slots": "0/4 0/3 0/3 0/3 0/3 0/2 0/2 0/1 0/1",
+    "ended": ["cause-fear","probe"]
+   },
+   "long": {
+    "time": "480min",
+    "hp": "143/143",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "ended": ["cause-fear","probe","temp"]
+   }
+  },
+  "states": {
+   "inspiration given": {
+    "resources/bardic-inspiration": "3/4 d12 short",
+    "blocked/bonus-spent": ["bardic-inspiration-d12#0"],
+    "magic/blocked/bonus-spent": ["bard:blade-of-disaster"]
+   },
+   "cast concentration": {
+    "effects": ["cause-fear slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "magic/blocked/action-spent": ["every action","bard:ceremony","bard:dream-of-the-blue-veil","bard:magnificent-mansion","bard:mirage-arcane","bard:regenerate","bard:antipathy-sympathy"],
+    "magic/blocked/one-spell-per-turn": ["bard:blade-of-disaster"],
+    "table/slots": "3/4 3/3 3/3 3/3 3/3 2/2 2/2 1/1 1/1",
+    "table/concentration": "cause-fear 1",
+    "table/effects": ["concentration cause-fear power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "action-spent",
+    "attacks/dart/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1",
+    "magic/spells/bard/antipathy-sympathy": "8; slot 9; save wis other",
+    "magic/spells/bard/dominate-monster": "8 concentration; slot 9; save wis none",
+    "magic/spells/bard/feeblemind": "8; slot 9; save int other; 4d6 psychic",
+    "magic/spells/bard/glibness": "8; slot 9",
+    "magic/spells/bard/mind-blank": "8; slot 9",
+    "magic/spells/bard/power-word-stun": "8; slot 9; save con other",
+    "magic/blocked/action-spent": ["every action","bard:ceremony","bard:dream-of-the-blue-veil","bard:magnificent-mansion","bard:mirage-arcane","bard:regenerate","bard:antipathy-sympathy"],
+    "magic/blocked/one-spell-per-turn": ["bard:blade-of-disaster"],
+    "table/slots": "4/4 3/3 3/3 3/3 3/3 2/2 2/2 0/1 1/1"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/longsword/blocked": "attacks-spent",
+    "attacks/dart/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","bard:ceremony","bard:dream-of-the-blue-veil","bard:magnificent-mansion","bard:mirage-arcane","bard:regenerate","bard:antipathy-sympathy"]
+   },
+   "everything spent": {
+    "resources/bardic-inspiration": "0/4 d12 short",
+    "blocked/empty": ["bardic-inspiration-d12#0","cutting-words#0","peerless-skill#0"],
+    "magic/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1",
+    "magic/spells/bard/burning-hands": "1 always; slot 5; save dex half; 7d6 fire; slot 9: save dex half; 11d6 fire",
+    "magic/spells/bard/cause-fear": "1 always concentration; slot 5; save wis none",
+    "magic/spells/bard/ceremony": "1 always ritual; slot 5",
+    "magic/spells/bard/chaos-bolt": "1 always; slot 5; attack; 2d8+5d6; slot 9: attack; 2d8+9d6",
+    "magic/spells/bard/call-lightning": "3 always concentration; slot 5; save dex half; 5d10 lightning; slot 9: save dex half; 9d10 lightning",
+    "magic/blocked/no-slot": ["bard:blade-barrier","bard:bones-of-the-earth","bard:arcane-sword","bard:dream-of-the-blue-veil","bard:etherealness","bard:forcecage","bard:magnificent-mansion","bard:mirage-arcane","bard:prismatic-spray","bard:project-image","bard:regenerate","bard:antipathy-sympathy","bard:dominate-monster","bard:feeblemind","bard:glibness","bard:mind-blank","bard:power-word-stun","bard:blade-of-disaster","bard:true-polymorph"],
+    "table/slots": "0/4 0/3 0/3 0/3 1/3 0/2 0/2 0/1 0/1"
+   },
+   "wounded, next turn": { "hp": "57/143", "table/hp": "57/143+0" }
+  },
+  "steps": {
+   "1": { "hitDice": "1d8", "slots": "2/2", "spells": ["bard 2/4 up to 1"], "acts/jack-of-all-trades#0": null, "acts/song-of-rest-d6#0": null },
+   "2": {
+    "hitDice": "2d8",
+    "slots": "3/3",
+    "spells": ["bard 2/5 up to 1"],
+    "acts/bard-expertise-1#0": null,
+    "acts/bonus-proficiencies#0": null,
+    "acts/cutting-words#0": null
+   },
+   "3": { "hitDice": "3d8", "slots": "4/4 2/2", "spells": ["bard 2/6 up to 2"], "acts/feat:dual-wielder#0": null },
+   "4": {
+    "hitDice": "4d8",
+    "resources/bardic-inspiration": "2/2 d6 long",
+    "acts/bardic-inspiration-d6#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d6; says 10min 20",
+    "acts/cutting-words#0": "reaction; bardic-inspiration 1; reduce 1d6; range 60ft; stats 1d6; shows other 1d6",
+    "attacks/longsword/hit": "11 = str 6 + prof 2 + weapon-magic 3",
+    "slots": "4/4 3/3",
+    "spells": ["bard 3/7 up to 2"],
+    "acts/bardic-inspiration-d8#0": null,
+    "acts/font-of-inspiration#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "slots": "4/4 3/3 2/2",
+    "spells": ["bard 3/8 up to 3"],
+    "acts/countercharm#0": null,
+    "acts/additional-magical-secrets#0": null
+   },
+   "6": { "hitDice": "6d8", "slots": "4/4 3/3 3/3", "spells": ["bard 3/9 up to 3"] },
+   "7": { "hitDice": "7d8", "resources/bardic-inspiration": "2/2 d8 short", "slots": "4/4 3/3 3/3 1/1", "spells": ["bard 3/10 up to 4"] },
+   "8": {
+    "hitDice": "8d8",
+    "acts/jack-of-all-trades#0": "passive; stats +1",
+    "acts/song-of-rest-d6#0": "passive; heal 1d6; stats 1d6; says 1d6",
+    "attacks/longsword/hit": "12 = str 6 + prof 3 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 2/2",
+    "spells": ["bard 3/11 up to 4"],
+    "acts/song-of-rest-d8#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "resources/bardic-inspiration": "3/3 d8 short",
+    "acts/bard-expertise-1#0": "passive",
+    "acts/bardic-inspiration-d8#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d8; says 10min 20",
+    "acts/cutting-words#0": "reaction; bardic-inspiration 1; reduce 1d8; range 60ft; stats 1d8; shows other 1d8",
+    "slots": "4/4 3/3 3/3 3/3 1/1",
+    "spells": ["bard 3/12 up to 5"],
+    "acts/bard-expertise-2#0": null,
+    "acts/bardic-inspiration-d10#0": null,
+    "acts/magical-secrets-1#0": null
+   },
+   "10": { "hitDice": "10d8", "slots": "4/4 3/3 3/3 3/3 2/2", "spells": ["bard 4/12 up to 5"] },
+   "11": { "hitDice": "11d8", "acts/feat:dungeon-delver#0": null },
+   "12": {
+    "hitDice": "12d8",
+    "acts/song-of-rest-d8#0": "passive; heal 1d8; stats 1d8; says 1d8",
+    "attacks/longsword/hit": "13 = str 6 + prof 4 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1",
+    "spells": ["bard 4/13 up to 6"],
+    "acts/song-of-rest-d10#0": null
+   },
+   "13": { "hitDice": "13d8", "acts/magical-secrets-1#0": "passive", "acts/magical-secrets-2#0": null, "acts/peerless-skill#0": null },
+   "14": {
+    "hitDice": "14d8",
+    "resources/bardic-inspiration": "3/3 d10 short",
+    "acts/bardic-inspiration-d10#0": "bonus; bardic-inspiration 1; range 60ft; for 10min; stats 1d10; says 10min 20",
+    "acts/cutting-words#0": "reaction; bardic-inspiration 1; reduce 1d10; range 60ft; stats 1d10; shows other 1d10",
+    "acts/peerless-skill#0": "none; bardic-inspiration 1; check 1d10; stats 1d10; when check; shows other 1d10",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1",
+    "spells": ["bard 4/14 up to 7"],
+    "acts/bardic-inspiration-d12#0": null
+   },
+   "15": { "hitDice": "15d8", "resources/bardic-inspiration": "3/3 d12 short" },
+   "16": {
+    "hitDice": "16d8",
+    "acts/jack-of-all-trades#0": "passive; stats +2",
+    "acts/song-of-rest-d10#0": "passive; heal 1d10; stats 1d10; says 1d10",
+    "attacks/longsword/hit": "14 = str 6 + prof 5 + weapon-magic 3",
+    "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1",
+    "spells": ["bard 4/15 up to 8"],
+    "acts/song-of-rest-d12#0": null
+   },
+   "17": { "hitDice": "17d8", "acts/magical-secrets-2#0": "passive", "slots": "4/4 3/3 3/3 3/3 2/2 1/1 1/1 1/1 1/1", "acts/magical-secrets-3#0": null },
+   "18": { "hitDice": "18d8", "slots": "4/4 3/3 3/3 3/3 3/3 1/1 1/1 1/1 1/1", "acts/feat:durable#0": null },
+   "19": { "hitDice": "19d8", "slots": "4/4 3/3 3/3 3/3 3/3 2/2 1/1 1/1 1/1", "acts/superior-inspiration#0": null }
+  },
+  "ui": {
+   "rested": {
+    "cutting-words#0": ["row 1d12 1","card 12 4/4 1 choose-4","card 1 1d12 60ft 4/4 3 55","used.bardic-inspiration +1, turn.reaction","card 12 3/4 0 3","card 1 1d12 60ft 3/4 3 55"],
+    "longsword": ["row 20 +15 1d8+9 5ft 1d8+9","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +15 30 +6 +3","1d8+9 slashing","card 6 8 +9 15 1d8+9 1d8 1d8 +6 +3 9"],
+    "peerless-skill#0": ["row 1d12 1","other 1d12; used.bardic-inspiration +1","card 9 12 1d12 1d12 1d12"]
+   },
+   "inspiration given": { "screen": ["no turn.bonus"] },
+   "wounded, next turn": { "screen": ["row 57 143 57/143"] },
+   "critical hit": {
+    "longsword": ["row 20 +15 1d8+9 5ft 1d8+9","d20+15; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +15 35 +6 +3","2d8+9 slashing crit","card 8 +9 25 2d8+9 2d8 2d8 2 16 +6 +3 9"]
+   },
+   "last hit points": {
+    "hits": ["card 143","card 0","hp.current +141","card 143 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 143 2 0 3","hp.current +3","card 143 2 5","hp.temp +3, vitals.tempSeconds +180","card 143 0 3 2","card 2 0","hp.current -3","card 143 140 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +6","d20+6; used.bardic-inspiration -1, fight","card 15 20 +6 21 +3"] }
+  }
+ }
+}

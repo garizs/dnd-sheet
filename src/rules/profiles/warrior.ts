@@ -1,6 +1,5 @@
 import type { Character } from "../character";
 import type { Turn } from "../turn";
-import type { RollContext } from "../rollcontext";
 
 /** Choices, triggers and named targets that do not belong to a pool. Timers,
  * charges, HP and turn expenditures stay in the sheet's common ledgers. */
@@ -33,7 +32,8 @@ export interface WarriorState {
   bonds?: string[];
   runes?: Record<string, string>;
   maneuverAbility?: "str" | "dex";
-  precision?: boolean;
+  /** Старые листы с единственным запасом хранят true. */
+  precision?: boolean | string;
   precisionUsed?: boolean;
   marked?: string;
   wounded?: boolean;
@@ -59,6 +59,9 @@ export function warrior(c: Character): WarriorState {
 }
 export const barbarian = (c: Character) => c.classes.find(cl => cl.classId === "barbarian");
 export const fighter = (c: Character) => c.classes.find(cl => cl.classId === "fighter");
+/** An extra turn interrupts the current one. It does not advance the clock
+ * or spend a second action of the interrupted Attack. Reactions refresh at
+ * the start of the extra turn and their new expenditure carries back. */
 const text = (x: unknown): x is string => typeof x === "string" && !!x.trim() && x.length <= 512 && !Object.hasOwn(Object.prototype, x);
 const flags = ["frenzy", "furious", "damaged", "attacked", "first", "reckless", "tempest", "zeal", "infected", "abandonOffer", "restoredSelf",
   "precision", "precisionUsed", "wounded", "special", "spirit", "restrained", "curseRenew", "markExpires"];
@@ -70,7 +73,7 @@ function interrupted(x: WarriorState["interrupted"]) {
   return Object.entries(x.turn).every(([key, v]) => {
     if (v === undefined) return true;
     if (["action","bonus","reaction"].includes(key)) return v === null || text(v);
-    if (key === "outsideTurn") return typeof v === "boolean";
+    if (key === "outsideTurn" || key === "limited") return typeof v === "boolean";
     if (key === "attacks" || key === "extraActions") return Number.isSafeInteger(v) && v >= 0 && v <= 100;
     if (key === "pool") return v === null || !!v && text(v.label) && Number.isSafeInteger(v.left) && v.left >= 0;
     if (key === "once") return !!v && typeof v === "object" && !Array.isArray(v) &&
@@ -106,14 +109,4 @@ export function validWarriorState(x: unknown): x is WarriorState {
       Object.entries(val).length <= 6 && Object.entries(val).every(([id, uid]) => /^rune-(fire|stone|frost|cloud|hill|storm)$/.test(id) && text(uid));
     return false;
   });
-}
-
-export function warriorAdvantages({ character, kind, sheet, ability }: RollContext, initiative = false): string[] {
-  const reasons: string[] = [];
-  if (initiative && sheet.features.some(f => f.feature.id === "feral-instinct")) reasons.push("Дикий инстинкт");
-  if (kind !== "attack" && ability === "str") {
-    if (sheet.rageDamage) reasons.push("Ярость");
-    if ((character as Character).profiles?.warrior?.giant) reasons.push("Мощь великана");
-  }
-  return reasons;
 }

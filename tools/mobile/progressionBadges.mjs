@@ -11,7 +11,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { expectNoGarbage, seedCharacter, watchErrors } from "../../e2e/helpers.ts";
-import { packedName } from "../../src/data/art-url.ts";
+import { packedName } from "@garizs/dnd-ui/drawings";
 import { assetName, assetRoot, prepareImage } from "./art-source.mjs";
 import { catalogArt } from "./catalog-art.mjs";
 
@@ -24,7 +24,7 @@ const bind = name => new Map(JSON.parse(read("src/data/gen/" + name + ".json")).
 const classes = bind("classes"), subclasses = bind("subclasses"), features = bind("features");
 const contract = read("docs/mobile/progression.md").replaceAll("\r", "");
 const { index } = catalogArt();
-const lock = JSON.parse(read("src/data/bg3-lock.json"));
+const lock = JSON.parse(read("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json"));
 const manifest = { files: Object.keys(lock).length, sha256: hash(JSON.stringify(lock)) };
 const threshold = { barbarian: 3, bard: 3, cleric: 1, druid: 2, fighter: 3, monk: 3, paladin: 3,
   ranger: 3, rogue: 3, sorcerer: 1, warlock: 1, wizard: 2, artificer: 3 };
@@ -341,7 +341,7 @@ async function summary(reports) {
       engine: "Chromium " + browser.version(), count: records.length, passed: records.filter(r => r.status === "подтверждено").length,
       scope: "Личный лист. Эмблемы, выбор в редакторе, права по источнику, все строки и пассивные плитки специализации, первая карточка и повторный вход. На уровне 1 сравнение до и после выбора на том же уровне.",
       records };
-    assert.equal(manifest.sha256, hash(JSON.stringify(JSON.parse(read("src/data/bg3-lock.json")))), "Манифест изменён во время прогона");
+    assert.equal(manifest.sha256, hash(JSON.stringify(JSON.parse(read("node_modules/@garizs/dnd-ui/dist/registry/bg3-lock.json")))), "Манифест изменён во время прогона");
     await json(resolve(root, "subclasses.json"), report);
   }
 }

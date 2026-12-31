@@ -1,20 +1,28 @@
 // Private game-file definitions, scoped to one character. Never import the
 // personal catalogue or action batches into the public SRD build here.
 import { z } from "zod";
+import { damageTypes } from "@garizs/dnd-core/items";
 import type { Catalog } from "../data/catalog";
-import type { ActDef, ActMap } from "./acts";
 import type { Character } from "./character";
 import { evalExpr, type Effect } from "./effects";
 import { ABILITIES } from "./types";
+import bookPages from "../data/book-pages.json";
 
 type Definitions = Pick<Catalog, "spells" | "classes" | "subclasses" | "features" | "traits" | "feats" |
   "races" | "subraces" | "backgrounds">;
 export type HeroSupplement = Definitions & {
   version: 1;
-  acts: ActMap;
+  /** `src` holds printed pages. Absent in files saved while it held PDF ones. */
+  pages?: "print";
+  acts: Record<string, z.output<typeof action>>;
+  /** Only in earlier files: the land of a druid's circle, before the SRD of the sheet knew it. */
   circleChoice?: true;
   classSpells?: { spell: string; classId: string }[];
   granted?: { subclass: string; spell: string; level: number; feature?: string }[];
+  /** The rows reach level 20: everything the hero may still take, not only what is already chosen. */
+  growth?: 1;
+  /** Private options of a choice that itself belongs to the SRD. `owner` is that SRD feature. */
+  links?: { owner: string; id: string }[];
 };
 
 // Transfer limits protect local storage and computations. The actual values
@@ -46,7 +54,7 @@ for (const stat of ABILITIES) {
   common["score." + stat] = 60;
 }
 const actVars: Record<string, number> = {
-  ...common, attacks: 20, martial: 12, walk: 999,
+  ...common, attacks: 20, martial: 12, walk: 999, "hp.max": 999,
   "cs.artificer.infusions_known": 100, "cs.artificer.infused_items": 100,
   "cs.bard.bardic_inspiration_die": 12, "cs.monk.martial_arts.dice_count": 20,
   "cs.paladin.aura_range": 100, "cs.rogue.sneak_attack.dice_count": 20,
@@ -126,7 +134,7 @@ const effect: z.ZodType<Effect> = z.discriminatedUnion("k", [
   z.strictObject({ ...timed, k: z.enum(["spellDc", "spellAttack", "cantripDamage"]), ...classExpr }),
   z.strictObject({ ...timed, k: z.literal("spellDamage"), ...classExpr, value: formula({ ...common, slot: 9 }),
     school: id.optional(), spells: ids.optional(), damageType: id.optional(), note: text.optional() }),
-  z.strictObject({ ...timed, k: z.literal("healBonus"), value: formula({ ...common, slot: 9 }), minLevel: count.max(9).optional() }),
+  z.strictObject({ ...timed, k: z.literal("healBonus"), value: formula({ ...common, slot: 9 }), minLevel: count.max(9).optional(), once: z.literal(true).optional() }),
   z.strictObject({ ...timed, k: z.enum(["weaponAttack", "weaponDamage"]), value: effectExpr, range: range.optional() }),
   z.strictObject({ ...timed, k: z.literal("weaponExtra"), dice, type: id, note: text, range: range.optional() }),
   z.strictObject({ ...timed, k: z.literal("attackAbility"), ability, note: text }),
@@ -138,7 +146,10 @@ const effect: z.ZodType<Effect> = z.discriminatedUnion("k", [
   z.strictObject({ ...timed, k: z.literal("sense"), name, range: distance }),
   z.strictObject({ ...timed, k: z.literal("spells"),
     spells: z.array(z.strictObject({ spell: id, level: level.optional() })).max(128), ability: ability.optional(),
-    note: text.optional(), mode: z.enum(["known", "always"]).optional(), uses: z.enum(["longRest", "ritual", "slots"]).optional() }),
+    note: text.optional(), mode: z.enum(["known", "always"]).optional(), uses: z.enum(["longRest", "ritual", "slots"]).optional(),
+    raised: z.literal(true).optional(), slots: z.literal(true).optional() }),
+  z.strictObject({ ...timed, k: z.literal("spellChoice"), n: positive, level: count.max(9), schools: ids.optional(), list: id.optional(), ability: ability.optional(),
+    note: text.optional(), raised: z.literal(true).optional(), slots: z.literal(true).optional() }),
   z.strictObject({ ...timed, k: z.literal("dc"), name, value: effectExpr }),
 ]);
 
@@ -171,8 +182,8 @@ const definitions = {
     comp: z.array(z.enum(["В", "С", "М"])).max(3), mat: text.nullable(), desc, higher: desc.nullable(),
     classes: ids, subclasses: ids, attack: range.nullable(),
     dmg: z.array(z.strictObject({ type: id.nullable(), slot: z.record(perSlot, spellDice).nullable(),
-      char: perLevel(spellDice).nullable() })).max(16).nullable(),
-    heal: z.record(perSlot, spellDice).nullable(), save: z.strictObject({ ability, success: z.enum(["half", "none", "other"]) }).nullable(),
+      char: perLevel(spellDice).nullable(), note: text.optional() })).max(16).nullable(),
+    heal: z.record(perSlot, spellDice).nullable(), save: z.strictObject({ ability, success: z.enum(["half", "none", "other"]), dc: positive.max(30).optional() }).nullable(),
     aoe: z.strictObject({ ...area, name }).nullable(),
   }),
   features: z.preprocess(featureForCheck, z.strictObject({
@@ -222,24 +233,52 @@ const definitions = {
   }),
 } satisfies { [K in keyof Definitions]: z.ZodType<Definitions[K][string]> };
 
-const card: z.ZodType<ActDef> = z.strictObject({
+// Только проверка личных вложений v1. Исполняемых действий отсюда нет.
+const actMoments = [
+  "passive", "ownTurn", "turnStart", "turnEnd", "otherTurn", "otherTurnStart", "otherTurnEnd",
+  "move", "otherMove", "leaveReach", "enterReach", "enterArea", "fall", "teleport", "knockedProne",
+  "attackAction", "firstAttack", "attack", "attackRoll", "afterAttack", "hit", "miss", "caught",
+  "attacked", "afterAttacked", "otherAttack", "missAgainst", "hitTaken", "otherHit",
+  "beforeRoll", "afterRoll", "initiative", "check", "failedCheck", "save", "failedSave", "saveSuccess",
+  "damageRoll", "damageDealt", "damage", "otherDamage", "beforeZero", "fell", "targetZero", "incapacitated",
+  "death", "deathSave", "deathSaved", "stabilized", "stood", "spell", "otherSpell", "afterSpell", "spellHeal", "spellDamage",
+  "rageStart", "reckless", "stormAura", "actionSurge", "secondWind", "indomitableUsed", "maneuver", "astralVisage",
+  "inspire", "inspirationSuccess", "charmAttempt", "dodge", "dash", "deflection", "feyStep", "elixir",
+  "restStart", "shortRest", "longRest", "outside",
+] as const;
+const actSections = [
+  "action", "bonus", "reaction", "hit", "miss", "check", "save", "attack", "damage", "spell", "short", "long", "free", "passive",
+] as const;
+const basic = z.enum(["base:dash","base:disengage","base:dodge","base:hide"]);
+const card = z.strictObject({
   name: name.optional(), economy: z.enum(["action", "bonus", "reaction", "free", "none", "passive"]),
-  cost: z.union([z.strictObject({ res: id, n: actExpr.optional(), label: template.optional() }),
+  moment: z.enum(actMoments).optional(), also: z.array(z.enum(actMoments)).min(1).max(8).optional(),
+  section: z.enum(actSections).optional(), announce: z.literal(true).optional(),
+  minutes: z.union([positive, z.record(id, positive)]).optional(),
+  cost: z.union([z.strictObject({ res: id, n: actExpr.optional(), most: actExpr.optional(), label: template.optional() }),
     z.strictObject({ slot, label: template.optional() })]).optional(),
   uses: z.strictObject({ max: actExpr, reset }).optional(), perTurn: positive.optional(),
   range: template.optional(), area: template.optional(), duration: template.optional(), when: template.optional(),
-  on: z.enum(["hit", "hit-melee", "hit-weapon", "hit-melee-weapon", "hit-unarmed", "hit-ranged-weapon", "hit-pool-unarmed"]).optional(),
+  on: z.enum(["hit", "hit-melee", "hit-weapon", "hit-melee-weapon", "hit-unarmed", "hit-ranged-weapon", "hit-pool-unarmed", "hit-held-melee"]).optional(),
+  onlyAfter: z.array(z.enum(["crit", "down"])).min(1).max(2).optional(),
   stats: z.array(z.strictObject({ label: template, value: template })).max(3).optional(),
   dice: z.strictObject({ expr: template.refine(validCardDice),
-    kind: z.enum(["damage", "heal", "temp", "reduce", "check"]), type: name.optional(), label: template.optional() }).optional(),
-  save: z.strictObject({ ability, dc: actExpr, effect: template.optional() }).optional(),
+    kind: z.enum(["damage", "heal", "temp", "reduce", "check"]), type: name.optional(), types: z.record(id, name).optional(), label: template.optional(),
+    self: z.literal(true).optional() }).optional(),
+  save: z.strictObject({ ability, or: ability.optional(), dc: actExpr, effect: template.optional() }).optional(),
+  // The basic action the card performs, several: the player picks one. PHB 2014 p. 96, VGM p. 119.
+  does: z.union([basic, z.array(basic).min(2).max(8)]).optional(),
   summary: template.refine(s => !!s.trim()), attacks: positive.optional(), addsAction: z.boolean().optional(),
+  replacesAttack: z.literal(true).optional(),
+  // VGM p. 120. The poison immunity of a yuan-ti travels with the card that names it.
+  immuneDamage: z.array(z.enum(damageTypes)).min(1).max(damageTypes.length).optional(),
   min: level.optional(), max: level.optional(),
 }).refine(v => !(v.cost && v.uses) && (!v.min || !v.max || v.min <= v.max));
 
 const action = z.union([card, z.array(card).min(1).max(16)]);
 const supplement = z.strictObject({
   version: z.literal(1),
+  pages: z.literal("print").optional(),
   circleChoice: z.literal(true).optional(),
   acts: z.record(z.string().max(140).regex(/^(?:(?:trait|feat):)?[a-z0-9-]+$/), action),
   spells: z.record(id, definitions.spells), classes: z.record(id, definitions.classes),
@@ -249,7 +288,23 @@ const supplement = z.strictObject({
   backgrounds: z.record(id, definitions.backgrounds),
   classSpells: z.array(z.strictObject({ spell: id, classId: id })).max(512).optional(),
   granted: z.array(spellList.extend({ subclass: id })).max(512).optional(),
+  growth: z.literal(1).optional(),
+  links: z.array(z.strictObject({ owner: id, id })).max(512).optional(),
 }) satisfies z.ZodType<HeroSupplement>;
+
+/** Older hero files cite the PDF page, one or two ahead of the printed one. */
+export function printedPages(s: HeroSupplement): HeroSupplement {
+  if (s.pages) return s;
+  const print = <T extends { src?: string | null }>(rows: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(rows).map(([id, row]) => {
+      const [book, page] = row.src?.split(":") ?? [];
+      const shift = bookPages[book as keyof typeof bookPages];
+      return [id, shift ? { ...row, src: book + ":" + Math.max(1, Number(page) - shift) } : row];
+    }));
+  return { ...s, pages: "print", spells: print(s.spells), classes: print(s.classes), subclasses: print(s.subclasses),
+    features: print(s.features), traits: print(s.traits), feats: print(s.feats), races: print(s.races),
+    subraces: print(s.subraces), backgrounds: print(s.backgrounds) };
+}
 
 const invalid = "Повреждены дополнительные данные героя. Заново сохраните файл в личном листе.";
 
@@ -302,4 +357,6 @@ export function assertSupplement(input: unknown, _character: Character): asserts
     const group = !owner ? data.features : type === "feat" ? data.feats : data.traits;
     if (!Object.hasOwn(group, owner || type)) throw Error(invalid);
   }
+  // An option travels with its link. A private owner carries its own list of options.
+  if (data.links?.some(link => !Object.hasOwn(data.features, link.id) || Object.hasOwn(data.features, link.owner))) throw Error(invalid);
 }

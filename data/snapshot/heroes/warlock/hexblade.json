@@ -1,0 +1,1212 @@
+{
+ "1": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-hexblade-1",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "backgroundId": "soldier",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":1,"subclassId":"hexblade","hpRolls":[]}],
+   "skills": ["religion","arcana"],
+   "choices": { "soldier#0": ["playing-card-set"] },
+   "spells": { "warlock": ["eldritch-blast","infestation","shield","armor-of-agathys"] },
+   "inventory": [{"uid":"lance","baseId":"lance","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-3","baseId":"blowgun-needle","magicId":"ammunition-3","qty":20},{"uid":"chain-shirt","baseId":"chain-shirt","equipped":true},{"uid":"shield","baseId":"shield","equipped":true}],
+   "hp": { "current": 10, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 1,
+   "prof": "2 = level 2",
+   "scores": { "str": "-1 · 8", "dex": "+2 · 15 = base 13 + elf 2", "con": "+2 · 14", "int": "+0 · 10", "wis": "+1 · 12", "cha": "+2 · 15" },
+   "saves": { "wis": "prof · 3 = wis 1 + prof 2", "cha": "prof · 4 = cha 2 + prof 2" },
+   "skills": {
+    "arcana": "prof · 2 = int 0 + prof 2",
+    "athletics": "prof · 1 = str -1 + prof 2",
+    "intimidation": "prof · 4 = cha 2 + prof 2",
+    "perception": "prof · 3 = wis 1 + prof 2",
+    "religion": "prof · 2 = int 0 + prof 2"
+   },
+   "passive": "perception 13, insight 11, investigation 10",
+   "ac": "17 = chain-shirt 13 + dex 2 + shield 2",
+   "initiative": "2 = dex 2",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "10 = warlock-1d8 8 + con×1 2",
+   "hp": "10/10",
+   "hitDice": "1d8",
+   "fight": "attacks 1",
+   "gear": "attuned 0, weight 33.4/120",
+   "toggles": ["hexblade-curse-active"],
+   "features": ["otherworldly-patron","pact-magic","hexblade-expanded-spell-list","hexblade-hexblades-curse","hexblade-hex-warrior"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses"],
+   "profs": ["land-vehicles","light-armor","martial-weapons","medium-armor","playing-card-set","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-arcana","skill-athletics","skill-intimidation","skill-perception","skill-religion"],
+   "languages": ["common","elvish"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": { "hexblade-hexblades-curse": "1/1 short" },
+   "attacks": {
+    "lance": { "hit": "4 = cha 2 + prof 2", "damage": "1d12+2 piercing = 1d12 lance, +2 cha", "crit": "20: 2d12+2", "at": "reach 10, cha" },
+    "blowgun": {
+     "hit": "7 = dex 2 + prof 2 + ammunition-3 3",
+     "damage": "6 piercing = 1 blowgun, +2 dex, +3 ammunition-3",
+     "crit": "20: 6",
+     "at": "range 25/100, dex, magical, blowgun-needle 20 +3"
+    },
+    "unarmed": { "hit": "1 = str -1 + prof 2", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "hexblade-expanded-spell-list#0": "passive",
+    "hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +2, 19 20, 3; says 19 20",
+    "hexblade-hex-warrior#0": "passive",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "12 = base 8 + prof 2 + cha 2", "attack": "4 = prof 2 + cha 2", "limits": "cantrips 2, known 2, up to 1, pact" }
+    },
+    "pact": "level 1 1/1",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 1d10 force",
+      "infestation": "0; save con none; 1d6 poison",
+      "armor-of-agathys": "1; temp 5 + 5 cold",
+      "shield": "1"
+     }
+    }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 1,
+    "hp": "10/10+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 13,
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 1 1/1",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["lance base lance","lance ability cha","blowgun base blowgun","blowgun ability dex","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "hexblade-hexblades-curse +1, pact +1",
+   "short": {
+    "time": "60min",
+    "hp": "1/10 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/1 d8",
+    "hitDie": "d8 = 8 heals 9",
+    "pact": "1/1",
+    "ended": ["probe"]
+   },
+   "long": { "time": "240min", "hp": "10/10", "exhaustion": 1, "conditions": ["poisoned"], "hitDice": "1/1 d8", "pact": "1/1", "ended": ["probe","temp"] }
+  },
+  "states": {
+   "toggle hexblade-curse-active": {
+    "fight": "attacks 1, crit 19",
+    "attacks/lance/damage": "1d12+4 piercing = 1d12 lance, +2 cha, +2 hexblades-curse",
+    "attacks/lance/crit": "19: 2d12+4",
+    "attacks/blowgun/damage": "8 piercing = 1 blowgun, +2 dex, +2 hexblades-curse, +3 ammunition-3",
+    "attacks/blowgun/crit": "19: 8",
+    "attacks/unarmed/crit": "19: 0",
+    "table/labels": ["-","4 1 12 4 19 20 7 8 19 20 1 0 19 20"],
+    "table/attacks": ["lance damage 1d12+2","lance critFrom 20","lance base lance","lance ability cha","blowgun damage 6","blowgun critFrom 20","blowgun base blowgun","blowgun ability dex","unarmed critFrom 20","unarmed ability str"]
+   },
+   "hexblade curse": {
+    "resources/hexblade-hexblades-curse": "0/1 short",
+    "attacks/lance/crit": "19: 2d12+2",
+    "attacks/lance/strike": "1d12+2 piercing + 2 piercing",
+    "attacks/blowgun/crit": "19: 6",
+    "attacks/blowgun/strike": "6 piercing + 2 piercing",
+    "attacks/unarmed/crit": "19: 0",
+    "blocked/empty": ["hexblade-hexblades-curse#0"],
+    "magic/eldritch-blast hit": ["crit 19","hexblades-curse 2"]
+   },
+   "cast highest": {
+    "ac": "22 = chain-shirt 13 + dex 2 + shield 2 + shield 5",
+    "effects": ["shield slot 1 self 6s"],
+    "attacks/lance/ways": ["none"],
+    "blocked/reaction-spent": ["base:opportunity-attack#0"],
+    "magic/pact": "level 1 0/1",
+    "magic/blocked/no-slot": ["warlock:armor-of-agathys","warlock:shield"],
+    "table/pact": "level 1 0/1",
+    "table/effects": ["shield power 1 1 rounds"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/lance/blocked": "attacks-spent",
+    "attacks/blowgun/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "hexblade-hexblades-curse#0": ["row +2 30ft 1min 1","card 30 1min 19 20 2 1","card 1 +2 19 20 3 30ft 1min 1/1 36","used.hexblade-hexblades-curse +1, profiles.powers.curse.target A, profiles.powers.curse.expires +60, turn.bonus","card 1min 19 20 +2","card 1 +2 19 20 3 30ft 1min 0/1 36"],
+    "lance": ["row 20 +4 1d12+2 10ft 1d12+2","d20+4; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +4 19 +2","1d12+2 piercing","card 9 12 +2 11 1d12+2 1d12 1d12 2"]
+   }
+  }
+ },
+ "5": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-hexblade-5",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "drow",
+   "backgroundId": "urban-bounty-hunter",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":5,"subclassId":"hexblade","hpRolls":[1,6,3,8,5]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "drow-high-magic" }
+   },
+   "skills": ["deception","history"],
+   "choices": {
+    "optional:warlock": ["warlock-eldritch-versatility"],
+    "pact-boon": ["pact-of-the-talisman"],
+    "eldritch-invocations": ["eldritch-invocation-rebuke-of-the-talisman","lance-of-lethargy","maddening-hex"],
+    "urban-bounty-hunter#0": ["stealth","insight"],
+    "urban-bounty-hunter#1": ["thieves-tools","flute"]
+   },
+   "spells": { "warlock": ["eldritch-blast","lightning-lure","mage-hand","blink","blur","shield","darkness","earthbind","enthrall"] },
+   "inventory": [{"uid":"maul","baseId":"maul","equipped":true},{"uid":"crossbow-hand","baseId":"crossbow-hand","equipped":true},{"uid":"crossbow-bolt","baseId":"crossbow-bolt","qty":20},{"uid":"half-plate-armor","baseId":"half-plate-armor"},{"uid":"dragon-scale-mail-bronze","baseId":"scale-mail","magicId":"dragon-scale-mail-bronze"},{"uid":"dragon-scale-mail-copper","baseId":"scale-mail","magicId":"dragon-scale-mail-copper","equipped":true,"attuned":true}],
+   "hp": { "current": 40, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 5,
+   "prof": "3 = level 3",
+   "scores": { "str": "-1 · 8", "dex": "+2 · 15 = base 13 + elf 2", "con": "+2 · 14", "int": "+0 · 10", "wis": "+1 · 12", "cha": "+3 · 16 = base 15 + drow 1" },
+   "saves": { "wis": "prof · 4 = wis 1 + prof 3", "cha": "prof · 6 = cha 3 + prof 3" },
+   "skills": {
+    "deception": "prof · 6 = cha 3 + prof 3",
+    "history": "prof · 3 = int 0 + prof 3",
+    "insight": "prof · 4 = wis 1 + prof 3",
+    "perception": "prof · 4 = wis 1 + prof 3",
+    "stealth": "prof · 5 = dex 2 + prof 3"
+   },
+   "passive": "perception 14, insight 14, investigation 10",
+   "ac": "17 = dragon-scale-mail-copper 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "40 = warlock-5d8 30 + con×5 10",
+   "hp": "40/40",
+   "hitDice": "5d8",
+   "senses": "darkvision 120",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 144.5/120",
+   "toggles": ["hexblade-curse-active"],
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-rebuke-of-the-talisman","lance-of-lethargy","maddening-hex","pact-boon","pact-of-the-talisman","warlock-ability-score-improvement-1","hexblade-expanded-spell-list","hexblade-hexblades-curse","hexblade-hex-warrior","warlock-eldritch-versatility"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","superior-darkvision","sunlight-sensitivity","drow-magic","drow-weapon-training"],
+   "feats": ["drow-high-magic"],
+   "profs": ["flute","hand-crossbows","light-armor","martial-weapons","medium-armor","rapiers","saving-throw-cha","saving-throw-wis","shields","shortswords","simple-weapons","skill-deception","skill-history","skill-insight","skill-perception","skill-stealth","thieves-tools"],
+   "languages": ["common","elvish"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "drow-magic:faerie-fire": "1/1 long",
+    "drow-magic:darkness": "1/1 long",
+    "feat:drow-high-magic:levitate": "1/1 long",
+    "feat:drow-high-magic:dispel-magic": "1/1 long",
+    "pact-of-the-talisman": "3/3 d4 long",
+    "hexblade-hexblades-curse": "1/1 short"
+   },
+   "attacks": {
+    "maul": { "hit": "6 = cha 3 + prof 3", "damage": "2d6+3 bludgeoning = 2d6 maul, +3 cha", "crit": "20: 4d6+3", "at": "reach 5, cha" },
+    "crossbow-hand": {
+     "hit": "6 = cha 3 + prof 3",
+     "damage": "1d6+3 piercing = 1d6 crossbow-hand, +3 cha",
+     "crit": "20: 2d6+3",
+     "at": "range 30/120, cha, crossbow-bolt 20"
+    },
+    "unarmed": { "hit": "2 = str -1 + prof 3", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 3",
+    "eldritch-invocation-rebuke-of-the-talisman#0": "reaction; damage 3 psychic; range 30ft; stats 3, 10ft; says 10ft",
+    "lance-of-lethargy#0": "none; 1/turn; says -10ft; when hit",
+    "maddening-hex#0": "bonus; damage 3 psychic; range 30ft; stats 3; says 30ft 5ft",
+    "pact-of-the-talisman#0": "none; pact-of-the-talisman 1; check 1d4; stats 1d4; says 4; when check; shows other 1d4",
+    "pact-of-the-talisman#1": "none; when free",
+    "hexblade-expanded-spell-list#0": "passive",
+    "hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +3, 19 20, 8; says 19 20",
+    "hexblade-hex-warrior#0": "passive",
+    "warlock-eldritch-versatility#0": "passive; says 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:superior-darkvision#0": "passive; stats 120ft; says 120ft",
+    "trait:sunlight-sensitivity#0": "passive",
+    "trait:drow-magic#0": "passive; says 3 5",
+    "trait:drow-weapon-training#0": "passive",
+    "feat:drow-high-magic#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 3, known 6, up to 3, pact" },
+     "owner:drow-magic": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 0, up to 0" },
+     "owner:feat:drow-high-magic": { "ability": "cha", "dc": "14 = base 8 + prof 3 + cha 3", "attack": "6 = prof 3 + cha 3", "limits": "cantrips 0, up to 0" }
+    },
+    "pact": "level 3 2/2",
+    "spells": {
+     "owner:drow-magic": {
+      "dancing-lights": "0 always concentration",
+      "faerie-fire (own use)": "1 always concentration; uses drow-magic:faerie-fire; save dex none",
+      "darkness (own use)": "2 always concentration; uses drow-magic:darkness"
+     },
+     "warlock": {
+      "eldritch-blast": "0; attack; 2× 1d10 force",
+      "lightning-lure": "0; save str none; 2d8 lightning",
+      "mage-hand": "0",
+      "shield": "1; slot 3",
+      "blur": "2 concentration; slot 3",
+      "darkness": "2 concentration; slot 3",
+      "earthbind": "2 concentration; slot 3; save str none",
+      "enthrall": "2; slot 3; save wis none",
+      "blink": "3"
+     },
+     "owner:feat:drow-high-magic": {
+      "levitate (own use)": "2 always concentration; uses feat:drow-high-magic:levitate; save con none",
+      "dispel-magic (own use)": "3 always; uses feat:drow-high-magic:dispel-magic"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 5,
+    "hp": "40/40+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 14,
+    "size": "medium",
+    "darkvision": 120,
+    "pact": "level 3 2/2",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["maul base maul","maul ability cha","crossbow-hand base crossbow-hand","crossbow-hand ability cha","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha","owner:feat:drow-high-magic:dispel-magic check 3"]
+   }
+  },
+  "rests": {
+   "spent": "drow-magic:faerie-fire +1, drow-magic:darkness +1, feat:drow-high-magic:levitate +1, feat:drow-high-magic:dispel-magic +1, pact-of-the-talisman +3, hexblade-hexblades-curse +1, pact +2",
+   "short": {
+    "time": "60min",
+    "hp": "1/40 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/5 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "2/2",
+    "left": {
+     "drow-magic:faerie-fire": "0/1",
+     "drow-magic:darkness": "0/1",
+     "feat:drow-high-magic:levitate": "0/1",
+     "feat:drow-high-magic:dispel-magic": "0/1",
+     "pact-of-the-talisman": "0/3"
+    },
+    "ended": ["dancing-lights","probe"]
+   },
+   "long": {
+    "time": "240min",
+    "hp": "40/40",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "3/5 d8",
+    "pact": "2/2",
+    "ended": ["dancing-lights","probe","temp"]
+   }
+  },
+  "states": {
+   "toggle hexblade-curse-active": {
+    "fight": "attacks 1, crit 19",
+    "attacks/maul/damage": "2d6+6 bludgeoning = 2d6 maul, +3 cha, +3 hexblades-curse",
+    "attacks/maul/crit": "19: 4d6+6",
+    "attacks/crossbow-hand/damage": "1d6+6 piercing = 1d6 crossbow-hand, +3 cha, +3 hexblades-curse",
+    "attacks/crossbow-hand/crit": "19: 2d6+6",
+    "attacks/unarmed/crit": "19: 0",
+    "table/labels": ["-","6 2 6 6 19 20 6 1 6 6 19 20 2 0 19 20"],
+    "table/attacks": ["maul damage 2d6+3","maul critFrom 20","maul base maul","maul ability cha","crossbow-hand damage 1d6+3","crossbow-hand critFrom 20","crossbow-hand base crossbow-hand","crossbow-hand ability cha","unarmed critFrom 20","unarmed ability str"]
+   },
+   "hexblade curse": {
+    "resources/hexblade-hexblades-curse": "0/1 short",
+    "attacks/maul/crit": "19: 4d6+3",
+    "attacks/maul/strike": "2d6+3 bludgeoning + 3 bludgeoning",
+    "attacks/crossbow-hand/crit": "19: 2d6+3",
+    "attacks/crossbow-hand/strike": "1d6+3 piercing + 3 piercing",
+    "attacks/unarmed/crit": "19: 0",
+    "blocked/bonus-spent": ["maddening-hex#0"],
+    "blocked/empty": ["hexblade-hexblades-curse#0"],
+    "magic/eldritch-blast hit": ["crit 19","hexblades-curse 3"]
+   },
+   "cast concentration": {
+    "effects": ["faerie-fire slot 1 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "resources/drow-magic:faerie-fire": "0/1 long",
+    "attacks/maul/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","warlock:eldritch-blast","warlock:lightning-lure","warlock:mage-hand","warlock:blur","warlock:darkness","owner:drow-magic:darkness (own use)","warlock:earthbind","warlock:enthrall","owner:feat:drow-high-magic:levitate (own use)","warlock:blink","owner:feat:drow-high-magic:dispel-magic (own use)"],
+    "magic/blocked/empty": ["owner:drow-magic:faerie-fire (own use)"],
+    "table/concentration": "faerie-fire 1",
+    "table/effects": ["concentration faerie-fire power 1 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/feat:drow-high-magic:dispel-magic": "0/1 long",
+    "attacks/maul/blocked": "action-spent",
+    "attacks/crossbow-hand/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["owner:drow-magic:dancing-lights","warlock:eldritch-blast","warlock:lightning-lure","warlock:mage-hand","owner:drow-magic:faerie-fire (own use)","warlock:blur","warlock:darkness","owner:drow-magic:darkness (own use)","warlock:earthbind","warlock:enthrall","owner:feat:drow-high-magic:levitate (own use)","warlock:blink"],
+    "magic/blocked/empty": ["owner:feat:drow-high-magic:dispel-magic (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/maul/blocked": "attacks-spent",
+    "attacks/crossbow-hand/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "hexblade-hexblades-curse#0": ["row +3 30ft 1min 1","card 30 1min 19 20 3 1","card 1 +3 19 20 8 30ft 1min 1/1 36","used.hexblade-hexblades-curse +1, profiles.powers.curse.target A, profiles.powers.curse.expires +60, turn.bonus","card 1min 19 20 +3","card 1 +3 19 20 8 30ft 1min 0/1 36"],
+    "maul": ["row 20 +6 2d6+3 5ft 2d6+3","d20+6; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3","2d6+3 bludgeoning","card 5 6 +3 13 2d6+3 2d6 2d6 10 3"]
+   },
+   "hexblade curse": {
+    "feature:hexblade-hexblades-curse": ["row 19 20 1min","row 1min 19 20 +3","row 19 20","no profiles.powers.weaponTarget"],
+    "screen": ["no turn.bonus"],
+    "maul": ["row 20 +6 2d6+3 5ft 2d6+3","d20+6 from 19; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +6 21 +3 19","no profiles.powers.weaponTarget","2d6+3 bludgeoning + 3 bludgeoning; no profiles.powers.weaponTarget","card 5 6 +6 16 13 3 2d6+3 2d6+3"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 2 1d10 120ft 20 +6","card 1day 2 1d10 120ft 20 +6 1 +3 1d10 11 1d10 1d10 5 17 239 1d10 1d10","d20+6","card 15 20 +6 21 +3","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+6; turn.action","card 1/2 1 15 20 +6 21 +3 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/2 2 1 15 20 +6 21 +3 1d6","1d10 force","card 1/2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 10 1d10 1d10 1d10","card 2/2 2 1 8 15 20 +6 21 +3 1d6","1d10 force + 1d6 necrotic","card 1/2 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/2 2 1 13 15 20 +6 21 +3 1d6","card 2/2 2 1 13 8 10 1d10 1d10 1d10","card 2/2 2 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/2 2 1 13 8 10 5 6 1d10 1d6 1d10 1d6"]
+   }
+  }
+ },
+ "11": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-hexblade-11",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-autumn",
+   "backgroundId": "urchin",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":11,"subclassId":"hexblade","hpRolls":[]}],
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "fighting-initiate" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    }
+   },
+   "skills": ["intimidation","investigation"],
+   "choices": {
+    "pact-boon": ["pact-of-the-tome"],
+    "eldritch-invocations": ["eldritch-invocation-gift-of-the-protectors","relentless-hex","tomb-of-levistus","tricksters-escape","aspect-of-the-moon"],
+    "mystic-arcanum-6th-level": ["flesh-to-stone"],
+    "pact-of-the-tome": ["shillelagh","thorn-whip","vicious-mockery"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","magic-stone","mind-sliver","minor-illusion","phantasmal-killer","cone-of-cold","blink","blur","invisibility","mind-spike","mirror-image","misty-step","ray-of-enfeeblement","shadow-blade","shatter"]
+   },
+   "inventory": [{"uid":"morningstar","baseId":"morningstar","magicId":"weapon-1","equipped":true},{"uid":"crossbow-heavy","baseId":"crossbow-heavy","equipped":true},{"uid":"ammunition-1","baseId":"crossbow-bolt","magicId":"ammunition-1","qty":20},{"uid":"hide-armor","baseId":"hide-armor","magicId":"armor-1"},{"uid":"dragon-scale-mail-gold","baseId":"scale-mail","magicId":"dragon-scale-mail-gold"},{"uid":"dragon-scale-mail-green","baseId":"scale-mail","magicId":"dragon-scale-mail-green"},{"uid":"dragon-scale-mail-red","baseId":"scale-mail","magicId":"dragon-scale-mail-red","equipped":true,"attuned":true}],
+   "hp": { "current": 80, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 11,
+   "prof": "4 = level 4",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+2 · 14",
+    "int": "+0 · 10",
+    "wis": "+1 · 12",
+    "cha": "+4 · 18 = base 15 + eladrin-autumn 1 + asi-8 2"
+   },
+   "saves": { "wis": "prof · 5 = wis 1 + prof 4", "cha": "prof · 8 = cha 4 + prof 4" },
+   "skills": {
+    "intimidation": "prof · 8 = cha 4 + prof 4",
+    "investigation": "prof · 4 = int 0 + prof 4",
+    "perception": "prof · 5 = wis 1 + prof 4",
+    "sleight-of-hand": "prof · 6 = dex 2 + prof 4",
+    "stealth": "prof · 6 = dex 2 + prof 4"
+   },
+   "passive": "perception 15, insight 11, investigation 14",
+   "ac": "17 = dragon-scale-mail-red 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "80 = warlock-11d8 58 + con×11 22",
+   "hp": "80/80",
+   "hitDice": "11d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 170.5/120",
+   "toggles": ["hexblade-curse-active"],
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-gift-of-the-protectors","relentless-hex","tomb-of-levistus","tricksters-escape","aspect-of-the-moon","pact-boon","pact-of-the-tome","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","hexblade-expanded-spell-list","hexblade-hexblades-curse","hexblade-hex-warrior","hexblade-accursed-specter","hexblade-armor-of-hexes"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-autumn"],
+   "feats": ["fighting-initiate"],
+   "profs": ["disguise-kit","light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-intimidation","skill-investigation","skill-perception","skill-sleight-of-hand","skill-stealth","thieves-tools"],
+   "languages": ["common","elvish"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "tomb-of-levistus": "1/1 short",
+    "hexblade-hexblades-curse": "1/1 short",
+    "hexblade-accursed-specter": "1/1 long",
+    "fey-step": "1/1 short",
+    "act:eldritch-invocation-gift-of-the-protectors": "1/1 long",
+    "act:tricksters-escape": "1/1 long"
+   },
+   "attacks": {
+    "morningstar": {
+     "hit": "9 = cha 4 + prof 4 + weapon-magic 1",
+     "damage": "1d8+5 piercing = 1d8 morningstar, +4 cha, +1 weapon-magic",
+     "crit": "20: 2d8+5",
+     "at": "reach 5, cha, magical"
+    },
+    "crossbow-heavy": {
+     "hit": "9 = cha 4 + prof 4 + ammunition-1 1",
+     "damage": "1d10+5 piercing = 1d10 crossbow-heavy, +4 cha, +1 ammunition-1",
+     "crit": "20: 2d10+5",
+     "at": "range 100/400, cha, magical, crossbow-bolt 20 +1"
+    },
+    "unarmed": { "hit": "3 = str -1 + prof 4", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 5",
+    "eldritch-invocation-gift-of-the-protectors#0": "passive; act:eldritch-invocation-gift-of-the-protectors 1; stats 4; says 0 1",
+    "relentless-hex#0": "bonus; range 30ft; says 5ft",
+    "tomb-of-levistus#0": "reaction; tomb-of-levistus 1; temp 110; for special; stats 110; says 0",
+    "tricksters-escape#0": "action; act:tricksters-escape 1",
+    "aspect-of-the-moon#0": "passive; says 8h",
+    "pact-of-the-tome#0": "passive",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "hexblade-expanded-spell-list#0": "passive",
+    "hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +4, 19 20, 15; says 19 20",
+    "hexblade-hex-warrior#0": "passive",
+    "hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 5, +4; when free",
+    "hexblade-armor-of-hexes#0": "reaction; check 1d6; says 6 4; shows other 1d6",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 16; says 30ft 3",
+    "trait:eladrin-autumn#0": "none; wis 16; range 10ft; for 1min; stats 16; says 10ft; when free",
+    "feat:fighting-initiate#0": "passive"
+   },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "16 = base 8 + prof 4 + cha 4", "attack": "8 = prof 4 + cha 4", "limits": "cantrips 4, known 11, up to 5, pact" }
+    },
+    "pact": "level 5 3/3",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 3× 1d10 force",
+      "magic-stone": "0; attack; later 1d6+4 bludgeoning = 1d6, +4 cha",
+      "mind-sliver": "0; save int none; 3d6 psychic",
+      "minor-illusion": "0",
+      "shillelagh": "0 always; rider 1d8+4 = 1d8, +4 cha",
+      "thorn-whip": "0 always; attack; 3d6 piercing",
+      "vicious-mockery": "0 always; save wis none; 3d4 psychic",
+      "blur": "2 concentration; slot 5",
+      "invisibility": "2 concentration; slot 5",
+      "mind-spike": "2 concentration; slot 5; save wis half; 3d8+3d6 psychic",
+      "mirror-image": "2; slot 5",
+      "misty-step": "2; slot 5",
+      "ray-of-enfeeblement": "2 concentration; slot 5; attack; save con none",
+      "shadow-blade": "2 concentration; slot 5; later 4d8 psychic",
+      "shatter": "2; slot 5; save con half; 6d8 thunder",
+      "blink": "3; slot 5",
+      "phantasmal-killer": "4 concentration; slot 5; save wis none; later 5d10 psychic",
+      "cone-of-cold": "5; save con half; 8d8 cold",
+      "flesh-to-stone (own use)": "6 always concentration; uses act:mystic-arcanum-6th-level; save con none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 11,
+    "hp": "80/80+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 15,
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 3/3",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "10",
+    "attacks": ["morningstar marks [\"enhanced\"]","morningstar base morningstar","morningstar ability cha","crossbow-heavy base crossbow-heavy","crossbow-heavy ability cha","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:magic-stone ability cha","warlock:eldritch-blast ability cha","warlock:thorn-whip ability cha","warlock:ray-of-enfeeblement ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, tomb-of-levistus +1, hexblade-hexblades-curse +1, hexblade-accursed-specter +1, fey-step +1, act:eldritch-invocation-gift-of-the-protectors +1, act:tricksters-escape +1, pact +3",
+   "short": {
+    "time": "60min",
+    "hp": "1/80 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/11 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "3/3",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "hexblade-accursed-specter": "0/1",
+     "act:eldritch-invocation-gift-of-the-protectors": "0/1",
+     "act:tricksters-escape": "0/1"
+    },
+    "ended": ["blur","probe"]
+   },
+   "long": {
+    "time": "240min",
+    "hp": "80/80",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "6/11 d8",
+    "pact": "3/3",
+    "ended": ["blur","probe","temp"]
+   }
+  },
+  "states": {
+   "toggle hexblade-curse-active": {
+    "fight": "attacks 1, crit 19",
+    "attacks/morningstar/damage": "1d8+9 piercing = 1d8 morningstar, +4 cha, +1 weapon-magic, +4 hexblades-curse",
+    "attacks/morningstar/crit": "19: 2d8+9",
+    "attacks/crossbow-heavy/damage": "1d10+9 piercing = 1d10 crossbow-heavy, +4 cha, +4 hexblades-curse, +1 ammunition-1",
+    "attacks/crossbow-heavy/crit": "19: 2d10+9",
+    "attacks/unarmed/crit": "19: 0",
+    "table/labels": ["-","1 9 1 8 9 19 20 9 1 10 9 19 20 3 0 19 20"],
+    "table/attacks": ["morningstar damage 1d8+5","morningstar marks [\"enhanced\"]","morningstar critFrom 20","morningstar base morningstar","morningstar ability cha","crossbow-heavy damage 1d10+5","crossbow-heavy critFrom 20","crossbow-heavy base crossbow-heavy","crossbow-heavy ability cha","unarmed critFrom 20","unarmed ability str"]
+   },
+   "hexblade curse": {
+    "resources/hexblade-hexblades-curse": "0/1 short",
+    "attacks/morningstar/crit": "19: 2d8+5",
+    "attacks/morningstar/strike": "1d8+5 piercing + 4 piercing",
+    "attacks/crossbow-heavy/crit": "19: 2d10+5",
+    "attacks/crossbow-heavy/strike": "1d10+5 piercing + 4 piercing",
+    "attacks/unarmed/crit": "19: 0",
+    "blocked/bonus-spent": ["relentless-hex#0","trait:fey-step#0"],
+    "blocked/empty": ["hexblade-hexblades-curse#0"],
+    "magic/blocked/bonus-spent": ["every bonus"],
+    "magic/eldritch-blast hit": ["crit 19","hexblades-curse 4"]
+   },
+   "book of shadows lost": { "magic/blocked/no-book": ["warlock:shillelagh","warlock:thorn-whip","warlock:vicious-mockery"] },
+   "cast concentration": {
+    "effects": ["blur slot 5 self 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/pact": "level 5 2/3",
+    "table/concentration": "blur 5",
+    "table/effects": ["blur power 5 10 rounds","concentration blur power 5 10 rounds"]
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "attacks/morningstar/blocked": "action-spent",
+    "attacks/crossbow-heavy/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 2/3",
+    "magic/blocked/action-spent": ["every action"],
+    "magic/blocked/one-spell-per-turn": ["every bonus"],
+    "table/pact": "level 5 2/3"
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/morningstar/blocked": "attacks-spent",
+    "attacks/crossbow-heavy/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action"]
+   }
+  },
+  "ui": {
+   "rested": {
+    "hexblade-armor-of-hexes#0": ["row 1d6","other 1d6; turn.reaction","card 5 6 1d6 1d6 1d6"],
+    "hexblade-hexblades-curse#0": ["row +4 30ft 1min 1","card 30 1min 19 20 4 1","card 1 +4 19 20 15 30ft 1min 1/1 36","used.hexblade-hexblades-curse +1, profiles.powers.curse.target A, profiles.powers.curse.expires +60, turn.bonus","card 1min 19 20 +4","card 1 +4 19 20 15 30ft 1min 0/1 36"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "morningstar": ["row +1 20 +9 1d8+5 5ft 1d8+5","d20+9; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +9 24 +4","1d8+5 piercing","card +1 6 8 +5 11 1d8+5 1d8 1d8 +4 5"],
+    "hexblade-accursed-specter#0": ["row 5 1","used.hexblade-accursed-specter +1; notice 1/1 0/1"],
+    "trait:eladrin-autumn#0": ["row 16 10ft 1min","card 16 10ft 1min 62 3"]
+   },
+   "hexblade curse": {
+    "feature:hexblade-hexblades-curse": ["row 19 20 1min","row 1min 19 20 +4","row 19 20","no profiles.powers.weaponTarget"],
+    "screen": ["no turn.bonus"],
+    "morningstar": ["row +1 20 +9 1d8+5 5ft 1d8+5","d20+9 from 19; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +1 15 20 +9 24 +4 19","no profiles.powers.weaponTarget","1d8+5 piercing + 4 piercing; no profiles.powers.weaponTarget","card +1 6 8 +9 15 11 4 1d8+5 1d8+5"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 3 1d10 120ft 20 +8","card 1day 3 1d10 120ft 20 +8 1 2 +4 1d10 16,5 1d10 1d10 5 11 17 239 1d10 1d10","d20+8","card 15 20 +8 23 +4","1d10 force note 1d10","card 8 10 1d10 1d10 1d10 1d10","d20+8; turn.action","card 1/3 1 15 20 +8 23 +4 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/3 2 1 15 20 +8 23 +4 1d6","1d10 force","card 1/3 1 8 10 1d10 1d10 1d10","card 3/3 3 1 2 15 20 +8 23 +4 1d6","card 2/3 2 1 8 10 1d10 1d10 1d10","card 2/3 2 1 8 15 20 +8 23 +4 1d6","card 3/3 3 1 2 8 10 1d10 1d10 1d10","card 3/3 3 1 2 8 15 20 +8 23 +4 1d6","card 3/3 3 1 8 2 15 20 +8 23 +4 1d6","card 3/3 3 1 8 2 10 1d10 1d10 1d10","1d10 force + 1d6 necrotic","card 1/3 1 8 10 5 6 13 1d10 1d6 1d10 1d6","card 2/3 2 1 13 15 20 +8 23 +4 1d6"]
+   }
+  }
+ },
+ "20": {
+  "hero": {
+   "v": 1,
+   "id": "warlock-hexblade-20",
+   "name": "Probe",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "raceId": "elf",
+   "subraceId": "eladrin-spring",
+   "backgroundId": "uthgardt-tribe-member",
+   "base": { "str": 8, "dex": 13, "con": 14, "int": 10, "wis": 12, "cha": 15 },
+   "classes": [{"classId":"warlock","level":20,"subclassId":"hexblade","hpRolls":[1,6,3,8,5,2,7,4,1,6,3,8,5,2,7,4,1,6,3,8]}],
+   "hpMethod": "rolled",
+   "asi": {
+    "warlock:4": { "kind": "feat", "featId": "elven-accuracy" },
+    "warlock:8": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "warlock:12": { "kind": "feat", "featId": "fighting-initiate" },
+    "warlock:16": {
+     "kind": "asi",
+     "abilities": { "cha": 2 }
+    },
+    "warlock:19": { "kind": "feat", "featId": "lucky" }
+   },
+   "skills": ["nature","religion"],
+   "choices": {
+    "optional:warlock": ["warlock-eldritch-versatility"],
+    "pact-boon": ["pact-of-the-blade"],
+    "eldritch-invocations": ["eldritch-invocation-lifedrinker","eldritch-smite","improved-pact-weapon","shroud-of-shadow","cloak-of-flies","eldritch-invocation-agonizing-blast","eldritch-invocation-armor-of-shadows","eldritch-invocation-ascendant-step"],
+    "mystic-arcanum-6th-level": ["investiture-of-flame"],
+    "mystic-arcanum-7th-level": ["power-word-pain"],
+    "mystic-arcanum-8th-level": ["dominate-monster"],
+    "mystic-arcanum-9th-level": ["imprisonment"],
+    "uthgardt-tribe-member#0": ["tinkers-tools"],
+    "uthgardt-tribe-member#1": ["gnomish"],
+    "feat:elven-accuracy#0": ["int"]
+   },
+   "spells": {
+    "warlock": ["eldritch-blast","poison-spray","prestidigitation","sword-burst","phantasmal-killer","spider-climb","suggestion","arms-of-hadar","cause-fear","charm-person","comprehend-languages","expeditious-retreat","hellish-rebuke","hex","illusory-script","shield","unseen-servant","witch-bolt","cone-of-cold"]
+   },
+   "inventory": [{"uid":"pike","baseId":"pike","magicId":"weapon-2","equipped":true},{"uid":"blowgun","baseId":"blowgun","equipped":true},{"uid":"ammunition-2","baseId":"blowgun-needle","magicId":"ammunition-2","qty":20},{"uid":"scale-mail","baseId":"scale-mail","magicId":"armor-2"},{"uid":"dragon-scale-mail-silver","baseId":"scale-mail","magicId":"dragon-scale-mail-silver"},{"uid":"dragon-scale-mail-white","baseId":"scale-mail","magicId":"dragon-scale-mail-white"},{"uid":"dragon-scale-mail-black","baseId":"scale-mail","magicId":"dragon-scale-mail-black","equipped":true,"attuned":true}],
+   "hp": { "current": 137, "temp": 0, "maxOverride": null },
+   "created": true
+  },
+  "sheet": {
+   "level": 20,
+   "prof": "6 = level 6",
+   "scores": {
+    "str": "-1 · 8",
+    "dex": "+2 · 15 = base 13 + elf 2",
+    "con": "+2 · 14",
+    "int": "+0 · 11 = base 10 + feat:elven-accuracy 1",
+    "wis": "+1 · 12",
+    "cha": "+5 · 20 = base 15 + eladrin-spring 1 + asi-8 2 + asi-16 2"
+   },
+   "saves": { "wis": "prof · 7 = wis 1 + prof 6", "cha": "prof · 11 = cha 5 + prof 6" },
+   "skills": {
+    "athletics": "prof · 5 = str -1 + prof 6",
+    "nature": "prof · 6 = int 0 + prof 6",
+    "perception": "prof · 7 = wis 1 + prof 6",
+    "religion": "prof · 6 = int 0 + prof 6",
+    "survival": "prof · 7 = wis 1 + prof 6"
+   },
+   "passive": "perception 17, insight 11, investigation 10",
+   "ac": "17 = dragon-scale-mail-black 14 + dex 2 + armor-magic 1",
+   "initiative": "2 = dex 2",
+   "speed": "30 = elf 30",
+   "walk": 30,
+   "hpMax": "137 = warlock-20d8 97 + con×20 40",
+   "hp": "137/137",
+   "hitDice": "20d8",
+   "fight": "attacks 1",
+   "gear": "attuned 1, weight 199.4/120",
+   "toggles": ["hexblade-curse-active"],
+   "features": ["otherworldly-patron","pact-magic","eldritch-invocations","eldritch-invocation-lifedrinker","eldritch-smite","improved-pact-weapon","shroud-of-shadow","cloak-of-flies","eldritch-invocation-agonizing-blast","eldritch-invocation-armor-of-shadows","eldritch-invocation-ascendant-step","pact-boon","pact-of-the-blade","warlock-ability-score-improvement-1","otherworldly-patron-improvement-1","warlock-ability-score-improvement-2","otherworldly-patron-improvement-2","mystic-arcanum-6th-level","warlock-ability-score-improvement-3","mystic-arcanum-7th-level","otherworldly-patron-improvement-3","mystic-arcanum-8th-level","warlock-ability-score-improvement-4","mystic-arcanum-9th-level","warlock-ability-score-improvement-5","eldritch-master","hexblade-expanded-spell-list","hexblade-hexblades-curse","hexblade-hex-warrior","hexblade-accursed-specter","hexblade-armor-of-hexes","hexblade-master-of-hexes","warlock-eldritch-versatility"],
+   "traits": ["darkvision","fey-ancestry","trance","keen-senses","fey-step","eladrin-spring"],
+   "feats": ["elven-accuracy","fighting-initiate","lucky"],
+   "profs": ["light-armor","martial-weapons","medium-armor","saving-throw-cha","saving-throw-wis","shields","simple-weapons","skill-athletics","skill-nature","skill-perception","skill-religion","skill-survival","tinkers-tools"],
+   "languages": ["common","elvish","gnomish"],
+   "warnings": ["noisy-armor","overloaded"],
+   "limits": { "attacks": "1 left", "attune": 3, "sleep": "4h" },
+   "resources": {
+    "act:mystic-arcanum-6th-level": "1/1 long",
+    "act:mystic-arcanum-7th-level": "1/1 long",
+    "act:mystic-arcanum-8th-level": "1/1 long",
+    "act:mystic-arcanum-9th-level": "1/1 long",
+    "cloak-of-flies": "1/1 short",
+    "hexblade-hexblades-curse": "1/1 short",
+    "hexblade-accursed-specter": "1/1 long",
+    "fey-step": "1/1 short",
+    "luck-points": "3/3 long",
+    "act:eldritch-master": "1/1 long"
+   },
+   "attacks": {
+    "pike": {
+     "hit": "13 = cha 5 + prof 6 + weapon-magic 2",
+     "damage": "1d10+7 piercing = 1d10 pike, +5 cha, +2 weapon-magic",
+     "crit": "20: 2d10+7",
+     "at": "reach 10, cha, magical"
+    },
+    "blowgun": {
+     "hit": "13 = cha 5 + prof 6 + ammunition-2 2",
+     "damage": "8 piercing = 1 blowgun, +5 cha, +2 ammunition-2",
+     "crit": "20: 8",
+     "at": "range 25/100, cha, magical, blowgun-needle 20 +2"
+    },
+    "unarmed": { "hit": "5 = str -1 + prof 6", "damage": "0 bludgeoning = 1 unarmed, -1 str", "crit": "20: 0", "at": "reach 5, str" }
+   },
+   "acts": {
+    "eldritch-invocations#0": "passive; stats 8",
+    "eldritch-invocation-lifedrinker#0": "passive; stats +5",
+    "eldritch-smite#0": "none; slot 1+; 1/turn; hit-weapon; stats 1d8+1 8; when hit; price slot 5 pact",
+    "improved-pact-weapon#0": "passive; stats +1; says +1",
+    "shroud-of-shadow#0": "action",
+    "cloak-of-flies#0": "bonus; cloak-of-flies 1; area 5ft; stats 5; says 5ft",
+    "eldritch-invocation-agonizing-blast#0": "passive; stats +5",
+    "eldritch-invocation-armor-of-shadows#0": "action",
+    "eldritch-invocation-ascendant-step#0": "action",
+    "pact-of-the-blade#0": "action",
+    "mystic-arcanum-6th-level#0": "passive; act:mystic-arcanum-6th-level 1; says 6",
+    "mystic-arcanum-7th-level#0": "passive; act:mystic-arcanum-7th-level 1; says 7",
+    "mystic-arcanum-8th-level#0": "passive; act:mystic-arcanum-8th-level 1; says 8",
+    "mystic-arcanum-9th-level#0": "passive; act:mystic-arcanum-9th-level 1; says 9",
+    "eldritch-master#0": "passive; act:eldritch-master 1; when action",
+    "hexblade-expanded-spell-list#0": "passive",
+    "hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +6, 19 20, 25; says 19 20",
+    "hexblade-hex-warrior#0": "passive",
+    "hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 10, +5; when free",
+    "hexblade-armor-of-hexes#0": "reaction; check 1d6; says 6 4; shows other 1d6",
+    "hexblade-master-of-hexes#0": "none; range 30ft; when free",
+    "warlock-eldritch-versatility#0": "passive; says 12",
+    "trait:darkvision#0": "passive; stats 60ft; says 60ft",
+    "trait:fey-ancestry#0": "passive",
+    "trait:trance#0": "passive; stats 4; says 4h 8h",
+    "trait:keen-senses#0": "passive",
+    "trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 19; says 30ft 3",
+    "trait:eladrin-spring#0": "none; range 5ft; says 30ft; when free",
+    "feat:elven-accuracy#0": "passive; says +1 20",
+    "feat:fighting-initiate#0": "passive",
+    "feat:lucky#0": "none; luck-points 1; says 20 20; when check"
+   },
+   "blocked": { "full": ["eldritch-master#0"] },
+   "magic": {
+    "casting": {
+     "warlock": { "ability": "cha", "dc": "19 = base 8 + prof 6 + cha 5", "attack": "11 = prof 6 + cha 5", "limits": "cantrips 4, known 15, up to 5, pact" }
+    },
+    "pact": "level 5 4/4",
+    "spells": {
+     "warlock": {
+      "eldritch-blast": "0; attack; 4× 1d10+5 force = 1d10, +5 agonizing-blast; eldritch-invocation-agonizing-blast",
+      "poison-spray": "0; save con none; 4d12 poison",
+      "prestidigitation": "0",
+      "sword-burst": "0; save dex none; 4d6 force",
+      "arms-of-hadar": "1; slot 5; save str half; 6d6 necrotic",
+      "cause-fear": "1 concentration; slot 5; save wis none",
+      "charm-person": "1; slot 5; save wis none",
+      "comprehend-languages": "1 ritual; slot 5",
+      "expeditious-retreat": "1 concentration; slot 5",
+      "hellish-rebuke": "1; slot 5; save dex half; 6d10 fire",
+      "hex": "1 concentration; slot 5; rider 1d6 necrotic",
+      "illusory-script": "1 ritual; slot 5",
+      "shield": "1; slot 5",
+      "unseen-servant": "1 ritual; slot 5",
+      "witch-bolt": "1 concentration; slot 5; attack; 5d12 lightning + later 1d12 lightning",
+      "spider-climb": "2 concentration; slot 5",
+      "suggestion": "2 concentration; slot 5; save wis none",
+      "phantasmal-killer": "4 concentration; slot 5; save wis none; later 5d10 psychic",
+      "cone-of-cold": "5; save con half; 8d8 cold",
+      "investiture-of-flame (own use)": "6 always concentration; uses act:mystic-arcanum-6th-level; save dex half; 1d10 fire + later 4d8 fire",
+      "power-word-pain (own use)": "7 always; uses act:mystic-arcanum-7th-level; save con other",
+      "dominate-monster (own use)": "8 always concentration; uses act:mystic-arcanum-8th-level; save wis none",
+      "imprisonment (own use)": "9 always; uses act:mystic-arcanum-9th-level; save wis none"
+     }
+    }
+   },
+   "rolls": {
+    "disadvantage": { "scale-mail": ["stealth"] }
+   },
+   "table": {
+    "schema": "ok",
+    "level": 20,
+    "hp": "137/137+0",
+    "ac": 17,
+    "speed": 30,
+    "initiative": 2,
+    "passivePerception": 17,
+    "size": "medium",
+    "darkvision": 60,
+    "pact": "level 5 4/4",
+    "checks": "=",
+    "saves": "=",
+    "skills": "=",
+    "attacksPerAction": 1,
+    "other intelligence": "11",
+    "attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability cha","blowgun base blowgun","blowgun ability cha","unarmed ability str"],
+    "resources": "=",
+    "abilities": "=",
+    "spells": ["warlock:eldritch-blast ability cha","warlock:witch-bolt ability cha"]
+   }
+  },
+  "rests": {
+   "spent": "act:mystic-arcanum-6th-level +1, act:mystic-arcanum-7th-level +1, act:mystic-arcanum-8th-level +1, act:mystic-arcanum-9th-level +1, cloak-of-flies +1, hexblade-hexblades-curse +1, hexblade-accursed-specter +1, fey-step +1, luck-points +3, act:eldritch-master +1, pact +4",
+   "short": {
+    "time": "60min",
+    "hp": "1/137 temp 5",
+    "exhaustion": 2,
+    "conditions": ["poisoned"],
+    "hitDice": "1/20 d8",
+    "hitDie": "d8 = 8 heals 10",
+    "pact": "4/4",
+    "left": {
+     "act:mystic-arcanum-6th-level": "0/1",
+     "act:mystic-arcanum-7th-level": "0/1",
+     "act:mystic-arcanum-8th-level": "0/1",
+     "act:mystic-arcanum-9th-level": "0/1",
+     "hexblade-accursed-specter": "0/1",
+     "luck-points": "0/3",
+     "act:eldritch-master": "0/1"
+    },
+    "ended": ["cause-fear","probe"]
+   },
+   "long": {
+    "time": "240min",
+    "hp": "137/137",
+    "exhaustion": 1,
+    "conditions": ["poisoned"],
+    "hitDice": "11/20 d8",
+    "pact": "4/4",
+    "ended": ["cause-fear","probe","temp"]
+   }
+  },
+  "states": {
+   "toggle hexblade-curse-active": {
+    "fight": "attacks 1, crit 19",
+    "attacks/pike/damage": "1d10+13 piercing = 1d10 pike, +5 cha, +2 weapon-magic, +6 hexblades-curse",
+    "attacks/pike/crit": "19: 2d10+13",
+    "attacks/blowgun/damage": "14 piercing = 1 blowgun, +5 cha, +6 hexblades-curse, +2 ammunition-2",
+    "attacks/blowgun/crit": "19: 14",
+    "attacks/unarmed/crit": "19: 0",
+    "table/labels": ["-","2 13 1 10 13 19 20 13 14 19 20 5 0 19 20"],
+    "table/attacks": ["pike damage 1d10+7","pike marks [\"enhanced\"]","pike critFrom 20","pike base pike","pike ability cha","blowgun damage 8","blowgun critFrom 20","blowgun base blowgun","blowgun ability cha","unarmed critFrom 20","unarmed ability str"]
+   },
+   "hexblade curse": {
+    "resources/hexblade-hexblades-curse": "0/1 short",
+    "attacks/pike/crit": "19: 2d10+7",
+    "attacks/pike/strike": "1d10+7 piercing + 6 piercing",
+    "attacks/blowgun/crit": "19: 8",
+    "attacks/blowgun/strike": "8 piercing + 6 piercing",
+    "attacks/unarmed/crit": "19: 0",
+    "blocked/bonus-spent": ["cloak-of-flies#0","trait:fey-step#0"],
+    "blocked/empty": ["hexblade-hexblades-curse#0"],
+    "magic/blocked/bonus-spent": ["warlock:expeditious-retreat","warlock:hex"],
+    "magic/eldritch-blast hit": ["crit 19","hexblades-curse 6"]
+   },
+   "pact weapon": {
+    "gear": "attuned 1, weight 206.4/120",
+    "attacks/pact:greataxe/hit": "12 = cha 5 + prof 6 + improved-pact-weapon 1",
+    "attacks/pact:greataxe/damage": "1d12+6 slashing = 1d12 greataxe, +5 cha, +1 improved-pact-weapon",
+    "attacks/pact:greataxe/crit": "20: 2d12+6",
+    "attacks/pact:greataxe/at": "reach 5, cha, magical",
+    "attacks/pact:greataxe/always": ["5 necrotic"],
+    "table/attacks": ["pike marks [\"enhanced\"]","pike base pike","pike ability cha","blowgun base blowgun","blowgun ability cha","pact:greataxe base greataxe","pact:greataxe ability cha","unarmed ability str"]
+   },
+   "cast concentration": {
+    "effects": ["cause-fear slot 5 other 60s concentration"],
+    "limits/attacks": "0 left",
+    "attacks/pike/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/pact": "level 5 3/4",
+    "magic/blocked/action-spent": ["every action","warlock:illusory-script","warlock:imprisonment (own use)"],
+    "magic/blocked/one-spell-per-turn": ["warlock:expeditious-retreat","warlock:hex"],
+    "table/pact": "level 5 3/4",
+    "table/concentration": "cause-fear 5",
+    "table/effects": ["concentration cause-fear power 5 10 rounds"],
+    "blocked/full": null
+   },
+   "cast highest": {
+    "limits/attacks": "0 left",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "attacks/pike/blocked": "action-spent",
+    "attacks/blowgun/blocked": "action-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["warlock:eldritch-blast","warlock:poison-spray","warlock:prestidigitation","warlock:sword-burst","warlock:arms-of-hadar","warlock:cause-fear","warlock:charm-person","warlock:comprehend-languages","warlock:illusory-script","warlock:unseen-servant","warlock:witch-bolt","warlock:spider-climb","warlock:suggestion","warlock:phantasmal-killer","warlock:cone-of-cold","warlock:investiture-of-flame (own use)","warlock:dominate-monster (own use)","warlock:imprisonment (own use)"],
+    "magic/blocked/one-spell-per-turn": ["warlock:expeditious-retreat","warlock:hex"],
+    "magic/blocked/empty": ["warlock:power-word-pain (own use)"]
+   },
+   "attacked": {
+    "limits/attacks": "0 left",
+    "attacks/pike/blocked": "attacks-spent",
+    "attacks/blowgun/blocked": "attacks-spent",
+    "blocked/action-spent": ["every action"],
+    "magic/blocked/action-spent": ["every action","warlock:illusory-script","warlock:imprisonment (own use)"]
+   },
+   "everything spent": {
+    "resources/act:mystic-arcanum-6th-level": "0/1 long",
+    "resources/act:mystic-arcanum-7th-level": "0/1 long",
+    "resources/act:mystic-arcanum-8th-level": "0/1 long",
+    "resources/act:mystic-arcanum-9th-level": "0/1 long",
+    "resources/cloak-of-flies": "0/1 short",
+    "resources/hexblade-hexblades-curse": "0/1 short",
+    "resources/hexblade-accursed-specter": "0/1 long",
+    "resources/fey-step": "0/1 short",
+    "resources/luck-points": "0/3 long",
+    "resources/act:eldritch-master": "0/1 long",
+    "blocked/no-slot": ["eldritch-smite#0"],
+    "blocked/empty": ["every bonus","hexblade-accursed-specter#0","feat:lucky#0"],
+    "magic/pact": "level 5 0/4",
+    "magic/blocked/no-slot": ["warlock:arms-of-hadar","warlock:cause-fear","warlock:charm-person","warlock:comprehend-languages","warlock:expeditious-retreat","warlock:hellish-rebuke","warlock:hex","warlock:illusory-script","warlock:shield","warlock:unseen-servant","warlock:witch-bolt","warlock:spider-climb","warlock:suggestion","warlock:phantasmal-killer","warlock:cone-of-cold"],
+    "magic/blocked/empty": ["warlock:investiture-of-flame (own use)","warlock:power-word-pain (own use)","warlock:dominate-monster (own use)","warlock:imprisonment (own use)"],
+    "table/pact": "level 5 0/4",
+    "blocked/full": null
+   },
+   "wounded, next turn": { "hp": "54/137", "table/hp": "54/137+0" }
+  },
+  "steps": {
+   "1": {
+    "hitDice": "1d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +2, 19 20, 4; says 19 20",
+    "pact": "level 1 × 1",
+    "spells": ["warlock 2/2 up to 1"],
+    "acts/eldritch-invocations#0": null,
+    "acts/improved-pact-weapon#0": null,
+    "acts/eldritch-invocation-agonizing-blast#0": null,
+    "acts/eldritch-invocation-armor-of-shadows#0": null
+   },
+   "2": {
+    "hitDice": "2d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +2, 19 20, 5; says 19 20",
+    "pact": "level 1 × 2",
+    "spells": ["warlock 2/3 up to 1"],
+    "acts/pact-of-the-blade#0": null,
+    "acts/trait:eladrin-spring#0": null
+   },
+   "3": {
+    "hitDice": "3d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +2, 19 20, 6; says 19 20",
+    "spells": ["warlock 2/4 up to 2"],
+    "acts/warlock-eldritch-versatility#0": null,
+    "acts/feat:elven-accuracy#0": null
+   },
+   "4": {
+    "hitDice": "4d8",
+    "acts/eldritch-invocations#0": "passive; stats 2",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +2, 19 20, 7; says 19 20",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 13; says 30ft 3",
+    "attacks/pike/hit": "7 = cha 3 + prof 2 + weapon-magic 2",
+    "pact": "level 2 × 2",
+    "spells": ["warlock 3/5 up to 2"],
+    "resources/cloak-of-flies": null,
+    "acts/eldritch-smite#0": null,
+    "acts/cloak-of-flies#0": null
+   },
+   "5": {
+    "hitDice": "5d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +3, 19 20, 8; says 19 20",
+    "spells": ["warlock 3/6 up to 3"],
+    "resources/hexblade-accursed-specter": null,
+    "acts/hexblade-accursed-specter#0": null
+   },
+   "6": {
+    "hitDice": "6d8",
+    "acts/eldritch-invocations#0": "passive; stats 3",
+    "acts/eldritch-smite#0": "none; slot 1+; 1/turn; hit-weapon; stats 1d8+1 8; when hit; price slot 3 pact",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +3, 19 20, 9; says 19 20",
+    "pact": "level 3 × 2",
+    "spells": ["warlock 3/7 up to 3"]
+   },
+   "7": {
+    "hitDice": "7d8",
+    "acts/cloak-of-flies#0": "bonus; cloak-of-flies 1; area 5ft; stats 3; says 5ft",
+    "acts/eldritch-invocation-agonizing-blast#0": "passive; stats +3",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +3, 19 20, 10; says 19 20",
+    "acts/hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 3, +3; when free",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 14; says 30ft 3",
+    "attacks/pike/hit": "8 = cha 3 + prof 3 + weapon-magic 2",
+    "attacks/pike/damage": "1d10+5 piercing = 1d10 pike, +3 cha, +2 weapon-magic",
+    "attacks/pike/crit": "20: 2d10+5",
+    "spells": ["warlock 3/8 up to 4"]
+   },
+   "8": {
+    "hitDice": "8d8",
+    "acts/eldritch-invocations#0": "passive; stats 4",
+    "acts/eldritch-smite#0": "none; slot 1+; 1/turn; hit-weapon; stats 1d8+1 8; when hit; price slot 4 pact",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +3, 19 20, 12; says 19 20",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 15; says 30ft 3",
+    "attacks/pike/hit": "9 = cha 4 + prof 3 + weapon-magic 2",
+    "pact": "level 4 × 2",
+    "spells": ["warlock 3/9 up to 4"],
+    "acts/eldritch-invocation-ascendant-step#0": null
+   },
+   "9": {
+    "hitDice": "9d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +4, 19 20, 13; says 19 20",
+    "acts/hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 4, +4; when free",
+    "spells": ["warlock 3/10 up to 5"],
+    "acts/hexblade-armor-of-hexes#0": null
+   },
+   "10": {
+    "hitDice": "10d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +4, 19 20, 14; says 19 20",
+    "pact": "level 5 × 2",
+    "spells": ["warlock 4/10 up to 5"],
+    "resources/act:mystic-arcanum-6th-level": null,
+    "acts/mystic-arcanum-6th-level#0": null
+   },
+   "11": {
+    "hitDice": "11d8",
+    "acts/eldritch-invocations#0": "passive; stats 5",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +4, 19 20, 15; says 19 20",
+    "acts/hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 5, +4; when free",
+    "acts/eldritch-invocation-lifedrinker#0": null,
+    "acts/feat:fighting-initiate#0": null
+   },
+   "12": {
+    "hitDice": "12d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +4, 19 20, 16; says 19 20",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 16; says 30ft 3",
+    "attacks/pike/hit": "10 = cha 4 + prof 4 + weapon-magic 2",
+    "spells": ["warlock 4/11 up to 5"],
+    "resources/act:mystic-arcanum-7th-level": null,
+    "acts/mystic-arcanum-7th-level#0": null
+   },
+   "13": {
+    "hitDice": "13d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +5, 19 20, 17; says 19 20",
+    "acts/hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 6, +4; when free",
+    "acts/hexblade-master-of-hexes#0": null
+   },
+   "14": {
+    "hitDice": "14d8",
+    "acts/eldritch-invocations#0": "passive; stats 6",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +5, 19 20, 18; says 19 20",
+    "spells": ["warlock 4/12 up to 5"],
+    "resources/act:mystic-arcanum-8th-level": null,
+    "acts/shroud-of-shadow#0": null,
+    "acts/mystic-arcanum-8th-level#0": null
+   },
+   "15": {
+    "hitDice": "15d8",
+    "acts/eldritch-invocation-lifedrinker#0": "passive; stats +4",
+    "acts/cloak-of-flies#0": "bonus; cloak-of-flies 1; area 5ft; stats 4; says 5ft",
+    "acts/eldritch-invocation-agonizing-blast#0": "passive; stats +4",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +5, 19 20, 19; says 19 20",
+    "acts/hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 7, +4; when free",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 17; says 30ft 3",
+    "attacks/pike/hit": "11 = cha 4 + prof 5 + weapon-magic 2",
+    "attacks/pike/damage": "1d10+6 piercing = 1d10 pike, +4 cha, +2 weapon-magic",
+    "attacks/pike/crit": "20: 2d10+6"
+   },
+   "16": {
+    "hitDice": "16d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +5, 19 20, 21; says 19 20",
+    "acts/trait:fey-step#0": "bonus; fey-step 1; range 30ft; stats 30ft, 18; says 30ft 3",
+    "attacks/pike/hit": "12 = cha 5 + prof 5 + weapon-magic 2",
+    "pact": "level 5 × 3",
+    "spells": ["warlock 4/13 up to 5"],
+    "resources/act:mystic-arcanum-9th-level": null,
+    "acts/mystic-arcanum-9th-level#0": null
+   },
+   "17": {
+    "hitDice": "17d8",
+    "acts/eldritch-invocations#0": "passive; stats 7",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +6, 19 20, 22; says 19 20",
+    "acts/hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 8, +5; when free"
+   },
+   "18": {
+    "hitDice": "18d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +6, 19 20, 23; says 19 20",
+    "spells": ["warlock 4/14 up to 5"],
+    "resources/luck-points": null,
+    "acts/feat:lucky#0": null
+   },
+   "19": {
+    "hitDice": "19d8",
+    "acts/hexblade-hexblades-curse#0": "bonus; hexblade-hexblades-curse 1; range 30ft; for 1min; stats +6, 19 20, 24; says 19 20",
+    "acts/hexblade-accursed-specter#0": "none; hexblade-accursed-specter 1; stats 9, +5; when free",
+    "resources/act:eldritch-master": null,
+    "acts/eldritch-master#0": null
+   }
+  },
+  "ui": {
+   "rested": {
+    "hexblade-armor-of-hexes#0": ["row 1d6","other 1d6; turn.reaction","card 5 6 1d6 1d6 1d6"],
+    "hexblade-hexblades-curse#0": ["row +6 30ft 1min 1","card 30 1min 19 20 6 1","card 1 +6 19 20 25 30ft 1min 1/1 36","used.hexblade-hexblades-curse +1, profiles.powers.curse.target A, profiles.powers.curse.expires +60, turn.bonus","card 1min 19 20 +6","card 1 +6 19 20 25 30ft 1min 0/1 36"],
+    "trait:fey-step#0": ["row 30ft 1","used.fey-step +1, turn.bonus; notice 1/1 0/1"],
+    "pike": ["row +2 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +13 28 +5 +6","1d10+7 piercing","card +2 8 10 +7 15 1d10+7 1d10 1d10 +5 7"],
+    "feat:lucky#0": ["row 1","used.luck-points +1"],
+    "hexblade-accursed-specter#0": ["row 10 1","used.hexblade-accursed-specter +1; notice 1/1 0/1"],
+    "hexblade-master-of-hexes#0": ["row 30ft","card 30ft 14 37"],
+    "trait:eladrin-spring#0": ["row 5ft","card 5ft 30ft 62 3"]
+   },
+   "hexblade curse": {
+    "feature:hexblade-hexblades-curse": ["row 19 20 1min","row 1min 19 20 +6","row 19 20","no profiles.powers.weaponTarget"],
+    "screen": ["no turn.bonus"],
+    "pike": ["row +2 20 +13 1d10+7 10ft 1d10+7","d20+13 from 19; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +13 28 +5 +6 19","no profiles.powers.weaponTarget","1d10+7 piercing + 6 piercing; no profiles.powers.weaponTarget","card +2 8 10 +13 21 15 6 1d10+7 1d10+7"]
+   },
+   "pact weapon": {
+    "pike": ["row +2 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +13 28 +5 +6","1d10+7 piercing","card +2 8 10 +7 15 1d10+7 1d10 1d10 +5 7"],
+    "pact:greataxe": ["row 20 +12 1d12+6 5ft 1d12+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +6 +1 6d8","1d12+6 slashing","card 9 12 +6 15 1d12+6 1d12 1d12 +5 +1 6","1d12+6 slashing + 6d8 force; pactUsed +1, turn.once.eldritch-smite +1","card 9 12 6 8 +6 51 15 36 1d12+6 6d8 1d12+6 6d8"]
+   },
+   "wounded, next turn": { "screen": ["row 54 137 54/137"] },
+   "hexed target": {
+    "pike": ["row +2 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +13 28 +5 +6 1d6","1d10+7 piercing","card +2 8 10 +7 15 1d10+7 1d10 1d10 +5 7","1d10+7 piercing + 1d6 necrotic","card +2 8 10 5 6 +7 20 15 1d10+7 1d6 1d10+7 1d6"]
+   },
+   "blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10+5 120ft 20 +11","card 1day 4 1d10+5 120ft 20 +11 1 2 3 +6 +5 1d10+5 42 1d10+5 1d10 5 11 17 239 1d10+5 1d10+5","d20+11","card 15 20 +11 26 +6 +5","1d10+5 force note 1d10+5","card 8 10 +5 13 1d10+5 1d10+5 1d10 1d10 5","d20+11; turn.action","card 1/4 1 15 20 +11 26 +6 +5 1d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","card 2/4 2 1 15 20 +11 26 +6 +5 1d6","1d10+5 force","card 1/4 1 8 10 +5 13 1d10+5 1d10 1d10 5","card 3/4 3 1 2 15 20 +11 26 +6 +5 1d6","card 2/4 2 1 8 10 +5 13 1d10+5 1d10 1d10 5","card 2/4 2 1 13 15 20 +11 26 +6 +5 1d6","card 4/4 4 1 2 3 15 20 +11 26 +6 +5 1d6","card 3/4 3 1 2 8 10 +5 13 1d10+5 1d10 1d10 5","card 3/4 3 1 2 13 15 20 +11 26 +6 +5 1d6","card 3/4 3 1 13 2 15 20 +11 26 +6 +5 1d6","card 2/4 2 1 13 8 10 +5 1d10+5 1d10 1d10 5","card 4/4 4 1 2 3 8 10 +5 13 1d10+5 1d10 1d10 5","card 4/4 4 1 2 3 13 15 20 +11 26 +6 +5 1d6","card 4/4 4 1 2 13 3 15 20 +11 26 +6 +5 1d6","card 3/4 3 1 2 13 8 10 +5 1d10+5 1d10 1d10 5","card 4/4 4 1 13 2 3 15 20 +11 26 +6 +5 1d6","card 3/4 3 1 13 2 8 10 +5 1d10+5 1d10 1d10 5","card 4/4 4 1 2 3 13 8 10 +5 1d10+5 1d10 1d10 5"]
+   },
+   "critical blast at a hexed target": {
+    "spell:eldritch-blast": ["row 4 1d10+5 120ft 20 +11","card 1day 4 1d10+5 120ft 20 +11 1 2 3 +6 +5 1d10+5 42 1d10+5 1d10 5 11 17 239 1d10+5 1d10+5","d20+11","card 20 +11 31 +6 +5","1d10+5 force note 1d10+5","card 10 +5 15 1d10+5 1d10+5 1d10 1d10 5","d20+11; turn.action","card 1/4 1 20 +11 31 +6 +5 2d6","concentration eldritch-blast, turn.action, concentrationSlot -1, no vitals.effects.hex","2d10+5 force crit note 1d10+5","card 10 +5 25 2d10+5 1d10+5 2d10 2d10 2 20 5","card 2/4 2 1 20 +11 31 +6 +5 2d6","2d10+5 force crit","card 1/4 1 10 +5 25 2d10+5 2d10 2d10 2 20 5","card 3/4 3 1 2 20 +11 31 +6 +5 2d6","card 2/4 2 1 10 +5 25 2d10+5 2d10 2d10 20 5","card 2/4 2 1 25 20 +11 31 +6 +5 2d6","card 4/4 4 1 2 3 20 +11 31 +6 +5 2d6","card 3/4 3 1 2 10 +5 25 2d10+5 2d10 2d10 20 5","card 3/4 3 1 2 25 20 +11 31 +6 +5 2d6","card 3/4 3 1 25 2 20 +11 31 +6 +5 2d6","card 2/4 2 1 25 10 +5 2d10+5 2d10 2d10 20 5","card 4/4 4 1 2 3 10 +5 25 2d10+5 2d10 2d10 20 5","card 4/4 4 1 2 3 25 20 +11 31 +6 +5 2d6","card 4/4 4 1 2 25 3 20 +11 31 +6 +5 2d6","card 3/4 3 1 2 25 10 +5 2d10+5 2d10 2d10 20 5","card 4/4 4 1 25 2 3 20 +11 31 +6 +5 2d6","card 3/4 3 1 25 2 10 +5 2d10+5 2d10 2d10 20 5","card 4/4 4 1 2 3 25 10 +5 2d10+5 2d10 2d10 20 5"]
+   },
+   "critical hit": {
+    "pike": ["row +2 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 20 +13 33 +5 +6","2d10+7 piercing crit","card +2 10 +7 27 2d10+7 2d10 2d10 2 20 +5 7"],
+    "pact:greataxe": ["row 20 +12 1d12+6 5ft 1d12+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 20 +12 32 +5 +6 +1 12d8","2d12+6 slashing crit","card 12 +6 30 2d12+6 2d12 2d12 2 24 +5 +1 6","2d12+6 slashing + 12d8 force crit; pactUsed +1, turn.once.eldritch-smite +1","card 12 8 2 +6 126 30 96 2d12+6 12d8 2d12+6 12d8"]
+   },
+   "pact weapon and smite": {
+    "pike": ["row +2 20 +13 1d10+7 10ft 1d10+7","d20+13; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card +2 15 20 +13 28 +5 +6","1d10+7 piercing","card +2 8 10 +7 15 1d10+7 1d10 1d10 +5 7"],
+    "pact:greataxe": ["row 20 +12 1d12+6 5ft 1d12+6","d20+12; turn.action, turn.attacks +1, turn.once.attack:attempt +1, turn.once.attack:weapon +1","card 15 20 +12 27 +5 +6 +1 6d8","1d12+6 slashing","card 9 12 +6 15 1d12+6 1d12 1d12 +5 +1 6","1d12+6 slashing + 6d8 force; pactUsed +1, turn.once.eldritch-smite +1","card 9 12 6 8 +6 51 15 36 1d12+6 6d8 1d12+6 6d8"]
+   },
+   "last hit points": {
+    "hits": ["card 137","card 0","hp.current +135","card 137 2","hp.current -2, conditions:prone, toggles.rage false, vitals.manual:prone","card 137 2 0 3","hp.current +3","card 137 2 5","hp.temp +3, vitals.tempSeconds +180","card 137 0 3 2","card 2 0","hp.current -3","card 137 134 3 2"]
+   },
+   "initiative with nothing left": { "die:D20": ["row 20 +2","d20+2; fight","card 15 20 +2 17"] }
+  }
+ }
+}

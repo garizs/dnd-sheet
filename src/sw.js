@@ -30,6 +30,8 @@ registerRoute(new NavigationRoute(all.createHandlerBoundToURL("index.html")));
 
 // One bounded queue for all tabs. After a restart or retry, read the cache
 // again and fetch only missing images. No illustration gates activation.
+let retiring = false;
+const transfers = new Set();
 async function saveArt() {
   const cache = await caches.open(all.strategy.cacheName);
   const saved = new Set((await cache.keys()).map(request => request.url));
@@ -40,10 +42,13 @@ async function saveArt() {
   const progress = (failed = false) => report({ type: "ART_PROGRESS", done: count, total: art.length, failed });
   progress();
   async function download() {
-    while (missing.length && !stopped) {
+    while (missing.length && !stopped && !retiring) {
       const url = missing.pop();
+      const transfer = new AbortController();
+      transfers.add(transfer);
+      const timeout = setTimeout(() => transfer.abort(), 30000);
       try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+        const response = await fetch(url, { signal: transfer.signal });
         if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) throw Error(url);
         await cache.put(url, response);
         count++;
@@ -51,22 +56,31 @@ async function saveArt() {
         if (count % 10 === 0) progress();
       } catch {
         if (++failures >= 6) stopped = true;
+      } finally {
+        clearTimeout(timeout);
+        transfers.delete(transfer);
       }
     }
   }
   await Promise.all(Array.from({ length: 4 }, download));
-  progress(count < art.length);
+  if (!retiring) progress(count < art.length);
 }
 
 let saving;
 self.addEventListener("message", event => {
   const type = event.data?.type;
   if (type === "SKIP_WAITING") {
+    // Activation waits for the old worker's extendable events, including SAVE_ART.
+    // Only a confirmed update should interrupt that queue. The new sheet resumes it.
+    self.registration.active?.postMessage({ type: "STOP_ART" });
     event.waitUntil(self.skipWaiting());
+  } else if (type === "STOP_ART" && event.source && event.source === self.registration.waiting) {
+    retiring = true;
+    for (const transfer of transfers) transfer.abort();
   } else if (type === "SHEET_PROGRESS" && event.source) {
     listeners.set(event.source.id, event.source);
     event.source.postMessage({ type, done, total });
-  } else if (type === "SAVE_ART" && event.source) {
+  } else if (type === "SAVE_ART" && event.source && !retiring) {
     listeners.set(event.source.id, event.source);
     saving ??= saveArt()
       .catch(() => report({ type: "ART_PROGRESS", failed: true, done: 0, total: art.length }))

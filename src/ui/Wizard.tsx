@@ -1,8 +1,9 @@
-import { symbolText, SystemSymbol } from "./library/SystemSymbol";
-import { Disclosure, DisclosureSummary } from "./library/Disclosure";
-import { SystemMessage } from "./library/Notice";
-import { CheckboxField, Counter, FileField, SearchField, SelectField, TextAreaField, TextField } from "./library/Fields";
-import { Button, IconButton, Segmented } from "./library/Button";
+import { heroLevelLimit } from "@garizs/dnd-core/progression";
+import { symbolText, SystemSymbol } from "@garizs/dnd-ui/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { SystemMessage } from "@garizs/dnd-ui/Notice";
+import { CheckboxField, Counter, FileField, SearchField, SelectField, TextAreaField, TextField } from "@garizs/dnd-ui/Fields";
+import { Button, IconButton, Segmented } from "@garizs/dnd-ui/Button";
 import { useSubclassAccess } from "./SubclassAccess";
 import { FeatureChoices, spellChoice } from "./FeatureChoices";
 import { AASIMAR, REVELATION } from "../rules/aasimar";
@@ -28,9 +29,11 @@ import { defaultSubrace, staleChoices } from "../rules/choices";
 import { useStore } from "../state/store";
 import { RulesText, srcLabel } from "./common";
 import { Avatar, imageToPortrait } from "./Avatar";
-import { ApplyButton, Facts, MechanicCard, MechanicRow, weaponEffects, type Fact } from "./library/Mechanics";
-import { ProficiencyMark, StatScore } from "./library/StatScore";
-import { itemArt } from "./Art";
+import { HeroName } from "./HeroName";
+import { ApplyButton, Facts, MechanicCard, MechanicRow, type Fact } from "@garizs/dnd-ui/Mechanics";
+import { weaponEffects } from "../rules/weaponDamage";
+import { ProficiencyMark, StatScore } from "@garizs/dnd-ui/StatScore";
+import { itemArt } from "@garizs/dnd-ui/drawings";
 import { abilityImprovements } from "../rules/levelUp";
 import { spellSelectionStatus } from "../rules/spellselection";
 import { AsiEditor, subclassLevel } from "./Editor";
@@ -306,9 +309,9 @@ function ClassInfo({ k, onPick, picked }: { k: CharClass; onPick: () => void; pi
         {kind:"die",die:k.hitDie,text:"Кость Хитов к"+k.hitDie},k.casting && "Заклинатель",
       ]}/>
       {g?.roles?.length ? <div className="faint">Совет: роль в команде — {g.roles.join(", ")}.</div> : null}
-      <h3 style={{ margin: "12px 0 4px" }}>Путь до 20 уровня</h3>
+      <h3 style={{ margin: "12px 0 4px" }}>Уровни · 1–{heroLevelLimit}</h3>
       <div className="timeline">
-        {tl.map((l) => (
+        {tl.filter(l => l.level <= heroLevelLimit).map((l) => (
           <div key={l.level} className={`lvl${l.sub ? " sub" : ""}`}><b>{l.level}</b><span>{l.text || "—"}</span></div>
         ))}
       </div>
@@ -341,7 +344,7 @@ function ClassStep({ c, upd }: StepProps) {
           Уровень персонажа
           <div className="faint">Первая игра — оставьте 1. Мастер скажет, если нужно выше.</div>
         </span>
-        <Counter label="Уровень героя" value={e0.level} min={1} max={20} onChange={(v) => upd((x) => (x.classes[0].level = v))} />
+        <Counter label="Уровень героя" value={e0.level} min={1} max={heroLevelLimit} onChange={(v) => upd((x) => (x.classes[0].level = v))} />
       </div>
       {list.map((k) => {
         const g = guide.classes[k.id];
@@ -716,8 +719,8 @@ function SkillStep({ c, upd, sheet, autoRef }: StepProps & { sheet: Sheet; autoR
               <CheckboxField checked={has} disabled={fixed.has(s.id) || (!has && mine.length >= n)} onChange={() => toggle(s.id)} />
               <ProficiencyMark prof={sheet.skills[s.id].prof}/>
               <span className="grow">
-                {s.name} <Facts items={{kind:"check",text:SHORT[s.ability]+" "+formatMod(sheet.skills[s.id].calc.value)}}/>
-                {best.includes(s.ability) && !has && <Facts items={{kind:"positive",text:"совет"}}/>}
+                {s.name} <Facts items={[{kind:"check",text:SHORT[s.ability]+" "+formatMod(sheet.skills[s.id].calc.value)},
+                  best.includes(s.ability) && !has && {kind:"positive",text:"совет"}]}/>
                 <div className="tip">{(s.desc?.[0] ?? "").split(". ")[0].replace(/\.+$/, "")}.</div>
               </span>
             </label>
@@ -832,10 +835,10 @@ function SpellStep({ c, upd, sheet, onRecommend }: StepProps & { sheet: Sheet; o
         </div>
         {mine.length > 0 && status.issues.map((message) => <div key={message} className="warn-box">{message}</div>)}
         <div className="tip" style={{ marginTop: 6 }}>
-          Заговоры не тратят ячейки. {caster.pact ? "Ячейки договора возвращаются после короткого или продолжительного отдыха." : "Обычные ячейки возвращаются после продолжительного отдыха."}
+          Заговоры не тратят ячейки. {caster.pact ? "Ячейки договора возвращаются после короткого или долгого отдыха." : "Обычные ячейки возвращаются после долгого отдыха."}
           {caster.prepared && (classId === "wizard"
             ? " Волшебник записывает заклинания в книгу и после отдыха готовит часть из них — сколько, видно выше."
-            : " Ваш класс после продолжительного отдыха выбирает, какие заклинания подготовить из всего списка класса.")}
+            : " Ваш класс после долгого отдыха выбирает, какие заклинания подготовить из всего списка класса.")}
         </div>
       </div>
       {recommended.length > 0 && (
@@ -927,8 +930,7 @@ export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolea
         }} />
       </div>
       <div className="card">
-        <label>Имя</label>
-        <TextField aria-label="Имя" value={c.name === "Новый персонаж" ? "" : c.name} placeholder="Как зовут героя?" onChange={(e) => upd((x) => (x.name = e.target.value))} />
+        <HeroName label="Имя" value={c.name === "Новый персонаж" ? "" : c.name} placeholder="Как зовут героя?" change={(name) => upd((x) => (x.name = name))} />
         <label style={{ marginTop: 10 }}>Мировоззрение</label>
         <SelectField aria-label="Мировоззрение" value={c.alignment ?? ""} onChange={(e) => upd((x) => (x.alignment = e.target.value || null))}>
           <option value="">— не важно —</option>

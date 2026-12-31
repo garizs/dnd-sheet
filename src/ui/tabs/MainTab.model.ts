@@ -1,6 +1,6 @@
 import type { Character } from "../../rules/character";
-import { calc, type Sheet } from "../../rules/derive";
-import { automaticDisadvantages } from "../../rules/rollcontext";
+import { passiveCheck as score } from "@garizs/dnd-core/engine/heroRead";
+import { type Sheet } from "../../rules/derive";
 import { ABILITIES } from "../../rules/types";
 
 export function skillOrder(sheet: Sheet) {
@@ -11,15 +11,7 @@ export function skillOrder(sheet: Sheet) {
 export type PassiveId = keyof Sheet["passive"];
 
 export function passiveCheck(c: Character, sheet: Sheet, id: PassiveId, advantage = false, disadvantage = false) {
-  const reasons = automaticDisadvantages({ character: c, sheet, kind: "check", ability: sheet.skills[id].ability, skillId: id });
-  const penalty = disadvantage || reasons.length > 0;
-  const cancelled = advantage && penalty;
-  // sheet.passive already contains 10 and the entire skill bonus.
-  const base = sheet.passive[id];
-  const result = advantage === penalty ? base : calc([...base.parts,
-    advantage ? { label: "Преимущество", value: 5 } : { label: "Помеха", value: -5 },
-  ]);
-  return { result, reasons, cancelled };
+  return score(sheet, id, advantage, disadvantage);
 }
 
 // Warning objects from dnd-core currently expose a level and localised text,

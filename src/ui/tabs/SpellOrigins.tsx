@@ -1,5 +1,5 @@
-import { Disclosure, DisclosureSummary } from "../library/Disclosure";
-import { SelectField } from "../library/Fields";
+import { Disclosure, DisclosureSummary } from "@garizs/dnd-ui/Disclosure";
+import { SelectField } from "@garizs/dnd-ui/Fields";
 import { useState } from "react";
 import type { Character } from "../../rules/character";
 import { catalogFor } from "../../data/personal";
@@ -7,10 +7,8 @@ import { exchangeOriginSpell, originExchange } from "../../rules/spellOrigins";
 import { levelLabel } from "../../rules/spellPlan";
 import { SpellRead } from "./SpellCard";
 import { derive } from "../../rules/derive";
-import { computeSpell } from "../../rules/spellcalc";
-import { spellEconomy } from "../../rules/acts";
-import { ApplyButton, MechanicRow } from "../library/Mechanics";
-import { spellMechanics, spellTimePrice } from "./spellMechanics";
+import { ApplyButton, MechanicRow } from "@garizs/dnd-ui/Mechanics";
+import { spellSummary } from "./spellMechanics";
 import styles from "./Spells.module.css";
 
 export function OriginSpellExchange({c, before, edit}: {
@@ -25,8 +23,8 @@ export function OriginSpellExchange({c, before, edit}: {
   const sheet = derive(c);
   const preview = (id:string) => {
     const sp = catalog.spells[id];
-    const { effects, detail, meta } = spellMechanics(computeSpell(sp,c,sheet,{classId:"sorcerer"}),"book");
-    return {effects, detail, meta, price:spellTimePrice(spellEconomy(sp.cast).economy, sp.cast)};
+    const { effects, detail, meta } = spellSummary(sp,sheet,"sorcerer");
+    return {effects, detail, meta, price:sp.cast};
   };
   const chosen = changed[0];
   const prior = chosen && (before.choices[chosen.key]?.[0] ?? chosen.row.spell);
