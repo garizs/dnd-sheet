@@ -1,5 +1,7 @@
 # Лист персонажа D&D 5e (2014)
 
+> **Разработка переехала в [garizs/dnd](https://github.com/garizs/dnd/tree/main/dnd-sheet).** Отсюда по-прежнему открывается сайт листа, а код здесь больше не меняется. Какую сборку показывать, говорит `release.json`.
+
 Лист героя для телефона. Создаёт персонажа, считает числа, ведёт бой, ячейки и отдых. Ставится как приложение, работает без интернета, герои хранятся на самом устройстве. С этим же листом играют за [столом](https://github.com/garizs/dnd-vtt).
 
 [Открыть лист](https://garizs.github.io/dnd-sheet/) · [Скачать стол для Windows](https://github.com/garizs/dnd-vtt/releases/latest/download/DndVtt-win-x64.zip)

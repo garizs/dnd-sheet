@@ -1,5 +1,7 @@
 # Работа с dnd-sheet
 
+> **Разработка переехала в [garizs/dnd](https://github.com/garizs/dnd/tree/main/dnd-sheet).** Отсюда по-прежнему открывается сайт листа, а код здесь больше не меняется. Какую сборку показывать, говорит `release.json`.
+
 Лист персонажа D&D 5e (2014): React, Zustand, Vite. Сначала прочитай [как он устроен](docs/architecture.md), потом нужное:
 
 - меняешь правило или число — это [dnd-core](https://github.com/garizs/dnd-core/blob/master/docs/rules.md);

@@ -1,50 +1,41 @@
 name: Deploy to GitHub Pages
 
+# The sheet is built and tested in garizs/dnd. This repository keeps its address:
+# release.json names the build to show. To go back, revert the last commit.
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    paths: [release.json]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run data
-      # The published sheet also sends heroes to the table, so nothing is left out.
-      - name: Test the sheet
-        run: npm test
-      - run: npm run build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
   deploy:
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSL --retry 5 -o sheet.tgz "$(jq -r .url release.json)"
+          echo "$(jq -r .sha256 release.json)  sheet.tgz" | sha256sum --check
+          mkdir site && tar -xzf sheet.tgz -C site
+          test -s site/index.html && test -s site/sw.js
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v5
