@@ -39,16 +39,16 @@ it("a replaced psionic spell still requires its consumed offering, paid in addit
   expect(exchangeOriginSpell(c,before,key,"divination")).toBe(true);
   const l=listedSpells(c,derive(c)).find(g=>g.spell.id==="divination")!;
   expect(l.always).toBe(true);
-  const options=()=>ownCards(c,derive(c)).filter(k=>k.art===l.spell.id && !k.reason);
+  const all=()=>ownCards(c,derive(c)).filter(k=>k.art===l.spell.id), options=()=>all().filter(k=>!k.reason);
   const paid=()=>options().find(k=>k.costs.some(p=>p.kind==="pool" && p.count===4))!;
-  expect(options().some(k=>k.costs.some(p=>p.kind==="slot"))).toBe(true);
-  const copy=structuredClone(c);
-  expect(paid()).toBeDefined();
-  expect(useOwnCard(c,paid())).toContain("компонента");
-  expect(c).toEqual(copy);
+  // Без подношения кнопка погашена и сама говорит почему.
+  const bare=()=>expect(new Set(all().map(k=>k.reason))).toEqual(new Set(["Нет компонента за 25 зм"]));
+  bare();
   c.inventory.push({uid:"gift",baseId:null,magicId:null,custom:{name:"Подношение"},stats:{component:"spell:divination",gold:24},qty:1,equipped:false,attuned:false});
-  expect(useOwnCard(c,paid())).toContain("компонента");
+  bare();
   c.inventory[0].stats!.gold=25;
+  expect(options().some(k=>k.costs.some(p=>p.kind==="slot"))).toBe(true);
+  expect(paid()).toBeDefined();
   c.slotsUsed[3]=1;
   expect(options()).toHaveLength(1);
   expect(useOwnCard(c,paid())).toBeUndefined();

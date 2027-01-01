@@ -62,7 +62,7 @@ function DeathPanel({ c, sheet }: Base) {
   const stable = c.deathSaves.stable || c.deathSaves.ok >= 3;
   const state = fallen ? "Погиб" : stable ? "Стабилен" : "Без сознания";
   const correct = useHealth(c);
-  const rolled = !!c.personal?.state?.clock.current;
+  const rolled = !!c.personal?.state?.clock.current, turns = !!table?.fighting;
   const roll = () => void correct({ op: "deathSave" }, "Спасбросок от смерти");
   const mark = (key: "ok" | "fail", count: number) => void correct({
     ...healthOf(c), [key === "ok" ? "success" : "failed"]: count, stable: key === "ok" && count === 3,
@@ -82,10 +82,11 @@ function DeathPanel({ c, sheet }: Base) {
       </div>;
     })}
     {!fallen && <div className="vital-stack">
-      <ApplyButton aria-label="Спасбросок от смерти к20" price={{kind:"die",die:20}} onClick={roll} disabled={stable || rolled || c.deathSaves.fail >= 3}>
+      {/* В бою за столом бросок один, в начале своего хода, и его просит стол (PHB RU, с. 197). */}
+      {!turns && <ApplyButton aria-label="Спасбросок от смерти к20" price={{kind:"die",die:20}} onClick={roll} disabled={stable || rolled || c.deathSaves.fail >= 3}>
         Спасбросок от смерти
-      </ApplyButton>
-      {rolled && !stable && <small>Следующая проверка в начале вашего хода</small>}
+      </ApplyButton>}
+      {(turns || rolled) && !stable && <small>Следующая проверка в начале вашего хода</small>}
       {!stable && <ApplyButton intent="secondary" disabled={c.deathSaves.fail >= 3}
         onClick={() => void correct({ ...healthOf(c), success: 0, failed: 0, stable: true }, "Стабилизация")}>Стабилизировать</ApplyButton>}
       {stable && !table?.seated && (seconds === undefined ?

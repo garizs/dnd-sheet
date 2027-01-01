@@ -58,6 +58,9 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
   const level = c.classes.reduce((sum, k) => sum + k.level, 0);
   const rank = (r: Equipment | MagicItem) => searchRank(r, query);
   const byName = (a: Equipment | MagicItem, b: Equipment | MagicItem) => a.name.localeCompare(b.name, "ru");
+  /** Ищут по названию, а не по вкладке: «Зелье лечения» лежит в магических. */
+  const other = tab === "magic" ? "gear" : "magic", elsewhere = !query.trim() ? 0 : other === "gear" ? cat.equipmentList.filter(e => Number.isFinite(rank(e))).length
+    : cat.magicItemList.filter(m => !m.variants.length && Number.isFinite(rank(m))).length;
   const gear = tab === "gear" ? cat.equipmentList.filter(e => (category === "all" || e.cat === category) && Number.isFinite(rank(e)))
     .sort((a, b) => rank(a) - rank(b) || byName(a, b)) : [];
   const magic = tab === "magic" ? cat.magicItemList.filter(m => !m.variants.length && Number.isFinite(rank(m)) &&
@@ -124,7 +127,9 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
     {tab === "custom" ?
       <ItemEditor c={c} onClose={onClose} onSaved={onSaved} /> :
       <div className="catalog-results">
-        {!gear.length && !magic.length && <p>Ничего не найдено. <Button onClick={() => {
+        {!gear.length && !magic.length && <p>Ничего не найдено. {elsewhere > 0 && <Button variant="primary" data-part="elsewhere" onClick={() => {
+          setCategory("all"); setRarity("fit"); setTab(other);
+        }}>{other === "gear" ? "Снаряжение" : "Магические"} · {elsewhere}</Button>} <Button onClick={() => {
           setCategory("all"); setRarity("all"); setQuery("");
         }}>Сбросить</Button></p>}
         {gear.map(e => row(e))}{magic.map(m => row(undefined, m))}

@@ -69,7 +69,7 @@ try {
   mkdirSync(dest);
   for (let i = 0; i < chunks; i++) writeFileSync(join(dest, i + ".gz"), archive.subarray(i * size, (i + 1) * size));
   writeFileSync(join(dest, "package.json"), JSON.stringify({
-    name: "@garizs/dnd-sheet-srd", version: "1.1.0", private: true, ...metadata, chunks, files: ["*.gz"], assets: files,
+    name: "@garizs/dnd-sheet-srd", version: "1.2.0", private: true, ...metadata, chunks, files: ["*.gz"], assets: files,
   }, null, 2) + "\n");
   console.log(metadata, files.length, "files,", raw.length, "bytes,", archive.length, "packed");
 } finally {

@@ -39,7 +39,7 @@ export const exact = [
     why: "Плашка оружия получает наложение со стола. В resources.test.ts у посоха до «Дубинки» 1к6, после неё 1к8 + 4. PHB RU, с. 224." },
   { file: "Core dist/influence.js", kind: "dice", name: "replacement", text: "{ dice: [{ n: 1, d: die }], flat: flat - 1 + more }",
     why: "Стол меняет единицу урона без оружия на к6. В active.test.js для «Смены обличья» проверены 1к6 + 3 вместо 4 и отдельная прибавка +1. PHB RU, с. 195, 277." },
-  { file: "Core dist/influence.js", kind: "dice", name: "replacement", line: 542, text: "{ dice: dice.map((one, i) => i || !die ? one : { ...one, d: Math.max(one.d, die) }), flat:",
+  { file: "Core dist/influence.js", kind: "dice", name: "replacement", line: 541, text: "{ dice: dice.map((one, i) => i || !die ? one : { ...one, d: Math.max(one.d, die) }), flat:",
     why: "Получив «Дубинку» со стола, плашка посоха заменяет к6 на к8 и учитывает характеристику заклинателя. В resources.test.ts результат 1к8 + 4 до первого удара. PHB RU, с. 224." },
   { file: "Core dist/rewrite.js", kind: "dice", name: "plus", text: "1",
     why: "Слагаемое из одного числа при повышении круга. Ноль костей. Итог проверяет spell-records.test.ts." },

@@ -142,6 +142,13 @@ describe("the ways into a rest", () => {
     expect(places.slice(0, 6)).toEqual([...places.slice(0, 6)].sort((a, b) => a - b));
   });
 
+  // PHB 2014 p. 197: in a fight the table asks for the save at the start of the turn and refuses any other.
+  it("offers the death save at the table only between fights", () => {
+    const c = hero([klass("wizard", 5)], c => { c.hp.current = 0; }), button = "Спасбросок от смерти к20", later = "Следующая проверка в начале вашего хода";
+    const shown = (fighting: boolean) => { const text = at(table({ fighting }), <Vitals c={c} sheet={derive(c)}/>); return [text.includes(button), text.includes(later)]; };
+    expect([shown(false), shown(true)]).toEqual([[true, false], [false, true]]);
+  });
+
   it("has no rest in a fight", () => {
     const c = wizard(), sheet = derive(c), fighter = hero([klass("fighter", 5)]);
     c.spells = [{ id: "magic-missile", classId: "wizard", prepared: true }];

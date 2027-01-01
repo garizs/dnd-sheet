@@ -56,11 +56,10 @@ function Hero(props: Partial<HeroPanelProps>) {
     onStand={() => say("встал")} onEconomy={kind => setEconomy({ ...economy, [kind]: economy[kind] === "spent" ? "ready" : "spent" })} {...props} economy={economy} secret={secret} onSecret={() => hide(!secret)}/>
     <output data-part="said" style={{ color: "var(--mobile-secondary)" }}>Последнее: {said}</output></>;
 }
-/** The save is thrown once: the button goes away and the face stays. */
-function Fallen({ face = 14, total }: { face?: number; total?: number }) {
-  const [thrown, roll] = useState(false);
-  return <Hero unit={{ ...mira, fate: "down", health: { kind: "exact", current: 0, max: 38 } }} death={{ ok: thrown ? 2 : 1, fail: 1 }} move={{ left: 0, max: 0, prone: true }} onStand={undefined}
-    onTakeOver={undefined} offline onDeathSave={thrown ? undefined : () => roll(true)} deathRoll={thrown ? face : undefined} deathTotal={thrown ? total : undefined}/>;
+/** The table throws the save at the start of the turn. Without a face the hero has fallen in the own turn: nothing to throw until the next one. */
+function Fallen({ face, total }: { face?: number; total?: number }) {
+  return <Hero unit={{ ...mira, fate: "down", health: { kind: "exact", current: 0, max: 38 } }} death={{ ok: face ? 2 : 1, fail: 1 }} move={{ left: 0, max: 0, prone: true }} onStand={undefined}
+    onTakeOver={undefined} offline deathRoll={face} deathTotal={total}/>;
 }
 const slots = (...stock: readonly (readonly [number, number])[]) => stock.map(([left, max], i) => ({ level: i + 1, source: "spell" as const, left, max }));
 
@@ -142,7 +141,7 @@ export const cases: readonly Case[] = [
       <Row title="Девять кругов, ячейки договора и запасы"><Hero slots={[...slots([4, 4], [3, 3], [2, 3], [1, 3], [3, 3], [1, 2], [0, 2], [1, 1], [1, 1]), { level: 5, source: "pact", left: 1, max: 2 }]} pools={[{ id: "arcane", name: "Магическое восстановление", stock: { left: 1, max: 1 } }]}/></Row>
       <Row title="Запасы"><Hero unit={tarn} pools={[{ id: "ki", name: "Ки", stock: { left: 3, max: 5 }, shape: "drop" }, { id: "luck", name: "Удача", stock: { left: 7, max: 12 } }]} status="ходит"/></Row>
       <Row title="На нуле хитов"><Hero unit={{ ...mira, fate: "down", health: { kind: "exact", current: 0, max: 38 } }} slots={slots([1, 4])} death={{ ok: 1, fail: 2 }} move={{ left: 0, max: 0, prone: true }} onStand={undefined}/></Row>
-      <Row title="На нуле хитов, стол ждёт спасбросок"><Fallen/></Row>
+      <Row title="Упал в свой ход, бросок в начале следующего"><Fallen/></Row>
       <Row title="Спасбросок от смерти с прибавкой"><Fallen face={9} total={10}/></Row>
       <Row title="Без связи"><Hero slots={slots([3, 4], [1, 3])} offline status="нет связи"/></Row>
       <Row title="Ходить за игрока нельзя"><Hero onTakeOver={undefined}/></Row>

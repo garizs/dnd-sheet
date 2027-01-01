@@ -67,11 +67,11 @@ describe("a file is opened", () => {
     expect([now().notes, useStore.getState().currentId, told()]).toEqual(["Дневник", "hero-1", "Герой добавлен."]);
   });
   it("and the one who is here is asked about: his name, his level, the date of the file, and nothing else", async () => {
-    const view = await open(<Menu/>), at = Date.UTC(2026, 11, 24, 12);
+    const view = await open(<Menu/>), at = Date.UTC(new Date().getFullYear(), 0, 24, 12); // Год этого года в дате не пишут.
     await view.choose(file(c => { c.hp.current = 9; }, at));
     expect(view.text()).toContain("Такой герой уже есть");
     expect(view.text()).toContain(`Мира · 5 ур.Файл от ${fileTime(at)}.Герой в листе изменён ${fileTime(1000)}.`);
-    expect(view.text()).not.toMatch(/слия|верси[ия] различ|20|Хиты/i);
+    expect(view.text()).not.toMatch(/слия|верси[ия] различ|\b20\b|Хиты/i);
     view.press("Отмена");
     expect([view.text().includes("Такой герой"), names()]).toEqual([false, [["Мира", 20]]]);
     await view.choose(file(c => { c.hp.current = 9; }));

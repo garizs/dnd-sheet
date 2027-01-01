@@ -208,6 +208,19 @@ it("a thing of one's own goes to the table although the phone's storage is full,
   expect([commit.mock.calls.length, now().inventory.length, page.textContent.includes("на устройстве")]).toEqual([1, 2, true]);
 });
 
+it("a thing looked for in the wrong half of the catalogue is found by a touch", async () => {
+  const { press, type } = await open(({ c }) => <ItemCatalog c={c} onClose={() => {}} onSaved={() => {}}/>);
+  await type("Поиск в каталоге", "Зелье лечения");
+  expect(page.textContent).toContain("Ничего не найдено");
+  await press("Магические · ");
+  expect(field("Сразу добавить «Зелье лечения»")).toBeTruthy();
+  await type("Поиск в каталоге", "Абак");
+  await press("Снаряжение · ");
+  expect(field("Сразу добавить «Абак»")).toBeTruthy();
+  await type("Поиск в каталоге", "Такого нигде нет");
+  expect(page.textContent).not.toMatch(/(Магические|Снаряжение) · /);
+});
+
 it("a magic thing of the catalogue is one the table takes, and a refused one is not called added", async () => {
   let why: string | undefined;
   const { press } = await open(({ c }) => <ItemCatalog c={c} onClose={() => {}} onSaved={() => {}}/>, () => why);
