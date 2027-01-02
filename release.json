@@ -1,6 +1,6 @@
 {
-  "tag": "release-21",
-  "commit": "bf13a2c0645f59194246c7995a107ee1fc56f0ba",
-  "url": "https://github.com/garizs/dnd/releases/download/release-21/sheet-site.tgz",
-  "sha256": "83f15ed023b731756174f1b371b21ed21a59d673381b3a4d1e9803c07fa0c1e2"
+  "tag": "release-22",
+  "commit": "bbc86350cd63b3ea411d4a881d7f6bb47079d973",
+  "url": "https://github.com/garizs/dnd/releases/download/release-22/sheet-site.tgz",
+  "sha256": "2fb320b6c1ac1eebf89689877a93798ef93e8bef84fdf7882666f44b110a4733"
 }
